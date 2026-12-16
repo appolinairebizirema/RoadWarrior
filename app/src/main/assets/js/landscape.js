@@ -105,7 +105,7 @@ function leaves(pine){
  });
 }
 const treeMats=[false,true].map(pine=>new T.MeshBasicMaterial({map:leaves(pine),alphaTest:.39,side:T.DoubleSide}));
-const bulbMat=new T.MeshBasicMaterial({map:R.flares,transparent:true,opacity:.83,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,color:0xffb266});
+const bulbMat=new T.MeshBasicMaterial({map:R.flares,transparent:true,opacity:.63,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,color:0xffb266});
 // Crossed planes use a single indexed mesh per section for roadside foliage.
 class Cards{
  constructor(){this.p=[];this.t=[];this.i=[]}
@@ -125,20 +125,32 @@ class Cards{
 const domeUnit=new T.CylinderGeometry(1,1,1,56);
 function dome(){
  const g=new T.Group(),a=new Batch(),b=new Batch(),p=pi/2;
- a.cyl(0x112447,0,1,0,20,3);
+ a.put(domeUnit,0x13263b,0,1,0,19.88,3,19.88);
  for(let i=0;i<35;i++){
    const rad=18*Math.cos(i/35*1.54),y=2.6+14*Math.sin(i/35*1.54);
    a.put(domeUnit,0x0d1932,0,y,0,rad,.76,rad);
    if(i%2===0)b.put(domeUnit,i<8?0x18ff98:i<14?0xffd025:0x2caaff,0,y+.17,0,rad+.12,.132,rad+.12);
  }
+ const prng=random(90);
+ for(let i=0;i<96;i++){
+   const u=2*pi*i/96,px=Math.sin(u),pz=Math.cos(u);
+   a.box(0x222935,px*20.06,1.27,pz*20.06,.074,3.23,.125,0,u);
+   const lamp=prng()>.42?0xe1a76d:0x546075;
+   for(let y of [.83,1.78])b.box(lamp,px*19.994,y,pz*19.994,1.08,.75,.129,0,u);
+   a.box(0x202732,px*20.21,2.553,pz*20.21,1.43,.23,.77,0,u);
+   if(i%3===0)for(let k=0;k<13;k++){
+     let ang=(k+.5)*.112,rad=18*Math.cos(ang)+.32,h=14*Math.sin(ang)+2.6;
+     a.box(0x394963,px*rad,h,pz*rad,.09,1.87,.08,-ang,u);
+   }
+ }
  for(let i=0;i<42;i++){
    let v=i*pi/21,x=Math.sin(v)*18.28,z=Math.cos(v)*18.28;
    a.box(0x283965,x,1.82,z,.16,4.15,.24,0,v);
-   b.box(0xffdd79,Math.sin(v)*20.2,1.32,Math.cos(v)*20.2,1.37,1.28,.13,0,v);
+   
  }
  a.add(g,solid);b.add(g,light);R.glow(g,0x1c8dff,0,8,0,69,48,.5);return g;
 }
-const cliff=new T.ConeGeometry(1,1,6);
+const cliff=new T.SphereGeometry(1,9,7);
 function chunk(t,id){
  const group=new T.Group(),a=new Batch(),b=new Batch(),q=new Batch(),rng=random(id*521+33+t[7]);
  const start=id*48,walls=new Batch(),trees=new Cards(),bulbs=new Cards(),ground=new Batch();
@@ -154,7 +166,7 @@ function chunk(t,id){
    function band(batch,c,x1,x2,h1,h2=h1){
      batch.quad(c,xyz(x1,z,h1),xyz(x2,z,h2),xyz(x2,z+4,h2),xyz(x1,z+4,h1));
    }
-   band(ground,t[5],-140,140,-.52);
+   band(ground,urban?0x14232a:t[5],-140,140,-.52);
    
    for(let u of [-1,1]){
      band(ground,0x3a4451,8.2*u,12*u,.04);
@@ -198,8 +210,9 @@ function chunk(t,id){
      const z=start+j*8,x=X(z,t),y=Y(z,t);
      const lake=style==='lake'&&u===1;
      if(lake){
-       a.box(0x257cae,x+65,y-.24,-z,111,.23,9);
-       b.box(0x74d5fd,x+13+rng()*18,y,-z,4+rng()*9,.018,.14);continue;
+       a.box(0x255d7c,x+65,y-.24,-z,111,.25,10);
+       for(let i=0;i<13;i++)b.box(0x427c9e,x+13+rng()*26,y-.101,-z+3*rng(),.4+rng()*6,.015,.024);
+       b.box(0x74d5fd,x+13+rng()*18,y,-z,1+rng()*6,.018,.034);continue;
      }
      if(j%2===0&&(urban||style==='desert')){
        let h=10+rng()*(style==='metro'?59:style==='neon'?48:25);
@@ -207,8 +220,11 @@ function chunk(t,id){
      }
      if(!urban&&j%2===0){
        let ht=forest?14+rng()*28:5+rng()*14;
-       a.put(cliff,t[5],x+u*(forest?36:68),y,-z,21,ht,24);
-       if(winter)a.put(cliff,0xfafcff,x+u*36,y+ht*.33,-z,7,ht*.35,8);
+       a.put(cliff,winter?0xa0afbe:t[5],x+u*(forest?36:68),y-ht*.29,-z,21,ht*.57,24);
+       if(winter)a.put(cliff,0xdde4f1,x+u*36,y+ht*.12,-z,15,ht*.18,17);
+     }
+     if(urban&&!tunnel&&style!=='metro'){
+       for(let n=0;n<2;n++)trees.add(x+u*(11.18+n*.66),y-.77,-z-3.57*n,5.22,2.73,.88*u);
      }
      if(tunnel||style==='metro'||(urban&&j%2===1))continue;
      const tx=x+u*(11+rng()*5),ht=forest?5+rng()*6:3+rng()*3;

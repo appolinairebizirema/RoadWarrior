@@ -29,11 +29,98 @@ function pickup(kind){
   }
   a.add(g,solid);b.add(g,light);return g;
 }
+// Driver view. The dashboard lives in camera space, on the main pass only.
+class Cabin{
+ constructor(camera){
+   this.root=new T.Group();camera.add(this.root);
+   const dash=new R.Batch(),marks=new R.Batch(),rim=new R.Batch();
+   const leather=0x10141c,steel=0x777f89;
+   const arc=new T.TorusGeometry(1,.036,8,48);
+   const foot=new T.SphereGeometry(1,32,14);
+   dash.put(foot,leather,0,-.36,-.12,1.97,.422,.228);
+   dash.box(0x0c1118,0,-.74,-.09,3,1.21,.29);
+   dash.put(foot,0x1e2631,0,-.156,-.07,.576,.312,.157);
+   dash.put(foot,0x070a0d,0,-.17,-.021,.549,.298,.141);
+   this.needles=[];
+   for(const q of [-1,1]){
+     const cx=q*.206,cy=-.08;
+     dash.cyl(0x050711,cx,cy,.09,.163,.076,Math.PI/2);
+     dash.put(arc,steel,cx,cy,.131,.164,.164,.164);
+     for(let i=0;i<=30;i++){
+       let u=-2.32+i*.155,r=.136;
+       marks.box(i>25?0xf84036:i%3===0?0xedfaff:0x7faad2,cx+Math.sin(u)*r,cy+Math.cos(u)*r,.132,i%3===0?.007:.004,i%3===0?.029:.015,.004,0,0,-u);
+     }
+     const pin=new T.Group(),p=new R.Batch();
+     p.box(0xff3422,0,.044,0,.011,.166,.007);
+     p.cyl(0xc6dae8,0,0,.004,.02,.016,Math.PI/2);
+     p.add(pin,R.light);pin.position.set(cx,cy,.141);
+     this.root.add(pin);this.needles.push(pin);
+     for(let n=0;n<4;n++)dash.box(steel,q*.743,-.097-.027*n,.068,.18,.009,.015);
+     marks.box(0x1fc0ee,q*.756,-.067,.086,.36,.007,.014,0,0,-.105*q);
+   }
+   dash.add(this.root,R.solid);marks.add(this.root,R.light);
+   this.wheel=new T.Group();this.root.add(this.wheel);
+   this.wheel.position.set(0,-.461,.196);
+   rim.put(new T.TorusGeometry(.481,.056,12,56),0x101218);
+   rim.put(new T.TorusGeometry(.481,.0567,10,5,.055),0xe4b556,0,0,0,1,1,1,0,0,Math.PI/2-.027);
+   rim.put(foot,leather,0,0,.007,.225,.183,.081);
+   for(let q of [-1,1]){
+     rim.box(leather,.315*q,.005,0,.355,.115,.075,0,0,q*.23);
+     rim.box(steel,q*.319,-.022,.04,.27,.016,.026,0,0,q*.23);
+     rim.box(steel,q*.027,0,.09,.063,.012,.014,0,0,q*.32);
+   }
+   rim.add(this.wheel,R.solid);
+   this.root.traverse(o=>o.layers.set(1));this.root.visible=false;
+ }
+ update(cam,visible,g){
+   const frame=this.root;frame.visible=visible;if(!visible)return;
+   const half=Math.tan(cam.fov*Math.PI/360);
+   frame.position.set(0,-.62*half,-1);
+   frame.scale.setScalar(Math.min(.61,cam.aspect)*half);
+   this.wheel.rotation.z=-R.clamp(g.vx*.061,-.68,.68);
+   this.needles[0].rotation.z=2.32-4.64*Math.min(1,g.v/98);
+   this.needles[1].rotation.z=1.85-3.89*(g.v%18)/18;
+ }
+}
+// Two low mist trails behind the tyres. The droplets fall under gravity
+// and stay behind the moving car when it turns. No particles on Low.
+class Spray{
+ constructor(scene){
+   const geo=new T.BufferGeometry(),seeds=R.random(3366);
+   this.drops=Array.from({length:126},(_,i)=>[i%2?1:-1,seeds(),seeds(),seeds()]);
+   this.pos=new T.BufferAttribute(new Float32Array(this.drops.length*3),3);
+   geo.setAttribute('position',this.pos);
+   this.mist=new T.Points(geo,new T.PointsMaterial({color:0xd1e0ef,map:R.flares,
+     size:.36,transparent:true,depthWrite:false,opacity:.074}));
+   this.mist.layers.set(1);this.mist.frustumCulled=false;
+   scene.add(this.mist);
+ }
+ update(g,hero,enabled){
+   const o=this.mist;
+   o.visible=!!(enabled&&g&&g.y<.02&&g.v>22);
+   if(!o.visible)return;
+   const v=Math.min(1,g.v/64);
+   o.position.copy(hero.position);o.quaternion.copy(hero.quaternion);
+   o.material.opacity=.105*v;
+   o.material.size=.24+.25*v;
+   let i=0;
+   for(let [side,offset,rise,spread] of this.drops){
+     const a=(offset+g.t*3.84)%1,t=a*.26;
+     const x=side*(.91+spread*t*2.4)-g.vx*t*.58;
+     const y=.077+t*(rise*2.1+.97)*v-4.9*t*t;
+     this.pos.setXYZ(i++,x,y,1.74+t*g.v*(.32+.14*spread));
+   }
+   this.pos.needsUpdate=true;
+ }
+}
 class View{
  constructor(canvas,s){
    this.s=s;this.canvas=canvas;
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
    this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(61,1,.09,430);
+   this.scene.add(this.camera);
+   this.cabin=new Cabin(this.camera);
+   this.spray=new Spray(this.scene);
    this.weather=new R.Weather(this.scene,this.camera);
    this.sun=new T.DirectionalLight(0xffe1ce,1.55);this.sun.position.set(-7,12,-4);
    this.skyLight=new T.HemisphereLight(0xddedff,0xc3939b,1.23);
@@ -166,6 +253,8 @@ class View{
      for(let i=0;i<p.count;i+=2){let v=(i*7.43-time*(snow?3.2:17))%25;if(v<0)v+=25;p.setY(i,v);p.setY(i+1,v-(snow?.06:.48))}
      p.needsUpdate=true;
    }
+   this.cabin.update(cam,cockpit,g);
+   this.spray.update(g,this.hero,quality>0&&!cockpit&&t[2]==='rain');
    this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
  }

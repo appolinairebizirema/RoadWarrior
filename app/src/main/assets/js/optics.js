@@ -12,12 +12,13 @@ const env={...R.rig,grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{va
 
 // Cloud banks use the same camera direction for the road mirror and sky.
 function atmosphere(){
- const mat=new T.ShaderMaterial({uniforms:env,depthWrite:false,depthTest:false,side:T.BackSide,
+ const mat=new T.ShaderMaterial({uniforms:env,depthWrite:false,depthTest:true,side:T.BackSide,
  vertexShader:`
    varying vec3 ray;
    void main(){
      ray=position;
      gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+     gl_Position.z=gl_Position.w;
    }`,
  fragmentShader:`
    uniform float dusk,hours,sunX;
@@ -54,7 +55,7 @@ function atmosphere(){
      #include <encodings_fragment>
    }`});
  const sky=new T.Mesh(new T.SphereGeometry(220,32,20),mat);
- sky.renderOrder=-100;sky.frustumCulled=false;return sky;
+ sky.renderOrder=100;sky.frustumCulled=false;return sky;
 }
 const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
  varying vec3 world;
@@ -87,7 +88,7 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    float tire=1.-smoothstep(.08,.396,rut);
    float salt=grit.r*.46+dust.r*.37+grit.g*.17;
    float puddle=smoothstep(.23,.8,patches.r*.73+dust.a*.27);
-   float gloss=wet*(.42+.47*puddle+.1*tire);
+   float gloss=wet*(.38+.41*puddle+.13*tire);
    vec3 tar=vec3(.044,.055,.076)*(.22+salt*1.31+.29*patches.g-.19*tire);
    float lamps=mod(z+12.,24.)-12.;
    float pool=exp(-pow(abs(dx-5.98)*.38,2.)-lamps*lamps*.026);
@@ -96,13 +97,13 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    float gap=mod(z,12.);
    float marking=max(line(dx-7.56,.069),line(min(dx,abs(dx-3.8)),.077)*step(gap,4.));
    float edge=line(dx-7.78,.044);
-   tar=mix(tar,vec3(.51,.559,.582),marking*(.47+.48*salt));
+   tar=mix(tar,vec3(.51,.559,.582),marking*(.6+.37*salt));
    tar=mix(tar,vec3(.78,.372,.027),edge*(.6+.4*salt));
    // Project nearby lamps, façades and vehicles onto the tangent plane.
    vec3 image=vec3(.078,.13,.205)+vec3(.55,.295,.06)*pool;
    if(reflected>.5&&mr.w>0.){
      vec2 st=mr.xy/mr.w*.5+.5;
-     vec2 warp=vec2((grit.g-.5)*.008,(dust.b-.5)*.062+(grit.a-.5)*.079)*(.53+1.-puddle);
+     vec2 warp=vec2((grit.g-.5)*.008,(dust.b-.5)*.047+(grit.a-.5)*.059)*(.53+1.-puddle);
      vec2 offset=vec2(0.,.009+.013*dust.r);
      vec3 sampleA=texture2D(mirror,st+warp).rgb;
      vec3 sampleB=texture2D(mirror,st+warp+offset).rgb;
@@ -111,13 +112,13 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
      image=mix(image,.52*sampleA+.24*(sampleB+sampleC),mask);
    }
    float fresnel=pow(1.-clamp(abs(view.y)/dist,.0,1.),3.);
-   vec3 color=tar*(1.-.57*gloss)+image*gloss*(.37+.59*fresnel)*(1.15-.48*marking);
+   vec3 color=tar*(1.-.57*gloss*(1.-.65*marking))+image*gloss*(.37+.59*fresnel)*(1.15-.48*marking);
    // Elliptical headlight falloff follows the vehicle, even on dry tracks.
    float ahead=z-head.y;
    float along=abs(x-head.x);
    float beam=exp(-.022*(ahead-8.)*(ahead-8.)-.54*pow(abs(along-1.19),2.));
    color+=vec3(.076,.103,.132)*head.z*beam*(.71+salt)*smoothstep(1.55,3.1,ahead);
-   color*=.74+.48*grit.b;
+   color*=.82+.36*grit.b;
    color=mix(color,haze,smoothstep(range*.12,range,dist));
    gl_FragColor=vec4(color,1.);
    #include <encodings_fragment>

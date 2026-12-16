@@ -114,7 +114,11 @@ const fragmentShader=`
     finish+=vec3(.52,.8,1.)*edge*edge*.13;
    #endif
    finish+=vec3(1.,.84,.65)*highlight*(.84-.63*dusk);
-   finish*=1.-.29*dusk;
+   float lampDist=mod(P.z+12.,24.)-12.;
+   float lamp=exp(-lampDist*lampDist*.068);
+   finish*=1.-.31*dusk;
+   finish+=lamp*(vec3(.117,.076,.028)*sky+vec3(.65,.41,.22)*pow(max(0.,r.y),19.));
+   finish*=.58+.42*smoothstep(-.75,.71,n.y);
    float fog=smoothstep(range*.16,range,length(P-cameraPosition));
    gl_FragColor=vec4(mix(finish,haze,fog),1.);
    #include <encodings_fragment>
@@ -130,7 +134,7 @@ const tireG=new T.CylinderGeometry(1,1,1,36);
 const rimG=new T.TorusGeometry(.284,.014,6,36),rubberG=new T.TorusGeometry(.323,.049,9,40);
 function wheel(body,q,z,rims){
  const axle=new T.Group(),b=new Batch(),trim=[0xc6ced8,0xe4a54b,0x47c5f5,0xfe5546][rims];
- axle.position.set(q*.944,.37,z);body.add(axle);
+ axle.position.set(q*.897,.37,z);body.add(axle);
  b.put(tireG,0x0b0c10,0,0,0,.36,.266,.36,0,0,pi/2);
  b.put(rubberG,0x111318,q*.104,0,0,1,1,1,0,pi/2);
  b.put(rimG,trim,q*.15,0,0,1,1,1,0,pi/2);
@@ -169,7 +173,7 @@ function car(id,s={},kind='hero'){
  const top=[1.34,1.268,1.59,1.305,1.456,1.255][id];
  const back=[1.51,1.61,1.7,1.46,1.58,1.38][id];
  const wheels=body.userData.wheels=[];body.userData.jets=[];
- const width=z=>.936+.099*bump((z-1.37)/.68)+.067*bump((z+1.47)/.65)-.077*Math.pow(Math.abs(z)/2.21,10);
+ const width=z=>.936+.129*bump((z-1.37)/.68)+.096*bump((z+1.47)/.65)-.077*Math.pow(Math.abs(z)/2.21,10);
  const belt=z=>.841+.055*Math.sin(z*.985)+deck*(.6+.4*Math.sin(z))+.057*bump((z+1.32)/.53)-.166*Math.pow(Math.max(0,-z/2.21),6);
  const edge=z=>.142+.079*Math.pow(Math.abs(z/2.21),10);
  function flank(u,z,q){
@@ -186,7 +190,7 @@ function car(id,s={},kind='hero'){
  const tailZ=a=>2.21+.078*(1-a*a);
  const rear=(a,h,lift=0)=>[a*width(2.21)*.987,h+deck,tailZ(a)+lift];
  patch(paint,col,24,8,(u,v)=>{
-   const a=u*2-1;return [a*width(2.21)*(.946+.055*Math.sin(2.31*v)),edge(2.21)+v*(hood(a,2.21)[1]-edge(2.21)),tailZ(a)];
+   const a=u*2-1;return [a*width(2.21)*(.946+.055*Math.sin(2.31*v)),edge(2.21)+v*(hood(a,2.21)[1]-edge(2.21)),tailZ(a)-.031*Math.exp(-sq((v-.39)*9))];
  });
  patch(paint,col,20,5,(u,v)=>{
    const a=u*2-1;return [a*width(-2.21)*(.95+.05*Math.sin(2.31*v)),.206+v*(hood(a,-2.21)[1]-.206),-2.21-.09*(1-a*a)];
@@ -227,8 +231,8 @@ function car(id,s={},kind='hero'){
          return [q*(width(zz)+.006),yy,zz];
        });
      }else{
-       trim.cyl(0x0b0e14,q*.94,.365,z,.376,.29,0,0,pi/2);
-       trim.cyl(0x596678,q*1.089,.365,z,.245,.02,0,0,pi/2);
+       trim.cyl(0x0b0e14,q*.91,.365,z,.376,.29,0,0,pi/2);
+       trim.cyl(0x596678,q*1.054,.365,z,.245,.02,0,0,pi/2);
      }
    }
    const side=(u,v)=>{
@@ -245,7 +249,7 @@ function car(id,s={},kind='hero'){
    band(paint,col,10,(u,v)=>[q*(.69+.048*v),roof(1,aP+(bP-aP)*u)[1]-.033*v,aP+(bP-aP)*u]);
    band(trim,ink,17,(u,v)=>{let p=side(u,1-.047*v);p[0]+=.02*q;return p});
    trim.box(ink,q*.96,.165,0,.117,.103,2.17);
-   paint.box(col,q*.991,.206,0,.051,.031,2.071);
+   paint.box(col,q*.986,.206,0,.051,.031,2.071);
    trim.box(ink,q*.913,.97+deck,-.674,.282,.047,.126,0,0,q*.28);
    paint.put(new T.SphereGeometry(1,12,8),col,q*1.034,1.017+deck,-.693,.142,.073,.108,0,-q*.35);
    trim.box(ink,q*1.034,1.014+deck,-.603,.193,.089,.023,0,-q*.18);
@@ -272,6 +276,7 @@ function car(id,s={},kind='hero'){
  band(trim,0x080b14,24,(u,v)=>rear((u-.5)*1.96,.625+.188*v+.05*sq(2*u-1),.009));
  band(led,0xe60020,24,(u,v)=>rear((u-.5)*1.92,.727+.018*v+.059*sq(2*u-1),.019));
  band(trim,0x10151f,20,(u,v)=>rear((u-.5)*1.962,.153-deck+(.212+.087*deck)*v+.033*sq(u*2-1),.012));
+ band(trim,0x09111c,26,(u,v)=>rear((u-.5)*1.925,.59+.009*v+.041*sq(u*2-1),.005));
  trim.box(ink,0,.167,2.17,1.821,.069,.237);
  for(let k=-2;k<=2;k++)trim.box(ink,k*.176,.212,2.248,.024,.151,.182,.2);
  for(let q of [-1,1]){
@@ -281,13 +286,14 @@ function car(id,s={},kind='hero'){
      });
    }
    band(led,0xffc1af,14,(u,v)=>rear(q*(.416+.518*u),.738+.055*u*u+.031*u+.008*v,.027));
-   for(let k=0;k<3;k++)led.box(0xff2233,q*(.532+k*.068),.714+deck+.015*k,2.29-.011*k,.023,.071,.022,0,0,-.35*q);
+   for(let k=0;k<3;k++)led.box(0xff2233,q*(.532+k*.068),.714+deck+.015*k,2.294-.011*k,.023,.071,.022,0,0,-.35*q);
    trim.box(ink,q*.744,.494+deck,2.226,.214,.127,.046,0,-q*.15);
    led.box(0xd20d18,q*.755,.475+deck,2.259,.204,.021,.031,0,-q*.17);
    for(let i=0;i<2;i++){
      const x=q*(.567+i*.195);
-     trim.cyl(0x858b95,x,.291,2.271,.092,.136,pi/2);
-     trim.cyl(0x080b10,x,.291,2.287,.073,.134,pi/2);
+     trim.put(tireG,0x575d68,x,.291,2.271,.09,.136,.09,pi/2);
+     trim.put(tireG,0xacb3bf,x,.291,2.341,.091,.012,.091,pi/2);
+     trim.put(tireG,0x060709,x,.291,2.29,.079,.126,.079,pi/2);
    }
    if(s.spoiler===2||kind==='rival')trim.box(ink,q*.59,1.02+deck,1.927,.044,.254,.127,.33);
  }
@@ -295,8 +301,8 @@ function car(id,s={},kind='hero'){
    trim.box(ink,0,1.162+deck,1.988,2.034,.048,.215,.105);
    for(let q of [-1,1])trim.box(ink,q*1.014,1.174+deck,1.988,.032,.114,.263);
  }else if(s.spoiler){
-   band(trim,ink,28,(u,v)=>{const a=2*u-1;return [a*.923,.947+deck+.052*v-.027*a*a,2.11-.093*a*a+.14*v]});
-   band(trim,0x222838,28,(u,v)=>{const a=2*u-1;return [a*.923,1+deck-.027*a*a,2.25-.093*a*a-.109*v]});
+   band(trim,ink,28,(u,v)=>{const a=2*u-1;return [a*.923,.891+deck+.09*v-.027*a*a,2.11-.093*a*a+.14*v]});
+   band(trim,0x222838,28,(u,v)=>{const a=2*u-1;return [a*.923,.981+deck-.027*a*a,2.25-.093*a*a-.109*v]});
  }
  if(truck){
    paint.box(col,0,1.71,0,2.08,2.21,3.92);trim.box(ink,0,1.797,2.032,1.96,2.009,.152);
@@ -309,6 +315,13 @@ function car(id,s={},kind='hero'){
  }
  for(let q of [-1,1])led.box(0xf3faff,q*.035,.68+deck,2.332,.076,.013,.012,0,0,q*.42);
  paint.add(body,shell);glass.add(body,glazing);trim.add(body,solid);led.add(body,light);
+ if(hero){
+   // Soft contact patches under each wheel anchor the tread to the road.
+   for(const w of wheels){
+     let contact=glow(group,0x000000,w.position.x,.048,w.position.z,.94,1.41,.94,true);
+     contact.material.blending=T.NormalBlending;
+   }
+ }
  const shadow=new T.Mesh(new T.PlaneGeometry(3.23,5.95),shadowMat);
  shadow.rotation.x=-pi/2;shadow.position.y=.047;group.add(shadow);
  if(hero){

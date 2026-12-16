@@ -118,7 +118,7 @@ function begin(second=false){
  app.innerHTML='<div id="drive"><header><div id="gauges"><small>HP</small><div class="meter"><i id="hp"></i></div><small class="cyan">Nitro</small><div class="meter"><i id="tank" style="background:var(--c)"></i></div></div>'+
  btn('pause',icon('pause'),'square','aria-label="Pause"')+btn('camera',icon('cam'),'square','aria-label="Camera"')+
  '<div><div id="score" class="face">0</div><div class="row" style="justify-content:end;margin-top:6px"><i class="coin"></i><b id="money">0</b></div></div></header>'+
- '<div id="progress"><div></div></div><div id="hud"><span id="distance"></span><span class="amber" id="combo"></span><span id="extra"></span></div><div id="mission"></div><div id="count" class="face"></div><div id="guide"></div><div id="cockpit"></div>'+
+ '<div id="progress"><div></div></div><div id="hud"><span id="distance"></span><span class="amber" id="combo"></span><span id="extra"></span></div><div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
  (['endless','chase','boss'].includes(g.goal)?'<button class="pulse" data-hold="fire">PULSE</button>':'')+
  '<div id="steering"><button aria-label="Left" data-hold="left">'+icon('left')+'</button><button aria-label="Right" data-hold="right">'+icon('right')+'</button><div class="center"><div class="face" id="speed">0</div><small>KM/H</small></div><button data-hold="brake" class="brake">'+icon('brake')+'DRIFT</button><button data-hold="boost" class="nitro">'+icon('bolt')+'NITRO</button></div></div>';
  $('guide').textContent=hint(g.goal)+' • '+(mode==='duo'?'P'+(first?2:1):g.track[0]);
