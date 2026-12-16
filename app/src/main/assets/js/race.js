@@ -31,14 +31,14 @@ function upgrade(data){
   const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
     paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
     lang:0,quality:1,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
-    meters:0,week:0,weekly:0,reward:0,ghost:null,endpoint:'',room:''};
+    meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
   for(const k in s){
     if(typeof s[k]===typeof data[k] && typeof s[k]!=='object' && (typeof s[k]!=='number'||Number.isFinite(data[k])))s[k]=data[k];
   }
   if(Array.isArray(data.owned))s.owned=s.owned.map((_,i)=>!i||!!data.owned[i]);
   if(!s.owned[s.car]||!cars[s.car])s.car=0;
-  for(const k in s.up)s.up[k]=clamp(data.up&&data.up[k]|0,0,5);
+  for(const k in s.up)s.up[k]=clamp((data.up&&data.up[k])|0,0,5);
   for(const k of ['quality','lang','chapter','paint','rims','neon','spoiler','pattern','tint'])s[k]=clamp(s[k]|0,k==='paint'?-1:0,({quality:3,lang:2,chapter:5,paint:7,rims:3,neon:3,spoiler:2,pattern:2,tint:2})[k]);
   s.plate=s.plate.replace(/[^0-9a-z ]/ig,'').substring(0,8).toUpperCase()||'BOLT';
   s.steer=clamp(s.steer,.5,1.6);
@@ -91,7 +91,7 @@ class Race{
      cp:500,timeLeft:19,police:85,boss:null,bossAt:goal==='boss'?220:1200,
      finish:['free','endless','boss'].includes(goal)?Infinity:track[6],rivals:[],driftTarget:Math.round(track[6]*.07)});
    if(goal==='race'||goal==='duo'){
-     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i],z:12+i*11,speed:car[2]*(.82+i*.069),id:i,hp:999});
+     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i],z:12+i*11,speed:car[2]*(.86+i*.092),id:i,hp:999});
    }
    this.spawn();
  }

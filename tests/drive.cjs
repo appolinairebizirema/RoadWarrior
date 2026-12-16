@@ -47,3 +47,17 @@ test('room, leaderboard and personal save round trip',async t=>{
  const data=RW.upgrade({coins:420});await call('backup',{data},a);assert.equal((await call('restore',{},a)).data.coins,420);
  assert.equal((await call('top',{},b)).rows.length,2);
 });
+test('all chapters can be finished with the starter car and handling matters',()=>{
+ assert.deepEqual(RW.upgrade({}).up,RW.upgrade().up);
+ const idle=new RW.Race(RW.upgrade(),'race',0);
+ drive(idle,()=>({}));assert.equal(idle.win,false);
+ for(let chapter=0;chapter<5;chapter++){
+   const g=new RW.Race(RW.upgrade({chapter}),'career',0);
+   drive(g,(game,n)=>{
+     const drift=game.goal==='drift'&&game.drift<game.driftTarget;
+     const steer=drift?Math.sin(n*.14):game.boss?(game.boss.x-game.x)*.9:-game.x;
+     return {boost:!drift,brake:drift,steer};
+   });
+   assert.equal(g.win,true,'Stage '+(chapter+1));
+ }
+});
