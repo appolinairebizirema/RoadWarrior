@@ -6,7 +6,7 @@
 ## 1. Existing application baseline
 The repository currently contains:
 - Android Java Activity hosting a local HTML game in WebView.
-- One large JavaScript file in `app/src/main/assets/index.html`.
+- The original gameplay JavaScript is now a separate local classic script at `app/src/main/assets/js/game.js`; it is still one file and has not yet been split into ES modules.
 - Canvas 2D rendering and existing arcade game systems.
 - LocalStorage-based progress.
 - GitHub Actions workflow that builds a debug APK.
@@ -45,7 +45,8 @@ app/src/main/assets/
   css/
     game.css
   js/
-    main.js
+    game.js              (current compatibility baseline; classic script)
+    main.js              (future module bootstrap)
     core/
       Game.js
       GameState.js
@@ -95,7 +96,13 @@ Documentation/
   ROADMAP.md
 ```
 
-## 4. Architectural rules
+## 4. Safe migration status
+- The HTML loads the extracted script using the relative local path `js/game.js`.
+- The script remains a classic script for now. This preserves global names such as `window.onBack` and avoids breaking the current Android Java-to-WebView back-button bridge.
+- The CSS and JavaScript extractions are structural changes only; they do not add 3D rendering or change the existing Canvas gameplay.
+- Do not convert to ES modules until the current game is smoke-tested on Android and dependencies on global variables / inline handlers have been mapped.
+
+## 5. Architectural rules
 - Keep game logic independent from rendering wherever practical.
 - Use small ES modules with one clear responsibility.
 - Keep Android-specific behavior in the Java shell or a narrow platform adapter.
@@ -105,7 +112,7 @@ Documentation/
 - Keep the old 2D build recoverable on the `main` branch.
 - Avoid large assets and unnecessary dependencies because device storage is limited.
 
-## 5. Rendering and performance
+## 6. Rendering and performance
 - Use WebGL through Three.js.
 - Begin with simple geometry and placeholder materials.
 - Use a capped device pixel ratio and adaptive render quality.
@@ -113,14 +120,14 @@ Documentation/
 - Limit transparent effects and dynamic shadows.
 - Test on a real Android device early; desktop performance is not a substitute.
 
-## 6. Offline data
+## 7. Offline data
 - Save local progress using a versioned save schema.
 - Use LocalStorage for small settings/progress initially.
 - Consider IndexedDB for larger local data only if required.
 - Package required models, textures, fonts, and audio with the application.
 
-## 7. Desktop strategy
+## 8. Desktop strategy
 Keep gameplay modules platform-neutral. Add keyboard/controller input and desktop layout after Android is stable. The desktop version can initially run in a modern browser; an installable PWA or desktop wrapper can be considered later.
 
-## 8. Online features
+## 9. Online features
 Online multiplayer, accounts, cloud saves, and server leaderboards are explicitly excluded from this edition.
