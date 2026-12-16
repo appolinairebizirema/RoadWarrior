@@ -11,18 +11,30 @@ const assert=require('node:assert/strict');
    page.on('console',msg=>{if(msg.type()==='error'){
      console.error(msg.text().slice(0,1200));if(/shader|webgl|framebuffer/i.test(msg.text()))errors.push(msg.text().slice(0,300))
    }});
+   // Observe launch inside the browser. On slow GPU runners page.goto can
+   // return after the menu has loaded and the temporary cover has closed.
+   await page.addInitScript(()=>{
+     requestAnimationFrame(function sample(){
+       const el=document.getElementById('intro');
+       if(el && !el.hidden && el.clientWidth>=innerWidth && el.clientHeight>=innerHeight &&
+           getComputedStyle(el).visibility==='visible' && el.querySelectorAll('img').length===2 &&
+           [...el.querySelectorAll('img')].every(img=>img.complete && img.naturalWidth>0)){
+         window.openingFrame={text:el.innerText,src:el.querySelector('.art').getAttribute('src')};
+       }else if(!el || !el.hidden)requestAnimationFrame(sample);
+     });
+   });
    await page.goto(pathToFileURL(path.resolve('app/src/main/assets/index.html')).href);
    const act=id=>page.locator((id==='events'?'nav ':'')+'[data-act="'+id+'"]').tap({timeout:20000});
    const pic=name=>page.screenshot({path:'checks/'+name+'.png',timeout:30000});
    const cover=page.locator('#intro');
    const credit='Appolinaire Bizi-P';
    assert.equal(await page.title(),'Appo Kigali Rush');
-   await cover.waitFor({state:'visible',timeout:15000});
-   assert.doesNotMatch(await cover.innerText(),/Tegereza|2D/i);
+   await page.waitForFunction(()=>!!window.openingFrame,null,{timeout:15000});
+   const shot=await page.evaluate(()=>window.openingFrame);
+   assert.doesNotMatch(shot.text,/Tegereza|2D/i);
+   assert.ok(shot.text.includes(credit));
+   assert.equal(shot.src,'kigali.webp');
    assert.equal(await cover.locator('.signature b').textContent(),credit);
-   assert.ok(await cover.locator('img').evaluateAll(list=>list.length===2&&list.every(i=>i.naturalWidth>0)));
-   assert.match(await cover.locator('.art').getAttribute('src'),/kigali\.webp$/);
-   await pic('cover');
    await cover.waitFor({state:'hidden',timeout:30000});
    await page.waitForSelector('[data-act=play]',{timeout:30000});await pic('menu');
    await act('settings');
