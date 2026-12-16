@@ -14,7 +14,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug --no-daemon
+      - name: Check JavaScript syntax\n        run: |\n          node --check app/src/main/assets/js/game.js\n          python3 - <<'PY'\n          from html.parser import HTMLParser\n          class Scripts(HTMLParser):\n              def __init__(self): super().__init__(); self.active=False; self.parts=[]\n              def handle_starttag(self, tag, attrs):\n                  if tag == 'script' and not dict(attrs).get('src'): self.active=True\n              def handle_endtag(self, tag):\n                  if tag == 'script': self.active=False\n              def handle_data(self, data):\n                  if self.active: self.parts.append(data)\n          p=Scripts(); p.feed(open('app/src/main/assets/3d-preview.html', encoding='utf-8').read())\n          open('/tmp/roadwarrior-3d-check.js','w',encoding='utf-8').write('\\n'.join(p.parts))\n          PY\n          node --check /tmp/roadwarrior-3d-check.js\n      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: RoadWarrior-apk
