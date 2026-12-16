@@ -19,3 +19,21 @@ jobs:
         with:
           name: RoadWarrior-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Check APK signature
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+      - name: Test driving logic and local Rush Club
+        run: |
+          for file in app/src/main/assets/js/*.js; do node --check "$file"; done
+          node --test tests/drive.cjs
+      - name: Test offline menus and WebGL on mobile screen sizes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rush" --no-audit --ignore-scripts --no-fund playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/rush/node_modules" node tests/mobile.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rush-checks
+          path: checks/*.png
+          if-no-files-found: warn

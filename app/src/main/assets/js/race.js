@@ -1,0 +1,231 @@
+// All distances in metres, time in seconds. No DOM or renderer dependencies.
+(function(root) {
+'use strict';
+const cars=[
+  ['Bolt',0,48,100,10,0x087aff],['Viper',800,53,90,11,0xff3628],
+  ['Tank',1500,45,160,9,0x268357],['Phantom',3000,57,120,12,0x973bff],
+  ['Inyange',4200,58,110,13,0xe6e9ff],['Inkuba',6200,62,135,12,0xff9d09]
+];
+const tracks=[
+ // name, style, weather, sky, horizon, foliage, distance, road seed
+ ['Kigali', 'city','rain',0x31449d,0xffaa75,0x174543,1500,1],
+ ['Nyungwe','forest','mist',0x508ba1,0xdee9d5,0x135435,1700,2],
+ ['Kivu','lake','clear',0x1477c2,0xffdc9a,0x25735b,1900,3],
+ ['Nairobi','city','clear',0x238fc8,0xffdc9b,0x4f652a,2100,4],
+ ['Dubai','desert','clear',0x716291,0xffac53,0xbd7951,2250,5],
+ ['Tokyo','neon','rain',0x0c093a,0xbb5aca,0x322264,2400,6],
+ ['New York','metro','clear',0x152252,0xf16c69,0x113941,2600,7],
+ ['Alps','alpine','snow',0x669ace,0xd7ebff,0xb6cbdd,2800,8]
+];
+const modes=['career','race','time','chase','endless','drift','boss','free','duo','online'];
+const chapters=[0,1,3,5,7], ranks=['Bronze','Silver','Gold','Diamond','Master','Road Legend'];
+const cost=l=>150+l*200,clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
+function random(seed) {return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+function roadX(z,t){
+  let i=t[7];return (i===2||i===8?26:17)*Math.sin(z*(.011+i*.00031)) + 7*Math.sin(z*.024+i)+3*Math.sin(z*.043);
+}
+function slope(z,t){return (roadX(z+1,t)-roadX(z-1,t))*.5}
+function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(z*.018)+1.2*Math.sin(z*.033+t[7])}
+const key='rw_kigali_2';
+function upgrade(data){
+  const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0},
+    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
+    lang:0,quality:1,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
+    meters:0,week:0,weekly:0,reward:0,ghost:null,endpoint:'',room:''};
+  if(!data||typeof data!=='object')return s;
+  for(const k in s){
+    if(typeof s[k]===typeof data[k] && typeof s[k]!=='object' && (typeof s[k]!=='number'||Number.isFinite(data[k])))s[k]=data[k];
+  }
+  if(Array.isArray(data.owned))s.owned=s.owned.map((_,i)=>!i||!!data.owned[i]);
+  if(!s.owned[s.car]||!cars[s.car])s.car=0;
+  for(const k in s.up)s.up[k]=clamp(data.up&&data.up[k]|0,0,5);
+  for(const k of ['quality','lang','chapter','paint','rims','neon','spoiler','pattern','tint'])s[k]=clamp(s[k]|0,k==='paint'?-1:0,({quality:3,lang:2,chapter:5,paint:7,rims:3,neon:3,spoiler:2,pattern:2,tint:2})[k]);
+  s.plate=s.plate.replace(/[^0-9a-z ]/ig,'').substring(0,8).toUpperCase()||'BOLT';
+  s.steer=clamp(s.steer,.5,1.6);
+  if(Array.isArray(data.records))s.records=data.records.filter(x=>x&&tracks[x.map]&&modes.includes(x.mode)&&Number.isFinite(x.score)).slice(0,12);
+  return s;
+}
+function load() {
+  try{return upgrade(JSON.parse(localStorage.getItem(key)||localStorage.getItem('roadwarrior_v1')||'{}'))}
+  catch(_){return upgrade()}
+}
+function save(s){try{localStorage.setItem(key,JSON.stringify(s));return true}catch(_){return false}}
+function buy(s,k,i) {
+  if(k==='car'){
+    if(!cars[i])return false;
+    const n=s.owned[i]?0:cars[i][1];if(s.coins<n)return false;
+    s.coins-=n;s.owned[i]=true;s.car=i;s.paint=-1;return true;
+  }
+  if(!Object.prototype.hasOwnProperty.call(s.up,k)||s.up[k]>=5||s.coins<cost(s.up[k]))return false;
+  s.coins-=cost(s.up[k]++);return true;
+}
+function calendar(now=Date.now()){return {day:new Date(now).toISOString().slice(0,10),week:Math.floor((now+259200000)/604800000)}}
+function settle(s,g,abandon=false){
+  if(g.paid||g.mode==='duo')return 0;
+  g.paid=true;
+  const {week,day}=calendar(),bonus=abandon||g.mode==='free'?0:Math.floor(g.score/65)+(g.win?120:0);
+  let earned=g.mode==='free'?0:g.coins+bonus;
+  if(!abandon&&g.mode!=='free'){
+    if(g.win){s.wins++;if(g.mode==='career'&&s.chapter===g.chapter&&s.chapter<5)s.chapter++}
+    if(g.z>=1000&&s.dayRace!==day){s.dayRace=day;earned+=100}
+    if(s.week!==week){s.week=week;s.weekly=0}
+    s.weekly=Math.max(s.weekly,g.score);
+    if(s.weekly>=4000&&s.reward!==week){earned+=200;s.reward=week}
+    s.best=Math.max(s.best,g.score);s.xp+=Math.floor(g.score/10);s.meters+=Math.floor(g.z);s.drifts+=Math.floor(g.drift);
+    s.records=[...s.records,{mode:g.mode,map:g.map,score:g.score}].sort((a,b)=>b.score-a.score).slice(0,12);
+  }
+  s.coins+=earned;return earned;
+}
+const lanes=[-5.7,-1.9,1.9,5.7];
+class Race{
+ constructor(s,mode,map,emit=()=>{}){
+   const chapter=Math.min(4,s.chapter);
+   if(mode==='career')map=chapters[chapter];
+   const goal=mode==='career'?['race','time','chase','drift','boss'][chapter]:mode;
+   const track=tracks[map], car=cars[s.car],rng=random(9511+map);
+   const hp=car[3]+s.up.armor*20,cap=100+25*s.up.nitro;
+   Object.assign(this,{s,mode,map,chapter,goal,track,car,hp,maxHp:hp,nitro:cap,cap,rng,emit,
+     z:0,x:0,v:18,vx:0,y:0,vy:0,t:0,boost:false,lock:false,combo:1,comboTime:0,
+     shield:0,spread:0,hurt:0,points:0,coins:0,score:0,near:0,drift:0,skid:false,
+     cd:0,shot:[],objects:[],next:68,level:1,done:false,paid:false,win:false,position:1,
+     cp:500,timeLeft:19,police:85,boss:null,bossAt:goal==='boss'?220:1200,
+     finish:['free','endless','boss'].includes(goal)?Infinity:track[6],rivals:[],driftTarget:Math.round(track[6]*.07)});
+   if(goal==='race'||goal==='duo'){
+     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i],z:12+i*11,speed:car[2]*(.82+i*.069),id:i,hp:999});
+   }
+   this.spawn();
+ }
+ spawn(){
+   const r=this.rng;
+   while(this.next<this.z+265){
+     const z=this.next,l=Math.floor(r()*4),x=lanes[l];
+     const roll=r();let type=roll<.17?'truck':roll<.33?'patrol':'sedan';
+     if(this.goal==='endless'&&z>480&&roll>.8)type='drone';
+     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28});
+     add(type,x,z,12+r()*11,type==='truck'?5:2);
+     if(z>400&&r()<.3)add('sedan',lanes[(l+2)%4],z+6,14,2);
+     const k=(l+1+Math.floor(r()*3))%4;
+     for(let j=0;j<4;j++)add('coin',lanes[k],z+j*5);
+     if(r()<.62)add(['repair','shield','fuel','triple'][Math.floor(r()*4)],lanes[(k+1)%4],z+17);
+     this.next+=Math.max(53,88-this.level*4)+r()*19;
+   }
+ }
+ hit(n){
+   if(this.shield>0||this.hurt>0||this.y>1||this.goal==='free')return;
+   this.hp=Math.max(0,this.hp-n);this.hurt=1.05;this.combo=1;this.comboTime=0;this.v*=.67;this.emit('hit');
+ }
+ chain(){
+   this.combo=Math.min(10,this.combo+1);this.comboTime=4;this.nitro=Math.min(this.cap,this.nitro+18);
+   this.points+=20*this.combo;this.emit('near');
+ }
+ end(win,reason){
+   if(this.done)return;
+   this.done=true;this.win=win;this.reason=reason;this.emit(win?'win':'over');
+ }
+ pulse(dt,input){
+   const targets=this.boss?[...this.objects,this.boss]:this.objects;
+   this.cd-=dt;
+   if(this.cd<=0&&(input.fire||(this.s.auto&&targets.some(e=>e.v&&e.z>this.z+3&&e.z<this.z+72&&Math.abs(e.x-this.x)<1.45)))){
+     for(const dx of this.spread>0?[-.12,0,.12]:[0]){
+       this.shot.push({type:'pulse',x:this.x,z:this.z+2,dx});
+     }
+     this.emit('pulse');this.cd=.33-this.s.up.gun*.038;
+   }
+   for(const b of this.shot){
+     if(b.type==='spark'){
+       b.z-=dt*18;b.x+=b.dx*dt;
+       if(Math.abs(b.z-this.z)<2.5&&Math.abs(b.x-this.x)<1.22){b.dead=true;this.hit(10)}
+       continue;
+     }
+     b.z+=dt*(this.v+100);b.x+=b.dx*dt*100;
+     for(const e of targets){
+       if(!e.v||e.dead||Math.abs(e.x-b.x)>(e.type==='boss'?2:1.12)||Math.abs(e.z-b.z)>3.4)continue;
+       e.hp-=1+this.s.up.gun*.5;b.dead=true;e.flash=.1;
+       if(e.hp<=0){
+         e.dead=true;this.points+=e.type==='boss'?500:50;this.coins+=e.type==='boss'?25:3;this.emit('break');
+         if(e===this.boss){this.boss=null;this.level++;this.bossAt=this.z+1000+200*this.level;this.emit('level')}
+       }break;
+     }
+   }
+   this.shot=this.shot.filter(b=>!b.dead&&b.z>this.z-4&&b.z<this.z+140);
+ }
+ step(dt,i={}){
+   if(this.done)return;
+   this.t+=dt;
+   for(const k of ['hurt','shield','spread','comboTime'])this[k]=Math.max(0,this[k]-dt);
+   if(!this.comboTime)this.combo=1;
+   const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
+   this.skid=!!(i.brake&&Math.abs(turn)>.16&&this.v>17);
+   const boost=!!(i.boost&&!this.lock&&!i.brake);
+   if(boost&&!this.boost){this.emit('nitro');if(this.nitro>this.cap*.92){this.points+=25;this.emit('perfect')}}
+   this.boost=boost;
+   this.nitro=clamp(this.nitro+(boost?-24:this.skid?14:5)*dt,0,this.cap);
+   if(this.nitro<=0)this.lock=true;if(this.nitro>this.cap*.25)this.lock=false;
+   const top=this.car[2]*(boost?1.55:i.brake?(this.skid?.66:.16):i.gas?1.13:1)*(1+Math.min(8,this.level-1)*.025);
+   this.v+=clamp((top-this.v)*2,-34,boost?45:19)*dt;
+   this.vx+=(turn*this.car[4]*(this.skid?1.25:1)-this.vx)*Math.min(1,dt*(this.skid?5:12));
+   this.x=clamp(this.x+this.vx*dt,-6.52,6.52);
+   if(this.skid&&Math.abs(this.x)<6.5){this.drift+=this.v*dt;this.points+=this.v*dt*.9}
+   const prev=this.z;this.z+=this.v*dt;
+   // Jump pads on the two centre lanes. The landing is independent of frame rate.
+   if(Math.floor((prev-340)/650)<Math.floor((this.z-340)/650)&&Math.abs(this.x)<3.3&&this.v>29){
+     this.vy=7.1;this.emit('jump');this.points+=35;
+   }
+   this.vy-=17*dt;this.y=Math.max(0,this.y+this.vy*dt);if(!this.y)this.vy=0;
+   this.spawn();
+   if((this.goal==='boss'||this.goal==='endless')&&!this.boss&&this.z>=this.bossAt){
+     const hp=34+this.level*7;this.boss={type:'boss',x:0,z:this.z+70,v:1,hp,init:hp,cd:2};this.emit('boss');
+   }
+   if(this.boss){
+     let b=this.boss;b.z+=(this.v+(this.z+36-b.z)*1.6)*dt;b.x=4.3*Math.sin(this.t*1.13);b.flash=(b.flash||0)-dt;
+     if((b.cd-=dt)<0){b.cd=1.42;for(const dx of [-4,0,4])this.shot.push({type:'spark',x:b.x,z:b.z-3,dx})}
+   }
+   for(const e of this.objects){
+     e.z+=e.v*dt;e.flash=(e.flash||0)-dt;
+     const dz=e.z-this.z,dx=Math.abs(e.x-this.x);
+     if(e.type==='patrol'&&this.goal==='chase'&&dz<45&&dz>3)e.x+=clamp(this.x-e.x,-1.35,1.35)*dt;
+     if(e.type==='drone'&&dz<55&&dz>28&&!e.sent){this.shot.push({type:'spark',x:e.x,z:e.z-2,dx:0});e.sent=true}
+     if(e.v){
+       if(!e.passed&&dz<4.1&&dz>-4.1&&dx<1.83&&this.y<1){
+         e.passed=true;
+         if(this.shield>0||this.boost){e.dead=true;this.points+=35;if(!this.shield)this.hit(4)}
+         else this.hit(18);
+       }
+       if(dz<-4&&!e.passed){e.passed=true;if(dx<3.18&&this.goal!=='free'){this.near++;this.chain()}}
+     }else if(dz<2.8&&dz>-2.8&&dx<(e.type==='coin'?2.15:1.65)){
+       e.dead=true;
+       if(e.type==='coin'){this.coins++;this.points+=10*this.combo}
+       if(e.type==='shield')this.shield=7;
+       if(e.type==='fuel'){this.nitro=this.cap;this.lock=false}
+       if(e.type==='triple')this.spread=10;
+       if(e.type==='repair')this.hp=Math.min(this.maxHp,this.hp+35);
+       this.emit(e.type);
+     }
+   }
+   if(['boss','endless','chase'].includes(this.goal))this.pulse(dt,i);
+   this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-12);
+   this.position=1;
+   for(const r of this.rivals){
+     r.z+=dt*r.speed*(1+.06*Math.sin(this.t*.63+r.id));
+     r.x=lanes[r.id]+.65*Math.sin(this.t*.72+r.id);
+     if(r.z>this.z)this.position++;
+   }
+   if(this.goal==='time')this.timeLeft-=dt;
+   if(this.goal==='chase')this.police=clamp(this.police+(this.v-this.car[2]*.978)*dt,0,125);
+   if(this.z>=this.cp&&this.cp<this.finish){
+     this.cp+=500;this.timeLeft+=12;this.points+=100;this.emit('gate');
+   }
+   this.score=Math.floor(this.z+this.points);
+   if(this.hp<=0)return this.end(false,'wreck');
+   if(this.timeLeft<=0)return this.end(false,'late');
+   if(this.police<=0)return this.end(false,'caught');
+   if(this.goal==='boss'&&this.level>1)return this.end(true,'clear');
+   if(this.z>=this.finish){
+     if(this.goal==='race'&&this.position!==1)return this.end(false,'place');
+     if(this.goal==='drift'&&this.drift<this.driftTarget)return this.end(false,'short');
+     this.end(true,'clear');
+   }
+ }
+}
+root.RW={Race,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
+})(globalThis);

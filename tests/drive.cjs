@@ -1,0 +1,49 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+require('../app/src/main/assets/js/race.js');
+function drive(g,control,secs=105){
+  for(let n=0;n<60*secs&&!g.done;n++)g.step(1/60,control(g,n));
+}
+test('track and mode simulation',()=>{
+ for(let i=0;i<RW.tracks.length;i++)for(let mode of RW.modes){
+   const s=RW.upgrade(),g=new RW.Race(s,mode,i);
+   drive(g,(g,n)=>({boost:n%600<160,steer:Math.sin(n*.04),brake:n%410<28}));
+   assert.ok(Number.isFinite(g.x+g.z+g.score+g.hp));assert.ok(g.objects.length<60);
+   assert.ok(g.hp>=0&&g.nitro>=0&&g.nitro<=g.cap);
+   if(!['free','endless','boss'].includes(mode))assert.ok(g.done);
+ }
+});
+test('campaign advances, coins settle exactly once, shop cap and old save import',()=>{
+ let s=RW.upgrade({coins:52,best:1200,up:{armor:1},owned:[true,false,true,false]});
+ assert.equal(s.best,1200);assert.equal(s.up.gun,0);assert.equal(s.owned[2],true);
+ let g=new RW.Race(s,'career',0);drive(g,()=>({boost:true}));
+ assert.equal(g.win,true);assert.ok(RW.settle(s,g)>0);assert.equal(s.chapter,1);
+ assert.equal(RW.settle(s,g),0);s.coins=0;assert.equal(RW.buy(s,'car',2),true);assert.equal(RW.buy(s,'car',1),false);
+ s.coins=3000;for(let i=0;i<5;i++)assert.equal(RW.buy(s,'nitro'),true);
+ assert.equal(s.coins,250);assert.equal(RW.buy(s,'nitro'),false);
+});
+test('drift challenge, time limit and shield',()=>{
+ let g=new RW.Race(RW.upgrade(),'drift',0);
+ drive(g,(_,n)=>({brake:n<440,steer:Math.sin(n*.14)}));
+ assert.ok(g.drift>=g.driftTarget);assert.ok(g.done);
+ g=new RW.Race(RW.upgrade(),'time',0);g.shield=1;g.hit(50);assert.equal(g.hp,100);
+ drive(g,()=>({brake:true}));assert.equal(g.reason,'late');
+});
+test('room, leaderboard and personal save round trip',async t=>{
+ const os=require('node:os'),fs=require('node:fs'),path=require('node:path');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rushclub-'));
+ process.env.CLUB_DB=path.join(tmp,'test.json');
+ const club=require('../club/server.cjs');await new Promise(resolve=>club.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{club.close();fs.rmSync(tmp,{recursive:true,force:true})});
+ async function call(k,d={},token=''){
+   const response=await fetch('http://127.0.0.1:'+club.address().port+'/'+k,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(d)});
+   assert.ok(response.ok);return response.json();
+ }
+ const alias=n=>({name:n,pass:'fixture-for-test-only'});
+ const {token:a}=await call('register',alias('bolt'));
+ await call('register',alias('inkuba'));const {token:b}=await call('signin',alias('inkuba'));
+ const {room}=await call('create',{},a);await call('join',{room},b);
+ const info=await call('sync',{room,x:1,z:0},a);assert.ok(info.ready);assert.equal(info.peer.x,0);
+ const data=RW.upgrade({coins:420});await call('backup',{data},a);assert.equal((await call('restore',{},a)).data.coins,420);
+ assert.equal((await call('top',{},b)).rows.length,2);
+});

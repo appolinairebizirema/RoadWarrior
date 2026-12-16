@@ -1,6 +1,10 @@
 package com.appo.roadwarrior;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -30,9 +34,41 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setLongClickable(false);
         web.setHapticFeedbackEnabled(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        web.setWebViewClient(new WebViewClient() {
+            private boolean block(String url) {
+                return !url.equals("file:///android_asset/index.html")
+                    && !url.equals("file:///android_asset/classic.html");
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return block(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return block(request.getUrl().toString());
+            }
+        });
+        web.addJavascriptInterface(new Share(), "RushShare");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
         hideBars();
+    }
+
+    public final class Share {
+        @JavascriptInterface
+        public void score(String text) {
+            if (text == null || text.length() > 140 || !text.startsWith("RoadWarrior")) return;
+            runOnUiThread(() -> {
+                Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain");
+                share.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(share, "Kigali Rush"));
+            });
+        }
     }
 
     private void hideBars() {
@@ -52,7 +88,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() { super.onPause(); web.evaluateJavascript("if(window.pauseRace)window.pauseRace()",null); web.onPause(); }
 
     @Override
     protected void onResume() { super.onResume(); web.onResume(); hideBars(); }

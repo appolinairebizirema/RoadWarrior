@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+club/players.json*
+*.jks
+*.keystore
+*.apk

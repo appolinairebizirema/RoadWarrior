@@ -1,0 +1,25 @@
+// Optional integration check using Chrome on a GitHub runner.
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url'),path=require('node:path');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{
+   const page=await browser.newPage({viewport:{width:390,height:820},hasTouch:true,isMobile:true});
+   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+   page.on('console',msg=>{if(msg.type()==='error')console.error(msg.text().slice(0,500))});
+   await page.goto(pathToFileURL(path.resolve('app/src/main/assets/index.html')).href);
+   const act=id=>page.locator('[data-act="'+id+'"]').tap({timeout:9000});
+   const pic=name=>page.screenshot({path:'checks/'+name+'.png',timeout:15000});
+   await page.waitForSelector('[data-act=play]',{timeout:10000});await pic('menu');
+   await act('garage');await act('next');await pic('garage');await act('home');
+   await act('events');await act('mode-free');await act('home');
+   await act('play');await page.waitForFunction(()=>document.querySelector('#distance')?.textContent!=='0 m',null,{timeout:20000});
+   await pic('race');await act('camera');await pic('cockpit');
+   await act('pause');await act('resume');await act('pause');await act('quit');
+   await page.setViewportSize({width:320,height:568});await pic('small');
+   await act('settings');await act('lang');await act('home');
+   assert.equal((await page.locator('[data-act=play]').textContent()).trim(),'Race now');
+   assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
