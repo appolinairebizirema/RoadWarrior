@@ -8,7 +8,7 @@
 - [ ] Finalize the first 3D prototype requirements.
 
 ## Phase 2 — Safe modularization
-- [ ] Extract CSS from the HTML document.
+- [x] Extract CSS from the HTML document into `app/src/main/assets/css/game.css`.
 - [ ] Split JavaScript into ES modules.
 - [ ] Keep existing 2D behavior working during refactoring.
 - [ ] Add basic checks and update the build workflow if needed.
