@@ -33,7 +33,7 @@ adb shell input keyevent 82
 adb install -r app-debug.apk
 pkg=com.appo.roadwarrior.kigalirush
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
-sleep 12
+sleep 20
 adb exec-out screencap -p > device/start.png
 adb shell input tap 360 1210
 sleep 13
