@@ -1,6 +1,11 @@
 package com.appo.roadwarrior;
 
 import android.app.Activity;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.view.Surface;
 import android.content.Intent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
@@ -16,6 +21,61 @@ import android.webkit.WebView;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Wheel wheel;
+    private boolean resumed;
+
+    // The game pulls one smoothed scalar in screen coordinates. No sensor
+    // history, networking or location permissions are involved.
+    public final class Wheel implements SensorEventListener {
+        private final SensorManager manager = (SensorManager)getSystemService(SENSOR_SERVICE);
+        private volatile float side = 2f;
+        private boolean listening;
+        private long last;
+
+        @JavascriptInterface public void enable(final boolean on) {
+            runOnUiThread(() -> {
+                stop();
+                if (!on || !resumed || manager == null) return;
+                for (int type : new int[] { Sensor.TYPE_GRAVITY, Sensor.TYPE_ACCELEROMETER }) {
+                    Sensor sensor = manager.getDefaultSensor(type);
+                    if (sensor != null && manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)) {
+                        listening = true;
+                        return;
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface public float axis() { return side; }
+
+        void stop() {
+            if (listening) manager.unregisterListener(this);
+            listening = false;
+            side = 2f;
+            last = 0;
+        }
+
+        @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+
+        @Override public void onSensorChanged(SensorEvent event) {
+            if (!listening) return;
+            float x = event.values[0], y = event.values[1], z = event.values[2];
+            float length = (float)Math.sqrt(x*x + y*y + z*z);
+            if (!(length > 5f && length < 15f)) return;
+            float tilt;
+            switch (getWindowManager().getDefaultDisplay().getRotation()) {
+                case Surface.ROTATION_90: tilt = y; break;
+                case Surface.ROTATION_180: tilt = x; break;
+                case Surface.ROTATION_270: tilt = -y; break;
+                default: tilt = -x;
+            }
+            float dt = (event.timestamp - last) * 1e-9f;
+            float smoothing = event.sensor.getType() == Sensor.TYPE_GRAVITY ? .046f : .085f;
+            float raw = tilt / length;
+            side = last == 0 ? raw : side + dt / (smoothing + dt) * (raw - side);
+            last = event.timestamp;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +113,8 @@ public class MainActivity extends Activity {
                 return block(request.getUrl().toString());
             }
         });
+        wheel = new Wheel();
+        web.addJavascriptInterface(wheel, "RushWheel");
         web.addJavascriptInterface(new Share(), "RushShare");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
@@ -88,10 +150,10 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.evaluateJavascript("if(window.pauseRace)window.pauseRace()",null); web.onPause(); }
+    protected void onPause() { resumed = false; wheel.stop(); super.onPause(); web.evaluateJavascript("if(window.pauseRace)window.pauseRace()",null); web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); hideBars(); }
+    protected void onResume() { super.onResume(); resumed = true; web.onResume(); hideBars(); }
 
     @Override
     public void onBackPressed() {

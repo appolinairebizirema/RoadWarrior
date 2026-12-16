@@ -43,10 +43,10 @@ jobs:
         if: always()
         with:
           name: Rush-checks
-          path: checks/*.png
+          path: checks/*
           if-no-files-found: warn
   android:
-    if: github.ref == 'refs/heads/kigali-rush-3d'
+    if: github.ref == 'refs/heads/kigali-rush-drive' || github.ref == 'refs/heads/kigali-rush-3d'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

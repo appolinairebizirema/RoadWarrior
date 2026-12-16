@@ -6,7 +6,11 @@ image='system-images;android-34;google_apis;x86_64'
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p device "$ANDROID_AVD_HOME"
-sdkmanager "$image" platform-tools emulator >/dev/null
+for attempt in 1 2 3; do
+  if sdkmanager "$image" platform-tools emulator >/dev/null; then break; fi
+  if [[ "$attempt" == 3 ]]; then exit 1; fi
+  sleep 4
+done
 echo no | avdmanager create avd -n rush -k "$image" --force -p "$ANDROID_AVD_HOME/rush.avd"
 if [[ ! -f "$ANDROID_AVD_HOME/rush.ini" ]]; then
   printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/rush.avd" > "$ANDROID_AVD_HOME/rush.ini"
@@ -31,15 +35,33 @@ adb shell wm size 720x1440
 adb shell wm density 300
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.gt
+pkg=com.appo.roadwarrior.kigalirush.drive
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
 sleep 26
 adb exec-out screencap -p > device/start.png
+adb emu sensor set acceleration 0:9.7:1
 adb shell input tap 360 1210
-sleep 20
+sleep 16
+adb exec-out screencap -p > device/idle.png
+# Hold the right pedal with a real Android pointer and tilt the emulated device.
+adb shell input swipe 592 1320 592 1320 15500 &
+pedal=$!
+sleep 6
+adb emu sensor set acceleration -2.2:9.4:1
+sleep 2
 adb exec-out screencap -p > device/track.png
+adb emu sensor set acceleration 1.7:9.5:1
+sleep 2
+adb exec-out screencap -p > device/left.png
+adb emu sensor set acceleration 0:9.7:1
+wait "$pedal"
+adb shell input swipe 113 1320 113 1320 7500 &
+pedal=$!
+sleep 6
+adb exec-out screencap -p > device/stop.png
+wait "$pedal"
 adb shell input tap 535 65
-sleep 5
+sleep 3
 adb exec-out screencap -p > device/cockpit.png
 adb shell input keyevent 4
 sleep 3

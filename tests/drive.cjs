@@ -7,7 +7,7 @@ function drive(g,control,secs=105){
 test('track and mode simulation',()=>{
  for(let i=0;i<RW.tracks.length;i++)for(let mode of RW.modes){
    const s=RW.upgrade(),g=new RW.Race(s,mode,i);
-   drive(g,(g,n)=>({boost:n%600<160,steer:Math.sin(n*.04),brake:n%410<28}));
+   drive(g,(g,n)=>({gas:true,boost:n%600<160,steer:Math.sin(n*.04),brake:n%410<28}));
    assert.ok(Number.isFinite(g.x+g.z+g.score+g.hp));assert.ok(g.objects.length<60);
    assert.ok(g.hp>=0&&g.nitro>=0&&g.nitro<=g.cap);
    if(!['free','endless','boss'].includes(mode))assert.ok(g.done);
@@ -16,7 +16,7 @@ test('track and mode simulation',()=>{
 test('campaign advances, coins settle exactly once, shop cap and old save import',()=>{
  let s=RW.upgrade({coins:52,best:1200,up:{armor:1},owned:[true,false,true,false]});
  assert.equal(s.best,1200);assert.equal(s.up.gun,0);assert.equal(s.owned[2],true);
- let g=new RW.Race(s,'career',0);drive(g,()=>({boost:true}));
+ let g=new RW.Race(s,'career',0);drive(g,()=>({gas:true,boost:true}));
  assert.equal(g.win,true);assert.ok(RW.settle(s,g)>0);assert.equal(s.chapter,1);
  assert.equal(RW.settle(s,g),0);s.coins=0;assert.equal(RW.buy(s,'car',2),true);assert.equal(RW.buy(s,'car',1),false);
  s.coins=3000;for(let i=0;i<5;i++)assert.equal(RW.buy(s,'nitro'),true);
@@ -24,10 +24,10 @@ test('campaign advances, coins settle exactly once, shop cap and old save import
 });
 test('drift challenge, time limit and shield',()=>{
  let g=new RW.Race(RW.upgrade(),'drift',0);
- drive(g,(_,n)=>({brake:n<440,steer:Math.sin(n*.14)}));
+ drive(g,(_,n)=>({gas:true,brake:n%210>109&&g.drift<g.driftTarget,steer:Math.sin(n*.14)}));
  assert.ok(g.drift>=g.driftTarget);assert.ok(g.done);
  g=new RW.Race(RW.upgrade(),'time',0);g.shield=1;g.hit(50);assert.equal(g.hp,100);
- drive(g,()=>({brake:true}));assert.equal(g.reason,'late');
+ g.step(.016,{gas:true});drive(g,()=>({brake:true}));assert.equal(g.reason,'late');
 });
 test('room, leaderboard and personal save round trip',async t=>{
  const os=require('node:os'),fs=require('node:fs'),path=require('node:path');
@@ -54,10 +54,54 @@ test('all chapters can be finished with the starter car and handling matters',()
  for(let chapter=0;chapter<5;chapter++){
    const g=new RW.Race(RW.upgrade({chapter}),'career',0);
    drive(g,(game,n)=>{
-     const drift=game.goal==='drift'&&game.drift<game.driftTarget;
+     const drift=game.goal==='drift'&&game.drift<game.driftTarget&&n%210>105;
      const steer=drift?Math.sin(n*.14):game.boss?(game.boss.x-game.x)*.9:-game.x;
-     return {boost:!drift,brake:drift,steer};
+     return {gas:true,boost:!drift,brake:drift,steer};
    });
    assert.equal(g.win,true,'Stage '+(chapter+1));
+ }
+});
+
+test('manual pedals, standstill, shift, coast, brake priority and tyre grip',()=>{
+ const g=new RW.Race(RW.upgrade(),'free',0);
+ drive(g,()=>({steer:1,boost:true}),6);
+ assert.deepEqual([g.x,g.z,g.v,g.t,g.gear],[0,0,0,0,1]);
+ drive(g,()=>({gas:true}),3);const peak=g.v;
+ assert.ok(peak>30&&g.gear>=3&&g.rpm>3000);
+ drive(g,()=>({}),1);assert.ok(g.v>0&&g.v<peak);
+ drive(g,()=>({gas:true,brake:true,boost:true}),2);assert.equal(g.v,0);
+ const z=g.z;drive(g,()=>({steer:-1}),8);assert.equal(g.z,z);assert.equal(g.gear,1);
+ assert.ok(g.rpm<1000);assert.equal(g.boost,false);
+});
+test('traffic goes forward, stays bounded and overtakes after a stop',()=>{
+ const g=new RW.Race(RW.upgrade(),'free',0);
+ drive(g,()=>({gas:true}),2);drive(g,()=>({brake:true}),2);
+ const z=g.z;let passed=0;
+ drive(g,()=>{assert.ok(g.objects.length<60);
+   for(const a of g.objects.filter(a=>a.v)){
+     assert.ok(a.v>0);if(a.z>g.z+2&&a.z<g.z+4)passed++;
+   }
+   return {};
+ },60);assert.ok(passed);assert.equal(g.z,z);
+});
+test('tilt sign, calibration, saturation, dead zone and unavailable sensor',()=>{
+ assert.equal(RW.steerAxis(.03),0);assert.equal(RW.steerAxis(-.5),-1);
+ assert.equal(RW.steerAxis(.5),1);assert.equal(RW.steerAxis(.12,.12),0);
+ assert.equal(RW.steerAxis(2),0);assert.ok(RW.steerAxis(.21,.1)>0);
+});
+test('all RPM and overrun recordings decode, mix and fade continuously',()=>{
+ for(let n=0;n<7;n++)require('../app/src/main/assets/audio/bank'+n+'.js');
+ require('../app/src/main/assets/js/sound.js');
+ assert.equal(Object.keys(RW.clips).length,12);
+ for(const name in RW.clips){
+   const pcm=RW.unpackEngine(name);assert.ok(pcm.length>3500);
+   assert.ok(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+   assert.ok(pcm.some(x=>Math.abs(x)>.05));
+ }
+ for(const gas of [false,true])for(let rpm=910;rpm<=7100;rpm+=17){
+   const m=RW.engineMix({gas,rpm,shift:0});
+   let power=0;
+   for(const [k,v] of Object.entries(m.voices)){assert.ok(RW.clips[k]);power+=v*v}
+   assert.ok(Math.abs(power-1)<1e-5);
  }
 });

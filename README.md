@@ -1,10 +1,14 @@
-# RoadWarrior — Kigali Rush GT
+# RoadWarrior — Kigali Rush Drive
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## GT graphics preview
+## Drive preview
 
-This is an offline Three.js build for Android. Install **Kigali Rush GT** alongside the original **Kigali Rush**. Test builds use temporary signing keys. GT has its own progress and does not need any data from the previous app.
+This is an offline Three.js build for Android. Install **Kigali Rush Drive** alongside **Kigali Rush GT**. Test builds use temporary signing keys. Drive has separate progress.
+
+The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in the portrait Android app. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
+
+The engine uses 12 recorded loops, seven under load and five on overrun. The six-speed automatic transmission controls pitch, crossfades and torque dips. The recordings are stored as 24 kHz companded mono inside local scripts and play without a network request. See [credits and CC BY 3.0 sources](app/src/main/assets/audio/credits.txt) or Settings → Engine credits. Original recordings by Hungarian Supercar Spotters, FiExhaust and Supercars67. The preview sound file in Rush-checks is rendered with the same Web Audio engine.
 
 - Smooth body panels, reflective glass, turning wheels, brake lights, and a low lip or raised spoiler in Garage.
 - The in-car camera adds a 3D dashboard with needles, steering animation and vents. The chase camera shows tyre spray in rain while the car is moving at speed.
@@ -14,13 +18,13 @@ This is an offline Three.js build for Android. Install **Kigali Rush GT** alongs
 
 ## Uko ukina
 
-Kanda **Tangira**. Imodoka izihuta ubwayo. Koresha imyambi cyangwa unyereze urutoki kuri ecran. Fata **Nitro** wongere umuvuduko. **Drift** ni feri. Yifate ukanakanda umwambi kugira ngo imodoka inyereze mu ikoni. Muri **Amarushanwa** hitamo ubwoko bw’umukino n’umuhanda. Muri **Garage** hindura imodoka, uzungurutse ishusho yayo n’urutoki, cyangwa ugure ibindi bikoresho ukoresheje coins.
+Kanda **Tangira**. Banza ufate telefone igororotse. Fata **GAZI** iburyo kugira ngo ugende. Yirekure ugabanye umuvuduko, ukande **FERI** ibumoso uhagarare. Bogamisha telefone iburyo cyangwa ibumoso. Kanda **Gorora** usubize icyerekezo hagati. Kanda feri gato ukata ikoni kugira ngo ukore drift. Fata **NITRO** na **GAZI** icyarimwe wongere umuvuduko. Mu Igenamiterere, **Kuyobora** bigufasha guhitamo telefone cyangwa imyambi. Muri **Amarushanwa** hitamo ubwoko bw’umukino n’umuhanda. Muri **Garage** hindura imodoka, uzungurutse ishusho yayo n’urutoki, cyangwa ugure ibindi bikoresho ukoresheje coins.
 
 **Babiri** bituma abantu babiri bakina basimburana kuri telefone imwe. **Rush Club** ikenera seriveri ya HTTPS itandukanye. Uhitamo ururimi, amajwi na graphics muri **Igenamiterere**. Niba telefone yawe itihanganira 3D, hitamo Low cyangwa Classic 2D.
 
 ## Android test build
 
-Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-3d), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.gt and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
+Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-drive), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.drive and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
 
 For a local build, use JDK 17, Gradle 8.7 and Android SDK 34. Run `gradle assembleDebug --no-daemon`. For offline game tests use Node 22 or newer with `node --test tests/drive.cjs`. The CI smoke test uses Chrome and playwright-core for touch, WebGL and small-screen layouts.
 
@@ -28,10 +32,10 @@ For a local build, use JDK 17, Gradle 8.7 and Android SDK 34. Run `gradle assemb
 
 | Action | Touch | Keyboard |
 | --- | --- | --- |
-| Steer | Hold an arrow or drag the road | A / D or arrows |
-| Boost | Hold Nitro | Shift |
-| Brake or drift | Drift alone or while steering | S or down |
-| Accelerate | Automatic | W or up for extra throttle |
+| Steer | Tilt, hold an arrow or drag the road | A / D or arrows |
+| Boost | Hold Gas + Nitro | W + Shift |
+| Brake or drift | Brake alone or while steering | S or down |
+| Accelerate | Hold Gas | Hold W or up |
 | Camera | Camera icon | C |
 | Pause | Pause or Android Back | P or Escape |
 | Energy pulse | Pulse or automatic assist | Space |

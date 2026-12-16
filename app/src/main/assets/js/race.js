@@ -30,7 +30,7 @@ const key='rw_kigali_2';
 function upgrade(data){
   const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
     paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
-    lang:0,quality:1,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
+    lang:0,quality:1,voice:false,tilt:true,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
   for(const k in s){
@@ -77,6 +77,13 @@ function settle(s,g,abandon=false){
   s.coins+=earned;return earned;
 }
 const lanes=[-5.7,-1.9,1.9,5.7];
+function steerAxis(value,center=0){
+  if(!Number.isFinite(value)||Math.abs(value)>1)return 0;
+  const d=value-center,u=clamp((Math.abs(d)-.044)/.31,0,1);
+  return d===0||u===0?0:Math.sign(d)*u*(.63+.37*u);
+}
+// Fractions of the car's unboosted top speed at each upshift.
+const shifts=[.285,.47,.67,.84,1.035,1.54];
 class Race{
  constructor(s,mode,map,emit=()=>{}){
    const chapter=Math.min(4,s.chapter);
@@ -85,10 +92,10 @@ class Race{
    const track=tracks[map], car=cars[s.car],rng=random(9511+map);
    const hp=car[3]+s.up.armor*20,cap=100+25*s.up.nitro;
    Object.assign(this,{s,mode,map,chapter,goal,track,car,hp,maxHp:hp,nitro:cap,cap,rng,emit,
-     z:0,x:0,v:18,vx:0,y:0,vy:0,t:0,boost:false,lock:false,combo:1,comboTime:0,
+     z:0,x:0,v:0,gas:false,braking:false,gear:1,rpm:940,shift:0,started:false,vx:0,y:0,vy:0,t:0,boost:false,lock:false,combo:1,comboTime:0,
      shield:0,spread:0,hurt:0,points:0,coins:0,score:0,near:0,drift:0,skid:false,
-     cd:0,shot:[],objects:[],next:68,level:1,done:false,paid:false,win:false,position:1,
-     cp:500,timeLeft:19,police:85,boss:null,bossAt:goal==='boss'?220:1200,
+     cd:0,shot:[],objects:[],next:43,passTimer:.72,passNumber:0,level:1,done:false,paid:false,win:false,position:1,
+     cp:500,timeLeft:20,police:108,boss:null,bossAt:goal==='boss'?220:1200,
      finish:['free','endless','boss'].includes(goal)?Infinity:track[6],rivals:[],driftTarget:Math.round(track[6]*.07)});
    if(goal==='race'||goal==='duo'){
      for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i],z:12+i*11,speed:car[2]*(.86+i*.092),id:i,hp:999});
@@ -101,13 +108,13 @@ class Race{
      const z=this.next,l=Math.floor(r()*4),x=lanes[l];
      const roll=r();let type=roll<.17?'truck':roll<.33?'patrol':'sedan';
      if(this.goal==='endless'&&z>480&&roll>.8)type='drone';
-     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28,lane:x});
+     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28,lane:x,paint:(Math.floor(z/13)+l)%6});
      add(type,x,z,12+r()*11,type==='truck'?5:2);
      if(z>400&&r()<.3)add('sedan',lanes[(l+2)%4],z+6,14,2);
      const k=(l+1+Math.floor(r()*3))%4;
      for(let j=0;j<4;j++)add('coin',lanes[k],z+j*5);
      if(r()<.62)add(['repair','shield','fuel','triple'][Math.floor(r()*4)],lanes[(k+1)%4],z+17);
-     this.next+=Math.max(53,88-this.level*4)+r()*19;
+     this.next+=Math.max(50,72-this.level*4)+r()*18;
    }
  }
  hit(n){
@@ -149,22 +156,60 @@ class Race{
    }
    this.shot=this.shot.filter(b=>!b.dead&&b.z>this.z-4&&b.z<this.z+140);
  }
+ traffic(dt){
+   // A driver going slowly can also be overtaken. Start other cars behind
+   // the camera, in a free neighbouring lane. Only forward travel is allowed.
+   if(this.v>=22){this.passTimer=1.2;return}
+   this.passTimer-=dt;
+   if(this.passTimer>0)return;
+   this.passTimer=2.7;
+   const lanesFree=lanes.filter(x=>Math.abs(x-this.x)>2.65 &&
+     !this.objects.some(e=>e.v&&Math.abs(x-e.x)<2.1&&Math.abs(e.z-this.z)<32));
+   if(!lanesFree.length)return;
+   const n=this.passNumber++,x=lanesFree[n%lanesFree.length];
+   this.objects.push({type:'sedan',lane:x,x,z:this.z-11.5,v:24+n%5,phase:0,
+     paint:(n+3)%6,hp:2,init:2,passing:true});
+ }
+ drivetrain(dt){
+   const speed=this.v/this.car[2];
+   if(this.shift<=0&&this.gear<6&&speed>shifts[this.gear-1]){
+     this.gear++;this.shift=.15;
+   }else if(this.gear>1&&speed<shifts[this.gear-2]*.80){
+     this.gear--;this.shift=.09;
+   }
+   this.shift=Math.max(0,this.shift-dt);
+   const load=this.gas&&this.shift<.05;
+   const target=clamp(910+speed/shifts[this.gear-1]*5350+(load?510:0)+(this.boost?130:0),910,7100);
+   this.rpm+=(target-this.rpm)*(1-Math.exp(-dt*(load?10:16)));
+ }
  step(dt,i={}){
    if(this.done)return;
+   this.braking=!!i.brake;
+   this.gas=!!i.gas&&!this.braking;
+   if(this.gas)this.started=true;
+   // Keep the grid, time limits and race clock still until first throttle.
+   // A connected duel has a shared start.
+   if(!this.started&&this.mode!=='online')return;
    this.t+=dt;
    for(const k of ['hurt','shield','spread','comboTime'])this[k]=Math.max(0,this[k]-dt);
    if(!this.comboTime)this.combo=1;
    const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
-   this.braking=!!i.brake;
    this.skid=!!(i.brake&&Math.abs(turn)>.16&&this.v>17);
-   const boost=!!(i.boost&&!this.lock&&!i.brake);
+   const boost=!!(this.gas&&i.boost&&!this.lock);
    if(boost&&!this.boost){this.emit('nitro');if(this.nitro>this.cap*.92){this.points+=25;this.emit('perfect')}}
    this.boost=boost;
    this.nitro=clamp(this.nitro+(boost?-24:this.skid?14:5)*dt,0,this.cap);
    if(this.nitro<=0)this.lock=true;if(this.nitro>this.cap*.25)this.lock=false;
-   const top=this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:i.brake?(this.skid?.66:.16):i.gas?1.13:1)*(1+Math.min(8,this.level-1)*.025);
-   this.v+=clamp((top-this.v)*2,-34,boost?45+this.s.up.turbo*4:19)*dt;
-   this.vx+=(turn*this.car[4]*(this.skid?1.25:1)-this.vx)*Math.min(1,dt*(this.skid?5:12));
+   const top=this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:1.06)*(1+Math.min(8,this.level-1)*.025);
+   if(this.braking)this.v=Math.max(0,this.v-dt*(this.skid?15:36));
+   else if(this.gas){
+     const power=boost?38+this.s.up.turbo*4:16+.55*this.s.up.engine;
+     this.v+=clamp((top-this.v)*2.35,-20,power*(this.shift>.06?.38:1))*dt;
+   }else this.v=Math.max(0,this.v-dt*(5.2+.125*this.v));
+   this.drivetrain(dt);
+   const response=turn*this.car[4]*(this.skid?1.25:1)*Math.min(1,this.v/10);
+   this.vx+=(response-this.vx)*Math.min(1,dt*(this.skid?5:12));
+   if(!this.v)this.vx=0;
    this.x=clamp(this.x+this.vx*dt,-6.52,6.52);
    if(this.skid&&Math.abs(this.x)<6.5){this.drift+=this.v*dt;this.points+=this.v*dt*.9}
    const prev=this.z;this.z+=this.v*dt;
@@ -173,7 +218,7 @@ class Race{
      this.vy=7.1;this.emit('jump');this.points+=35;
    }
    this.vy-=17*dt;this.y=Math.max(0,this.y+this.vy*dt);if(!this.y)this.vy=0;
-   this.spawn();
+   this.spawn();this.traffic(dt);
    if((this.goal==='boss'||this.goal==='endless')&&!this.boss&&this.z>=this.bossAt){
      const hp=27+this.level*6;this.boss={type:'boss',x:0,z:this.z+70,v:1,hp,init:hp,cd:2};this.emit('boss');
    }
@@ -191,6 +236,7 @@ class Race{
      if(e.type==='patrol'&&this.goal==='chase'&&dz<45&&dz>3)e.x+=clamp(this.x-e.x,-1.35,1.35)*dt;
      if(e.type==='drone'&&dz<55&&dz>28&&!e.sent){this.shot.push({type:'spark',x:e.x,z:e.z-2,dx:0});e.sent=true}
      if(e.v){
+       if(e.passing){if(dz>7)e.passing=false;else continue}
        if(!e.passed&&dz<4.1&&dz>-4.1&&dx<1.83&&this.y<1){
          e.passed=true;
          if(this.shield>0||this.boost){e.dead=true;this.points+=35;if(!this.shield)this.hit(4)}
@@ -208,15 +254,15 @@ class Race{
      }
    }
    if(['boss','endless','chase'].includes(this.goal))this.pulse(dt,i);
-   this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-12);
+   this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-12&&e.z<this.z+380);
    this.position=1;
    for(const r of this.rivals){
-     r.z+=dt*r.speed*(1+.06*Math.sin(this.t*.63+r.id));
+     r.z+=dt*r.speed*Math.min(1,.22+this.t*.32)*(1+.06*Math.sin(this.t*.63+r.id));
      r.x=lanes[r.id]+.65*Math.sin(this.t*.72+r.id);
      if(r.z>this.z)this.position++;
    }
    if(this.goal==='time')this.timeLeft-=dt;
-   if(this.goal==='chase')this.police=clamp(this.police+(this.v-this.car[2]*.978)*dt,0,125);
+   if(this.goal==='chase')this.police=clamp(this.police+(this.v-this.car[2]*.958)*dt,0,125);
    if(this.z>=this.cp&&this.cp<this.finish){
      this.cp+=500;this.timeLeft+=12;this.points+=100;this.emit('gate');
    }
@@ -232,5 +278,5 @@ class Race{
    }
  }
 }
-root.RW={Race,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
+root.RW={Race,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
 })(globalThis);

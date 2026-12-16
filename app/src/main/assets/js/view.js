@@ -79,7 +79,7 @@ class Cabin{
    frame.scale.setScalar(Math.min(.61,cam.aspect)*half);
    this.wheel.rotation.z=-R.clamp(g.vx*.061,-.68,.68);
    this.needles[0].rotation.z=2.32-4.64*Math.min(1,g.v/98);
-   this.needles[1].rotation.z=1.85-3.89*(g.v%18)/18;
+   this.needles[1].rotation.z=2.32-4.64*g.rpm/7500;
  }
 }
 // Two low mist trails behind the tyres. The droplets fall under gravity
@@ -233,7 +233,8 @@ class View{
      const draw=e=>{
        if(e.z-z>this.scene.fog.far||e.z-z<-7||e.dead)return;
        let k=e.type,car=!!e.v||k==='rival';
-       let o=this.get(k==='rival'?k+e.id:k,()=>car?R.car(k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?1:3,{},k):pickup(k));
+       const id=k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?(e.paint??1):3;
+       let o=this.get(car?k+id:k,()=>car?R.car(id,{},k):pickup(k));
        this.place(o,e.x,e.z,car?0:.94+Math.sin(e.z+time*4)*.118,k==='coin'?Math.sin(time*4+e.z)*1.27:0);
        if(car)o.position.y+=e.flash>0?.18:0;
      };
