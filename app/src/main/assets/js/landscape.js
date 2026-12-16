@@ -51,6 +51,7 @@ const towers=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,uniforms:
    col*=.66+.31*abs(n.z);
    col=mix(col,haze,smoothstep(range*.18,range,length(p-cameraPosition)));
    gl_FragColor=vec4(col,1.);
+   #include <tonemapping_fragment>
    #include <encodings_fragment>
  }`});
 function building(walls,a,b,x,y,z,w,h,d,r,t){
@@ -69,10 +70,11 @@ function building(walls,a,b,x,y,z,w,h,d,r,t){
 }
 function leaves(pine){
  const r=random(pine?16:18);
- return paintTexture(512,512,(c,w,h)=>{
+ return paintTexture(1024,1024,(c,w,h)=>{
+   c.scale(w/512,h/512);
    const leaf=(x,y,rad,shade)=>{
      const color=['#07191b','#0c2222','#173733','#255143','#41644a','#759176'];
-     for(let i=0;i<143;i++){
+     for(let i=0;i<190;i++){
        let ang=r()*pi*2,d=Math.sqrt(r())*rad;
        c.fillStyle=color[Math.min(5,Math.max(0,Math.floor(shade+1.68*r()-Math.sin(ang)*d/rad)))];
        c.beginPath();c.ellipse(x+Math.cos(ang)*d,y+Math.sin(ang)*d*.8,r()*5+1,r()*6+3,ang,0,pi*2);c.fill();

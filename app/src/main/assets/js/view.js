@@ -117,6 +117,9 @@ class View{
  constructor(canvas,s){
    this.s=s;this.canvas=canvas;
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+   this.renderer.outputColorSpace=T.SRGBColorSpace;
+   this.renderer.toneMapping=T.ACESFilmicToneMapping;
+   this.renderer.toneMappingExposure=1.08;
    this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(61,1,.09,430);
    this.scene.add(this.camera);
    this.cabin=new Cabin(this.camera);
@@ -143,7 +146,8 @@ class View{
  }
  resize(){
    const w=innerWidth,h=innerHeight;
-   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.34][this.s.quality])*this.res);
+   R.rig.quality.value=this.s.quality;
+   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.62][this.s.quality])*this.res);
    this.renderer.setSize(w,h,false);this.weather.flip=0;this.camera.updateProjectionMatrix();
  }
  map(id){
@@ -175,7 +179,7 @@ class View{
  }
  render(g,time,garage=false,cockpit=false){
    const t=this.track,menu=!g,z=menu?0:g.z,x=menu?0:g.x,y=Y(z,t),rot=slope(z,t),cam=this.camera,quality=this.s.quality;
-   const chunkId=Math.floor(z/48),far=quality===0?3:quality===1?4:5;
+   const chunkId=Math.floor(z/48),far=[3,4,5,7][quality];
    if(this.chunkId!==chunkId||this.far!==far){
      this.chunkId=chunkId;this.far=far;
      for(const [k,o] of this.chunks){

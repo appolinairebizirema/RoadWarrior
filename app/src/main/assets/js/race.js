@@ -28,14 +28,17 @@ function slope(z,t){return (roadX(z+1,t)-roadX(z-1,t))*.5}
 function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(z*.018)+1.2*Math.sin(z*.033+t[7])}
 const key='rw_kigali_2';
 function upgrade(data){
-  const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
+  const savedGraphicsVersion=data&&Number.isInteger(data.graphicsVersion)?data.graphicsVersion:0;
+  const s={version:2,graphicsVersion:1,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
     paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
-    lang:0,quality:1,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
+    lang:0,quality:3,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
   for(const k in s){
     if(typeof s[k]===typeof data[k] && typeof s[k]!=='object' && (typeof s[k]!=='number'||Number.isFinite(data[k])))s[k]=data[k];
   }
+  if(savedGraphicsVersion<1)s.quality=3;
+  s.version=2;s.graphicsVersion=1;
   if(Array.isArray(data.owned))s.owned=s.owned.map((_,i)=>!i||!!data.owned[i]);
   if(!s.owned[s.car]||!cars[s.car])s.car=0;
   for(const k in s.up)s.up[k]=clamp((data.up&&data.up[k])|0,0,5);

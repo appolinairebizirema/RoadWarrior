@@ -2,14 +2,14 @@
 set -euo pipefail
 sdk="${ANDROID_HOME:?Set ANDROID_HOME first}"
 export PATH="$sdk/platform-tools:$sdk/emulator:$sdk/cmdline-tools/latest/bin:$PATH"
-image='system-images;android-34;google_apis;x86_64'
+image='system-images;android-29;google_apis;x86_64'
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p device "$ANDROID_AVD_HOME"
 sdkmanager "$image" platform-tools emulator >/dev/null
 echo no | avdmanager create avd -n rush -k "$image" --force -p "$ANDROID_AVD_HOME/rush.avd"
 if [[ ! -f "$ANDROID_AVD_HOME/rush.ini" ]]; then
-  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/rush.avd" > "$ANDROID_AVD_HOME/rush.ini"
+  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-29\n' "$ANDROID_AVD_HOME/rush.avd" > "$ANDROID_AVD_HOME/rush.ini"
 fi
 emulator -list-avds
 # Grant the current hosted runner access to this disposable emulator's accelerator.

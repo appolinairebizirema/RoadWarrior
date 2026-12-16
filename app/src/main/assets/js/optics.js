@@ -1,9 +1,9 @@
 // Shared lighting, sky and wet tarmac. All maps are generated on the device.
 (function(R,T){
 'use strict';
-const rng=R.random(9701),pixels=new Uint8Array(256*256*4);
+const rng=R.random(9701),pixels=new Uint8Array(512*512*4);
 for(let i=0;i<pixels.length;i++)pixels[i]=rng()*256;
-const grain=new T.DataTexture(pixels,256,256);
+const grain=new T.DataTexture(pixels,512,512);
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.generateMipmaps=true;
 grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipMapLinearFilter;grain.needsUpdate=true;
 const env={...R.rig,grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{value:new T.Color()},
@@ -52,6 +52,7 @@ function atmosphere(){
      vec4 hills=texture2D(ridge,vec2(.5+x*.315,clamp(.12+d.y*2.82,.0,1.)));
      sky=mix(sky,hills.rgb*(1.-.68*dusk),hills.a);
      gl_FragColor=vec4(sky,1.);
+     #include <tonemapping_fragment>
      #include <encodings_fragment>
    }`});
  const sky=new T.Mesh(new T.SphereGeometry(220,32,20),mat);
@@ -121,6 +122,7 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    color*=.82+.36*grit.b;
    color=mix(color,haze,smoothstep(range*.12,range,dist));
    gl_FragColor=vec4(color,1.);
+   #include <tonemapping_fragment>
    #include <encodings_fragment>
  }`});
 
@@ -159,7 +161,7 @@ class Weather {
    const live=env.wet.value>.3&&q>0&&(menu||view.res>.72);
    env.reflected.value=live?1:0;
    if(!live)return;
-   const w=[0,180,260,386][q],h=Math.min(816,Math.round(w/c.aspect));
+   const w=[0,180,320,512][q],h=Math.min(1024,Math.round(w/c.aspect));
    if(!this.target)this.target=new T.WebGLRenderTarget(w,h);
    if(this.target.width!==w||this.target.height!==h){this.target.setSize(w,h);this.flip=0}
    // On medium, re-use the projected texture between mirror updates.

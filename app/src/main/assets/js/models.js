@@ -61,7 +61,7 @@ const shadowMat=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:f
 const palette=[0x0672fe,0xea262e,0xffad06,0x2ae8ab,0x8818ff,0xfcfcff,0x293248,0xf50389];
 
 // A continuous panoramic light probe. Buildings and bright strips break up the lacquer highlights.
-const studio=paintTexture(1024,512,(c,w,h)=>{
+const studio=paintTexture(2048,1024,(c,w,h)=>{
  const r=R.random(478),g=c.createLinearGradient(0,0,0,h);
  for(const [p,v] of [[0,'#254576'],[.28,'#4b759e'],[.405,'#a4cef9'],[.46,'#ffd8a5'],[.51,'#777685'],[.59,'#242e41'],[1,'#10161d']])g.addColorStop(p,v);
  c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -80,40 +80,75 @@ const studio=paintTexture(1024,512,(c,w,h)=>{
    c.fillRect(19+104*i,133+(i%3)*28,2,87);
  }
 });
-const rig={dusk:{value:0},haze:{value:new T.Color(0x878da3)},range:{value:200},studio:{value:studio}};
+const rig={dusk:{value:0},haze:{value:new T.Color(0x878da3)},range:{value:200},quality:{value:3},studio:{value:studio}};
 const vertexShader=`
- varying vec3 N, P, base;
+ varying vec3 N, P, base, objectPoint;
  void main(){
    vec4 world=modelMatrix*vec4(position,1.);
    N=mat3(modelMatrix)*normal;
-   P=world.xyz; base=color;
+   P=world.xyz; base=color; objectPoint=position;
    gl_Position=projectionMatrix*viewMatrix*world;
  }`;
 const fragmentShader=`
  uniform sampler2D studio;
- uniform float dusk,range;
+ uniform float dusk,range,quality;
  uniform vec3 haze;
- varying vec3 N,P,base;
+ varying vec3 N,P,base,objectPoint;
+ const float PI=3.14159265;
  void main(){
    vec3 n=normalize(N),v=normalize(cameraPosition-P);
    if(dot(n,v)<0.)n=-n;
    vec3 r=reflect(-v,n);
    vec2 uv=vec2(.5+atan(r.x,r.z)*.159155,.5+asin(clamp(r.y,-1.,1.))*.31831);
    vec3 env=texture2D(studio,uv).rgb;
-   float edge=pow(1.-clamp(dot(n,v),0.,1.),4.);
+   if(quality>2.5){
+     vec2 blur=vec2(.0011,.0017);
+     env=env*.4+
+       texture2D(studio,uv+vec2(blur.x,0.)).rgb*.15+
+       texture2D(studio,uv-vec2(blur.x,0.)).rgb*.15+
+       texture2D(studio,uv+vec2(0.,blur.y)).rgb*.15+
+       texture2D(studio,uv-vec2(0.,blur.y)).rgb*.15;
+   }
+   float ndv=max(dot(n,v),.001),edge=pow(1.-ndv,5.);
    float sky=smoothstep(-.42,.85,n.y);
    vec3 l=normalize(vec3(-.62,.86,-.43));
-   float key=max(0.,dot(n,l));
-   vec3 ambient=mix(vec3(.6,.69,.8),vec3(.33,.42,.64),dusk);
-   vec3 finish=base*(.25+1.07*sky+.58*key)*ambient;
-   float highlight=pow(max(dot(r,l),0.),70.);
+   float ndl=max(dot(n,l),0.);
+   vec3 h=normalize(v+l);
+   float ndh=max(dot(n,h),.001),vdh=max(dot(v,h),0.);
+   float orangePeel=.5+.5*sin(objectPoint.x*191.3+sin(objectPoint.z*173.7)*.7+objectPoint.y*240.);
+   float rough=clamp(.205+(orangePeel-.5)*.026,.17,.27);
+   float a=rough*rough,a2=a*a;
+   float denom=ndh*ndh*(a2-1.)+1.;
+   float D=a2/max(PI*denom*denom,.0001);
+   float k=(rough+1.)*(rough+1.)*.125;
+   float Gv=ndv/(ndv*(1.-k)+k),Gl=ndl/(ndl*(1.-k)+k);
+   float metallic=.72;
+   vec3 f0=mix(vec3(.04),base,metallic);
    #ifdef GLAZING
-    finish=base*.40+env*(.21+.31*edge)*vec3(.54,.71,.86);
-   #else
-    finish+=env*(.075+.33*edge+.064*sky)+base*env*(1.1-.55*dusk);
-    finish+=vec3(.52,.8,1.)*edge*edge*.13;
+   rough=.105;metallic=0.;f0=vec3(.075,.085,.095);
+   a=rough*rough;a2=a*a;denom=ndh*ndh*(a2-1.)+1.;
+   D=a2/max(PI*denom*denom,.0001);k=(rough+1.)*(rough+1.)*.125;
+   Gv=ndv/(ndv*(1.-k)+k);Gl=ndl/(ndl*(1.-k)+k);
    #endif
-   finish+=vec3(1.,.84,.65)*highlight*(.84-.63*dusk);
+   vec3 F=f0+(1.-f0)*pow(1.-vdh,5.);
+   vec3 directSpec=D*Gv*Gl*F/max(4.*ndv*ndl,.001);
+   vec2 nuv=vec2(.5+atan(n.x,n.z)*.159155,.5+asin(clamp(n.y,-1.,1.))*.31831);
+   vec3 diffuseEnv=texture2D(studio,nuv).rgb;
+   vec3 finish=base*(1.-metallic)*(diffuseEnv*(.18+.3*sky)+ndl*vec3(1.45,1.32,1.16));
+   finish+=directSpec*vec3(1.35,1.24,1.12)*(1.-.34*dusk);
+   finish+=env*F*(.54+.19*sky);
+   float coatRough=.115,coatA=coatRough*coatRough,coatA2=coatA*coatA;
+   float coatDenom=ndh*ndh*(coatA2-1.)+1.;
+   float coatD=coatA2/max(PI*coatDenom*coatDenom,.0001);
+   float coatK=(coatRough+1.)*(coatRough+1.)*.125;
+   float coatGv=ndv/(ndv*(1.-coatK)+coatK),coatGl=ndl/(ndl*(1.-coatK)+coatK);
+   float coatF=.04+.96*pow(1.-vdh,5.);
+   float clearcoat=coatD*coatGv*coatGl*coatF/max(4.*ndv*ndl,.001);
+   #ifdef GLAZING
+   finish=base*.17+env*(.28+.58*edge)+directSpec*vec3(.7,.82,1.);
+   #else
+   finish+=vec3(.92,.97,1.)*clearcoat*(.9-.38*dusk);
+   #endif
    float lampDist=mod(P.z+12.,24.)-12.;
    float lamp=exp(-lampDist*lampDist*.068);
    #ifdef GLAZING
@@ -124,6 +159,7 @@ const fragmentShader=`
    finish*=.58+.42*smoothstep(-.75,.71,n.y);
    float fog=smoothstep(range*.16,range,length(P-cameraPosition));
    gl_FragColor=vec4(mix(finish,haze,fog),1.);
+   #include <tonemapping_fragment>
    #include <encodings_fragment>
  }`;
 function enamel(glass){

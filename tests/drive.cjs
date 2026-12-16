@@ -14,6 +14,9 @@ test('track and mode simulation',()=>{
  }
 });
 test('campaign advances, coins settle exactly once, shop cap and old save import',()=>{
+ assert.equal(RW.upgrade().quality,3);
+ assert.equal(RW.upgrade({version:2,quality:1}).quality,3);
+ assert.equal(RW.upgrade({version:2,graphicsVersion:1,quality:1}).quality,1);
  let s=RW.upgrade({coins:52,best:1200,up:{armor:1},owned:[true,false,true,false]});
  assert.equal(s.best,1200);assert.equal(s.up.gun,0);assert.equal(s.owned[2],true);
  let g=new RW.Race(s,'career',0);drive(g,()=>({boost:true}));

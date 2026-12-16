@@ -9,8 +9,10 @@ This is an offline Three.js build for Android. Install **Kigali Rush GT** alongs
 - Smooth body panels, reflective glass, turning wheels, brake lights, and a low lip or raised spoiler in Garage.
 - The in-car camera adds a 3D dashboard with needles, steering animation and vents. The chase camera shows tyre spray in rain while the car is moving at speed.
 - Gradual changes in light and fog, layered hills, lit windows, headlight falloff and wet asphalt. Reflections approximate the road with a tangent plane near the car. They can drift on hills.
-- **Settings → Graphics** selects Low, Medium, High or Ultra. Low skips rain particles and the mirror pass. Medium projects reflections at reduced resolution every second frame. High and Ultra refresh them on every driving frame. Sustained frame drops reduce resolution and switch off the mirror. Change the quality to reset.
+- **Settings → Graphics** selects Low, Medium, High or Ultra. Fresh installs and existing saves are upgraded to Ultra once; preferences selected afterward are kept. Low skips rain particles and the mirror pass. Medium projects reflections at reduced resolution every second frame. High and Ultra refresh them on every driving frame. Sustained frame drops reduce resolution and switch off the mirror. Change the quality to reset.
 - The three-dimensional car paint uses a synthetic environment map. Scenery is fictional and the trees use crossed foliage cards.
+- The game uses higher-resolution procedural foliage and road-grain textures, with clear-coated metallic paint shading. High and Ultra increase the reflection capture resolution; Ultra adds a five-tap environment reflection, higher render resolution and longer scenery draw distance. These effects can be demanding on older phones.
+- Graphics are more reflective and detailed, but are still stylized/procedural rather than photorealistic: the game does not include scanned vehicles, real-world street photography or a full physically based asset library.
 
 ## Uko ukina
 
@@ -19,6 +21,9 @@ Kanda **Tangira**. Imodoka izihuta ubwayo. Koresha imyambi cyangwa unyereze urut
 **Babiri** bituma abantu babiri bakina basimburana kuri telefone imwe. **Rush Club** ikenera seriveri ya HTTPS itandukanye. Uhitamo ururimi, amajwi na graphics muri **Igenamiterere**. Niba telefone yawe itihanganira 3D, hitamo Low cyangwa Classic 2D.
 
 ## Android test build
+
+The minimum supported Android version is Android 10 (API 29).
+The Android launch smoke test uses an Android 10 emulator.
 
 Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-3d), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.gt and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
 
