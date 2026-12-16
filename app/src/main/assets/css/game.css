@@ -1,0 +1,3 @@
+/* RoadWarrior base layout styles — extracted without changing gameplay. */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
