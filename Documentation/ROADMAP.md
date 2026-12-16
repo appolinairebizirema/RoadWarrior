@@ -9,7 +9,8 @@
 
 ## Phase 2 — Safe modularization
 - [x] Extract CSS from the HTML document into `app/src/main/assets/css/game.css`.
-- [ ] Split JavaScript into ES modules.
+- [x] Extract the existing gameplay script into `app/src/main/assets/js/game.js` as a classic script, preserving its global runtime behavior.
+- [ ] Split the extracted script into ES modules after the compatibility baseline is tested.
 - [ ] Keep existing 2D behavior working during refactoring.
 - [ ] Add basic checks and update the build workflow if needed.
 
