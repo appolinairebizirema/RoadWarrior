@@ -8,7 +8,7 @@ An Android arcade driving game set on eight fictional routes. The Android packag
 
 The Android launcher uses the Appo emblem. The local splash screen shows **Appo Kigali Rush** and the developer credit while the 3D menu initializes. It closes automatically or on tap when ready. Open **Igenamiterere → Uwayikoze** (Settings → Developer) to view the cover again. Tap the back arrow to return. The Classic mode link remains in Settings.
 
-Public builds use the vector illustration in `app/src/main/assets/cover.svg`. For a personal build, copy your own portrait to `app/src/main/assets/kigali.webp` locally and replace both references to `cover.svg` in `index.html` with `kigali.webp`. Leave the top 27% and bottom 14% clear for the game title and credit. Do not commit private artwork.
+The personalized cover in `app/src/main/assets/kigali.webp` is an AI-assisted edit of the developer's own portrait. The original photo is not part of the repository. The app displays the prepared image offline, with the title and credit positioned independently of the photograph. An illustrated cover remains available if the WebP fails to load.
 
 Install **Appo Kigali Rush** alongside **Kigali Rush Drive**. Test builds use temporary signing keys. Appo has separate progress.
 

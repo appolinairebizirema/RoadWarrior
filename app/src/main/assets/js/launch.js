@@ -7,6 +7,13 @@ window.AppoIntro = (function () {
   const game = document.getElementById('app');
   let ready = false, timer, previousFocus;
   const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const art = cover.querySelector('.art');
+  function useIllustration() {
+    art.removeEventListener('error', useIllustration);
+    art.src = 'cover.svg';
+  }
+  if (art.complete && !art.naturalWidth) useIllustration();
+  else art.addEventListener('error', useIllustration, { once: true });
   const images = Array.from(cover.querySelectorAll('img'), img => {
     if (img.complete) return;
     return new Promise(resolve => {

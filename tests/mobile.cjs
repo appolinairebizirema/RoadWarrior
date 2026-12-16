@@ -21,6 +21,7 @@ const assert=require('node:assert/strict');
    assert.doesNotMatch(await cover.innerText(),/Tegereza|2D/i);
    assert.equal(await cover.locator('.signature b').textContent(),credit);
    assert.ok(await cover.locator('img').evaluateAll(list=>list.length===2&&list.every(i=>i.naturalWidth>0)));
+   assert.match(await cover.locator('.art').getAttribute('src'),/kigali\.webp$/);
    await pic('cover');
    await cover.waitFor({state:'hidden',timeout:30000});
    await page.waitForSelector('[data-act=play]',{timeout:30000});await pic('menu');
