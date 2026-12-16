@@ -7,6 +7,7 @@ An Android arcade driving game set on eight fictional routes. The Android packag
 This is an offline Three.js build for Android. Install **Kigali Rush GT** alongside the original **Kigali Rush**. Test builds use temporary signing keys. GT has its own progress and does not need any data from the previous app.
 
 - Smooth body panels, reflective glass, turning wheels, brake lights, and a low lip or raised spoiler in Garage.
+- The in-car camera adds a 3D dashboard with needles, steering animation and vents. The chase camera shows tyre spray in rain while the car is moving at speed.
 - Gradual changes in light and fog, layered hills, lit windows, headlight falloff and wet asphalt. Reflections approximate the road with a tangent plane near the car. They can drift on hills.
 - **Settings → Graphics** selects Low, Medium, High or Ultra. Low skips rain particles and the mirror pass. Medium projects reflections at reduced resolution every second frame. High and Ultra refresh them on every driving frame. Sustained frame drops reduce resolution and switch off the mirror. Change the quality to reset.
 - The three-dimensional car paint uses a synthetic environment map. Scenery is fictional and the trees use crossed foliage cards.

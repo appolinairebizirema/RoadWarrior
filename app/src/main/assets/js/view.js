@@ -60,7 +60,7 @@ class Cabin{
    }
    dash.add(this.root,R.solid);marks.add(this.root,R.light);
    this.wheel=new T.Group();this.root.add(this.wheel);
-   this.wheel.position.set(0,-.461,.196);
+   this.wheel.position.set(0,-.274,.196);
    rim.put(new T.TorusGeometry(.481,.056,12,56),0x101218);
    rim.put(new T.TorusGeometry(.481,.0567,10,5,.055),0xe4b556,0,0,0,1,1,1,0,0,Math.PI/2-.027);
    rim.put(foot,leather,0,0,.007,.225,.183,.081);
@@ -144,7 +144,7 @@ class View{
  resize(){
    const w=innerWidth,h=innerHeight;
    this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.34][this.s.quality])*this.res);
-   this.renderer.setSize(w,h,false);this.camera.updateProjectionMatrix();
+   this.renderer.setSize(w,h,false);this.weather.flip=0;this.camera.updateProjectionMatrix();
  }
  map(id){
    if(this.track===tracks[id])return;

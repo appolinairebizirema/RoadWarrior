@@ -38,7 +38,7 @@ adb exec-out screencap -p > device/start.png
 adb shell input tap 360 1210
 sleep 20
 adb exec-out screencap -p > device/track.png
-adb shell input tap 461 64
+adb shell input tap 535 65
 sleep 5
 adb exec-out screencap -p > device/cockpit.png
 adb shell input keyevent 4

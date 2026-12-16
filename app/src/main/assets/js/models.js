@@ -116,6 +116,9 @@ const fragmentShader=`
    finish+=vec3(1.,.84,.65)*highlight*(.84-.63*dusk);
    float lampDist=mod(P.z+12.,24.)-12.;
    float lamp=exp(-lampDist*lampDist*.068);
+   #ifdef GLAZING
+     lamp*=.15;
+   #endif
    finish*=1.-.31*dusk;
    finish+=lamp*(vec3(.117,.076,.028)*sky+vec3(.65,.41,.22)*pow(max(0.,r.y),19.));
    finish*=.58+.42*smoothstep(-.75,.71,n.y);

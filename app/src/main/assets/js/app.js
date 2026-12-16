@@ -220,7 +220,7 @@ function action(id){
  if(k==='quit'){
    R.settle(s,g,true);persist();pausedDrive=null;return change('home');
  }
- if(k==='camera'&&page==='play'){camera=!camera;$('drive').classList.toggle('inside',camera);return}
+ if(k==='camera'&&page==='play'){view.weather.flip=0;camera=!camera;$('drive').classList.toggle('inside',camera);return}
  if(k==='share'){
    let text='RoadWarrior • Kigali Rush — '+g.track[0]+' / '+mName(g.mode)+' • '+num(g.score)+' pts • '+Math.floor(g.z)+' m';
    if(navigator.share)navigator.share({text}).catch(()=>{});
