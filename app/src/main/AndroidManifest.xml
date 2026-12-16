@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="Kigali Rush" android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
+        android:label="Kigali Rush GT" android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
         android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <activity

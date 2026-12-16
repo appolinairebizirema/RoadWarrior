@@ -1,6 +1,15 @@
-# RoadWarrior — Kigali Rush
+# RoadWarrior — Kigali Rush GT
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
+
+## GT graphics preview
+
+This is an offline Three.js build for Android. Install **Kigali Rush GT** alongside the original **Kigali Rush**. Test builds use temporary signing keys. GT has its own progress and does not need any data from the previous app.
+
+- Smooth body panels, reflective glass, turning wheels, brake lights, and a low lip or raised spoiler in Garage.
+- Gradual changes in light and fog, layered hills, lit windows, headlight falloff and wet asphalt. Reflections approximate the road with a tangent plane near the car. They can drift on hills.
+- **Settings → Graphics** selects Low, Medium, High or Ultra. Low skips rain particles and the mirror pass. Medium projects reflections at reduced resolution every second frame. High and Ultra refresh them on every driving frame. Sustained frame drops reduce resolution and switch off the mirror. Change the quality to reset.
+- The three-dimensional car paint uses a synthetic environment map. Scenery is fictional and the trees use crossed foliage cards.
 
 ## Uko ukina
 
@@ -10,7 +19,7 @@ Kanda **Tangira**. Imodoka izihuta ubwayo. Koresha imyambi cyangwa unyereze urut
 
 ## Android test build
 
-Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-3d), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
+Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-3d), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.gt and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
 
 For a local build, use JDK 17, Gradle 8.7 and Android SDK 34. Run `gradle assembleDebug --no-daemon`. For offline game tests use Node 22 or newer with `node --test tests/drive.cjs`. The CI smoke test uses Chrome and playwright-core for touch, WebGL and small-screen layouts.
 
@@ -31,7 +40,7 @@ Career follows five stages. Select a race, checkpoint run, chase, survival, drif
 ## Implementation
 
 - `app/src/main/assets/js/race.js` contains physics, events, scoring, progression and local saves.
-- `models.js`, `landscape.js` and `view.js` generate vehicles, road segments, dynamic scenery and cameras. The routes are stylized and do not model real street layouts.
+- `models.js`, `landscape.js` `optics.js` and `view.js` generate vehicles, road segments, dynamic scenery and cameras. The routes are stylized and do not model real street layouts.
 - `app.js` handles touch, menus, languages, rewards and results. `sound.js` synthesizes music and effects. Optional English voice cues depend on device support.
 - `classic.html` is the earlier Canvas game with Back navigation to the 3D menu.
 - The local vendor directory includes Three.js r152 under MIT and Barlow Condensed ExtraBold Italic under SIL OFL. License texts are included.

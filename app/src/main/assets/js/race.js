@@ -155,6 +155,7 @@ class Race{
    for(const k of ['hurt','shield','spread','comboTime'])this[k]=Math.max(0,this[k]-dt);
    if(!this.comboTime)this.combo=1;
    const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
+   this.braking=!!i.brake;
    this.skid=!!(i.brake&&Math.abs(turn)>.16&&this.v>17);
    const boost=!!(i.boost&&!this.lock&&!i.brake);
    if(boost&&!this.boost){this.emit('nitro');if(this.nitro>this.cap*.92){this.points+=25;this.emit('perfect')}}

@@ -4,7 +4,7 @@ const {roadX:X,roadY:Y,slope,clamp,tracks,Batch,solid,light}=R;
 function release(root){
   root.traverse(o=>{
     if(o.geometry&&!o.isSprite)o.geometry.dispose();
-    if(o.material&&o.material!==solid&&o.material!==light&&o.material!==R.shell){
+    if(o.material&&o.material!==solid&&o.material!==light&&!o.material.userData.shared){
       if(o.material.map&&o.material.map!==R.flares&&o.material.map.image.width===256)o.material.map.dispose();
       o.material.dispose();
     }
@@ -34,6 +34,7 @@ class View{
    this.s=s;this.canvas=canvas;
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
    this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(61,1,.09,430);
+   this.weather=new R.Weather(this.scene,this.camera);
    this.sun=new T.DirectionalLight(0xffe1ce,1.55);this.sun.position.set(-7,12,-4);
    this.skyLight=new T.HemisphereLight(0xddedff,0xc3939b,1.23);
    this.rim=new T.DirectionalLight(0x679bff,.7);this.rim.position.set(5,2,2);
@@ -55,15 +56,15 @@ class View{
  }
  resize(){
    const w=innerWidth,h=innerHeight;
-   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.86,1.18,1.65,2.1][this.s.quality])*this.res);
+   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.34][this.s.quality])*this.res);
    this.renderer.setSize(w,h,false);this.camera.updateProjectionMatrix();
  }
  map(id){
    if(this.track===tracks[id])return;
    this.track=tracks[id];this.chunkId=null;this.clearChunks();
-   if(this.skies)this.skies.forEach(t=>t.dispose());
-   this.skies=[R.sky(this.track,false),R.sky(this.track,true)];
-   this.scene.background=this.skies[0];
+   if(this.sky)this.sky.dispose();
+   this.sky=R.sky(this.track);
+   this.weather.setTrack(this.track,this.sky);
    this.scene.fog=new T.Fog(this.track[2]==='mist'?0xb8d3d4:0x9b8da4,31,178);
  }
  setCar(id){
@@ -99,10 +100,8 @@ class View{
        const obj=R.chunk(t,k);this.chunks.set(k,obj);this.scene.add(obj);
      }
    }
-   const night=!menu&&Math.floor(z/1250)%2===1;
-   this.scene.background=this.skies[+night];this.sun.intensity=night?.61:1.52;
-   this.skyLight.intensity=night?.79:1.1;this.scene.fog.color.set(night?0x3a4369:t[2]==='mist'?0xd9e6db:t[1]==='neon'?0x856198:0xaf99ab);
    this.scene.fog.far=t[2]==='mist'?118:far*44;
+   this.weather.light(this,z,x,time,menu);
    this.dome.visible=t[0]==='Kigali';
    if(this.dome.visible){
      let dz=Math.floor((z+15)/768)*768+56;
@@ -120,6 +119,11 @@ class View{
    body.position.y=menu?0:g.y;
    body.rotation.y=menu?0:-clamp(g.vx*.014*(g.skid?2.45:1),-.42,.42);
    body.rotation.z=menu?0:clamp(-g.vx*.005,-.079,.079);
+   for(const wheel of body.userData.wheels){
+     wheel.rotation.x=-z/.37;
+     if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
+   }
+   for(const stop of body.userData.brakes)stop.material.opacity=g&&g.braking?1.22:.64;
    for(const jet of body.userData.jets)jet.visible=!!g&&g.boost;
    const fov=menu?50:cockpit?70:g.boost?69:61;
    cam.fov+=(fov-cam.fov)*.17;cam.updateProjectionMatrix();
@@ -142,7 +146,7 @@ class View{
      const draw=e=>{
        if(e.z-z>this.scene.fog.far||e.z-z<-7||e.dead)return;
        let k=e.type,car=!!e.v||k==='rival';
-       let o=this.get(k,()=>car?R.car(k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?1:3,{},k):pickup(k));
+       let o=this.get(k==='rival'?k+e.id:k,()=>car?R.car(k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?1:3,{},k):pickup(k));
        this.place(o,e.x,e.z,car?0:.94+Math.sin(e.z+time*4)*.118,k==='coin'?Math.sin(time*4+e.z)*1.27:0);
        if(car)o.position.y+=e.flash>0?.18:0;
      };
@@ -158,10 +162,11 @@ class View{
    if(this.rain.visible){
      this.rain.position.set(X(z,t),y-5,-z);
      const p=this.rain.geometry.attributes.position;
-     let snow=t[2]==='snow';this.rain.material.opacity=snow?.9:.31;
+     let snow=t[2]==='snow';this.rain.material.opacity=snow?.84:.19;
      for(let i=0;i<p.count;i+=2){let v=(i*7.43-time*(snow?3.2:17))%25;if(v<0)v+=25;p.setY(i,v);p.setY(i+1,v-(snow?.06:.48))}
      p.needsUpdate=true;
    }
+   this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
  }
 }

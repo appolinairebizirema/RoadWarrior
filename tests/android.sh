@@ -31,12 +31,12 @@ adb shell wm size 720x1440
 adb shell wm density 300
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush
+pkg=com.appo.roadwarrior.kigalirush.gt
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
-sleep 20
+sleep 26
 adb exec-out screencap -p > device/start.png
 adb shell input tap 360 1210
-sleep 13
+sleep 20
 adb exec-out screencap -p > device/track.png
 adb shell input keyevent 4
 sleep 3

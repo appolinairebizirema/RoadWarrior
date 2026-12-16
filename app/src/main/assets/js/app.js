@@ -55,7 +55,7 @@ function change(p){
    g=null;first=null;camera=false;$('fx').style.opacity=0;view.map(mapId());view.setCar(s.car);view.angle=.66;
    let track=R.tracks[mapId()];
    panel('<header><div class="balance">'+icon('trophy')+' '+rank()+'</div><div class="row">'+balance()+btn('settings',icon('tuning'),'square','aria-label="'+settings()+'"')+'</div></header>'+
-    '<div class="brand"><h1>Road<span>Warrior</span></h1><div class="sub">KIGALI RUSH</div></div><div class="bottom">'+
+    '<div class="brand"><h1>Road<span>Warrior</span></h1><div class="sub">KIGALI RUSH GT</div></div><div class="bottom">'+
     btn('events','<div><small class="cyan">'+R.cars[s.car][0]+' &nbsp; / &nbsp; '+mName(mode)+'</small><div class="face">'+track[0]+' &nbsp; <small>'+(['endless','free','boss'].includes(mode)?'∞':track[6]+' M')+'</small></div></div><div class="row">'+(mode==='career'?hint('career'):tr('Hindura','Change','Changer'))+icon('next')+'</div>','route')+
     startBtn()+'<nav>'+btn('garage',icon('garage')+'Garage')+btn('events',icon('flag')+tr('Amarushanwa','Events','Épreuves'))+btn('stats',icon('gift')+tr('Ibihembo','Rewards','Défis'))+btn('scores',icon('trophy')+tr('Amanota','Records','Records'))+'</nav></div>','shade');
  }else if(p==='events'){
