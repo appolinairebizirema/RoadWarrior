@@ -105,7 +105,7 @@ function garage(restore=0){
  '<small>'+tr('Ibara','Paint','Peinture')+'</small><div class="swatches">'+R.palette.map((v,i)=>btn('color-'+i,'',s.paint===i?'chosen':'','style="background:#'+v.toString(16).padStart(6,'0')+'" aria-label="Paint '+i+'"')).join('')+'</div>'+
  '<div class="grid">'+[['rims','Rims'],['pattern','Stripes'],['spoiler','Spoiler'],['tint','Tint'],['neon','Neon']].map(([k,n])=>btnRow('style-'+k,n,s[k]+1)).join('')+
  btn('plate',s.plate)+'</div><small>'+tr('Kongera ubushobozi','Upgrades','Améliorations')+'</small>';
- for(let [k,n] of [['armor','Armor'],['nitro','Nitro'],['gun','Pulse']]){
+ for(let [k,n] of [['armor','Armor'],['nitro','Nitro'],['gun','Pulse'],['engine','Engine'],['turbo','Turbo']]){
    const l=s.up[k];html+=btnRow('up-'+k,n+' · '+l+'/5',l===5?'MAX':coin(R.cost(l)));
  }
  panel(html+'</div>','shade');app.querySelector('.sheet').scrollTop=restore;

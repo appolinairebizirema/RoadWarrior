@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,6 +29,12 @@ jobs:
         run: |
           for file in app/src/main/assets/js/*.js; do node --check "$file"; done
           node --test tests/drive.cjs
+  mobile:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
       - name: Test offline menus and WebGL on mobile screen sizes
         run: |
           npm install --prefix "$RUNNER_TEMP/rush" --no-audit --ignore-scripts --no-fund playwright-core@1.52.0
@@ -36,4 +44,22 @@ jobs:
         with:
           name: Rush-checks
           path: checks/*.png
+          if-no-files-found: warn
+  android:
+    if: github.ref == 'refs/heads/kigali-rush-3d'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RoadWarrior-apk
+      - name: Install, launch and check Android 14
+        run: bash tests/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-checks
+          path: device/*.png
           if-no-files-found: warn

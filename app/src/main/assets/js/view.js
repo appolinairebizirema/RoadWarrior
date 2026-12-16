@@ -115,7 +115,7 @@ class View{
      this.place(this.gate,0,check);
      this.place(this.ramp,0,340+650*Math.ceil((z-345)/650));
    }
-   this.hero.visible=!cockpit;this.place(this.hero,x,z,0,menu?(garage?this.angle:.69+.043*Math.sin(time*.52)):0);
+   this.hero.visible=!cockpit;this.place(this.hero,x,z,0,menu?(garage?this.angle:.52+.058*Math.sin(time*.52)):0);
    let body=this.hero.userData.body;
    body.position.y=menu?0:g.y;
    body.rotation.y=menu?0:-clamp(g.vx*.014*(g.skid?2.45:1),-.42,.42);
@@ -124,13 +124,13 @@ class View{
    const fov=menu?50:cockpit?70:g.boost?69:61;
    cam.fov+=(fov-cam.fov)*.17;cam.updateProjectionMatrix();
    const a=clamp(cam.aspect,.32,1);
-   const eye=menu?Math.max(5,5.49*.56/a):Math.max(6.4,7.87*.52/a);
+   const eye=menu?Math.max(5,5.49*.56/a):Math.max(7.2,8.16*.52/a);
    let shake=g&&g.hurt>.8?Math.sin(time*81)*.05:0;
    const dir=Math.atan(rot),j=g?g.y:0;
    if(menu){
-     let d=garage?eye*1.34:eye*1.18;
-     cam.position.set(X(0,t)-Math.sin(dir)*d,y+(garage?2.54:1.79),Math.cos(dir)*d);
-     cam.lookAt(X(0,t),y+(garage?-.02:.85),0);
+     let d=garage?eye*1.97:eye*1.64;
+     cam.position.set(X(0,t)-Math.sin(dir)*d,y+(garage?2.78:2.42),Math.cos(dir)*d);
+     cam.lookAt(X(0,t)+(garage?.10:.24),y+(garage?-1.14:.91),0);
    }else{
      const dist=cockpit?-.43:eye;
      cam.position.set(X(z,t)+x*.92-Math.sin(dir)*dist+shake,y+(cockpit?1.32:3.41)+j*.79,-z+Math.cos(dir)*dist);
@@ -142,7 +142,7 @@ class View{
      const draw=e=>{
        if(e.z-z>this.scene.fog.far||e.z-z<-7||e.dead)return;
        let k=e.type,car=!!e.v||k==='rival';
-       let o=this.get(k,()=>car?R.car(k==='rival'?1+e.id:k==='truck'?2:k==='sedan'?1:3,{},k):pickup(k));
+       let o=this.get(k,()=>car?R.car(k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?1:3,{},k):pickup(k));
        this.place(o,e.x,e.z,car?0:.94+Math.sin(e.z+time*4)*.118,k==='coin'?Math.sin(time*4+e.z)*1.27:0);
        if(car)o.position.y+=e.flash>0?.18:0;
      };

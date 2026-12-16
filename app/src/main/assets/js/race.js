@@ -28,7 +28,7 @@ function slope(z,t){return (roadX(z+1,t)-roadX(z-1,t))*.5}
 function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(z*.018)+1.2*Math.sin(z*.033+t[7])}
 const key='rw_kigali_2';
 function upgrade(data){
-  const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0},
+  const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
     paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
     lang:0,quality:1,voice:false,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0,ghost:null,endpoint:'',room:''};
@@ -101,7 +101,7 @@ class Race{
      const z=this.next,l=Math.floor(r()*4),x=lanes[l];
      const roll=r();let type=roll<.17?'truck':roll<.33?'patrol':'sedan';
      if(this.goal==='endless'&&z>480&&roll>.8)type='drone';
-     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28});
+     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28,lane:x});
      add(type,x,z,12+r()*11,type==='truck'?5:2);
      if(z>400&&r()<.3)add('sedan',lanes[(l+2)%4],z+6,14,2);
      const k=(l+1+Math.floor(r()*3))%4;
@@ -161,8 +161,8 @@ class Race{
    this.boost=boost;
    this.nitro=clamp(this.nitro+(boost?-24:this.skid?14:5)*dt,0,this.cap);
    if(this.nitro<=0)this.lock=true;if(this.nitro>this.cap*.25)this.lock=false;
-   const top=this.car[2]*(boost?1.55:i.brake?(this.skid?.66:.16):i.gas?1.13:1)*(1+Math.min(8,this.level-1)*.025);
-   this.v+=clamp((top-this.v)*2,-34,boost?45:19)*dt;
+   const top=this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:i.brake?(this.skid?.66:.16):i.gas?1.13:1)*(1+Math.min(8,this.level-1)*.025);
+   this.v+=clamp((top-this.v)*2,-34,boost?45+this.s.up.turbo*4:19)*dt;
    this.vx+=(turn*this.car[4]*(this.skid?1.25:1)-this.vx)*Math.min(1,dt*(this.skid?5:12));
    this.x=clamp(this.x+this.vx*dt,-6.52,6.52);
    if(this.skid&&Math.abs(this.x)<6.5){this.drift+=this.v*dt;this.points+=this.v*dt*.9}
@@ -174,15 +174,19 @@ class Race{
    this.vy-=17*dt;this.y=Math.max(0,this.y+this.vy*dt);if(!this.y)this.vy=0;
    this.spawn();
    if((this.goal==='boss'||this.goal==='endless')&&!this.boss&&this.z>=this.bossAt){
-     const hp=34+this.level*7;this.boss={type:'boss',x:0,z:this.z+70,v:1,hp,init:hp,cd:2};this.emit('boss');
+     const hp=27+this.level*6;this.boss={type:'boss',x:0,z:this.z+70,v:1,hp,init:hp,cd:2};this.emit('boss');
    }
    if(this.boss){
      let b=this.boss;b.z+=(this.v+(this.z+36-b.z)*1.6)*dt;b.x=4.3*Math.sin(this.t*1.13);b.flash=(b.flash||0)-dt;
-     if((b.cd-=dt)<0){b.cd=1.42;for(const dx of [-4,0,4])this.shot.push({type:'spark',x:b.x,z:b.z-3,dx})}
+     if((b.cd-=dt)<0){b.cd=1.72;for(const dx of [-4,0,4])this.shot.push({type:'spark',x:b.x,z:b.z-3,dx})}
    }
    for(const e of this.objects){
      e.z+=e.v*dt;e.flash=(e.flash||0)-dt;
      const dz=e.z-this.z,dx=Math.abs(e.x-this.x);
+     if(e.type==='sedan'&&e.phase>3.4&&dz>3){
+       const offset=e.lane>0?-1:1;
+       e.x=e.lane+offset*1.45*(1+Math.sin(this.t*.61+e.phase));
+     }
      if(e.type==='patrol'&&this.goal==='chase'&&dz<45&&dz>3)e.x+=clamp(this.x-e.x,-1.35,1.35)*dt;
      if(e.type==='drone'&&dz<55&&dz>28&&!e.sent){this.shot.push({type:'spark',x:e.x,z:e.z-2,dx:0});e.sent=true}
      if(e.v){
