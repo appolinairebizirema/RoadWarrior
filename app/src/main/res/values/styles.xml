@@ -1,0 +1,7 @@
+<resources>
+    <style name="AppoBase" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">#061027</item>
+        <item name="android:navigationBarColor">#061027</item>
+    </style>
+    <style name="AppoTheme" parent="AppoBase" />
+</resources>

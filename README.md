@@ -1,10 +1,16 @@
-# RoadWarrior — Kigali Rush Drive
+# Appo Kigali Rush
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## Drive preview
+## Appo 5.0
 
-This is an offline Three.js build for Android. Install **Kigali Rush Drive** alongside **Kigali Rush GT**. Test builds use temporary signing keys. Drive has separate progress.
+**Developer · Appolinaire Bizi-P**
+
+The Android launcher uses the Appo emblem. The local splash screen shows **Appo Kigali Rush** and the developer credit while the 3D menu initializes. It closes automatically or on tap when ready. Open **Igenamiterere → Uwayikoze** (Settings → Developer) to view the cover again. Tap the back arrow to return. The Classic mode link remains in Settings.
+
+Public builds use the vector illustration in `app/src/main/assets/cover.svg`. For a personal build, copy your own portrait to `app/src/main/assets/kigali.webp` locally and replace both references to `cover.svg` in `index.html` with `kigali.webp`. Leave the top 27% and bottom 14% clear for the game title and credit. Do not commit private artwork.
+
+Install **Appo Kigali Rush** alongside **Kigali Rush Drive**. Test builds use temporary signing keys. Appo has separate progress.
 
 The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in the portrait Android app. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
 
@@ -24,7 +30,7 @@ Kanda **Tangira**. Banza ufate telefone igororotse. Fata **GAZI** iburyo kugira 
 
 ## Android test build
 
-Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-drive), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.drive and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
+Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-drive), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.appo and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
 
 For a local build, use JDK 17, Gradle 8.7 and Android SDK 34. Run `gradle assembleDebug --no-daemon`. For offline game tests use Node 22 or newer with `node --test tests/drive.cjs`. The CI smoke test uses Chrome and playwright-core for touch, WebGL and small-screen layouts.
 

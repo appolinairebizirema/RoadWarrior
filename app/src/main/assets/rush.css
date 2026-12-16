@@ -23,14 +23,11 @@ strong,.amber{color:var(--a)}.cyan{color:var(--c)}
 .row>button:not(.square){flex:1;min-width:0}
 nav{gap:4px}
 nav>button{flex:1 0 auto;white-space:nowrap}
-.loading{width:100%;height:6px;accent-color:var(--a)}
 header{justify-content:space-between;flex-shrink:0}
 .balance{font-weight:900;background:#081729bb;border:1px solid var(--edge);border-radius:24px;padding:8px 13px;font-size:14px;white-space:nowrap}
 .coin{display:inline-block;height:17px;width:17px;border:2px solid #ffdc7e;border-radius:50%;background:#ffad15;box-shadow:inset 0 0 0 2px #ce7904;vertical-align:middle}
 .square{padding:9px;width:46px;flex:none}
 .brand{align-self:center;text-align:center;margin-top:clamp(12px,4vh,55px)}
-.brand .sub{font-weight:900;letter-spacing:.26em;font-size:clamp(12px,3.8vw,17px);display:flex;align-items:center;justify-content:center;gap:.5em;margin-top:12px;text-shadow:0 1px 6px #000}
-.sub:before,.sub:after{content:"";height:3px;width:23px;transform:skewX(-26deg);background:var(--c)}
 .bottom{margin-top:auto;display:flex;flex-direction:column;gap:11px}
 .route{border:0;border-radius:0;background:transparent;padding:0 3px;min-height:48px;justify-content:space-between;text-align:left;text-shadow:0 1px 6px #030815}
 .route small,.route .face{display:block}.route .face{font-size:clamp(21px,6.3vw,28px);margin-top:2px}
@@ -107,3 +104,26 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
 @media(max-height:685px){.brand{margin-top:0}h1{font-size:9vh}.panel{padding-top:10px;padding-bottom:8px;gap:7px}.bottom{gap:5px}.garage{--garage:46%}nav button{gap:3px}.modal{gap:9px;padding:18px}#guide{font-size:12px}}
 @media(min-width:620px){:root{--pad:24px}#drive header{margin:24px}#guide{max-width:70%}}
 @media(max-height:490px){.brand{display:none}.garage{--garage:39%}.route{margin-top:8px}#guide{font-size:11px;padding:5px}}
+
+
+/* The title stays in the open sky. Keep the driver's face and shoes inside
+   the frame on tall phones and use the same portrait on wide displays. */
+#intro{position:fixed;inset:0;z-index:10;isolation:isolate;overflow:hidden;text-align:center;background:#061027;color:#fff;touch-action:manipulation}
+#intro[hidden],#intro-back[hidden]{display:none}
+#intro .art{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,59vh);height:min(100vh,184vw);object-fit:cover;object-position:50% 50%;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#intro:after{content:"";position:absolute;inset:0;background:linear-gradient(#050e23cc 0%,#06112659 23%,transparent 32%,transparent 80%,#040b1cde 93%,#040b1c);pointer-events:none}
+#intro .titlemark,#intro .signature{position:absolute;left:50%;z-index:1;transform:translate(-50%,-50%);white-space:nowrap}
+#intro .titlemark{top:16%;width:min(75vw,37vh);filter:drop-shadow(0 5px 12px #01081980)}
+.titlemark img{display:block;width:100%}
+.titlemark .location{display:flex;align-items:center;justify-content:center;gap:.48em;font:italic 900 min(4.6vw,2.27vh)/1.25 system-ui,sans-serif;letter-spacing:.26em;margin-top:.52em;text-indent:.26em;color:#e7f6ff}
+.location:before,.location:after{content:"";flex:1;height:.145em;background:#ff8825;transform:skew(-18deg)}
+.signature{top:91%;display:flex;flex-direction:column;align-items:center;gap:.48vh;text-shadow:0 2px 10px #010716}
+.signature small{font:800 clamp(10px,1.42vh,16px)/1.1 system-ui,sans-serif;color:#ffab4e;letter-spacing:.32em;text-indent:.32em}
+.signature b{font:800 clamp(18px,min(5.6vw,3vh),36px)/1.3 system-ui,sans-serif;letter-spacing:-.028em}
+#intro-back{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));border-radius:50%;padding:0;width:44px;min-height:44px;background:#081328a6}
+.brand.titlemark{width:min(59vw,28vh);filter:drop-shadow(0 2px 6px #010811de)}
+.brand.titlemark .location{font-size:clamp(12px,min(3.7vw,1.9vh),20px);text-shadow:0 1px 4px #00142d}
+.sheet button[data-act=developer]{background:linear-gradient(110deg,#172b47,#14213a);border-color:#ffac554f;gap:6px;font-size:clamp(12px,3.6vw,15px);padding-inline:11px}
+.sheet button[data-act=developer] strong{color:#ffb85a;white-space:nowrap}
+@media(min-aspect-ratio:3/5){#intro .art{-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)}}
+@media(max-height:520px){#intro .signature{gap:1px}.signature b{font-size:15px}.signature small{font-size:9px}}

@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(Color.rgb(6, 16, 39));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -124,11 +124,11 @@ public class MainActivity extends Activity {
     public final class Share {
         @JavascriptInterface
         public void score(String text) {
-            if (text == null || text.length() > 140 || !text.startsWith("RoadWarrior")) return;
+            if (text == null || text.length() > 140 || !text.startsWith("Appo Kigali Rush — ")) return;
             runOnUiThread(() -> {
                 Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain");
                 share.putExtra(Intent.EXTRA_TEXT, text);
-                startActivity(Intent.createChooser(share, "Kigali Rush"));
+                startActivity(Intent.createChooser(share, "Appo Kigali Rush"));
             });
         }
     }

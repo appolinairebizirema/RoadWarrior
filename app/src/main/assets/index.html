@@ -2,25 +2,38 @@
 <html lang="rw">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071224">
+<meta name="theme-color" content="#061027">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; connect-src https:">
-<title>RoadWarrior • Kigali Rush Drive</title>
+<title>Appo Kigali Rush</title>
+<link rel="preload" href="cover.svg" as="image">
 <link rel="stylesheet" href="rush.css">
 </head>
 <body>
 <canvas id="world"></canvas>
 <div id="fx"></div>
-<div id="app"><div class="modal center"><h2>KIGALI RUSH DRIVE</h2><p>Tegereza gato, umukino wa 3D urimo gufunguka…</p><progress class="loading" aria-label="3D"></progress><a href="classic.html">Classic 2D</a></div></div>
+<section id="intro" aria-label="Appo Kigali Rush">
+  <img class="art" src="cover.svg" alt="" fetchpriority="high">
+  <div class="titlemark">
+    <img src="appo.svg" alt="Appo">
+    <div class="location">KIGALI RUSH</div>
+  </div>
+  <div class="signature"><small>Developer</small><b>Appolinaire Bizi-P</b></div>
+  <button id="intro-back" aria-label="Subira inyuma" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+  </button>
+</section>
+<div id="app" aria-hidden="true" inert></div>
+<script src="js/launch.js"></script>
 <div id="notice"></div>
-<script src="vendor/three.min.js"></script>
-<script src="js/race.js"></script><script src="js/models.js"></script>
-<script src="js/optics.js"></script><script src="js/landscape.js"></script><script src="js/view.js"></script>
-<script src="audio/bank0.js"></script>
-<script src="audio/bank1.js"></script>
-<script src="audio/bank2.js"></script>
-<script src="audio/bank3.js"></script>
-<script src="audio/bank4.js"></script>
-<script src="audio/bank5.js"></script>
-<script src="audio/bank6.js"></script>
-<script src="js/sound.js"></script><script src="js/club.js"></script><script src="js/app.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/race.js"></script><script defer src="js/models.js"></script>
+<script defer src="js/optics.js"></script><script defer src="js/landscape.js"></script><script defer src="js/view.js"></script>
+<script defer src="audio/bank0.js"></script>
+<script defer src="audio/bank1.js"></script>
+<script defer src="audio/bank2.js"></script>
+<script defer src="audio/bank3.js"></script>
+<script defer src="audio/bank4.js"></script>
+<script defer src="audio/bank5.js"></script>
+<script defer src="audio/bank6.js"></script>
+<script defer src="js/sound.js"></script><script defer src="js/club.js"></script><script defer src="js/app.js"></script>
 </body></html>

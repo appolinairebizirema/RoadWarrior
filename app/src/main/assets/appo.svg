@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 411 88" aria-labelledby="name">
+  <title id="name">Appo</title>
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#f6fbff"/><stop offset="1" stop-color="#bad6f4"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffcb43"/><stop offset="1" stop-color="#ff590b"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(27 3) skewX(-16)" fill-rule="evenodd">
+    <path fill="url(#metal)" d="M0 82 37 0H82L98 82H69L59 22H55L29 82Z"/>
+    <path fill="url(#sun)" d="M46 51H63L66 67H39Z"/>
+    <path fill="url(#metal)" d="M105 0H179L193 14V45L176 62H134V82H105ZM134 21V41H161L165 37V25L161 21Z
+    M201 0H275L289 14V45L272 62H230V82H201ZM230 21V41H257L261 37V25L257 21Z"/>
+    <path fill="url(#sun)" d="M299 17 316 0H371L384 13V65L367 82H312L299 69ZM327 28V56L331 60H350L356 54V26L352 22H333Z"/>
+  </g>
+</svg>

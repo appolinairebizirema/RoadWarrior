@@ -35,9 +35,11 @@ adb shell wm size 720x1440
 adb shell wm density 300
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.drive
+pkg=com.appo.roadwarrior.kigalirush.appo
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
-sleep 26
+sleep 1.4
+adb exec-out screencap -p > device/cover.png
+sleep 25
 adb exec-out screencap -p > device/start.png
 adb emu sensor set acceleration 0:9.7:1
 adb shell input tap 360 1210

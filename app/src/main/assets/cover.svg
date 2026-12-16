@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600">
+  <title>Kigali at dusk</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#061027"/><stop offset=".36" stop-color="#253970"/><stop offset=".5" stop-color="#ff9055"/><stop offset=".54" stop-color="#53275a"/><stop offset="1" stop-color="#061027"/>
+    </linearGradient>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#ffc249"/><stop offset=".42" stop-color="#ff590a"/><stop offset="1" stop-color="#951706"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#061027"/><stop offset="1" stop-color="#5c405d"/>
+    </linearGradient>
+    <g id="half">
+      <path fill="#050912" d="M214 920H348L360 1070H144V955Z"/>
+      <path fill="url(#paint)" d="M451 765L317 772L284 784L213 868L150 892L131 956L151 1032L451 1044Z"/>
+      <path fill="url(#glass)" d="M451 782L305 791L246 862L451 850Z"/>
+      <path fill="#ffca59" d="M204 870L166 851L105 855L119 875L207 883ZM450 870L240 884L345 930L450 938Z"/>
+      <path fill="#111927" d="M450 1018L336 1010L287 971L162 959L180 1013L282 1035L450 1047Z"/>
+      <path fill="#ff6927" d="M179 978L251 997L192 993Z"/>
+      <path fill="#081321" d="M164 901L270 916L310 959L202 943Z"/>
+      <path fill="#d1f8ff" d="M174 908L264 922L287 947L259 937L241 928L195 926Z"/>
+      <path fill="#fff" d="M183 913L265 925L278 938L260 931L194 920Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H900V1600H0Z"/>
+  <circle cx="450" cy="689" r="198" fill="#ffd586"/>
+  <path fill="#35365b" d="M0 628Q250 651 380 742Q700 568 900 602V950H0Z"/>
+  <path fill="#191f40" d="M0 694L108 655L196 723L396 775L589 722L710 714L900 655V889H0Z"/>
+  <path fill="none" stroke="#ffbf5a" stroke-width="5" stroke-dasharray="5 15 8 24 4 12" d="M0 740L115 701L312 782L705 745L900 708M0 769L100 735L360 839L900 746"/>
+  <path fill="#090f25" d="M0 801L196 837L730 834L900 779V1600H0Z"/>
+  <path fill="#223562" d="M0 984L322 894L0 1031ZM900 984L578 894L900 1031Z"/>
+  <path fill="#b74122" d="M0 1378L260 988L0 1437ZM900 1378L640 988L900 1437Z"/>
+  <ellipse fill="#050917" cx="450" cy="1060" rx="386" ry="42"/>
+  <use href="#half"/><use href="#half" transform="translate(900 0) scale(-1 1)"/>
+</svg>

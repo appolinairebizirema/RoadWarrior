@@ -1,4 +1,4 @@
-(function(R){
+(async function(R){
 'use strict';
 const $=id=>document.getElementById(id), app=$('app'),s=R.load(),snd=new R.Sound(s);
 let page='home',mode='race',map=0,g=null,view,selected=s.car,camera=false,last=0,delay=0,timer,first=null;
@@ -71,7 +71,7 @@ function change(p){
    g=null;first=null;camera=false;$('fx').style.opacity=0;view.map(mapId());view.setCar(s.car);view.angle=.66;
    let track=R.tracks[mapId()];
    panel('<header><div class="balance">'+icon('trophy')+' '+rank()+'</div><div class="row">'+balance()+btn('settings',icon('tuning'),'square','aria-label="'+settings()+'"')+'</div></header>'+
-    '<div class="brand"><h1>Road<span>Warrior</span></h1><div class="sub">KIGALI RUSH DRIVE</div></div><div class="bottom">'+
+    '<div class="brand titlemark" role="heading" aria-level="1" aria-label="Appo Kigali Rush"><img src="appo.svg" alt="Appo"><div class="location">KIGALI RUSH</div></div><div class="bottom">'+
     btn('events','<div><small class="cyan">'+R.cars[s.car][0]+' &nbsp; / &nbsp; '+mName(mode)+'</small><div class="face">'+track[0]+' &nbsp; <small>'+(['endless','free','boss'].includes(mode)?'∞':track[6]+' M')+'</small></div></div><div class="row">'+(mode==='career'?hint('career'):tr('Hindura','Change','Changer'))+icon('next')+'</div>','route')+
     startBtn()+'<nav>'+btn('garage',icon('garage')+'Garage')+btn('events',icon('flag')+tr('Amarushanwa','Events','Épreuves'))+btn('stats',icon('gift')+tr('Ibihembo','Rewards','Défis'))+btn('scores',icon('trophy')+tr('Amanota','Records','Records'))+'</nav></div>','shade');
  }else if(p==='events'){
@@ -85,6 +85,7 @@ function change(p){
  }else if(p==='settings'){
    const on=k=>s[k]?'ON':'OFF';
    panel(title(settings())+'<div class="sheet">'+
+    btnRow('developer',tr('Uwayikoze','Developer','Créateur'),document.querySelector('#intro .signature b').textContent)+
     btnRow('lang','Ururimi / Language',['Kinyarwanda','English','Français'][s.lang])+
     btnRow('quality','Graphics',['Low','Medium','High','Ultra'][s.quality])+
     btnRow('tilt',tr('Kuyobora','Steer with','Direction'),s.tilt&&wheel?tr('Telefone','Tilt','Inclinaison'):tr('Imyambi','Arrows','Flèches'))+
@@ -92,7 +93,7 @@ function change(p){
     btnRow('sound',tr('Amajwi','Sound','Son'),on('sound'))+btnRow('music',tr('Umuziki','Music','Musique'),on('music'))+
     btnRow('voice',tr('Ijwi (EN)','Voice (EN)','Voix (EN)'),on('voice'))+btnRow('auto','Auto Pulse',on('auto'))+
     btn('help',tr('Uko ukina','How to drive','Commandes'))+btn('club','Rush Club • Online')+btn('credits',tr('Amajwi ya moteri','Engine credits','Crédits audio'))+
-    '<a href="classic.html">RoadWarrior Classic · 2D</a></div>');
+    '<a href="classic.html">Appo Classic · 2D</a></div>');
  }else if(p==='credits'){
    modal("<h2>Engine audio</h2><p>CC BY 3.0 \u00b7 https://creativecommons.org/licenses/by/3.0/</p><p><b>Hungarian Supercar Spotters</b><br>McLaren 765LT - engine and exhaust sound (YouTube 5oSRv66QFW0)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_765LT_-_engine_and_exhaust_sound_(YouTube_5oSRv66QFW0).opus</small></p><p><b>FiExhaust</b><br>McLaren 600LT with Fi Exhaust system - engine and exhaust sound (YouTube RXj9PUkF0gk)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_600LT_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_(YouTube_RXj9PUkF0gk).opus</small></p><p><b>Supercars67</b><br>McLaren 720S with Novitec exhaust - engine and exhaust sound (YouTube XfgP-gX7KNg)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_720S_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_XfgP-gX7KNg).opus</small></p><p>765lt pack by Justin Gaudelli. Excerpts looped, pitch and level matched. Resampled, companded, pitch shifted and mixed during play.</p>"+btn('settings',goBack()));
  }else if(p==='help'){
@@ -215,6 +216,7 @@ function action(id){
    if(page==='club')club.leave();
    return change(id);
  }
+ if(k==='developer')return AppoIntro.show(goBack());
  if(k==='mode'||k==='map'){
    if(k==='mode')mode=v;else map=+v;
    change('events');app.querySelector('.sheet').scrollTop=offset;return;
@@ -257,7 +259,7 @@ function action(id){
  }
  if(k==='camera'&&page==='play'){view.weather.flip=0;camera=!camera;$('drive').classList.toggle('inside',camera);return}
  if(k==='share'){
-   let text='RoadWarrior • Kigali Rush — '+g.track[0]+' / '+mName(g.mode)+' • '+num(g.score)+' pts • '+Math.floor(g.z)+' m';
+   let text='Appo Kigali Rush — '+g.track[0]+' / '+mName(g.mode)+' • '+num(g.score)+' pts • '+Math.floor(g.z)+' m';
    if(navigator.share)navigator.share({text}).catch(()=>{});
    else if(window.RushShare)window.RushShare.score(text);
    else say(text,5000);return;
@@ -319,9 +321,10 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 function fallback(){
- modal('<h2>RoadWarrior</h2><p>WebGL 3D '+tr('ntiyafungutse. Gerageza kongera gufungura umukino cyangwa ukine muri 2D.','unavailable. Restart or play the 2D version.','indisponible. Redémarre ou joue en 2D.')+'</p><a class="play" href="classic.html">Classic 2D</a>');
+ modal('<h2>Appo Kigali Rush</h2><p>WebGL 3D '+tr('ntiyafungutse. Gerageza kongera gufungura umukino cyangwa ukine muri 2D.','unavailable. Restart or play the 2D version.','indisponible. Redémarre ou joue en 2D.')+'</p><a class="play" href="classic.html">Classic 2D</a>');
 }
-try{view=new R.View($('world'),s)}catch(err){console.error(err);fallback();return}
+await AppoIntro.painted;
+try{view=new R.View($('world'),s)}catch(err){console.error(err);fallback();AppoIntro.finish();return}
 club=R.club({s,tr,btn,modal,say,persist,go:()=>change('home'),onStart:id=>{mode='online';map=id;begin()}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
 app.addEventListener('pointerdown',press);app.addEventListener('pointermove',move);
@@ -339,10 +342,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();cl
 window.addEventListener('resize',()=>view.resize());
 $('world').addEventListener('webglcontextlost',e=>{e.preventDefault();pause();fallback()});
 window.onBack=()=>{
+ if(AppoIntro.hide())return true;
  if(page==='home')return false;
  if(page==='play')pause();else if(page==='pause')action('resume');else action('home');
  return true;
 };
 window.pauseRace=pause;
-change('home');requestAnimationFrame(frame);
+change('home');requestAnimationFrame(frame);AppoIntro.finish();
 })(RW);
