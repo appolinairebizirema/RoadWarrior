@@ -18,9 +18,11 @@ import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private LaunchCover cover;
     private Wheel wheel;
     private boolean resumed;
 
@@ -116,9 +118,37 @@ public class MainActivity extends Activity {
         wheel = new Wheel();
         web.addJavascriptInterface(wheel, "RushWheel");
         web.addJavascriptInterface(new Share(), "RushShare");
-        web.loadUrl("file:///android_asset/index.html");
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web);
+        cover = new LaunchCover(this);
+        if (cover.hasArt()) {
+            root.addView(cover);
+            web.addJavascriptInterface(new Intro(), "RushIntro");
+        } else {
+            cover = null;
+        }
+        setContentView(root);
         hideBars();
+        // Paint the offline portrait before Chromium starts the heavier 3D scene.
+        root.postOnAnimation(() -> root.postOnAnimation(() -> {
+            if (!isDestroyed()) web.loadUrl("file:///android_asset/index.html");
+        }));
+    }
+
+    private void dismissCover() {
+        if (cover == null) return;
+        ((FrameLayout) cover.getParent()).removeView(cover);
+        cover = null;
+    }
+
+    public final class Intro {
+        @JavascriptInterface public void menuReady() {
+            runOnUiThread(() -> {
+                if (cover == null || isDestroyed()) return;
+                cover.setOnClickListener(v -> dismissCover());
+                web.postDelayed(MainActivity.this::dismissCover, cover.remaining());
+            });
+        }
     }
 
     public final class Share {

@@ -5,6 +5,13 @@ window.AppoIntro = (function () {
   const cover = document.getElementById('intro');
   const close = document.getElementById('intro-back');
   const game = document.getElementById('app');
+  const native = window.RushIntro;
+  if (native) {
+    // Android already shows the portrait. Keep the web copy for Settings.
+    cover.hidden = true;
+    game.removeAttribute('inert');
+    game.removeAttribute('aria-hidden');
+  }
   let ready = false, timer, previousFocus;
   const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const art = cover.querySelector('.art');
@@ -21,7 +28,7 @@ window.AppoIntro = (function () {
       img.addEventListener('error', resolve, { once: true });
     });
   });
-  const painted = Promise.all(images).then(nextPaint);
+  const painted = native ? Promise.resolve() : Promise.all(images).then(nextPaint);
   function hide() {
     if (!ready || cover.hidden) return false;
     clearTimeout(timer);
@@ -54,6 +61,7 @@ window.AppoIntro = (function () {
     const first = await painted;
     await nextPaint();
     ready = true;
+    if (native) { native.menuReady(); return; }
     const returning = document.referrer.endsWith('/classic.html');
     timer = setTimeout(hide, returning ? 0 : Math.max(0, first + 3200 - performance.now()));
   }

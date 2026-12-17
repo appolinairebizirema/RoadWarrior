@@ -21,9 +21,16 @@ if [[ "${GITHUB_ACTIONS:-}" == true && ! -w /dev/kvm ]]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
-emulator -avd rush -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -camera-back none -camera-front none -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
+emulator -avd rush -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -feature -Vulkan -camera-back none -camera-front none -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
 pid=$!
-trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+function stop_emulator() {
+  if (( $? != 0 )); then
+    tail -n 35 "$RUNNER_TEMP/rush-emulator.log"
+    timeout 8 adb logcat -d -t 120 -s chromium:E AndroidRuntime:E || true
+  fi
+  timeout 8 adb emu kill >/dev/null 2>&1 || true
+}
+trap stop_emulator EXIT
 for i in $(seq 1 100); do
   if ! kill -0 "$pid"; then tail -n 40 "$RUNNER_TEMP/rush-emulator.log"; exit 1; fi
   if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
@@ -37,10 +44,17 @@ adb shell input keyevent 82
 adb install -r app-debug.apk
 pkg=com.appo.roadwarrior.kigalirush.appo
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
-sleep 1.4
-adb exec-out screencap -p > device/cover.png
-sleep 25
-adb exec-out screencap -p > device/start.png
+# Capture the native portrait before WebGL finishes launching.
+sleep 0.45
+timeout 15 adb exec-out screencap -p > device/cover.png
+sleep 26
+timeout 20 adb exec-out screencap -p > device/start.png
+for shot in cover start; do
+  if (( $(stat -c %s "device/$shot.png") < 30000 )); then
+    echo "Unexpected blank frame on $shot"
+    exit 1
+  fi
+done
 adb emu sensor set acceleration 0:9.7:1
 adb shell input tap 360 1210
 sleep 16
