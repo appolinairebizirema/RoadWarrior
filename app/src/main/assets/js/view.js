@@ -5,7 +5,8 @@ function release(root){
   root.traverse(o=>{
     if(o.geometry&&!o.geometry.userData.shared&&!o.isSprite)o.geometry.dispose();
     if(o.material&&o.material!==solid&&o.material!==light&&!o.material.userData.shared){
-      if(o.material.map&&o.material.map!==R.flares&&o.material.map.image.width===256)o.material.map.dispose();
+      // Only per-car plates are owned. The tyre and AO textures load asynchronously.
+      if(o.material.map?.userData.plate)o.material.map.dispose();
       o.material.dispose();
     }
   });
@@ -181,11 +182,6 @@ class View{
    this.rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc6e9ff,transparent:true,opacity:.36,depthWrite:false}));
    this.scene.add(this.rain);this.chunks=new Map();this.angle=0;this.night=false;this.res=1;
    this.resize();this.map(0);this.setCar(s.car);
-   this.carReady=R.loadConcept().then(()=>{
-     this.conceptReady=true;
-     if(this.s.detail)this.setCar(this.carId);
-     return true;
-   }).catch(err=>{console.warn('Using compact garage model',err);return false});
  }
  resize(){
    const w=innerWidth,h=innerHeight;
@@ -202,6 +198,11 @@ class View{
  }
  setCar(id){
    this.carId=id;
+   if(this.s.detail&&!this.carReady)this.carReady=R.loadConcept().then(()=>{
+     this.conceptReady=true;
+     if(this.s.detail)this.setCar(this.carId);
+     return true;
+   }).catch(err=>{console.warn('Using compact garage model',err);return false});
    if(this.hero){this.flags.removeFromParent();this.scene.remove(this.hero);release(this.hero)}
    this.hero=(this.s.detail&&R.concept(id,this.s))||R.car(id,this.s);
    this.hero.userData.body.add(this.flags);

@@ -335,6 +335,7 @@ function car(id,s={},kind='hero'){
      c.fillStyle='#1053a1';c.fillRect(6,5,32,62);c.fillStyle='#fff';c.font='bold 15px sans-serif';c.fillText('RW',9,50);
      c.fillStyle='#17161b';c.font='900 51px sans-serif';c.textAlign='center';c.fillText(s.plate||'BOLT',142,55,195);
    });
+   plate.userData.plate=true;
    let tag=new T.Mesh(new T.PlaneGeometry(.551,.154),new T.MeshBasicMaterial({map:plate}));
    tag.position.set(0,.489+deck,2.305);body.add(tag);
    body.userData.brakes=[];

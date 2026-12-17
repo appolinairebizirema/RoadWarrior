@@ -132,6 +132,11 @@ R.concept=function(id,s){
    }
  }
  const trim=new R.Batch();
+ if(s.spoiler===1){
+   // A low lip across the rear deck.
+   trim.box(0x202733,0,.873,1.969,1.68,.045,.107,-.11);
+   for(const x of [-.52,.52])trim.box(0x151724,x,.811,1.929,.042,.128,.06);
+ }
  if(s.spoiler===2){
    trim.box(0x11151b,0,1.153,1.937,2.06,.046,.23,.09);
    for(const q of [-1,1]){
@@ -154,6 +159,7 @@ R.concept=function(id,s){
    c.fillStyle='white';c.font='bold 16px sans-serif';c.fillText('RW',3,43);
    c.fillStyle='#151924';c.font='900 52px sans-serif';c.textAlign='center';c.fillText(s.plate,145,55,199);
  });
+ tag.userData.plate=true;
  const license=new T.Mesh(new T.PlaneGeometry(.61,.155),new T.MeshBasicMaterial({map:tag}));
  license.position.set(0,.317,2.202);body.add(license);
  const blob=R.glow(group,0x000000,0,.046,0,4.8,8,.94,true);blob.material.blending=T.NormalBlending;

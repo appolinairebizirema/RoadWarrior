@@ -21,7 +21,7 @@ if [[ "${GITHUB_ACTIONS:-}" == true && ! -w /dev/kvm ]]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
-emulator -avd rush -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -feature -Vulkan -camera-back none -camera-front none -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
+emulator -avd rush -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -feature -Vulkan -camera-back none -camera-front none -memory 3072 -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
 pid=$!
 function stop_emulator() {
   if (( $? != 0 )); then
@@ -38,12 +38,23 @@ for i in $(seq 1 100); do
 done
 timeout 20 adb wait-for-device
 adb shell getprop sys.boot_completed | grep 1
+# Give Package Manager and the emulator display a chance to finish initial setup.
+for i in $(seq 1 30); do
+  if adb shell pm path com.android.settings | grep -q 'package:'; then break; fi
+  sleep 2
+done
 adb shell wm size 720x1440
 adb shell wm density 300
+sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
 pkg=com.appo.roadwarrior.kigalirush.appo6
-adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
+for attempt in 1 2; do
+  if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
+  if [[ "$attempt" == 2 ]]; then exit 1; fi
+  timeout 30 adb wait-for-device
+  adb shell am force-stop "$pkg"
+done
 # Capture the native portrait before WebGL finishes launching.
 sleep 0.45
 timeout 15 adb exec-out screencap -p > device/cover.png

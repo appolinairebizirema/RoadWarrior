@@ -128,10 +128,12 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
 @media(min-aspect-ratio:3/5){#intro .art{-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)}}
 @media(max-height:520px){#intro .signature{gap:1px}.signature b{font-size:15px}.signature small{font-size:9px}}
 
-.garage .doorSwitch{position:absolute;right:var(--pad);top:calc(var(--garage) - 43px);border-radius:22px;min-height:37px;padding:6px 15px;background:#061427dc;border:1px solid #78e6ff90;font-size:13px;color:#c1f7ff}
+.garage .doorSwitch{position:relative;align-self:center;flex-shrink:0;border-radius:22px;min-height:37px;padding:6px 15px;background:#061427dc;border:1px solid #78e6ff90;font-size:13px;color:#c1f7ff}
 .garage .doorSwitch[aria-pressed=true]{color:#091a29;background:#85e1fb}
 #drive .horn{position:absolute;left:16px;bottom:calc(var(--pedal,clamp(68px,11vh,98px)) + 86px);border-radius:50%;width:47px;height:47px;min-height:0;color:#ffce67;border-color:#ffe4a4aa;background:#0c162aab;touch-action:none}
 #drive .horn.held{background:#ffbe36;color:#101828}
 #drive .horn svg{width:24px;height:24px}
 #drive.inside #mission{margin-top:10vh}
-@media(max-height:685px){#drive .horn{bottom:calc(clamp(68px,11vh,98px) + 69px);left:12px;width:40px;height:40px}.garage .doorSwitch{top:calc(var(--garage) - 37px);min-height:33px}}
+@media(max-height:685px){#drive .horn{bottom:calc(clamp(68px,11vh,98px) + 69px);left:12px;width:40px;height:40px}.garage .doorSwitch{min-height:33px;margin-top:-4px}}
+
+@media(max-height:625px){.garage header h2{font-size:23px}.garage header .square{padding:6px;min-height:37px}.garage .doorSwitch{padding:4px 11px;font-size:12px}}
