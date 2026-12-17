@@ -128,3 +128,18 @@ test('six engine profiles, two traffic directions and detail preference survive 
  assert.equal(s.detail,false);assert.equal(s.twoWay,false);
  assert.equal(new Set(RW.profiles.map(p=>p[0])).size,6);
 });
+
+test('traffic leaves the crossing clear in both directions and resumes on green',()=>{
+ for(const type of ['bike','sedan','bus','truck'])for(const dir of [-1,1]){
+   const g=new RW.Race(RW.upgrade(),'free',0),at=g.signal.at;
+   const x=dir<0?-5.7:1.9;
+   const car={vehicle:true,type,dir,x,lane:x,v:26,cruise:26,wait:20,z:at-dir*18};
+   g.objects=[car];g.passTimer=30;
+   for(let i=0;i<180;i++){
+     g.traffic(1/60);car.z+=car.v*dir/60;
+     assert.ok((at-car.z)*dir-RW.lengthOf(type)*.5>=3.999);
+   }
+   assert.equal(car.v,0);assert.ok(car.braking);
+   g.signal=RW.signalAt(0,8);g.traffic(1/60);assert.ok(car.v>0);
+ }
+});

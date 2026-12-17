@@ -116,6 +116,8 @@ class Race{
  spawn(){
    const r=this.rng,lo=this.s.twoWay?1:0;
    const create=(type,l,z,v,dir=1)=>{
+     // Keep newly spawned vehicles off the crossing, including oncoming traffic.
+     if(this.signal&&Math.abs(z-this.signal.at)<12)z=this.signal.at-dir*12;
      const hp=type==='truck'||type==='bus'?5:2;
      this.objects.push({type,vehicle:true,x:lanes[l],lane:lanes[l],z,v,dir,cruise:v,hp,init:hp,
        phase:r()*6.28,paint:(Math.floor(z/13)+l)%6,wait:1.4+r()*2.7});
@@ -202,12 +204,19 @@ class Race{
        target=Math.min(target,Math.max(0,this.v+(gap-4-e.v*.55)*.7));
        front=Math.min(front,gap);
      }
-     if(this.signal&&this.signal.color==='red'){
-       const remaining=(this.signal.at-e.z)*ahead;
-       if(remaining>2)target=Math.min(target,Math.sqrt(12*Math.max(0,remaining-4-length*.5)));
+     let limit=Infinity;
+     if(this.signal&&this.signal.color!=='green'){
+       // Measure from the leading bumper in each direction. A car on the
+       // crossing should clear it. Those approaching must stop before it.
+       const bumper=(this.signal.at-e.z)*ahead-length*.5;
+       const room=Math.max(0,bumper-4);
+       if(bumper>=1.6&&(this.signal.color==='red'||room>=e.v*e.v/16)){
+         limit=room<.001?0:Math.min(Math.sqrt(12*room),room/dt);
+         target=Math.min(target,limit);
+       }
      }
      e.braking=target<e.v-1||target<.4;
-     e.v=Math.max(0,e.v+clamp(target-e.v,-dt*10,dt*3.8));
+     e.v=Math.min(limit,Math.max(0,e.v+clamp(target-e.v,-dt*10,dt*3.8)));
      // Reserve an adjacent lane, signal before moving and ease between lanes.
      if(e.dir===1&&e.type!=='drone'&&e.type!=='patrol'){
        e.wait-=dt;

@@ -8,7 +8,7 @@ The portrait and developer page remain available. The Android app uses a separat
 
 - Garage → **Fungura inzugi** opens the doors. Drag to orbit. The six variants use the same detailed body, with different proportions, sound tuning, trim and performance. Choose **Igenamiterere → Imodoka → Yoroheje** for the original lighter cars.
 - **Ibyerekezo** toggles one-way and two-way traffic. The left outside lane has opposing traffic when enabled. Traffic watches the car ahead, signals and changes lanes. Buses, bikes, taxis and trucks have distinct bodies.
-- In **Amarushanwa → Gutembera** in Kigali, Dubai, Tokyo or New York, the car brakes automatically at a red pedestrian signal. Hold GAZI to continue on green. Timed competition has no auto-stop.
+- In **Amarushanwa → Gutembera** in Kigali, Nairobi, Tokyo or New York, the car brakes automatically at a red pedestrian signal. Hold GAZI to continue on green. Timed competition has no auto-stop.
 - Tap the speaker on the left or hold H for the horn. Ignition, passing vehicles, tyre squeal, induction whistle, rain and exhaust blend with the recorded engine. Use the camera for a live rear-view mirror on Medium or above.
 - The model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, come from the project's GT branch. [Source and CC BY 4.0 credit](app/src/main/assets/models/CarConcept.CREDITS.txt). The updated renderer re-centres wheels and doors, omits the steering badge, adds a local plate and changes materials. The bundled reader supports this particular static GLB only.
 
@@ -20,7 +20,7 @@ The Android launcher uses the Appo emblem. The local splash screen shows **Appo 
 
 The personalized cover in `app/src/main/assets/kigali.webp` is an AI-assisted edit of the developer's own portrait. The original photo is not part of the repository. The app displays the prepared image offline, with the title and credit positioned independently of the photograph. An illustrated cover remains available if the WebP fails to load.
 
-Install **Appo Kigali Rush** alongside **Appo Kigali Rush 5**. Test builds use temporary signing keys. Appo has separate progress.
+Install **Appo Kigali Rush 6** alongside **Appo Kigali Rush** (version 5). Test builds use temporary signing keys. Appo has separate progress.
 
 The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in the portrait Android app. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
 

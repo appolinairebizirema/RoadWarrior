@@ -134,8 +134,8 @@ R.concept=function(id,s){
  const trim=new R.Batch();
  if(s.spoiler===1){
    // A low lip across the rear deck.
-   trim.box(0x202733,0,.873,1.969,1.68,.045,.107,-.11);
-   for(const x of [-.52,.52])trim.box(0x151724,x,.811,1.929,.042,.128,.06);
+   trim.box(0x151a22,0,1.017,1.883,1.67,.037,.124,-.085);
+   for(const x of [-.52,.52])trim.box(0x151724,x,.968,1.886,.061,.092,.105);
  }
  if(s.spoiler===2){
    trim.box(0x11151b,0,1.153,1.937,2.06,.046,.23,.09);
@@ -144,11 +144,22 @@ R.concept=function(id,s){
      trim.box(0x141820,q*1.02,1.144,1.93,.046,.117,.295);
    }
  }
- trim.box(0x0a1017,0,.315,2.175,.65,.19,.038);
- for(let i=-3;i<=3;i++)trim.box(0x101215,i*.112,.128,2.145,.022,.115,.15,.21);
+ // Splitter, horizontal coolers and a recessed plate frame.
+ trim.box(0x0b101a,0,.139,2.099,1.704,.066,.202);
+ trim.box(0x1e2435,0,.102,2.128,1.755,.026,.176);
+ trim.box(0x0a1017,0,.315,2.133,.69,.215,.121);
+ const tall=id===2||id===4;
  for(const q of [-1,1]){
-   trim.cyl(0x85868a,q*.577,.207,2.177,.104,.116,Math.PI/2);
-   trim.cyl(0x06080c,q*.577,.207,2.189,.084,.12,Math.PI/2);
+   const height=tall?.235:.149, cy=.448;
+   trim.box(0x101521,q*.613,cy,2.115,.518,height,.087,0,q*.116);
+   const count=tall?4:(id===5?1:2);
+   for(let i=1;i<=count;i++)trim.box(0x39404b,q*.613,cy+height*(i/(count+1)-.5),2.165,.474,.012,.018,0,q*.116);
+   trim.box(0x9b1518,q*.779,cy+height*.5,2.149,.16,.027,.025,0,q*.116);
+ }
+ for(let i=-3;i<=3;i++)trim.box(0x101215,i*.112,.149,2.145,.022,.122,.15,.21);
+ for(const q of [-1,1]){
+   trim.cyl(0x85868a,q*.577,.222,2.125,.105,.222,Math.PI/2);
+   trim.cyl(0x06080c,q*.577,.222,2.138,.084,.212,Math.PI/2);
    info.brakes.push(R.glow(body,0xff071a,q*.46,.972,1.932,1.3,.58,.63));
    info.jets.push(R.glow(body,0x50cfff,q*.577,.22,2.29,.62,.55,1));
    R.glow(group,0xff190d,q*.49,.041,2.54,1.01,2.54,.47,true);
