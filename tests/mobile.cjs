@@ -95,7 +95,12 @@ const assert=require('node:assert/strict');
    await page.locator('#speed').filter({hasText:/^0$/}).waitFor({timeout:30000});
    assert.equal(await page.locator('[data-hold].held').count(),2);
    await pic('braking');await send('touchEnd',[]);
-   await page.waitForTimeout(450);
+   // Software WebGL can delay input delivery and CSS frames. Verify both
+   // releases and the actual end pose without assuming a frame rate.
+   await page.waitForFunction(pose=>
+     !document.querySelector('[data-hold].held')&&
+     getComputedStyle(document.querySelector('.gas .shoe')).transform===pose,
+     resting,{timeout:15000});
    assert.equal(await shoe(),resting);
    assert.equal(await page.locator('[data-hold].held').count(),0);
    await act('camera');await pic('cockpit');

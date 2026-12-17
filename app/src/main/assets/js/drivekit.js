@@ -38,13 +38,17 @@ function pedal(id,label){
 }
 R.pedals=function(tr,urban){
  const fuel='<svg viewBox="0 0 24 24"><path d="M3 21h13M5 20V4q0-2 2-2h6q2 0 2 2v16M5 10h10m0 3q3-1 3 2v2a2 2 0 0 0 4 0V8l-4-4m4 7h-2V7"/></svg>';
+ let ticks='';
+ for(let j=-10;j<=10;j++){
+   ticks+='<path d="M60 13v'+(j%2?2:4)+'" stroke="'+(j>5?'#f4775e':'#9bb1c3')+'" stroke-width="1.3" transform="rotate('+j*10.55+' 60 60.58)"/>';
+ }
  const panel='<div class="cluster"><div class="dial"><svg class="tach" viewBox="0 0 120 89">'+
   '<path stroke="#33404e" d="M9 75A53 53 0 1 1 111 75"/><path stroke="#ff6952" d="M96 21A53 53 0 0 1 111 75"/>'+
-  '<path id="rev" stroke="#4bffdc" pathLength="100" stroke-dasharray="0 100" d="M9 75A53 53 0 1 1 111 75"/></svg>'+
+  '<path id="rev" stroke="#4bffdc" pathLength="100" stroke-dasharray="0 100" d="M9 75A53 53 0 1 1 111 75"/>'+ticks+'</svg>'+
   '<div id="speed" class="face">0</div><small>KM/H</small><b id="gear"></b></div>'+
   '<div class="meters">'+(urban?'<button data-act="fuel" id="fuel">'+fuel+'<span></span></button>':'')+
   '<span id="temp"></span></div></div>';
- return (urban?'<div id="ranges" hidden>'+[...'PRNDS'].map(k=>'<button data-act="range-'+k+'">'+k+'</button>').join('')+'</div><div id="sonar" hidden></div>':'')+
+ return (urban?'<div id="ranges" hidden>'+[...'PRNDS'].map(k=>'<button data-act="range-'+k+'">'+k+'</button>').join('')+'</div>':'')+
  '<div id="pedals">'+pedal('brake',tr('FERI','BRAKE','FREIN'))+panel+pedal('gas',tr('GAZI','GAS','GAZ'))+'</div>';
 };
 })(RW);

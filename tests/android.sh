@@ -110,7 +110,30 @@ for attempt in 1 2 3; do
     exit 1
   fi
 done
-sleep 4
+# Shader compilation on a software GPU can lag behind the touch controls.
+# Wait for the road and the blue starter car before accepting an idle frame.
+function check_view() {
+  adb exec-out screencap | python3 -c '
+import sys
+data=sys.stdin.buffer.read()
+start=len(data)-720*1440*4
+def pixel(x,y):
+    i=start+(720*y+x)*4
+    return data[i:i+3]
+if sys.argv[1]=="chase":
+    zone=[pixel(x,y) for x in range(200,520,6) for y in range(760,1000,6)]
+    sys.exit(0 if sum(b>r+60 and b>130 for r,g,b in zone)>220 else 1)
+# The yellow A on a black hub is distinct from the yellow rear plate.
+hub=[pixel(x,y) for x in range(310,410,2) for y in range(913,1033,2)]
+dark=sum(max(p)<94 for p in hub)
+gold=sum(r>125 and g>70 and b<104 and r>b+50 for r,g,b in hub)
+sys.exit(0 if dark>1500 and 6<gold<300 else 1)' "$1"
+}
+for frame in $(seq 1 15); do
+  sleep 3
+  if check_view chase; then break; fi
+  if [[ "$frame" == 15 ]]; then echo "Missing city render"; exit 1; fi
+done
 adb exec-out screencap -p > device/idle.png
 # Hold the right pedal with a real Android pointer and tilt the emulated device.
 adb shell input swipe 592 1320 592 1320 15500 &
@@ -129,8 +152,19 @@ pedal=$!
 sleep 6
 adb exec-out screencap -p > device/stop.png
 wait "$pedal"
-adb shell input tap 552 65
-sleep 7
+sleep 3
+for camera in 1 2 3 4; do
+  adb shell input tap 552 65
+  for frame in 1 2 3 4 5; do
+    sleep 4
+    if check_view cabin; then break 2; fi
+  done
+  if [[ "$camera" == 4 ]]; then
+    adb exec-out screencap -p > device/unexpected.png
+    echo "Missing cockpit wheel"
+    exit 1
+  fi
+done
 adb exec-out screencap -p > device/cockpit.png
 adb shell input keyevent 4
 sleep 3

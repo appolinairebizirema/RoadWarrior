@@ -191,7 +191,7 @@ function cityStart(fresh){
  '<div class="urbanInfo"><div class="row">'+btn('lights',light,'square','aria-label="Lights" id="lights"')+btn('camera',icon('cam'),'square','aria-label="Camera"')+btn('pause',icon('pause'),'square','aria-label="Pause"')+'</div>'+
  '<div id="directions"><b id="bearing"></b><div><strong id="street"></strong><div id="goal"></div></div></div></div></header>'+
  '<div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
- '<div class="signals">'+btn('blink-l','<svg viewBox="0 0 24 24"><path d="M3 12L12 4V9H21V15H12V20Z"/></svg>','','id="signalL" aria-label="Left signal"')+btn('blink-r','<svg viewBox="0 0 24 24"><path d="M21 12L12 4V9H3V15H12V20Z"/></svg>','','id="signalR" aria-label="Right signal"')+'</div>'+
+ '<div id="sonar" hidden></div><div class="signals">'+btn('blink-l','<svg viewBox="0 0 24 24"><path d="M3 12L12 4V9H21V15H12V20Z"/></svg>','','id="signalL" aria-label="Left signal"')+btn('blink-r','<svg viewBox="0 0 24 24"><path d="M21 12L12 4V9H3V15H12V20Z"/></svg>','','id="signalR" aria-label="Right signal"')+'</div>'+
  driverControls(true)+'</div>';
  cityHud();
 }
