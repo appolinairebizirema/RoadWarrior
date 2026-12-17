@@ -10,9 +10,10 @@ This is an offline Three.js build for Android. Install **Kigali Rush GT** alongs
 - The in-car camera adds a 3D dashboard with needles, steering animation and vents. The chase camera shows tyre spray in rain while the car is moving at speed.
 - Gradual changes in light and fog, layered hills, lit windows, headlight falloff and wet asphalt. Reflections approximate the road with a tangent plane near the car. They can drift on hills.
 - **Settings → Graphics** selects Low, Medium, High or Ultra. Fresh installs and existing saves are upgraded to Ultra once; preferences selected afterward are kept. Low skips rain particles and the mirror pass. Medium projects reflections at reduced resolution every second frame. High and Ultra refresh them on every driving frame. Sustained frame drops reduce resolution and switch off the mirror. Change the quality to reset.
-- The three-dimensional car paint uses a synthetic environment map. Scenery is fictional and the trees use crossed foliage cards.
+- The garage/player car now uses a licensed, textured Car Concept glTF model with runtime paint, wheel-finish and tint choices. AI traffic and most scenery remain lightweight procedural models; the environment map and wet-road effects are still approximations.
 - The game uses higher-resolution procedural foliage and road-grain textures, with clear-coated metallic paint shading. High and Ultra increase the reflection capture resolution; Ultra adds a five-tap environment reflection, higher render resolution and longer scenery draw distance. These effects can be demanding on older phones.
-- Graphics are more reflective and detailed, but are still stylized/procedural rather than photorealistic: the game does not include scanned vehicles, real-world street photography or a full physically based asset library.
+- On software-only WebGL renderers (such as emulator SwiftShader), the game automatically uses a lightweight render profile; GPU-backed devices keep the selected graphics level.
+- The licensed car model is a substantial visual upgrade, but the game is not fully photorealistic: routes, buildings, foliage and traffic are still fictional/procedural rather than scanned real-world assets. See `app/src/main/assets/models/CarConcept.CREDITS.txt` for attribution and license.
 
 ## Uko ukina
 

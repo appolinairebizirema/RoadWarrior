@@ -7,13 +7,18 @@ module.exports=async browser=>{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,900))});
   await page.setContent('<style>*{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas></canvas>');
-  for(const f of ['vendor/three.min','js/race','js/models','js/optics','js/landscape','js/view']){
+  for(const f of ['vendor/three.min','vendor/gltf-loader','js/race','js/models','js/optics','js/landscape','js/view']){
     await page.addScriptTag({path:path.resolve('app/src/main/assets/'+f+'.js')});
   }
+  await page.addScriptTag({path:path.resolve('app/src/main/assets/models/CarConcept.js')});
   await page.evaluate(()=>{
     window.state=RW.upgrade({quality:2});
     window.scene=new RW.View(document.querySelector('canvas'),state);
   });
+  assert.equal(await page.evaluate(()=>scene.carReady),true);
+  assert.equal(await page.evaluate(()=>scene.hero.userData.realistic),true);
+  if(await page.evaluate(()=>scene.softwareRenderer))
+    assert.equal(await page.evaluate(()=>scene.renderQuality),0);
   for(const [track,z,quality,car,tag] of [
     [0,0,3,0,'gt'],[0,162,2,0,'avenue'],[0,1630,1,4,'night'],[1,166,1,1,'mist'],
     [2,228,0,3,'low'],[3,15,1,5,'city'],[4,13,2,2,'desert'],[5,88,2,1,'neon'],

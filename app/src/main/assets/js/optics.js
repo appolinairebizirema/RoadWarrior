@@ -157,7 +157,7 @@ class Weather {
    env.haze.value.copy(fog.color);env.range.value=fog.far;
  }
  draw(view,z,y,menu){
-   const q=view.s.quality,c=view.camera,r=view.renderer,plane=this.normal,cam=this.camera;
+   const q=view.renderQuality,c=view.camera,r=view.renderer,plane=this.normal,cam=this.camera;
    const live=env.wet.value>.3&&q>0&&(menu||view.res>.72);
    env.reflected.value=live?1:0;
    if(!live)return;

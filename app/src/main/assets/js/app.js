@@ -258,7 +258,7 @@ function controls(){
 }
 let samples=0,totalDt=0;
 function frame(now){
- const dt=R.clamp((now-last)/1000,0,.13);last=now;
+ const dt=R.clamp((now-last)/1000,0,view.softwareRenderer?1:.13);last=now;
  if(!document.hidden&&page==='play'){
    if(delay>0)delay-=dt;
    else{

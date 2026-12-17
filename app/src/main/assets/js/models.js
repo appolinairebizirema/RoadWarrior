@@ -59,6 +59,7 @@ const shade=paintTexture(128,256,c=>{
 });
 const shadowMat=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.81});
 const palette=[0x0672fe,0xea262e,0xffad06,0x2ae8ab,0x8818ff,0xfcfcff,0x293248,0xf50389];
+let carTemplate=null,carLoadPromise=null;
 
 // A continuous panoramic light probe. Buildings and bright strips break up the lacquer highlights.
 const studio=paintTexture(2048,1024,(c,w,h)=>{
@@ -202,6 +203,7 @@ const band=(b,c,n,f)=>patch(b,c,n,1,f);
 const sq=x=>x*x,bump=x=>Math.exp(-x*x);
 
 function car(id,s={},kind='hero'){
+ if(kind==='hero'&&carTemplate)return realisticCar(id,s);
  const group=new T.Group(),body=new T.Group();group.add(body);group.userData.body=body;
  const hero=kind==='hero',truck=kind==='truck'||kind==='boss',cop=kind==='patrol'||kind==='drone';
  const paint=new Batch(),glass=new Batch(),trim=new Batch(),led=new Batch();
@@ -384,5 +386,178 @@ function car(id,s={},kind='hero'){
  if(kind==='boss')group.scale.set(1.58,1.22,1.3);
  return group;
 }
-Object.assign(R,{Batch,solid,light,shell,car,paintTexture,glow,palette,flares,rig});
+function mergeInto(target,mesh,material,transform){
+ const source=mesh.geometry;
+ if(!source.attributes.position||Object.keys(source.morphAttributes).length||transform.determinant()<0)return false;
+ const geometry=source.clone();geometry.applyMatrix4(transform);geometry.clearGroups();
+ const signature=Object.keys(geometry.attributes).sort().map(name=>{
+   const a=geometry.attributes[name];return `${name}:${a.itemSize}:${a.normalized}:${a.array.constructor.name}`;
+ }).join(',');
+ const key=material.uuid+'|'+signature;
+ let batch=target.get(key);
+ if(!batch){
+   batch={material,attributes:{},indices:[],vertexCount:0};
+   for(const [name,attribute] of Object.entries(geometry.attributes)){
+     batch.attributes[name]={itemSize:attribute.itemSize,normalized:attribute.normalized,
+       Constructor:attribute.array.constructor,parts:[]};
+   }
+   target.set(key,batch);
+ }
+ for(const [name,attribute] of Object.entries(geometry.attributes)){
+   batch.attributes[name].parts.push(attribute.array);
+ }
+ const start=batch.vertexCount;
+ if(geometry.index){
+   for(const index of geometry.index.array)batch.indices.push(start+index);
+ }else{
+   for(let i=0;i<geometry.attributes.position.count;i++)batch.indices.push(start+i);
+ }
+ batch.vertexCount+=geometry.attributes.position.count;
+ geometry.dispose();
+ return true;
+}
+function addMerged(parent,batches){
+ for(const batch of batches.values()){
+   const geometry=new T.BufferGeometry();
+   for(const [name,attribute] of Object.entries(batch.attributes)){
+     const array=new attribute.Constructor(batch.vertexCount*attribute.itemSize);
+     let offset=0;
+     for(const part of attribute.parts){array.set(part,offset);offset+=part.length}
+     geometry.setAttribute(name,new T.BufferAttribute(array,attribute.itemSize,attribute.normalized));
+   }
+   const IndexArray=batch.vertexCount>65535?Uint32Array:Uint16Array;
+   geometry.setIndex(new T.BufferAttribute(new IndexArray(batch.indices),1));geometry.computeBoundingSphere();
+   parent.add(new T.Mesh(geometry,batch.material));
+ }
+}
+function realisticCar(id,s){
+ const group=new T.Group(),body=new T.Group(),model=carTemplate.clone(true);
+ group.add(body);body.add(model);group.userData.body=body;group.userData.realistic=true;
+ body.userData.realistic=true;body.userData.wheels=[];body.userData.brakes=[];body.userData.jets=[];
+ const color=palette[s.paint]??R.cars[id][5],tint=[0x112539,0x03070b,0x214357][s.tint||0];
+ const rimColor=[0xc6ced8,0xe4a54b,0x47c5f5,0xfe5546][s.rims||0];
+ const plate=paintTexture(256,72,(c,w,h)=>{
+   c.fillStyle='#171d25';c.fillRect(0,0,w,h);c.fillStyle='#e2e8eb';c.fillRect(5,5,w-10,h-10);
+   c.fillStyle='#15549b';c.fillRect(5,5,30,62);c.fillStyle='#fff';c.font='bold 15px sans-serif';c.fillText('RW',8,49);
+   c.fillStyle='#14191f';c.font='900 48px sans-serif';c.textAlign='center';c.fillText(s.plate||'BOLT',143,54,190);
+ });
+ plate.colorSpace=T.SRGBColorSpace;
+ model.rotation.y=Math.PI;model.updateMatrixWorld(true);
+ const bounds=new T.Box3().setFromObject(model),center=bounds.getCenter(new T.Vector3());
+ const offset=new T.Vector3(-center.x,-bounds.min.y,-center.z);
+ const offsetMatrix=new T.Matrix4().makeTranslation(offset.x,offset.y,offset.z);
+ const materialCache=new Map(),wheelRoots=[];
+ const wheelNodes=new Set();
+ const getMaterial=source=>{
+   if(materialCache.has(source))return materialCache.get(source);
+   const material=source.clone(),name=(material.name||'').toLowerCase();
+   material.envMap=studio;material.envMapIntensity=1.35;
+   if(name.includes('paint')){
+     material.color.setHex(color);material.metalness=Math.max(material.metalness,.3);
+     material.roughness=Math.min(material.roughness,.27);material.clearcoat=1;material.clearcoatRoughness=.08;
+   }else if(name.includes('rim')){
+     material.color.setHex(rimColor);material.metalness=.86;material.roughness=.21;
+   }else if(name==='glass'){
+     material.color.setHex(tint);
+   }else if(name.includes('license')){
+     material.map=plate;material.color.setHex(0xffffff);material.needsUpdate=true;
+   }
+   materialCache.set(source,material);return material;
+ };
+ model.traverse(o=>{
+   if(/^Wheel(Front|Rear)[LR]$/.test(o.name)){
+     o.userData.baseX=o.rotation.x;o.userData.baseY=o.rotation.y;
+     o.userData.isFront=o.name.startsWith('WheelFront');
+     o.userData.carWheel=true;wheelRoots.push(o);
+     o.traverse(child=>wheelNodes.add(child));
+     body.userData.wheels.push(o);
+   }
+   if(/steering.*emblem/i.test(o.name))o.visible=false;
+ });
+ model.updateMatrixWorld(true);
+ const staticBatches=new Map(),wheelBatches=new Map(wheelRoots.map(root=>[root,new Map()]));
+ const inverse=new T.Matrix4();
+ model.traverse(o=>{
+   if(!o.isMesh)return;
+   o.geometry.userData.shared=true;
+   if(!o.visible)return;
+   if(Array.isArray(o.material)){
+     o.material=o.material.map(getMaterial);return;
+   }
+   o.material=getMaterial(o.material);
+   let merged;
+   if(wheelNodes.has(o)){
+     let root=o;
+     while(root&&!root.userData.carWheel)root=root.parent;
+     inverse.copy(root.matrixWorld).invert();
+     merged=mergeInto(wheelBatches.get(root),o,o.material,inverse.clone().multiply(o.matrixWorld));
+   }else{
+     merged=mergeInto(staticBatches,o,o.material,offsetMatrix.clone().multiply(o.matrixWorld));
+   }
+   if(merged)o.visible=false;
+ });
+ addMerged(body,staticBatches);
+ for(const root of wheelRoots)addMerged(root,wheelBatches.get(root));
+ model.position.copy(offset);
+ model.updateMatrixWorld(true);
+ const wingMaterial=new T.MeshPhysicalMaterial({color:0x11151d,metalness:.5,roughness:.27,clearcoat:.7});
+ if(s.spoiler){
+   const wing=new T.Mesh(new T.BoxGeometry(1.76,.065,.19),wingMaterial);
+   wing.position.set(0,.98,1.72);body.add(wing);
+   const support=new T.BoxGeometry(.055,.19,.09);
+   for(const x of [-.59,.59]){
+     const post=new T.Mesh(support,wingMaterial);post.position.set(x,.86,1.7);body.add(post);
+   }
+ }
+ if(s.pattern){
+   const stripe=[0xc6e6fa,0x201c21,0xf5cb62,0x1e1928,0x174165,0xfff4d3][id];
+   const spread=s.pattern===1?.085:.31,radius=s.pattern===1?.022:.046;
+   const path=[[-1.95,.79],[-1.4,.91],[-.91,1.08],[-.49,1.28],[.28,1.31],[.67,1.19],[1.25,.94],[1.9,.8]];
+   const material=new T.MeshPhysicalMaterial({color:stripe,metalness:.24,roughness:.38,clearcoat:.65});
+   for(const side of [-1,1]){
+     const curve=new T.CatmullRomCurve3(path.map(([z,y])=>new T.Vector3(side*spread,y,z)));
+     body.add(new T.Mesh(new T.TubeGeometry(curve,48,radius,6,false),material));
+   }
+ }
+ const shadow=new T.Mesh(new T.PlaneGeometry(3.23,5.95),shadowMat);
+ shadow.rotation.x=-pi/2;shadow.position.y=.047;group.add(shadow);
+ for(const side of [-1,1]){
+   body.userData.brakes.push(glow(body,0xff0014,side*.62,.76,1.98,1.34,.55,.64));
+   body.userData.jets.push(glow(body,0x34eaff,side*.64,.3,2.14,.59,.52,.97));
+   glow(group,0x098cff,side*.64,.085,2.7,.73,3.79,.95,true);
+ }
+ if(s.neon){
+   const neon=[0,0x079fff,0xff1571,0x48ff54][s.neon]||0;
+   if(neon)glow(group,neon,0,.05,.38,4.5,5.5,.32,true);
+ }
+ body.userData.realistic=true;
+ return group;
+}
+function loadCarConcept(){
+ if(carTemplate)return Promise.resolve(carTemplate);
+ if(carLoadPromise)return carLoadPromise;
+ carLoadPromise=new Promise((resolve,reject)=>{
+   const parse=()=>{
+     if(typeof window.RW_CAR_CONCEPT_GLB!=='string'){
+       reject(new Error('Car Concept asset script did not define its model data'));return;
+     }
+     try{
+       const binary=atob(window.RW_CAR_CONCEPT_GLB),bytes=new Uint8Array(binary.length);
+       for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+       studio.mapping=T.EquirectangularReflectionMapping;studio.needsUpdate=true;
+       new T.GLTFLoader().parse(bytes.buffer,'',gltf=>{
+         carTemplate=gltf.scene;resolve(carTemplate);
+       },reject);
+     }catch(error){reject(error)}
+   };
+   if(typeof window.RW_CAR_CONCEPT_GLB==='string'){parse();return}
+   const script=document.createElement('script');
+   script.src='models/CarConcept.js';
+   script.onload=parse;
+   script.onerror=()=>reject(new Error('Could not load models/CarConcept.js'));
+   document.head.appendChild(script);
+ });
+ return carLoadPromise;
+}
+Object.assign(R,{Batch,solid,light,shell,car,loadCarConcept,paintTexture,glow,palette,flares,rig});
 })(RW,THREE);

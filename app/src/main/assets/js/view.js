@@ -3,7 +3,7 @@
 const {roadX:X,roadY:Y,slope,clamp,tracks,Batch,solid,light}=R;
 function release(root){
   root.traverse(o=>{
-    if(o.geometry&&!o.isSprite)o.geometry.dispose();
+    if(o.geometry&&!o.isSprite&&!o.geometry.userData.shared)o.geometry.dispose();
     if(o.material&&o.material!==solid&&o.material!==light&&!o.material.userData.shared){
       if(o.material.map&&o.material.map!==R.flares&&o.material.map.image.width===256)o.material.map.dispose();
       o.material.dispose();
@@ -117,6 +117,10 @@ class View{
  constructor(canvas,s){
    this.s=s;this.canvas=canvas;
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+   const gl=this.renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info');
+   const rendererName=gl.getParameter(debugInfo?debugInfo.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'';
+   this.softwareRenderer=/swiftshader|llvmpipe|softpipe/i.test(rendererName);
+   this.renderQuality=this.softwareRenderer?0:s.quality;
    this.renderer.outputColorSpace=T.SRGBColorSpace;
    this.renderer.toneMapping=T.ACESFilmicToneMapping;
    this.renderer.toneMappingExposure=1.08;
@@ -143,11 +147,18 @@ class View{
    this.rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc6e9ff,transparent:true,opacity:.36,depthWrite:false}));
    this.scene.add(this.rain);this.chunks=new Map();this.angle=0;this.night=false;this.res=1;
    this.resize();this.map(0);this.setCar(s.car);
+   this.carReady=R.loadCarConcept().then(()=>{
+     this.setCar(this.carId);return true;
+   }).catch(error=>{
+     console.error('Could not load realistic car model; keeping procedural car.',error);
+     return false;
+   });
  }
  resize(){
    const w=innerWidth,h=innerHeight;
-   R.rig.quality.value=this.s.quality;
-   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.62][this.s.quality])*this.res);
+   this.renderQuality=this.softwareRenderer?0:this.s.quality;
+   R.rig.quality.value=this.renderQuality;
+   this.camera.aspect=w/h;this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.92,1.46,1.9,2.62][this.renderQuality])*this.res);
    this.renderer.setSize(w,h,false);this.weather.flip=0;this.camera.updateProjectionMatrix();
  }
  map(id){
@@ -159,6 +170,7 @@ class View{
    this.scene.fog=new T.Fog(this.track[2]==='mist'?0xb8d3d4:0x9b8da4,31,178);
  }
  setCar(id){
+   this.carId=id;
    if(this.hero){this.scene.remove(this.hero);release(this.hero)}
    this.hero=R.car(id,this.s);this.scene.add(this.hero);
  }
@@ -178,8 +190,8 @@ class View{
    o.rotation.set((Y(z+2,t)-Y(z-2,t))/4,-Math.atan(slope(z,t))+rotation,0,'YXZ');
  }
  render(g,time,garage=false,cockpit=false){
-   const t=this.track,menu=!g,z=menu?0:g.z,x=menu?0:g.x,y=Y(z,t),rot=slope(z,t),cam=this.camera,quality=this.s.quality;
-   const chunkId=Math.floor(z/48),far=[3,4,5,7][quality];
+   const t=this.track,menu=!g,z=menu?0:g.z,x=menu?0:g.x,y=Y(z,t),rot=slope(z,t),cam=this.camera,quality=this.renderQuality;
+   const chunkId=Math.floor(z/48),far=this.softwareRenderer?2:[3,4,5,7][quality];
    if(this.chunkId!==chunkId||this.far!==far){
      this.chunkId=chunkId;this.far=far;
      for(const [k,o] of this.chunks){
@@ -205,14 +217,16 @@ class View{
      this.place(this.gate,0,check);
      this.place(this.ramp,0,340+650*Math.ceil((z-345)/650));
    }
-   this.hero.visible=!cockpit;this.place(this.hero,x,z,0,menu?(garage?this.angle:.52+.058*Math.sin(time*.52)):0);
+   const realistic=this.hero.userData.realistic===true;
+   this.hero.visible=!cockpit||realistic;this.place(this.hero,x,z,0,menu?(garage?this.angle:.52+.058*Math.sin(time*.52)):0);
    let body=this.hero.userData.body;
    body.position.y=menu?0:g.y;
    body.rotation.y=menu?0:-clamp(g.vx*.014*(g.skid?2.45:1),-.42,.42);
    body.rotation.z=menu?0:clamp(-g.vx*.005,-.079,.079);
    for(const wheel of body.userData.wheels){
-     wheel.rotation.x=-z/.37;
-     if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
+     wheel.rotation.x=(wheel.userData.baseX||0)-z/.37;
+     if(wheel.userData.isFront??wheel.position.z<0)
+       wheel.rotation.y=(wheel.userData.baseY||0)+(menu?-.15:body.rotation.y*.42);
    }
    for(const stop of body.userData.brakes)stop.material.opacity=g&&g.braking?1.22:.64;
    for(const jet of body.userData.jets)jet.visible=!!g&&g.boost;
@@ -257,7 +271,7 @@ class View{
      for(let i=0;i<p.count;i+=2){let v=(i*7.43-time*(snow?3.2:17))%25;if(v<0)v+=25;p.setY(i,v);p.setY(i+1,v-(snow?.06:.48))}
      p.needsUpdate=true;
    }
-   this.cabin.update(cam,cockpit,g);
+   this.cabin.update(cam,cockpit&&!realistic,g);
    this.spray.update(g,this.hero,quality>0&&!cockpit&&t[2]==='rain');
    this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
