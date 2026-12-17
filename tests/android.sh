@@ -42,12 +42,12 @@ adb shell wm size 720x1440
 adb shell wm density 300
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo
+pkg=com.appo.roadwarrior.kigalirush.appo6
 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"
 # Capture the native portrait before WebGL finishes launching.
 sleep 0.45
 timeout 15 adb exec-out screencap -p > device/cover.png
-sleep 26
+sleep 32
 timeout 20 adb exec-out screencap -p > device/start.png
 for shot in cover start; do
   if (( $(stat -c %s "device/$shot.png") < 30000 )); then

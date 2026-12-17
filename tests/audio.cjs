@@ -9,10 +9,12 @@ module.exports=async browser=>{
    const rate=24000,secs=13,ctx=new OfflineAudioContext(1,rate*secs,rate);
    const s=RW.upgrade(),m=new RW.Sound(s),g=new RW.Race(s,'free',0);
    m.init(ctx);if(m.loops.length!==12)throw Error('incomplete recording bank');
+   m.event('ignition');m.rush(-1,.19,3.2);m.rush(1,.18,9.1);
    const gears=[];
    for(let i=0;i<secs*60;i++){
      const t=i/60;
      g.step(1/60,{gas:t>=1&&t<6||t>=8&&t<10,brake:t>=10});
+     g.horn=t>=7.21&&t<7.57;
      if(!gears.includes(g.gear))gears.push(g.gear);
      m.step(t>=12.8?null:g,t);
    }

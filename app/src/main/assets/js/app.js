@@ -87,17 +87,22 @@ function change(p){
    panel(title(settings())+'<div class="sheet">'+
     btnRow('developer',tr('Uwayikoze','Developer','Créateur'),document.querySelector('#intro .signature b').textContent)+
     btnRow('lang','Ururimi / Language',['Kinyarwanda','English','Français'][s.lang])+
+    btnRow('detail',tr('Imodoka','Car detail','Modèle'),s.detail?'GT 3D':tr('Yoroheje','Compact','Léger'))+
+    btnRow('twoWay',tr('Ibyerekezo','Traffic','Circulation'),s.twoWay?tr('Byombi','Two-way','Deux sens'):tr('Kimwe','One-way','Sens unique'))+
     btnRow('quality','Graphics',['Low','Medium','High','Ultra'][s.quality])+
     btnRow('tilt',tr('Kuyobora','Steer with','Direction'),s.tilt&&wheel?tr('Telefone','Tilt','Inclinaison'):tr('Imyambi','Arrows','Flèches'))+
     btnRow('steer',tr('Uko ikata','Sensitivity','Sensibilité'),Math.round(s.steer*100)+'%')+
     btnRow('sound',tr('Amajwi','Sound','Son'),on('sound'))+btnRow('music',tr('Umuziki','Music','Musique'),on('music'))+
     btnRow('voice',tr('Ijwi (EN)','Voice (EN)','Voix (EN)'),on('voice'))+btnRow('auto','Auto Pulse',on('auto'))+
+    btn('modelinfo','Appo 6.0 · Car Concept')+
     btn('help',tr('Uko ukina','How to drive','Commandes'))+btn('club','Rush Club • Online')+btn('credits',tr('Amajwi ya moteri','Engine credits','Crédits audio'))+
     '<a href="classic.html">Appo Classic · 2D</a></div>');
+ }else if(p==='modelinfo'){
+   modal('<h2>Appo Kigali Rush 6.0</h2><p>Appolinaire Bizi-P</p><h3>Car Concept</h3><p>Eric Chadwick · © 2024 Darmstadt Graphics Group GmbH</p><p>CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</p><p style="overflow-wrap:anywhere">https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</p><p>Local GLB, neutral plate, restyled paint and trim, working doors and wheel pivots, omitted steering emblem.</p>'+btn('settings',goBack()));
  }else if(p==='credits'){
    modal("<h2>Engine audio</h2><p>CC BY 3.0 \u00b7 https://creativecommons.org/licenses/by/3.0/</p><p><b>Hungarian Supercar Spotters</b><br>McLaren 765LT - engine and exhaust sound (YouTube 5oSRv66QFW0)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_765LT_-_engine_and_exhaust_sound_(YouTube_5oSRv66QFW0).opus</small></p><p><b>FiExhaust</b><br>McLaren 600LT with Fi Exhaust system - engine and exhaust sound (YouTube RXj9PUkF0gk)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_600LT_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_(YouTube_RXj9PUkF0gk).opus</small></p><p><b>Supercars67</b><br>McLaren 720S with Novitec exhaust - engine and exhaust sound (YouTube XfgP-gX7KNg)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_720S_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_XfgP-gX7KNg).opus</small></p><p>765lt pack by Justin Gaudelli. Excerpts looped, pitch and level matched. Resampled, companded, pitch shifted and mixed during play.</p>"+btn('settings',goBack()));
  }else if(p==='help'){
-   modal('<h2>'+tr('Uko ukina','Controls','Commandes')+'</h2><p>'+tr('Fata GAZI kugira ngo ugende. Yirekure ugabanye umuvuduko. Kanda FERI uhagarare, cyangwa uyikande gato ukata ikoni kugira ngo ukore drift. Banza ufate telefone igororotse, uyibogamishe ibumoso cyangwa iburyo uyobore. Kanda ku kamenyetso ko hagati kugira ngo uyigorore. NITRO ikorana na GAZI.','Hold GAS to accelerate. Release to coast. Use BRAKE to stop or tap it while turning to drift. Hold the phone level at the start, then tilt to steer. Tap the balance bar to re-centre. Hold GAS with NITRO for boost.','Maintiens GAZ pour accélérer. Relâche pour ralentir. Appuie sur FREIN pour arrêter ou brièvement dans un virage pour déraper. Incline le téléphone pour tourner. Touche la barre pour recentrer. Utilise NITRO avec GAZ.')+'</p><p>'+tr('Nyura hafi y’imodoka udakozeho ubone combo. Pulse ikora muri Boss, Survival no Guhunga. Utumenyetso tw’icyatsi hagati mu muhanda dutuma usimbuka.','Close passes build combos. Pulse works in Boss, Survival and Chase. Green chevrons launch the car.','Frôle les voitures pour les combos. Impulsion en Boss, Survival et Poursuite. Les flèches vertes font sauter.')+'</p><small>← → / A D · W GAS · S BRAKE · SHIFT NITRO · SPACE PULSE · C CAM · P PAUSE</small>'+btn('settings',goBack()));
+   modal('<h2>'+tr('Uko ukina','Controls','Commandes')+'</h2><p>'+tr('Fata GAZI kugira ngo ugende. Yirekure ugabanye umuvuduko. Kanda FERI uhagarare, cyangwa uyikande gato ukata ikoni kugira ngo ukore drift. Banza ufate telefone igororotse, uyibogamishe ibumoso cyangwa iburyo uyobore. Kanda ku kamenyetso ko hagati kugira ngo uyigorore. NITRO ikorana na GAZI.','Hold GAS to accelerate. Release to coast. Use BRAKE to stop or tap it while turning to drift. Hold the phone level at the start, then tilt to steer. Tap the balance bar to re-centre. Hold GAS with NITRO for boost.','Maintiens GAZ pour accélérer. Relâche pour ralentir. Appuie sur FREIN pour arrêter ou brièvement dans un virage pour déraper. Incline le téléphone pour tourner. Touche la barre pour recentrer. Utilise NITRO avec GAZ.')+'</p><p>'+tr('Nyura hafi y’imodoka udakozeho ubone combo. Pulse ikora muri Boss, Survival no Guhunga. Utumenyetso tw’icyatsi hagati mu muhanda dutuma usimbuka.','Close passes build combos. Pulse works in Boss, Survival and Chase. Green chevrons launch the car.','Frôle les voitures pour les combos. Impulsion en Boss, Survival et Poursuite. Les flèches vertes font sauter.')+'</p><small>H KLAXON · ← → / A D · W GAS · S BRAKE · SHIFT NITRO · SPACE PULSE · C CAM · P PAUSE</small>'+btn('settings',goBack()));
  }else if(p==='stats'){
    const {day,week}=R.calendar();
    panel(title(tr('Ibihembo','Rewards','Défis'))+'<div class="sheet">'+
@@ -117,10 +122,10 @@ function change(p){
 }
 function garage(restore=0){
  const c=R.cars[selected],owned=s.owned[selected];
- view.setCar(selected);
+ view.doors=false;view.setCar(selected);
  let html=title('Garage')+'<header>'+btn('prev',icon('left'),'square','aria-label="Previous"')+
  '<div class="center"><small>0'+(selected+1)+' / 0'+R.cars.length+'</small><h2>'+c[0]+'</h2></div>'+btn('next',icon('right'),'square','aria-label="Next"')+'</header>'+
- '<div id="turn"></div><div class="sheet"><div class="row">'+[[tr('Umuvuduko','Speed','Vitesse'),c[2]/63],['HP',c[3]/180],['Control',c[4]/13]].map(([n,v])=>'<div style="flex:1"><small>'+n+'</small>'+meter(v,'#52e7fc')+'</div>').join('')+'</div>'+
+ '<div id="turn"></div>'+(s.detail?btn('doors',tr('Fungura inzugi','Open doors','Ouvrir les portes'),'doorSwitch','aria-pressed="false"'):'')+'<div class="sheet"><div class="row">'+[[tr('Umuvuduko','Speed','Vitesse'),c[2]/63],['HP',c[3]/180],['Control',c[4]/13]].map(([n,v])=>'<div style="flex:1"><small>'+n+'</small>'+meter(v,'#52e7fc')+'</div>').join('')+'</div>'+
  btn('buy',owned?(selected===s.car?'✓ '+tr('Yatoranyijwe','Selected','Sélectionné'):tr('Hitamo','Select','Choisir')):coin(c[1]),'play',selected===s.car?'disabled':'')+
  '<small>'+tr('Ibara','Paint','Peinture')+'</small><div class="swatches">'+R.palette.map((v,i)=>btn('color-'+i,'',s.paint===i?'chosen':'','style="background:#'+v.toString(16).padStart(6,'0')+'" aria-label="Paint '+i+'"')).join('')+'</div>'+
  '<div class="grid">'+[['rims','Rims'],['pattern','Stripes'],['spoiler','Spoiler'],['tint','Tint'],['neon','Neon']].map(([k,n])=>btnRow('style-'+k,n,s[k]+1)).join('')+
@@ -134,12 +139,13 @@ function begin(second=false){
  if(mode==='online'&&!club.racing)return change('club');
  if(!second)first=null;
  clear();say('');g=new R.Race(s,mode,mapId(),event);view.map(g.map);view.setCar(s.car);
- motion(true);camera=false;delay=2.7;page='play';last=performance.now();slow=0;
+ motion(true);camera=false;snd.event('ignition');delay=2.7;page='play';last=performance.now();slow=0;
  app.innerHTML='<div id="drive"><header><div id="gauges"><small>HP</small><div class="meter"><i id="hp"></i></div><small class="cyan">Nitro</small><div class="meter"><i id="tank" style="background:var(--c)"></i></div></div>'+
  btn('pause',icon('pause'),'square','aria-label="Pause"')+btn('camera',icon('cam'),'square','aria-label="Camera"')+
  '<div><div id="score" class="face">0</div><div class="row" style="justify-content:end;margin-top:6px"><i class="coin"></i><b id="money">0</b></div></div></header>'+
  '<div id="progress"><div></div></div><div id="hud"><span id="distance"></span><span class="amber" id="combo"></span><span id="extra"></span></div><div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
  (['endless','chase','boss'].includes(g.goal)?'<button class="pulse" data-hold="fire">PULSE</button>':'')+
+ '<button class="horn" data-hold="horn" aria-label="Klaxon"><svg viewBox="0 0 24 24"><path d="M3 10h4l8-5v14l-8-5H3zM18 9q3 3 0 6M21 6q5 6 0 12"/></svg></button>'+
  '<div id="steering"><div class="aux"><button data-hold="boost" class="nitro">'+icon('bolt')+'NITRO</button>'+
  '<button data-act="zero" id="balance" hidden><span id="tiltline"><i></i></span>'+tr('Gorora','Centre','Centrer')+'</button>'+
  '<div id="arrows"><button aria-label="Left" data-hold="left">'+icon('left')+'</button><button aria-label="Right" data-hold="right">'+icon('right')+'</button></div></div>'+
@@ -175,7 +181,7 @@ function hud(){
    race:g.position+'/4   •   '+left+' m',duo:'P'+(first?2:1)+'  •  '+g.t.toFixed(1)+' s',
    chase:'🚨  '+Math.round(g.police)+' m',time:g.timeLeft.toFixed(1)+'s   •   '+Math.ceil(Math.min(g.cp,g.finish)-g.z)+' m',
    drift:Math.floor(g.drift)+' / '+g.driftTarget+' m   •   DRIFT',boss:'BOSS  '+Math.max(0,Math.ceil(g.bossAt-g.z))+' m',
-   endless:'LV '+g.level+'   •   '+num(g.score),free:mName('free'),online:club.status(g)
+   endless:'LV '+g.level+'   •   '+num(g.score),free:g.signal&&g.signal.at-g.z<82&&g.signal.at>=g.z?(g.signal.color==='red'?'🔴 '+tr('Hagarara','Stop','Arrêt'):g.signal.color==='green'?'🟢 '+tr('Genda','Go','Passe'):'🟠 '+tr('Witonde','Caution','Attention')):mName('free'),online:club.status(g)
  })[g.goal];
  $('progress').firstChild.style.transform='scaleX('+R.clamp(Number.isFinite(g.finish)?g.z/g.finish:g.z/g.bossAt,0,1)+')';
  $('fx').style.opacity=g.hurt>.79?.68:g.boost?.45:0;$('fx').style.boxShadow='inset 0 0 70px '+(g.hurt>.79?'#f41':'#22afff');
@@ -212,7 +218,7 @@ let pausedDrive;
 function action(id){
  snd.init();snd.event('tap');
  const [k,v]=id.split('-'), sheet=app.querySelector('.sheet'),offset=sheet?sheet.scrollTop:0;
- if(['home','garage','settings','scores','events','stats','help','credits','club'].includes(id)){
+ if(['home','garage','settings','scores','events','stats','help','credits','modelinfo','club'].includes(id)){
    if(page==='club')club.leave();
    return change(id);
  }
@@ -226,12 +232,19 @@ function action(id){
    return;
  }
  if(k==='tilt'&&!wheel)return say(tr('Koresha imyambi','Using arrows','Utilise les flèches'));
- if(['tilt','quality','lang','steer','music','voice','sound','auto'].includes(k)){
+ if(['detail','twoWay','tilt','quality','lang','steer','music','voice','sound','auto'].includes(k)){
    if(k==='quality'){s.quality=(s.quality+1)%4;view.res=1;view.resize()}
    else if(k==='lang')s.lang=(s.lang+1)%3;
    else if(k==='steer')s.steer=s.steer>=1.5?.5:s.steer+.25;
    else s[k]=!s[k];
    persist();change('settings');app.querySelector('.sheet').scrollTop=offset;return;
+ }
+ if(k==='doors'){
+   if(!view.hero.userData.realistic)return say(tr('GT 3D iracyafunguka','GT 3D is loading','Chargement GT 3D'));
+   view.doors=!view.doors;
+   const button=app.querySelector('.doorSwitch');
+   button.textContent=view.doors?tr('Funga inzugi','Close doors','Fermer les portes'):tr('Fungura inzugi','Open doors','Ouvrir les portes');
+   button.setAttribute('aria-pressed',String(view.doors));return;
  }
  if(k==='claim'){
    let d=R.calendar().day;if(s.daily!==d){s.daily=d;s.coins+=75;persist();change('stats');say('+75 coins')}return;
@@ -292,13 +305,13 @@ function controls(){
  let steer=(keys.arrowright||keys.d||h.includes('right')?1:0)-(keys.arrowleft||keys.a||h.includes('left')?1:0);
  if(steer===0)steer=axis;
  if(pointer&&pointer.target!=null)steer=R.clamp((pointer.target-g.x)*.72,-1,1);
- return {steer,gas:keys.w||keys.arrowup||h.includes('gas'),brake:keys.s||keys.arrowdown||h.includes('brake'),boost:keys.shift||h.includes('boost'),fire:keys[' ']||h.includes('fire')};
+ return {steer,horn:keys.h||h.includes('horn'),gas:keys.w||keys.arrowup||h.includes('gas'),brake:keys.s||keys.arrowdown||h.includes('brake'),boost:keys.shift||h.includes('boost'),fire:keys[' ']||h.includes('fire')};
 }
 let samples=0,totalDt=0;
 function frame(now){
  const dt=R.clamp((now-last)/1000,0,.13);last=now;
  if(!document.hidden&&page==='play'){
-   sampleMotion();
+   sampleMotion();g.horn=!!(keys.h||Object.values(pressed).includes('horn'));
    if(delay>0)delay-=dt;
    else{
      if(g.mode==='online')club.update(g);

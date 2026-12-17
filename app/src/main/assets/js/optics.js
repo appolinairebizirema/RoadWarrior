@@ -6,7 +6,7 @@ for(let i=0;i<pixels.length;i++)pixels[i]=rng()*256;
 const grain=new T.DataTexture(pixels,256,256);
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.generateMipmaps=true;
 grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipMapLinearFilter;grain.needsUpdate=true;
-const env={...R.rig,grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{value:new T.Color()},
+const env={...R.rig,traffic:{value:0},crossing:{value:-999},motion:{value:0},grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{value:new T.Color()},
   upper:{value:new T.Color()},ridge:{value:null},sunX:{value:.34},head:{value:new T.Vector3()},
   mirror:{value:null},mirrorVP:{value:new T.Matrix4()},reflected:{value:0}};
 
@@ -70,7 +70,7 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
  }`,
  fragmentShader:`
  uniform sampler2D grain,mirror;
- uniform float wet,reflected,dusk,range;
+ uniform float wet,reflected,dusk,range,traffic,crossing,motion;
  uniform vec3 head,haze;
  varying vec3 world;
  varying vec2 lane;
@@ -84,6 +84,9 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    vec4 grit=texture2D(grain,lane*.24);
    vec4 dust=texture2D(grain,lane*vec2(.022,.085));
    vec4 patches=texture2D(grain,lane*.0025);
+   // Speed-dependent anisotropic grain, clear lane paint and water channels.
+   vec4 streak=texture2D(grain,lane*vec2(.29,.014));
+   grit=mix(grit,streak,motion*.63);
    float rut=abs(abs(mod(x,3.8)-1.9)-.87);
    float tire=1.-smoothstep(.08,.396,rut);
    float salt=grit.r*.46+dust.r*.37+grit.g*.17;
@@ -99,6 +102,13 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    float edge=line(dx-7.78,.044);
    tar=mix(tar,vec3(.51,.559,.582),marking*(.6+.37*salt));
    tar=mix(tar,vec3(.78,.372,.027),edge*(.6+.4*salt));
+   float median=abs(x+3.8);
+   if(traffic>.5 && median<.26){
+     tar=mix(vec3(.039,.037,.035),vec3(.99,.51,.028),line(median-.115,.049));
+   }
+   float stripe=1.-smoothstep(1.46,1.51,abs(z-crossing));
+   float walk=max(stripe*step(.34,fract((x+.05)*1.23)),line(z-crossing+3.6,.165));
+   tar=mix(tar,vec3(.64,.72,.76),walk*step(dx,7.42)*(.74+grit.r*.24));
    // Project nearby lamps, façades and vehicles onto the tangent plane.
    vec3 image=vec3(.078,.13,.205)+vec3(.55,.295,.06)*pool;
    if(reflected>.5&&mr.w>0.){
@@ -118,6 +128,9 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    float along=abs(x-head.x);
    float beam=exp(-.022*(ahead-8.)*(ahead-8.)-.54*pow(abs(along-1.19),2.));
    color+=vec3(.076,.103,.132)*head.z*beam*(.71+salt)*smoothstep(1.55,3.1,ahead);
+   float cast=exp(-pow(abs(x-head.x-.75)*.6,2.)-pow(abs(ahead-.3)*.33,2.));
+   color*=1.-cast*.52*(1.-dusk*.8);
+   color+=vec3(.135,.019,.005)*exp(-pow(abs(along-.59)*1.95,2.)-pow(abs(ahead+3.25)*.58,2.))*wet;
    color*=.82+.36*grit.b;
    color=mix(color,haze,smoothstep(range*.12,range,dist));
    gl_FragColor=vec4(color,1.);
@@ -140,13 +153,16 @@ class Weather {
    env.sunX.value=Math.atan(R.slope(0,t))-.114;
    this.flip=0;
  }
- light(view,z,x,time,menu){
+ light(view,z,x,time,menu,g){
+   env.traffic.value=view.s.twoWay?1:0;
+   env.crossing.value=g&&g.signal?g.signal.at:-999;
+   env.motion.value=g?Math.min(1,g.v/75):0;
    const t=view.track,fog=view.scene.fog;
    // Gradually fade through twilight instead of switching skyboxes.
    const p=z%2500,fade=R.clamp(Math.min(p-870,2430-p)/420,0,1);
    const d=menu?0:fade*fade*(3-2*fade);
    env.dusk.value=d;env.hours.value=time;
-   env.head.value.set(x,z,menu?0:.48+d*.91);
+   env.head.value.set(x,z,menu?0:.64+d*1.66);
    view.sun.intensity=(1-d)*1.19+.23;
    view.skyLight.intensity=.88-.46*d;
    view.rim.intensity=.49+.18*d;

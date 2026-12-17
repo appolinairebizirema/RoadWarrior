@@ -27,6 +27,13 @@ function engineMix(g){
  return {voices,gain,rpm};
 }
 R.unpackEngine=unpack;R.engineMix=engineMix;
+// Six tunings of the same licensed engine bank. Each changes firing tone,
+// intake resonance, low-frequency reinforcement and supercharger intensity.
+const profiles=[
+ [1.00,152,3.5,.014], [1.12,238,2,.021], [.74,95,6,.006],
+ [.92,185,3,.013], [.83,123,5,.01], [1.17,265,2,.023]
+];
+R.profiles=profiles;
 class Sound{
  constructor(s){this.s=s;this.beat=0;this.seq=0}
  init(context){
@@ -36,7 +43,18 @@ class Sound{
        this.gain=c.createGain();this.gain.gain.value=0;
        this.filter=c.createBiquadFilter();this.filter.type='lowpass';this.filter.frequency.value=4200;
        const limiter=c.createDynamicsCompressor();limiter.threshold.value=-8;limiter.ratio.value=5;
-       this.filter.connect(this.gain);this.gain.connect(limiter);limiter.connect(c.destination);
+       this.bass=c.createBiquadFilter();this.bass.type='lowshelf';
+       this.filter.connect(this.bass);this.bass.connect(this.gain);this.gain.connect(limiter);limiter.connect(c.destination);
+       this.bus=limiter;
+       const voice=(wave,hz)=>{
+         const osc=c.createOscillator(),volume=c.createGain();
+         osc.type=wave;osc.frequency.value=hz;volume.gain.value=0;
+         osc.connect(volume);volume.connect(limiter);osc.start();
+         return {osc,volume:volume.gain};
+       };
+       this.horns=[voice('sawtooth',392),voice('triangle',493.88)];
+       this.turbo=voice('sine',780);this.exhaust=voice('triangle',59);
+       this.squeal=voice('triangle',950);
        this.loops=Object.keys(R.clips).map(key=>{
          const samples=unpack(key),buf=c.createBuffer(1,samples.length,24000);
          buf.getChannelData(0).set(samples);
@@ -52,6 +70,10 @@ class Sound{
        road.type='bandpass';road.frequency.value=1400;road.Q.value=.61;
        this.hiss=c.createGain();this.hiss.gain.value=0;
        noise.buffer=air;noise.loop=true;noise.connect(road);road.connect(this.hiss);this.hiss.connect(limiter);noise.start();
+       this.air=air;
+       const rain=c.createBiquadFilter();rain.type='lowpass';rain.frequency.value=3150;
+       this.rain=c.createGain();this.rain.gain.value=0;
+       noise.connect(rain);rain.connect(this.rain);this.rain.connect(limiter);
      }else if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
    }catch(_){}
  }
@@ -60,10 +82,27 @@ class Sound{
    const o=c.createOscillator(),v=c.createGain(),t=c.currentTime+delay;
    o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len);
    v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);
-   o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+len);
+   o.connect(v);v.connect(this.bus);o.start(t);o.stop(t+len);
+ }
+ rush(side,level=.21,at){
+   const c=this.ctx;if(!c||!this.air||!this.s.sound)return;
+   const t=at??c.currentTime,n=c.createBufferSource(),v=c.createGain(),f=c.createBiquadFilter();
+   n.buffer=this.air;f.type='bandpass';f.frequency.setValueAtTime(side?1390:3200,t);
+   f.frequency.exponentialRampToValueAtTime(side?290:660,t+.61);
+   v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(level,t+.11);
+   v.gain.exponentialRampToValueAtTime(.0001,t+.74);
+   n.connect(f);f.connect(v);
+   if(c.createStereoPanner){const pan=c.createStereoPanner();pan.pan.value=side*.79;v.connect(pan);pan.connect(this.bus)}
+   else v.connect(this.bus);
+   n.start(t);n.stop(t+.76);
  }
  event(k){
    if(!this.s.sound)return;
+   if(k==='passL'||k==='passR'){this.rush(k==='passL'?-1:1);return}
+   if(k==='ignition'){
+     for(let j=0;j<4;j++)this.note(77,33,.093,.083,'sawtooth',j*.069);
+     this.note(51,128,.42,.12,'triangle',.235);this.note(123,61,.46,.104,'triangle',.61);return;
+   }
    if(k==='hit'||k==='break'||k==='over'){this.note(113,22,.46,.13,'sawtooth');if(navigator.vibrate)navigator.vibrate(45)}
    else if(k==='nitro')this.note(120,780,.57,.056,'triangle');
    else if(k==='pulse')this.note(760,155,.099,.036,'triangle');
@@ -78,6 +117,21 @@ class Sound{
    const c=this.ctx;if(!c||!this.gain)return;
    if(!this.loops||!this.hiss)return;
    const t=now??c.currentTime;
+   const audible=g&&this.s.sound;
+   const [pitch,freq,db,whine]=profiles[this.s.car]||profiles[0];
+   const drive=(voice,volume,hz)=>{
+     voice.volume.setTargetAtTime(volume,t,.025);
+     if(hz)voice.osc.frequency.setTargetAtTime(hz,t,.044);
+   };
+   drive(this.horns[0],audible&&g.horn?.078:0);
+   drive(this.horns[1],audible&&g.horn?.138:0);
+   drive(this.exhaust,audible?(g.gas?.118:.044):0,g&&Math.max(43,g.rpm/25*pitch));
+   drive(this.turbo,audible&&g.gas?whine*Math.min(1,g.rpm/5300)*(g.boost?1.8:1):0,g&&490+g.rpm*.218);
+   drive(this.squeal,audible&&g.skid?.043:0,g&&714+g.v*5.9);
+   this.rain.gain.setTargetAtTime(audible&&g.track[2]==='rain'?.028:0,t,.07);
+   if(audible&&this.loaded&&!g.gas&&g.rpm>2950)this.rush(0,.104,t);
+   this.loaded=audible&&g.gas;
+   this.bass.frequency.value=freq;this.bass.gain.value=db;
    if(!g||!this.s.sound){
      this.gain.gain.setTargetAtTime(0,t,.012);this.hiss.gain.setTargetAtTime(0,t,.012);
    }else{
@@ -86,7 +140,7 @@ class Sound{
      this.filter.frequency.setTargetAtTime(g.gas?7900:2750,t,.07);
      for(const l of this.loops){
        const weight=m.voices[l.key]||0;
-       const rate=Math.max(.48,Math.min(2.15,m.rpm/l.rpm))*[1,1.03,.9,.96,1.06,1.09][this.s.car];
+       const rate=Math.max(.48,Math.min(2.15,m.rpm/l.rpm))*pitch;
        l.src.playbackRate.setTargetAtTime(rate,t,.021);
        l.level.gain.setTargetAtTime(weight,t,.028);
      }
@@ -94,7 +148,7 @@ class Sound{
      this.hiss.gain.setTargetAtTime(Math.min(1,g.v/65)*(g.skid?.18:g.braking?.11:wet?.055:.034),t,.067);
    }
    if(g){
-     if(this.s.music&&this.beat<c.currentTime){
+     if(this.s.sound&&this.s.music&&this.beat<c.currentTime){
        let k=this.seq++%16;this.beat=c.currentTime+.151;
        if([0,3,6,8,12,14].includes(k))this.note(150,34,.18,.15);
        if(k%2)this.note(5300,400,.045,.014,'square');

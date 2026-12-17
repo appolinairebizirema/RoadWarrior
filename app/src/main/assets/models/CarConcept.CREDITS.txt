@@ -1,0 +1,11 @@
+Car Concept model and textures
+
+Author: Eric Chadwick
+Copyright holder: Darmstadt Graphics Group GmbH, 2024
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+License: Creative Commons Attribution 4.0 International
+License text: https://creativecommons.org/licenses/by/4.0/
+
+Changes made for RoadWarrior: bundled the JPEG glTF files as one GLB, replaced
+the Khronos-branded license-plate texture with a neutral texture, recolored the
+car at runtime, and hid the branded steering-wheel emblem.

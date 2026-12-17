@@ -171,6 +171,8 @@ function chunk(t,id){
    for(let u of [-1,1]){
      band(ground,0x3a4451,8.2*u,12*u,.04);
      band(ground,0x4a4e56,11.4*u,11.65*u,.06);
+     const gap=urban&&Math.abs(((z+2-150+210+420)%420)-210)<4.1;
+     if(gap)continue;
      band(a,0x424857,7.94*u,7.94*u,-.6,.68);
      band(a,0x778190,7.94*u,8.46*u,.68);
      band(b,j%5===0?signs:0x262d38,7.926*u,7.926*u,.37,.51);

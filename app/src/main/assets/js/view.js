@@ -3,7 +3,7 @@
 const {roadX:X,roadY:Y,slope,clamp,tracks,Batch,solid,light}=R;
 function release(root){
   root.traverse(o=>{
-    if(o.geometry&&!o.isSprite)o.geometry.dispose();
+    if(o.geometry&&!o.geometry.userData.shared&&!o.isSprite)o.geometry.dispose();
     if(o.material&&o.material!==solid&&o.material!==light&&!o.material.userData.shared){
       if(o.material.map&&o.material.map!==R.flares&&o.material.map.image.width===256)o.material.map.dispose();
       o.material.dispose();
@@ -113,14 +113,55 @@ class Spray{
    this.pos.needsUpdate=true;
  }
 }
+// A narrow, horizontally reversed secondary camera, throttled on mobile.
+class RearMirror {
+ constructor(){
+   this.camera=new T.PerspectiveCamera(31,3.55,.1,81);
+   this.camera.layers.enable(1);
+   this.texture=new T.WebGLRenderTarget(284,80);
+   this.screen=new T.Scene();this.ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
+   this.ortho.position.z=1;
+   this.quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+     depthWrite:false,depthTest:false,uniforms:{image:{value:this.texture.texture}},
+     vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+     fragmentShader:`uniform sampler2D image;varying vec2 st;
+     void main(){vec2 d=abs(st-.5);float edge=max(d.x*3.55-1.715,d.y-.44);
+       vec3 c=texture2D(image,vec2(1.-st.x,st.y)).rgb;
+       if(edge>-.01)c=edge<.008?vec3(.27,.31,.36):vec3(.005,.012,.02);
+       gl_FragColor=vec4(c,1.);
+       #include <encodings_fragment>
+     }`
+   }));this.screen.add(this.quad);this.last=-10;
+ }
+ draw(view,g,time){
+   const renderer=view.renderer,cam=this.camera;
+   if(time-this.last>.095||g.z<this.lastZ){
+     this.last=time;this.lastZ=g.z;
+     const t=view.track;
+     cam.position.set(X(g.z,t)+g.x,Y(g.z,t)+1.38+g.y,-g.z+1.75);
+     cam.lookAt(X(g.z-13,t)+g.x,Y(g.z-13,t)+.92,-g.z+13);
+     const visible=view.cabin.root.visible;view.cabin.root.visible=false;
+     renderer.setRenderTarget(this.texture);renderer.render(view.scene,cam);
+     renderer.setRenderTarget(null);view.cabin.root.visible=visible;
+   }
+   const width=Math.min(.46,.245/view.camera.aspect);
+   this.quad.scale.set(width,width*view.camera.aspect/3.55,1);
+   this.quad.position.y=.623;
+   renderer.autoClear=false;renderer.render(this.screen,this.ortho);renderer.autoClear=true;
+ }
+}
 class View{
  constructor(canvas,s){
-   this.s=s;this.canvas=canvas;
+   this.s=s;this.canvas=canvas;this.doors=false;this.opening=0;this.previousTime=0;
    this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
    this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(61,1,.09,430);
    this.scene.add(this.camera);
    this.cabin=new Cabin(this.camera);
    this.spray=new Spray(this.scene);
+   this.crossing=new R.Crossing(this.scene);
+   this.flags=new T.Group();
+   this.left=R.glow(this.flags,0xffa41d,-.77,.982,1.89,.95,.54,1);
+   this.right=R.glow(this.flags,0xffa41d,.77,.982,1.89,.95,.54,1);
    this.weather=new R.Weather(this.scene,this.camera);
    this.sun=new T.DirectionalLight(0xffe1ce,1.55);this.sun.position.set(-7,12,-4);
    this.skyLight=new T.HemisphereLight(0xddedff,0xc3939b,1.23);
@@ -140,6 +181,11 @@ class View{
    this.rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc6e9ff,transparent:true,opacity:.36,depthWrite:false}));
    this.scene.add(this.rain);this.chunks=new Map();this.angle=0;this.night=false;this.res=1;
    this.resize();this.map(0);this.setCar(s.car);
+   this.carReady=R.loadConcept().then(()=>{
+     this.conceptReady=true;
+     if(this.s.detail)this.setCar(this.carId);
+     return true;
+   }).catch(err=>{console.warn('Using compact garage model',err);return false});
  }
  resize(){
    const w=innerWidth,h=innerHeight;
@@ -155,8 +201,12 @@ class View{
    this.scene.fog=new T.Fog(this.track[2]==='mist'?0xb8d3d4:0x9b8da4,31,178);
  }
  setCar(id){
-   if(this.hero){this.scene.remove(this.hero);release(this.hero)}
-   this.hero=R.car(id,this.s);this.scene.add(this.hero);
+   this.carId=id;
+   if(this.hero){this.flags.removeFromParent();this.scene.remove(this.hero);release(this.hero)}
+   this.hero=(this.s.detail&&R.concept(id,this.s))||R.car(id,this.s);
+   this.hero.userData.body.add(this.flags);
+   this.flags.position.set(0,this.hero.userData.realistic?0:-.19,this.hero.userData.realistic?0:.49);
+   this.scene.add(this.hero);
  }
  clearChunks(){
    for(let o of this.chunks.values()){this.scene.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
@@ -175,20 +225,25 @@ class View{
  }
  render(g,time,garage=false,cockpit=false){
    const t=this.track,menu=!g,z=menu?0:g.z,x=menu?0:g.x,y=Y(z,t),rot=slope(z,t),cam=this.camera,quality=this.s.quality;
+   const elapsed=Math.max(0,Math.min(.1,time-this.previousTime));this.previousTime=time;
+   if(!garage){this.doors=false;this.opening=0}
+   this.opening=clamp(this.opening+(this.doors?1:-1)*elapsed*1.68,0,1);
+   const door=this.opening*this.opening*(3-2*this.opening);
    const chunkId=Math.floor(z/48),far=quality===0?3:quality===1?4:5;
    if(this.chunkId!==chunkId||this.far!==far){
      this.chunkId=chunkId;this.far=far;
      for(const [k,o] of this.chunks){
-       if(k<chunkId-1||k>chunkId+far){
+       if(k<chunkId-2||k>chunkId+far){
          this.scene.remove(o);o.traverse(v=>{if(v.geometry)v.geometry.dispose()});this.chunks.delete(k);
        }
      }
-     for(let k=chunkId-1;k<=chunkId+far;k++)if(!this.chunks.has(k)){
+     for(let k=chunkId-2;k<=chunkId+far;k++)if(!this.chunks.has(k)){
        const obj=R.chunk(t,k);this.chunks.set(k,obj);this.scene.add(obj);
      }
    }
    this.scene.fog.far=t[2]==='mist'?118:far*44;
-   this.weather.light(this,z,x,time,menu);
+   this.weather.light(this,z,x,time,menu,g);
+   this.crossing.update(this,g);
    this.dome.visible=t[0]==='Kigali';
    if(this.dome.visible){
      let dz=Math.floor((z+15)/768)*768+56;
@@ -203,11 +258,25 @@ class View{
    }
    this.hero.visible=!cockpit;this.place(this.hero,x,z,0,menu?(garage?this.angle:.52+.058*Math.sin(time*.52)):0);
    let body=this.hero.userData.body;
+   const detail=body.userData;
+   const blink=!!g&&g.t%.68<.36;
+   this.left.visible=blink&&g.indicate<0;this.right.visible=blink&&g.indicate>0;
+   if(detail.doors){
+     for(const leaf of detail.doors){
+       leaf.rotation.x=-door*1.12;
+       leaf.rotation.y=door*.19*Math.sign(leaf.position.x);
+     }
+     for(const mesh of detail.inside)mesh.visible=menu||quality>1;
+     detail.coat.uniforms.wear.value=g?1-g.hp/g.maxHp:0;
+     detail.tail.color.setHex(g&&g.braking?0xff555f:0xfb0018);
+     detail.signal.color.setHex(blink&&g.indicate?0xff7800:0x642100);
+   }
    body.position.y=menu?0:g.y;
+   body.rotation.x=menu?0:g.braking&&g.v>0?-.026:g.gas?.009:0;
    body.rotation.y=menu?0:-clamp(g.vx*.014*(g.skid?2.45:1),-.42,.42);
    body.rotation.z=menu?0:clamp(-g.vx*.005,-.079,.079);
    for(const wheel of body.userData.wheels){
-     wheel.rotation.x=-z/.37;
+     wheel.rotation.x=-z/(detail.doors?.384:.37);
      if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
    }
    for(const stop of body.userData.brakes)stop.material.opacity=g&&g.braking?1.22:.64;
@@ -219,9 +288,9 @@ class View{
    let shake=g&&g.hurt>.8?Math.sin(time*81)*.05:0;
    const dir=Math.atan(rot),j=g?g.y:0;
    if(menu){
-     let d=garage?eye*1.97:eye*1.64;
+     let d=garage?eye*(1.96+door*.21):eye*1.64;
      cam.position.set(X(0,t)-Math.sin(dir)*d,y+(garage?2.78:2.42),Math.cos(dir)*d);
-     cam.lookAt(X(0,t)+(garage?.10:.24),y+(garage?-1.14:.91),0);
+     cam.lookAt(X(0,t)+(garage?.10:.24),y+(garage?-1.14+door*.29:.91),0);
    }else{
      const dist=cockpit?-.43:eye;
      cam.position.set(X(z,t)+x*.92-Math.sin(dir)*dist+shake,y+(cockpit?1.32:3.41)+j*.79,-z+Math.cos(dir)*dist);
@@ -231,12 +300,17 @@ class View{
    this.visible={};
    if(g){
      const draw=e=>{
-       if(e.z-z>this.scene.fog.far||e.z-z<-7||e.dead)return;
-       let k=e.type,car=!!e.v||k==='rival';
-       const id=k==='rival'?1+(e.id||0):k==='truck'?2:k==='sedan'?(e.paint??1):3;
-       let o=this.get(car?k+id:k,()=>car?R.car(id,{},k):pickup(k));
+       if(e.z-z>this.scene.fog.far||e.z-z<(cockpit&&quality>0?-64:-7)||e.dead)return;
+       let k=e.type,car=e.vehicle||!!e.v||k==='rival';
+       const id=k==='rival'?1+(e.id||0):k==='truck'?(e.paint||0)%3:k==='sedan'?(e.paint??1):3;
+       let o=this.get(car?k+id:k,()=>car?R.fleet(id,k):pickup(k));
        this.place(o,e.x,e.z,car?0:.94+Math.sin(e.z+time*4)*.118,k==='coin'?Math.sin(time*4+e.z)*1.27:0);
-       if(car)o.position.y+=e.flash>0?.18:0;
+       if(car){
+         if(e.dir<0)o.rotateY(Math.PI);
+         if(e.turn)o.rotateY(e.turn);
+         if(e.flash>0)o.position.y+=.18;
+         R.driver(o,e,time);
+       }
      };
      g.objects.forEach(draw);g.shot.forEach(draw);g.rivals.forEach(draw);if(g.boss)draw(g.boss);
      if(g.peer)draw(g.peer);
@@ -258,6 +332,10 @@ class View{
    this.spray.update(g,this.hero,quality>0&&!cockpit&&t[2]==='rain');
    this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
+   if(cockpit&&g&&quality>0){
+     if(!this.rear)this.rear=new RearMirror();
+     this.rear.draw(this,g,time);
+   }
  }
 }
 R.View=View;

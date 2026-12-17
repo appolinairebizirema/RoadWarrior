@@ -2,7 +2,17 @@
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## Appo 5.0
+## Appo 6.0
+
+The portrait and developer page remain available. The Android app uses a separate test package to keep version 5 installed. On first launch the lightweight car appears until the detailed model is decoded offline.
+
+- Garage → **Fungura inzugi** opens the doors. Drag to orbit. The six variants use the same detailed body, with different proportions, sound tuning, trim and performance. Choose **Igenamiterere → Imodoka → Yoroheje** for the original lighter cars.
+- **Ibyerekezo** toggles one-way and two-way traffic. The left outside lane has opposing traffic when enabled. Traffic watches the car ahead, signals and changes lanes. Buses, bikes, taxis and trucks have distinct bodies.
+- In **Amarushanwa → Gutembera** in Kigali, Dubai, Tokyo or New York, the car brakes automatically at a red pedestrian signal. Hold GAZI to continue on green. Timed competition has no auto-stop.
+- Tap the speaker on the left or hold H for the horn. Ignition, passing vehicles, tyre squeal, induction whistle, rain and exhaust blend with the recorded engine. Use the camera for a live rear-view mirror on Medium or above.
+- The model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, come from the project's GT branch. [Source and CC BY 4.0 credit](app/src/main/assets/models/CarConcept.CREDITS.txt). The updated renderer re-centres wheels and doors, omits the steering badge, adds a local plate and changes materials. The bundled reader supports this particular static GLB only.
+
+## Android launch
 
 **Developer · Appolinaire Bizi-P**
 
@@ -10,7 +20,7 @@ The Android launcher uses the Appo emblem. The local splash screen shows **Appo 
 
 The personalized cover in `app/src/main/assets/kigali.webp` is an AI-assisted edit of the developer's own portrait. The original photo is not part of the repository. The app displays the prepared image offline, with the title and credit positioned independently of the photograph. An illustrated cover remains available if the WebP fails to load.
 
-Install **Appo Kigali Rush** alongside **Kigali Rush Drive**. Test builds use temporary signing keys. Appo has separate progress.
+Install **Appo Kigali Rush** alongside **Appo Kigali Rush 5**. Test builds use temporary signing keys. Appo has separate progress.
 
 The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in the portrait Android app. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
 
@@ -30,7 +40,7 @@ Kanda **Tangira**. Banza ufate telefone igororotse. Fata **GAZI** iburyo kugira 
 
 ## Android test build
 
-Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-drive), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.appo and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
+Open the [Kigali Rush build runs](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-drive), select a successful push and download the RoadWarrior-apk artifact. Extract app-debug.apk to install. This test package uses com.appo.roadwarrior.kigalirush.appo6 and keeps the original installation separate. Local progress is scoped to the app. No existing installation is modified or imported automatically. Each fresh CI runner generates its own debug signing key. A future build with a different signer cannot upgrade this one in place. Retain a consistent private release key before distribution.
 
 For a local build, use JDK 17, Gradle 8.7 and Android SDK 34. Run `gradle assembleDebug --no-daemon`. For offline game tests use Node 22 or newer with `node --test tests/drive.cjs`. The CI smoke test uses Chrome and playwright-core for touch, WebGL and small-screen layouts.
 

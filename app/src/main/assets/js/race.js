@@ -29,7 +29,7 @@ function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(z
 const key='rw_kigali_2';
 function upgrade(data){
   const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
-    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'BOLT',sound:true,auto:true,music:false,
+    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:false,
     lang:0,quality:1,voice:false,tilt:true,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
@@ -77,6 +77,14 @@ function settle(s,g,abandon=false){
   s.coins+=earned;return earned;
 }
 const lanes=[-5.7,-1.9,1.9,5.7];
+const lengthOf=k=>k==='bus'?8.2:k==='truck'?6.3:k==='bike'?2.1:4.5;
+const widthOf=k=>k==='bike'?.47:k==='bus'||k==='truck'?1.15:1.0;
+// Signals are coordinated with zebra crossings on the urban free-drive routes.
+function signalAt(z,t){
+  const index=Math.max(0,Math.ceil((z-171)/420)),at=150+420*index;
+  const phase=(t+index*4)%15;
+  return {at,phase,color:phase<7?'red':phase<13?'green':'amber'};
+}
 function steerAxis(value,center=0){
   if(!Number.isFinite(value)||Math.abs(value)>1)return 0;
   const d=value-center,u=clamp((Math.abs(d)-.044)/.31,0,1);
@@ -98,23 +106,39 @@ class Race{
      cp:500,timeLeft:20,police:108,boss:null,bossAt:goal==='boss'?220:1200,
      finish:['free','endless','boss'].includes(goal)?Infinity:track[6],rivals:[],driftTarget:Math.round(track[6]*.07)});
    if(goal==='race'||goal==='duo'){
-     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i],z:12+i*11,speed:car[2]*(.86+i*.092),id:i,hp:999});
+     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i+(s.twoWay?1:0)],z:12+i*11,speed:car[2]*(.86+i*.092),id:i,hp:999});
    }
+   this.signals=goal==='free'&&['city','neon','metro'].includes(track[1]);
+   this.signal=this.signals?signalAt(0,0):null;
+   this.oppositeNext=84;this.spawned=0;this.steering=0;this.indicate=0;this.blink=0;
    this.spawn();
  }
  spawn(){
-   const r=this.rng;
-   while(this.next<this.z+265){
-     const z=this.next,l=Math.floor(r()*4),x=lanes[l];
-     const roll=r();let type=roll<.17?'truck':roll<.33?'patrol':'sedan';
+   const r=this.rng,lo=this.s.twoWay?1:0;
+   const create=(type,l,z,v,dir=1)=>{
+     const hp=type==='truck'||type==='bus'?5:2;
+     this.objects.push({type,vehicle:true,x:lanes[l],lane:lanes[l],z,v,dir,cruise:v,hp,init:hp,
+       phase:r()*6.28,paint:(Math.floor(z/13)+l)%6,wait:1.4+r()*2.7});
+   };
+   while(this.next<this.z+255){
+     const z=this.next,l=lo+Math.floor(r()*(4-lo)),roll=r();
+     let type=['taxi','bus','sedan','bike','truck','sedan','patrol','sedan'][this.spawned++%8];
      if(this.goal==='endless'&&z>480&&roll>.8)type='drone';
-     let add=(type,x,z,v=0,hp=1)=>this.objects.push({type,x,z,v,hp,init:hp,phase:r()*6.28,lane:x,paint:(Math.floor(z/13)+l)%6});
-     add(type,x,z,12+r()*11,type==='truck'?5:2);
-     if(z>400&&r()<.3)add('sedan',lanes[(l+2)%4],z+6,14,2);
-     const k=(l+1+Math.floor(r()*3))%4;
-     for(let j=0;j<4;j++)add('coin',lanes[k],z+j*5);
-     if(r()<.62)add(['repair','shield','fuel','triple'][Math.floor(r()*4)],lanes[(k+1)%4],z+17);
-     this.next+=Math.max(50,72-this.level*4)+r()*18;
+     const speed=type==='bus'||type==='truck'?12+r()*4:type==='bike'?21+r()*6:15+r()*9;
+     create(type,l,z,speed);
+     const k=lo+(l-lo+1+Math.floor(r()*(3-lo)))%(4-lo);
+     for(let j=0;j<4;j++)this.objects.push({type:'coin',x:lanes[k],z:z+j*5,v:0});
+     if(r()<.62)this.objects.push({type:['repair','shield','fuel','triple'][Math.floor(r()*4)],x:lanes[lo+(k-lo+1)%(4-lo)],z:z+17,v:0});
+     this.next+=Math.max(44,55-this.level*2)+r()*14;
+   }
+   if(this.s.twoWay){
+     // Refill the oncoming lane when the player stops as well as when moving.
+     this.oppositeNext=Math.max(this.z+48,this.oppositeNext);
+     while(this.oppositeNext<this.z+240){
+       const k=Math.floor(this.oppositeNext/30)%5;
+       create(['sedan','bike','taxi','truck','sedan'][k],0,this.oppositeNext,21,-1);
+       this.oppositeNext+=54+r()*18;
+     }
    }
  }
  hit(n){
@@ -157,18 +181,66 @@ class Race{
    this.shot=this.shot.filter(b=>!b.dead&&b.z>this.z-4&&b.z<this.z+140);
  }
  traffic(dt){
-   // A driver going slowly can also be overtaken. Start other cars behind
-   // the camera, in a free neighbouring lane. Only forward travel is allowed.
+   this.oppositeNext-=21*dt;
+   const fleet=this.objects.filter(e=>e.vehicle&&!e.dead);
+   const roads=this.s.twoWay?lanes.slice(1):lanes;
+   for(const e of fleet){
+     const length=lengthOf(e.type),dz=e.z-this.z;
+     let target=e.cruise;
+     let front=Infinity;
+     const ahead=e.dir<0?-1:1;
+     for(const other of fleet){
+       if(e===other||e.dir!==other.dir)continue;
+       const gap=(other.z-e.z)*ahead;
+       if(gap<=0||Math.abs(e.x-other.x)>2.36&&Math.abs(e.lane-other.lane)>2.36)continue;
+       const space=gap-(length+lengthOf(other.type))*.5;
+       front=Math.min(front,space);
+       target=Math.min(target,Math.max(0,other.v+(space-4-e.v*.62)*.72));
+     }
+     if(e.dir===1&&dz<0&&Math.abs(e.x-this.x)<2.3){
+       const gap=-dz-length*.5-3;
+       target=Math.min(target,Math.max(0,this.v+(gap-4-e.v*.55)*.7));
+       front=Math.min(front,gap);
+     }
+     if(this.signal&&this.signal.color==='red'){
+       const remaining=(this.signal.at-e.z)*ahead;
+       if(remaining>2)target=Math.min(target,Math.sqrt(12*Math.max(0,remaining-4-length*.5)));
+     }
+     e.braking=target<e.v-1||target<.4;
+     e.v=Math.max(0,e.v+clamp(target-e.v,-dt*10,dt*3.8));
+     // Reserve an adjacent lane, signal before moving and ease between lanes.
+     if(e.dir===1&&e.type!=='drone'&&e.type!=='patrol'){
+       e.wait-=dt;
+       if(e.wait<=0&&e.to==null&&(front<26||e.phase>2.25)&&Math.abs(dz)>14){
+         const choices=roads.filter(x=>Math.abs(Math.abs(e.lane-x)-3.8)<.1&&
+          !(Math.abs(this.x-x)<2.5&&Math.abs(dz)<26)&&
+          !fleet.some(o=>o!==e&&Math.abs(o.z-e.z)<22&&
+            [o.lane,o.x,o.to].some(v=>v!=null&&Math.abs(x-v)<2.45)));
+         if(choices.length){
+           e.to=choices[Math.floor(e.phase)%choices.length];e.change=-.62;
+           e.indicator=Math.sign(e.to-e.lane);
+         }
+         e.wait=3.5+e.phase;
+       }
+       if(e.to!=null){
+         e.change+=dt;
+         const u=clamp(e.change/1.65,0,1);
+         e.x=e.lane+(e.to-e.lane)*u*u*(3-2*u);
+         e.turn=-e.indicator*.115*Math.sin(Math.PI*u);
+         if(u===1){e.lane=e.to;e.to=null;e.turn=e.indicator=0}
+       }
+     }
+   }
    if(this.v>=22){this.passTimer=1.2;return}
    this.passTimer-=dt;
    if(this.passTimer>0)return;
    this.passTimer=2.7;
-   const lanesFree=lanes.filter(x=>Math.abs(x-this.x)>2.65 &&
-     !this.objects.some(e=>e.v&&Math.abs(x-e.x)<2.1&&Math.abs(e.z-this.z)<32));
-   if(!lanesFree.length)return;
-   const n=this.passNumber++,x=lanesFree[n%lanesFree.length];
-   this.objects.push({type:'sedan',lane:x,x,z:this.z-11.5,v:24+n%5,phase:0,
-     paint:(n+3)%6,hp:2,init:2,passing:true});
+   const free=roads.filter(x=>Math.abs(x-this.x)>2.65 &&
+     !fleet.some(e=>Math.abs(x-e.x)<2.1&&Math.abs(e.z-this.z)<32));
+   if(!free.length)return;
+   const n=this.passNumber++,x=free[n%free.length],v=24+n%5;
+   this.objects.push({type:['sedan','bike','taxi'][n%3],lane:x,x,z:this.z-11.5,v,phase:0,
+     paint:(n+3)%6,hp:2,init:2,passing:true,cruise:v,dir:1,vehicle:true,wait:4});
  }
  drivetrain(dt){
    const speed=this.v/this.car[2];
@@ -191,6 +263,8 @@ class Race{
    // A connected duel has a shared start.
    if(!this.started&&this.mode!=='online')return;
    this.t+=dt;
+   if(this.signals)this.signal=signalAt(this.z,this.t);
+   this.autoStop=false;
    for(const k of ['hurt','shield','spread','comboTime'])this[k]=Math.max(0,this[k]-dt);
    if(!this.comboTime)this.combo=1;
    const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
@@ -206,6 +280,16 @@ class Race{
      const power=boost?38+this.s.up.turbo*4:16+.55*this.s.up.engine;
      this.v+=clamp((top-this.v)*2.35,-20,power*(this.shift>.06?.38:1))*dt;
    }else this.v=Math.max(0,this.v-dt*(5.2+.125*this.v));
+   if(this.signal&&this.signal.color==='red'){
+     const dist=this.signal.at-this.z-6;
+     if(dist>=-.01&&this.v>=Math.sqrt(32*Math.max(0,dist))){
+       this.v=Math.min(this.v,Math.sqrt(32*Math.max(0,dist)),Math.max(0,dist/dt));
+       this.braking=true;this.gas=this.boost=false;this.autoStop=true;
+     }
+   }
+   this.steering=steer;
+   if(Math.abs(steer)>.22){this.indicate=Math.sign(steer);this.blink=.92}
+   else if((this.blink-=dt)<=0)this.indicate=0;
    this.drivetrain(dt);
    const response=turn*this.car[4]*(this.skid?1.25:1)*Math.min(1,this.v/10);
    this.vx+=(response-this.vx)*Math.min(1,dt*(this.skid?5:12));
@@ -227,22 +311,19 @@ class Race{
      if((b.cd-=dt)<0){b.cd=1.72;for(const dx of [-4,0,4])this.shot.push({type:'spark',x:b.x,z:b.z-3,dx})}
    }
    for(const e of this.objects){
-     e.z+=e.v*dt;e.flash=(e.flash||0)-dt;
+     e.z+=e.v*(e.dir||1)*dt;e.flash=(e.flash||0)-dt;
      const dz=e.z-this.z,dx=Math.abs(e.x-this.x);
-     if(e.type==='sedan'&&e.phase>3.4&&dz>3){
-       const offset=e.lane>0?-1:1;
-       e.x=e.lane+offset*1.45*(1+Math.sin(this.t*.61+e.phase));
-     }
      if(e.type==='patrol'&&this.goal==='chase'&&dz<45&&dz>3)e.x+=clamp(this.x-e.x,-1.35,1.35)*dt;
      if(e.type==='drone'&&dz<55&&dz>28&&!e.sent){this.shot.push({type:'spark',x:e.x,z:e.z-2,dx:0});e.sent=true}
-     if(e.v){
+     if(e.vehicle){
+       if(!e.whoosh&&Math.abs(dz)<3&&dx<6&&Math.abs(this.v-e.v*e.dir)>14){e.whoosh=true;this.emit(e.x<this.x?'passL':'passR')}
        if(e.passing){if(dz>7)e.passing=false;else continue}
-       if(!e.passed&&dz<4.1&&dz>-4.1&&dx<1.83&&this.y<1){
+       if(!e.passed&&Math.abs(dz)<1.96+lengthOf(e.type)*.5&&dx<.81+widthOf(e.type)&&this.y<1){
          e.passed=true;
          if(this.shield>0||this.boost){e.dead=true;this.points+=35;if(!this.shield)this.hit(4)}
          else this.hit(18);
        }
-       if(dz<-4&&!e.passed){e.passed=true;if(dx<3.18&&this.goal!=='free'){this.near++;this.chain()}}
+       if(dz< -2.2-lengthOf(e.type)*.5&&!e.passed){e.passed=true;if(dx<3.18&&this.goal!=='free'){this.near++;this.chain()}}
      }else if(dz<2.8&&dz>-2.8&&dx<(e.type==='coin'?2.15:1.65)){
        e.dead=true;
        if(e.type==='coin'){this.coins++;this.points+=10*this.combo}
@@ -254,11 +335,11 @@ class Race{
      }
    }
    if(['boss','endless','chase'].includes(this.goal))this.pulse(dt,i);
-   this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-12&&e.z<this.z+380);
+   this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-(e.vehicle?65:12)&&e.z<this.z+380);
    this.position=1;
    for(const r of this.rivals){
      r.z+=dt*r.speed*Math.min(1,.22+this.t*.32)*(1+.06*Math.sin(this.t*.63+r.id));
-     r.x=lanes[r.id]+.65*Math.sin(this.t*.72+r.id);
+     r.x=lanes[r.id+(this.s.twoWay?1:0)]+.65*Math.sin(this.t*.72+r.id);
      if(r.z>this.z)this.position++;
    }
    if(this.goal==='time')this.timeLeft-=dt;
@@ -278,5 +359,5 @@ class Race{
    }
  }
 }
-root.RW={Race,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
+root.RW={Race,signalAt,lengthOf,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
 })(globalThis);

@@ -73,13 +73,13 @@ test('manual pedals, standstill, shift, coast, brake priority and tyre grip',()=
  const z=g.z;drive(g,()=>({steer:-1}),8);assert.equal(g.z,z);assert.equal(g.gear,1);
  assert.ok(g.rpm<1000);assert.equal(g.boost,false);
 });
-test('traffic goes forward, stays bounded and overtakes after a stop',()=>{
- const g=new RW.Race(RW.upgrade(),'free',0);
+test('one-way traffic stays bounded and overtakes after a stop',()=>{
+ const g=new RW.Race(RW.upgrade({twoWay:false}),'free',0);
  drive(g,()=>({gas:true}),2);drive(g,()=>({brake:true}),2);
  const z=g.z;let passed=0;
  drive(g,()=>{assert.ok(g.objects.length<60);
    for(const a of g.objects.filter(a=>a.v)){
-     assert.ok(a.v>0);if(a.z>g.z+2&&a.z<g.z+4)passed++;
+     assert.ok(a.dir>0);if(a.z>g.z+2&&a.z<g.z+4)passed++;
    }
    return {};
  },60);assert.ok(passed);assert.equal(g.z,z);
@@ -104,4 +104,27 @@ test('all RPM and overrun recordings decode, mix and fade continuously',()=>{
    for(const [k,v] of Object.entries(m.voices)){assert.ok(RW.clips[k]);power+=v*v}
    assert.ok(Math.abs(power-1)<1e-5);
  }
+});
+
+test('opposite lane, signals and forward vehicle classes',()=>{
+ const g=new RW.Race(RW.upgrade(),'free',0);
+ const other=g.objects.find(e=>e.dir===-1),before=other.z;
+ const kinds=new Set();let blink=false;
+ drive(g,()=>{for(const car of g.objects.filter(e=>e.vehicle)){
+   kinds.add(car.type);if(car.dir<0)assert.equal(car.x,-5.7);else assert.ok(car.x>=-1.91);
+   if(car.indicator)blink=true;
+ }return {gas:true}},6.5);
+ assert.ok(other.z<before);assert.equal(g.signal.color,'red');assert.equal(g.v,0);
+ assert.equal(Math.round(g.z),144);assert.ok(g.autoStop);
+ drive(g,()=>({gas:true}),1);assert.equal(g.signal.color,'green');assert.ok(g.z>144);
+ drive(g,()=>{for(const car of g.objects.filter(e=>e.vehicle)){
+   kinds.add(car.type);blink=blink||!!car.indicator;
+ }return {gas:true}},65);
+ for(const k of ['truck','bike','taxi','bus','sedan'])assert.ok(kinds.has(k));
+ assert.ok(blink);assert.equal(new RW.Race(RW.upgrade(),'race',0).signal,null);
+});
+test('six engine profiles, two traffic directions and detail preference survive save',()=>{
+ const s=RW.upgrade({detail:false,twoWay:false});
+ assert.equal(s.detail,false);assert.equal(s.twoWay,false);
+ assert.equal(new Set(RW.profiles.map(p=>p[0])).size,6);
 });
