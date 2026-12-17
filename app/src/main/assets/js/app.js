@@ -487,7 +487,11 @@ function frame(now){
    else{
      view.render(g,now/1000,false,g.city?cityCam:camera);snd.step(g);
      if(now-drawAt>45){if(g.city)cityHud();else hud();drawAt=now}
-     if(++samples>70){
+     // Under 10 fps, shed the secondary camera passes promptly. At
+     // normal frame rates retain the longer averaging window for dips.
+     if(++samples>=12&&totalDt>samples*.10&&view.res>.72){
+       view.res=.71;view.resize();samples=0;totalDt=0;
+     }else if(samples>70){
        if(totalDt>3.3&&view.res>.71){view.res*=.85;view.resize()}
        samples=0;totalDt=0;
      }else totalDt+=dt;

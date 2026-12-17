@@ -40,7 +40,8 @@ function stop_emulator() {
   if (( $? != 0 )); then
     if ! kill -0 "$pid" 2>/dev/null; then touch "$RUNNER_TEMP/rush-emulator-died"; fi
     tail -n 35 "$RUNNER_TEMP/rush-emulator.log"
-    timeout 8 adb logcat -d -t 120 -s chromium:E AndroidRuntime:E || true
+    timeout 8 adb logcat -d -b crash -t 60 || true
+    timeout 8 adb logcat -d -s ActivityManager:I chromium:E AndroidRuntime:E | tail -70 || true
   fi
   timeout 8 adb emu kill >/dev/null 2>&1 || true
 }
@@ -157,6 +158,11 @@ for camera in 1 2 3 4; do
   adb shell input tap 552 65
   for frame in 1 2 3 4 5; do
     sleep 4
+    if ! adb shell pidof "$pkg" >/dev/null; then
+      adb shell dumpsys activity exit-info "$pkg" | head -30 || true
+      echo "Game process exited during the camera check"
+      exit 1
+    fi
     if check_view cabin; then break 2; fi
   done
   if [[ "$camera" == 4 ]]; then

@@ -368,7 +368,7 @@ class View{
    this.spray.update(g,this.hero,quality>0&&!cockpit&&t[2]==='rain');
    this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
-   if(cockpit&&g&&quality>0){
+   if(cockpit&&g&&quality>0&&this.res>.72){
      if(!this.rear)this.rear=new RearMirror();
      this.rear.draw(this,g,time);
    }

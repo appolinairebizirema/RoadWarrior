@@ -341,7 +341,7 @@ class CityView{
    v.cabin.update(cam,cockpit,g);
    v.weather.draw(v,g.z,y,false,g);
    v.renderer.render(v.scene,cam);
-   if(cockpit&&q){if(!v.rear)v.rear=new R.RearMirror();v.rear.draw(v,g,t)}
+   if(cockpit&&q&&v.res>.72){if(!v.rear)v.rear=new R.RearMirror();v.rear.draw(v,g,t)}
  }
 }
 R.CityView=CityView;
