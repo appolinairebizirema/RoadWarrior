@@ -7,10 +7,22 @@ export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p device "$ANDROID_AVD_HOME"
 for attempt in 1 2 3; do
-  if sdkmanager "$image" platform-tools emulator >/dev/null; then break; fi
+  if [[ -n "${RUSH_RENDERER:-}" ]] || sdkmanager "$image" platform-tools emulator >/dev/null; then break; fi
   if [[ "$attempt" == 3 ]]; then exit 1; fi
   sleep 4
 done
+# A software GPU crash can tear down the entire virtual device on hosted
+# runners. Retry on the other renderer only if the emulator itself died.
+ulimit -c 0
+if [[ -z "${RUSH_RENDERER:-}" ]]; then
+  marker="$RUNNER_TEMP/rush-emulator-died"
+  rm -f "$marker"
+  if RUSH_RENDERER=lavapipe bash "$0"; then exit 0; fi
+  if [[ ! -f "$marker" ]]; then exit 1; fi
+  echo 'Virtual device exited unexpectedly. Trying SwiftShader on a fresh device.'
+  RUSH_RENDERER=swiftshader bash "$0"
+  exit
+fi
 echo no | avdmanager create avd -n rush -k "$image" --force -p "$ANDROID_AVD_HOME/rush.avd"
 if [[ ! -f "$ANDROID_AVD_HOME/rush.ini" ]]; then
   printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/rush.avd" > "$ANDROID_AVD_HOME/rush.ini"
@@ -21,10 +33,12 @@ if [[ "${GITHUB_ACTIONS:-}" == true && ! -w /dev/kvm ]]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
-emulator -avd rush -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -feature -Vulkan -camera-back none -camera-front none -memory 3072 -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
+echo "Testing on Android 14 with $RUSH_RENDERER"
+emulator -avd rush -wipe-data -no-snapshot -no-window -no-audio -no-boot-anim -gpu "$RUSH_RENDERER" -feature -Vulkan -camera-back none -camera-front none -memory 3072 -cores 2 >"$RUNNER_TEMP/rush-emulator.log" 2>&1 &
 pid=$!
 function stop_emulator() {
   if (( $? != 0 )); then
+    if ! kill -0 "$pid" 2>/dev/null; then touch "$RUNNER_TEMP/rush-emulator-died"; fi
     tail -n 35 "$RUNNER_TEMP/rush-emulator.log"
     timeout 8 adb logcat -d -t 120 -s chromium:E AndroidRuntime:E || true
   fi
@@ -52,6 +66,7 @@ pkg=com.appo.roadwarrior.kigalirush.appo6
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
+  if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
   timeout 30 adb wait-for-device
   adb shell am force-stop "$pkg"
 done
@@ -88,7 +103,7 @@ sleep 6
 adb exec-out screencap -p > device/stop.png
 wait "$pedal"
 adb shell input tap 535 65
-sleep 3
+sleep 7
 adb exec-out screencap -p > device/cockpit.png
 adb shell input keyevent 4
 sleep 3
