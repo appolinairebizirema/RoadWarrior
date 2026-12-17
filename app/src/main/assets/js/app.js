@@ -72,10 +72,12 @@ function change(p){
    let track=R.tracks[mapId()];
    panel('<header><div class="balance">'+icon('trophy')+' '+rank()+'</div><div class="row">'+balance()+btn('settings',icon('tuning'),'square','aria-label="'+settings()+'"')+'</div></header>'+
     '<div class="brand titlemark" role="heading" aria-level="1" aria-label="Appo Kigali Rush"><img src="appo.svg" alt="Appo"><div class="location">KIGALI RUSH</div></div><div class="bottom">'+
-    btn('events','<div><small class="cyan">'+R.cars[s.car][0]+' &nbsp; / &nbsp; '+mName(mode)+'</small><div class="face">'+track[0]+' &nbsp; <small>'+(['endless','free','boss'].includes(mode)?'∞':track[6]+' M')+'</small></div></div><div class="row">'+(mode==='career'?hint('career'):tr('Hindura','Change','Changer'))+icon('next')+'</div>','route')+
+    (cityOn?btn('district','<div><small class="cyan">KIGALI • V7.0</small><div class="face">Open World</div></div><div class="row">'+cityName(cityMode)+icon('next')+'</div>','route cityBanner'):
+    btn('events','<div><small class="cyan">'+R.cars[s.car][0]+' &nbsp; / &nbsp; '+mName(mode)+'</small><div class="face">'+track[0]+' &nbsp; <small>'+(['endless','free','boss'].includes(mode)?'∞':track[6]+' M')+'</small></div></div><div class="row">'+(mode==='career'?hint('career'):tr('Hindura','Change','Changer'))+icon('next')+'</div>','route'))+
     startBtn()+'<nav>'+btn('garage',icon('garage')+'Garage')+btn('events',icon('flag')+tr('Amarushanwa','Events','Épreuves'))+btn('stats',icon('gift')+tr('Ibihembo','Rewards','Défis'))+btn('scores',icon('trophy')+tr('Amanota','Records','Records'))+'</nav></div>','shade');
  }else if(p==='events'){
    let html=title(tr('Hitamo','Events','Épreuves'))+'<div class="sheet"><div class="grid">';
+   html+=btn('district',icon('map')+'<div><h3>Kigali · Open World</h3><p>GPS · '+cityName('parking')+'</p></div>','card urbanEntry');
    for(let m of R.modes)html+=btn('mode-'+m,'<div><h3>'+mName(m)+'</h3><p>'+hint(m)+'</p></div>','card '+(m===mode?'chosen':''));
    html+='</div><h3 class="title">'+icon('map')+' '+tr('Umuhanda','Track','Circuit')+'</h3><div class="grid">';
    for(let [i,t] of R.tracks.entries())html+=btn('map-'+i,'<div><h3>'+t[0]+'</h3><small>'+t[6]+' M</small></div>','card '+(i===mapId()?'chosen':''),mode==='career'?'disabled':'');
@@ -94,11 +96,11 @@ function change(p){
     btnRow('steer',tr('Uko ikata','Sensitivity','Sensibilité'),Math.round(s.steer*100)+'%')+
     btnRow('sound',tr('Amajwi','Sound','Son'),on('sound'))+btnRow('music',tr('Umuziki','Music','Musique'),on('music'))+
     btnRow('voice',tr('Ijwi (EN)','Voice (EN)','Voix (EN)'),on('voice'))+btnRow('auto','Auto Pulse',on('auto'))+
-    btn('modelinfo','Appo 6.0 · Car Concept')+
+    btn('modelinfo','Appo 7.0 · Car Concept')+
     btn('help',tr('Uko ukina','How to drive','Commandes'))+btn('club','Rush Club • Online')+btn('credits',tr('Amajwi ya moteri','Engine credits','Crédits audio'))+
     '<a href="classic.html">Appo Classic · 2D</a></div>');
  }else if(p==='modelinfo'){
-   modal('<h2>Appo Kigali Rush 6.0</h2><p>Appolinaire Bizi-P</p><h3>Car Concept</h3><p>Eric Chadwick · © 2024 Darmstadt Graphics Group GmbH</p><p>CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</p><p style="overflow-wrap:anywhere">https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</p><p>Local GLB, neutral plate, restyled paint and trim, working doors and wheel pivots, omitted steering emblem.</p>'+btn('settings',goBack()));
+   modal('<h2>Appo Kigali Rush 7.0</h2><p>Appolinaire Bizi-P</p><h3>Car Concept</h3><p>Eric Chadwick · © 2024 Darmstadt Graphics Group GmbH</p><p>CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</p><p style="overflow-wrap:anywhere">https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</p><p>Local GLB, neutral plate, restyled paint and trim, working doors and wheel pivots, omitted steering emblem.</p>'+btn('settings',goBack()));
  }else if(p==='credits'){
    modal("<h2>Engine audio</h2><p>CC BY 3.0 \u00b7 https://creativecommons.org/licenses/by/3.0/</p><p><b>Hungarian Supercar Spotters</b><br>McLaren 765LT - engine and exhaust sound (YouTube 5oSRv66QFW0)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_765LT_-_engine_and_exhaust_sound_(YouTube_5oSRv66QFW0).opus</small></p><p><b>FiExhaust</b><br>McLaren 600LT with Fi Exhaust system - engine and exhaust sound (YouTube RXj9PUkF0gk)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_600LT_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_(YouTube_RXj9PUkF0gk).opus</small></p><p><b>Supercars67</b><br>McLaren 720S with Novitec exhaust - engine and exhaust sound (YouTube XfgP-gX7KNg)<br><small style=\"text-transform:none;overflow-wrap:anywhere;letter-spacing:0\">https://commons.wikimedia.org/wiki/File:McLaren_720S_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_XfgP-gX7KNg).opus</small></p><p>765lt pack by Justin Gaudelli. Excerpts looped, pitch and level matched. Resampled, companded, pitch shifted and mixed during play.</p>"+btn('settings',goBack()));
  }else if(p==='help'){
@@ -135,6 +137,120 @@ function garage(restore=0){
  }
  panel(html+'</div>','shade');app.querySelector('.sheet').scrollTop=restore;
 }
+let cityMode='roam',cityOn=true,cityCam=0;
+const cityName=m=>({
+ roam:tr('Gutembera','Free roam','Exploration'),circuit:tr('Irushanwa mu mujyi','City race','Course en ville'),
+ clock:tr('Isiganwa ku gihe','Time trial','Contre-la-montre'),parking:tr('Gupaka','Parking challenge','Stationnement')
+})[m];
+function cityPicker(){
+ page='district';clear();say('');
+ const data=R.city.readCity();
+ const notes=[tr('Hitamo aho ujya kuri GPS','Choose a destination on the map','Choisis une destination'),
+ tr('Siga abandi babiri unyure ku birango','Beat two rivals through every gate','Bats deux rivaux sur le circuit'),
+ tr('Masegonda 82 · 5','5 gates in 82 seconds','5 étapes en 82 secondes'),
+ tr('Hagarara hagati mu mwanya','Stop squarely inside the marked bay','Gare-toi dans la place indiquée')];
+ let html=title('Open World')+'<div class="sheet"><h3 class="cyan">Kigali · 7.0</h3>';
+ R.city.modes.forEach((id,i)=>{
+   const best=data.best[id];
+   html+=btn('urban-'+id,'<div><h3>'+cityName(id)+'</h3><p>'+notes[i]+'</p></div>'+(best?'<strong>'+best.toFixed(1)+' s</strong>':icon('next')),'card value '+(id===cityMode?'chosen':''));
+ });
+ panel(html+'<p>'+tr('R / D iyo uhagaze. Fata P ukoreshe feri y’intoki. Kanda ikarita uhitamo aho ujya.','Stop to switch R / D. Hold P for the handbrake. Tap the map to set a destination.','À l’arrêt, passe de D à R. Maintiens P pour freiner. Touche la carte pour choisir une destination.')+'</p></div>'+btn('highways',tr('Indi mihanda','Highway events','Autres circuits'),'row'));
+}
+function atlas(){
+ if(!g?.city||page!=='play')return;
+ pausedDrive=$('drive');motion(false);clear();snd.step(null);g.save();page='atlas';
+ let html='<header>'+btn('resume',icon('back'),'square','aria-label="Back"')+'<h2>Kigali GPS</h2>'+btn('district',icon('flag'),'square','aria-label="Modes"')+'</header>'+
+ '<div class="sheet"><canvas id="atlas" width="600" height="520"></canvas>';
+ if(g.mode==='roam'){
+   html+='<small>'+tr('Hitamo aho ujya','Select destination','Sélectionne une destination')+'</small><div class="grid poi">';
+   for(const p of R.city.places)html+=btn('poi-'+p.id,'<b>'+(p.id+1)+'</b>'+p.name+((g.file.visited>>p.id)&1?' ✓':''),p.id===g.dest?'chosen':'');
+   html+='</div>';
+ }else html+='<h3>'+cityName(g.mode)+'</h3><p>'+tr('Gutembera bituma uhitamo aho ujya.','Select Free roam to change destinations.','Choisis Exploration pour changer de destination.')+'</p>';
+ panel(html+'</div>'+btn('resume',tr('Komeza','Resume','Reprendre'),'play','id="atlasResume"'));
+ R.drawCityMap($('atlas'),g,true);
+}
+function cityStart(fresh){
+ clear();say('');first=null;pausedDrive=null;cityCam=0;camera=false;cityOn=true;
+ g=new R.City(s,cityMode,k=>{
+   snd.event(k);
+   if(k==='arrive')say('✓ '+g.goal.name,2300);
+ });
+ if(fresh&&cityMode==='roam'){g.x=2;g.z=-183;g.a=0;g.navigate()}
+ page='play';motion(true);view.map(0);view.setCar(s.car);view.weather.flip=0;
+ delay=g.limit?2.4:0;last=performance.now();snd.event('ignition');
+ const light='<svg viewBox="0 0 24 24"><path d="M11 5q13 0 10 10-1 4-10 4Q8 12 11 5ZM2 7h5M2 12h5M2 17h5"/></svg>';
+ app.innerHTML='<div id="drive" class="urban"><header>'+btn('atlas','<canvas id="mini" width="240" height="240"></canvas><b>GPS</b>','mini','aria-label="GPS"')+
+ '<div class="urbanInfo"><div class="row">'+btn('lights',light,'square','aria-label="Lights" id="lights"')+btn('camera',icon('cam'),'square','aria-label="Camera"')+btn('pause',icon('pause'),'square','aria-label="Pause"')+'</div>'+
+ '<div id="directions"><b id="bearing"></b><div><strong id="street"></strong><div id="goal"></div></div></div></div></header>'+
+ '<div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
+ '<div class="signals">'+btn('blink-l',icon('left'),'','id="signalL" aria-label="Left signal"')+btn('blink-r',icon('right'),'','id="signalR" aria-label="Right signal"')+'</div>'+
+ driverControls(true)+'</div>';
+ cityHud();
+}
+function cityHud(){
+ const n=g.nav,park=g.mode==='parking',free=g.mode==='roam';
+ $('speed').textContent=Math.round(g.v*3.6);
+ $('gear').textContent=g.reverse?'R':g.hand?'P':'D'+g.gear;
+ $('gearSwitch').textContent=g.reverse?'D':'R';
+ $('gearSwitch').classList.toggle('reversing',g.reverse);
+ $('rev').firstChild.style.transform='scaleX('+g.rpm/7500+')';
+ const tilt=!!(s.tilt&&wheel&&center!==null&&Math.abs(raw)<=1);
+ $('balance').hidden=!tilt;$('arrows').hidden=tilt;
+ $('tiltline').firstChild.style.left=(50+axis*46)+'%';
+ $('count').textContent=delay>0?Math.ceil(delay):'';
+ $('lights').classList.toggle('lit',g.lights);
+ $('signalL').classList.toggle('lit',g.indicate<0&&g.t%.64<.32);
+ $('signalR').classList.toggle('lit',g.indicate>0&&g.t%.64<.32);
+ $('street').textContent=free?g.goal.name:cityName(g.mode);
+ $('bearing').textContent=g.arrived?'✓':park?'P':n.turn===3?'↶':n.turn<0?'↰':n.turn>0?'↱':'↑';
+ $('goal').textContent=g.arrived?tr('Wahageze','Arrived','Arrivée'):park?Math.round(R.city.dist(g,g.goal))+' m':
+   (n.turn?Math.round(n.next)+' m  ·  ':'')+Math.round(n.total)+' m';
+ $('mission').textContent=free?'':park?(g.aligned?tr('Hagarara','Hold still','Arrête-toi')+'  '+Math.round(g.hold*100/1.2)+'%':tr('Paka ah’umuhondo','Park in yellow','Gare-toi en jaune')):
+   (g.stage+1)+' / '+g.targets.length+'   ·   '+Math.max(0,g.limit-g.t).toFixed(1)+' s';
+ $('guide').textContent=!g.started?(tilt?tr('Fata GAZI • Bogamisha telefone','Hold GAS • Tilt to steer','Maintiens GAZ • Incline le téléphone'):tr('Fata GAZI • Koresha imyambi','Hold GAS • Use arrows','Maintiens GAZ • Utilise les flèches')):'';
+ R.drawCityMap($('mini'),g);
+}
+function cityPause(){
+ g.save();pausedDrive=$('drive');
+ modal('<small class="cyan">Kigali · Open World</small><h2>'+cityName(cityMode)+'</h2>'+
+ btn('resume',tr('Komeza','Resume','Reprendre'),'play')+btn('unstuck',tr('Subira mu muhanda','Reset to road','Revenir sur la route'))+
+ btn('retry',tr('Ongera utangire','Restart','Recommencer'))+btn('district','Open World')+btn('quit','Menu'));
+}
+function cityFinish(){
+ modal('<small class="cyan">'+cityName(cityMode)+'</small><h2>'+ (g.win?tr('Watsinze','Victory','Victoire'):tr('Watsinzwe','Try again','Réessaie'))+
+ '</h2><div class="face">'+g.t.toFixed(1)+' s</div>'+card('Coins','+ '+(g.prize||0))+btn('retry',tr('Ongera','Retry','Rejouer'),'play')+btn('district','Open World')+btn('home','Menu'));
+}
+function cityActions(k,v){
+ if(k==='district'){pausedDrive=null;cityPicker();return true}
+ if(k==='highways'){cityOn=false;change('events');return true}
+ if(k==='urban'){cityMode=v;cityStart(false);return true}
+ if(k==='atlas'){atlas();return true}
+ if(!g?.city)return false;
+ if(k==='poi'&&page==='atlas'){g.choose(+v);action('resume');return true}
+ if(k==='unstuck'){g.reset();action('resume');return true}
+ if(k==='quit'){g.save();pausedDrive=null;change('home');return true}
+ if(page!=='play')return false;
+ if(k==='gear'){
+   if(g.v>.55)say(tr('Banza uhagarare','Stop before shifting','Arrête-toi avant de changer'));
+   else{g.v=0;g.reverse=!g.reverse;view.weather.flip=0}
+ }else if(k==='lights')g.lights=!g.lights;
+ else if(k==='camera'){cityCam=(cityCam+1)%3;view.weather.flip=0;$('drive').classList.toggle('inside',cityCam===1)}
+ else if(k==='blink'){const side=v==='l'?-1:1;g.manual=g.manual===side?0:side;g.indicate=g.manual;g.autoBlink=0}
+ else return false;
+ return true;
+}
+
+function driverControls(urban){
+ return '<button class="horn" data-hold="horn" aria-label="Klaxon"><svg viewBox="0 0 24 24"><path d="M3 10h4l8-5v14l-8-5H3zM18 9q3 3 0 6M21 6q5 6 0 12"/></svg></button>'+
+ '<div id="steering"><div class="aux">'+(urban?
+ '<button data-act="gear" id="gearSwitch" aria-label="R / D">R</button><button data-hold="hand" id="hand" aria-label="Handbrake">Ⓟ</button>':
+ '<button data-hold="boost" class="nitro">'+icon('bolt')+'NITRO</button>')+
+ '<button data-act="zero" id="balance" hidden><span id="tiltline"><i></i></span>'+tr('Gorora','Centre','Centrer')+'</button>'+
+ '<div id="arrows"><button aria-label="Left" data-hold="left">'+icon('left')+'</button><button aria-label="Right" data-hold="right">'+icon('right')+'</button></div></div>'+
+ '<div id="pedals"><button data-hold="brake" class="brake"><i></i>'+tr('FERI','BRAKE','FREIN')+'</button>'+
+ '<div class="center"><div class="face" id="speed">0</div><small>KM/H</small><div id="rev"><i></i></div><b id="gear">N</b></div>'+
+ '<button data-hold="gas" class="gas"><i></i>'+tr('GAZI','GAS','GAZ')+'</button></div></div>';
+}
 function begin(second=false){
  if(mode==='online'&&!club.racing)return change('club');
  if(!second)first=null;
@@ -145,13 +261,7 @@ function begin(second=false){
  '<div><div id="score" class="face">0</div><div class="row" style="justify-content:end;margin-top:6px"><i class="coin"></i><b id="money">0</b></div></div></header>'+
  '<div id="progress"><div></div></div><div id="hud"><span id="distance"></span><span class="amber" id="combo"></span><span id="extra"></span></div><div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
  (['endless','chase','boss'].includes(g.goal)?'<button class="pulse" data-hold="fire">PULSE</button>':'')+
- '<button class="horn" data-hold="horn" aria-label="Klaxon"><svg viewBox="0 0 24 24"><path d="M3 10h4l8-5v14l-8-5H3zM18 9q3 3 0 6M21 6q5 6 0 12"/></svg></button>'+
- '<div id="steering"><div class="aux"><button data-hold="boost" class="nitro">'+icon('bolt')+'NITRO</button>'+
- '<button data-act="zero" id="balance" hidden><span id="tiltline"><i></i></span>'+tr('Gorora','Centre','Centrer')+'</button>'+
- '<div id="arrows"><button aria-label="Left" data-hold="left">'+icon('left')+'</button><button aria-label="Right" data-hold="right">'+icon('right')+'</button></div></div>'+
- '<div id="pedals"><button data-hold="brake" class="brake"><i></i>'+tr('FERI','BRAKE','FREIN')+'</button>'+
- '<div class="center"><div class="face" id="speed">0</div><small>KM/H</small><div id="rev"><i></i></div><b id="gear">N</b></div>'+
- '<button data-hold="gas" class="gas"><i></i>'+tr('GAZI','GAS','GAZ')+'</button></div></div></div>';
+ driverControls(false)+'</div>';
  hud();
 }
 function event(k){
@@ -188,6 +298,7 @@ function hud(){
 }
 function pause(){
  if(page!=='play')return;
+ if(g.city){motion(false);clear();page='pause';snd.step(null);return cityPause()}
  if(g.mode==='online'){club.leave();g.end(false,'offline');return result()}
  motion(false);clear();page='pause';snd.step(null);
  pausedDrive=$('drive');
@@ -196,6 +307,7 @@ function pause(){
 }
 function result(){
  motion(false);page='result';clear();say('');snd.step(null);$('fx').style.opacity=0;
+ if(g.city)return cityFinish();
  const earned=R.settle(s,g);persist();
  let headline=g.win?tr('Watsinze!','Victory!','Victoire !'):tr('Byarangiye','Race over','Fin de course');
  let info=({wreck:tr('Imodoka yangiritse','Wrecked','Accident'),late:tr('Igihe cyashize','Time up','Temps écoulé'),place:g.position+'/4',short:'Drift '+Math.floor(g.drift)+' / '+g.driftTarget+'m',caught:tr('Baragufashe','Caught','Arrêté'),offline:'Offline',clear:tr('Wageze ku musozo','Finish','Arrivée')})[g.reason];
@@ -220,11 +332,13 @@ function action(id){
  const [k,v]=id.split('-'), sheet=app.querySelector('.sheet'),offset=sheet?sheet.scrollTop:0;
  if(['home','garage','settings','scores','events','stats','help','credits','modelinfo','club'].includes(id)){
    if(page==='club')club.leave();
+   if(id==='home')pausedDrive=null;
    return change(id);
  }
+ if(cityActions(k,v))return;
  if(k==='developer')return AppoIntro.show(goBack());
  if(k==='mode'||k==='map'){
-   if(k==='mode')mode=v;else map=+v;
+   cityOn=false;if(k==='mode')mode=v;else map=+v;
    change('events');app.querySelector('.sheet').scrollTop=offset;return;
  }
  if(k==='zero'&&page==='play'){
@@ -262,10 +376,10 @@ function action(id){
    if(k==='apply'){s.plate=$('plate').value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim()||'BOLT';page='garage'}
    persist();garage(offset);return;
  }
- if(k==='play'||k==='retry'||k==='second'){pausedDrive=null;return begin(k==='second')}
+ if(k==='play'||k==='retry'||k==='second'){if(cityOn)return cityStart(k==='retry');pausedDrive=null;return begin(k==='second')}
  if(k==='pause')return pause();
  if(k==='resume'&&pausedDrive){
-   app.replaceChildren(pausedDrive);pausedDrive=null;motion(true);page='play';delay=1;last=performance.now();return;
+   app.replaceChildren(pausedDrive);pausedDrive=null;motion(true);page='play';delay=g.city?0:1;last=performance.now();return;
  }
  if(k==='quit'){
    R.settle(s,g,true);persist();pausedDrive=null;return change('home');
@@ -304,8 +418,8 @@ function controls(){
  const h=Object.values(pressed);
  let steer=(keys.arrowright||keys.d||h.includes('right')?1:0)-(keys.arrowleft||keys.a||h.includes('left')?1:0);
  if(steer===0)steer=axis;
- if(pointer&&pointer.target!=null)steer=R.clamp((pointer.target-g.x)*.72,-1,1);
- return {steer,horn:keys.h||h.includes('horn'),gas:keys.w||keys.arrowup||h.includes('gas'),brake:keys.s||keys.arrowdown||h.includes('brake'),boost:keys.shift||h.includes('boost'),fire:keys[' ']||h.includes('fire')};
+ if(pointer&&pointer.target!=null)steer=R.clamp((pointer.target-(g.city?pointer.tx:g.x))*.72,-1,1);
+ return {steer,hand:keys[' ']||h.includes('hand'),horn:keys.h||h.includes('horn'),gas:keys.w||keys.arrowup||h.includes('gas'),brake:keys.s||keys.arrowdown||h.includes('brake'),boost:keys.shift||h.includes('boost'),fire:keys[' ']||h.includes('fire')};
 }
 let samples=0,totalDt=0;
 function frame(now){
@@ -321,8 +435,8 @@ function frame(now){
    }
    if(g.done)result();
    else{
-     view.render(g,now/1000,false,camera);snd.step(g);
-     if(now-drawAt>45){hud();drawAt=now}
+     view.render(g,now/1000,false,g.city?cityCam:camera);snd.step(g);
+     if(now-drawAt>45){if(g.city)cityHud();else hud();drawAt=now}
      if(++samples>70){
        if(totalDt>3.3&&view.res>.71){view.res*=.85;view.resize()}
        samples=0;totalDt=0;
@@ -338,7 +452,7 @@ function fallback(){
 }
 await AppoIntro.painted;
 try{view=new R.View($('world'),s)}catch(err){console.error(err);fallback();AppoIntro.finish();return}
-club=R.club({s,tr,btn,modal,say,persist,go:()=>change('home'),onStart:id=>{mode='online';map=id;begin()}});
+club=R.club({s,tr,btn,modal,say,persist,go:()=>change('home'),onStart:id=>{cityOn=false;mode='online';map=id;begin()}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
 app.addEventListener('pointerdown',press);app.addEventListener('pointermove',move);
 for(const k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,release);
@@ -346,6 +460,7 @@ window.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;let k=e.key.toLowerCase();keys[k]=1;
  if(e.repeat)return;
  if(k==='p'||k==='escape')window.onBack();
+ if(g?.city&&page==='play'&&['r','l','m'].includes(k))action(({r:'gear',l:'lights',m:'atlas'})[k]);
  if(k==='c'&&page==='play')action('camera');
  if(k==='enter'&&page==='home')action('play');
 });
@@ -357,7 +472,7 @@ $('world').addEventListener('webglcontextlost',e=>{e.preventDefault();pause();fa
 window.onBack=()=>{
  if(AppoIntro.hide())return true;
  if(page==='home')return false;
- if(page==='play')pause();else if(page==='pause')action('resume');else action('home');
+ if(page==='play')pause();else if(page==='pause'||page==='atlas')action('resume');else action('home');
  return true;
 };
 window.pauseRace=pause;

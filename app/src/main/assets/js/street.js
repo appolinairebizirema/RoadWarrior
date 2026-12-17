@@ -151,5 +151,5 @@ class Crossing{
    });
  }
 }
-Object.assign(R,{fleet,driver,Crossing});
+Object.assign(R,{fleet,driver,Crossing,walker});
 })(RW,THREE);

@@ -137,3 +137,41 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
 @media(max-height:685px){#drive .horn{bottom:calc(clamp(68px,11vh,98px) + 69px);left:12px;width:40px;height:40px}.garage .doorSwitch{min-height:33px;margin-top:-4px}}
 
 @media(max-height:625px){.garage header h2{font-size:23px}.garage header .square{padding:6px;min-height:37px}.garage .doorSwitch{padding:4px 11px;font-size:12px}}
+/* Open World navigation and driving controls. */
+.cityBanner{background:linear-gradient(95deg,#071324ed,#112940e0);padding:11px 14px;border:1px solid #6cb0d050;border-radius:14px;box-shadow:inset 3px 0 #4efadb}
+.cityBanner .face{font-size:26px}
+.cityBanner .row{font-size:13px;gap:1px;text-align:right}
+.urbanEntry{grid-column:1/-1;border-color:#44decb88;color:#70ffde}
+.urbanEntry svg{width:35px;height:35px;margin-right:9px}
+#atlas{width:100%;max-height:40vh;object-fit:contain;border-radius:16px;background:#0a192a;border:1px solid #699ab979}
+.poi button{font-size:13px;min-height:47px;padding:6px 8px;text-align:left}
+.poi b{color:var(--c)}
+#drive.urban header{align-items:start}
+#drive.urban .mini{position:relative;display:block;overflow:hidden;width:clamp(93px,29vw,130px);padding:0;border-radius:18px;background:#0a192aff;border:2px solid #7fb2d47d;box-shadow:0 4px 16px #061021aa}
+#mini{width:100%;display:block}
+.mini b{position:absolute;bottom:0;left:0;font-size:10px;background:#07122cec;padding:4px 9px;letter-spacing:.1em;color:var(--c);border-radius:0 7px 0 0}
+.urbanInfo{min-width:0;max-width:61%;display:grid;justify-items:end;gap:8px}
+.urbanInfo .row{gap:7px}
+#directions{display:flex;align-items:center;gap:10px;background:#06192bef;border-radius:12px;max-width:100%;padding:6px 12px 6px 9px;box-shadow:0 5px 15px #040d2144}
+#directions b{font-size:25px;color:#54ffda;width:25px;text-align:center}
+#directions strong{font-size:14px;line-height:1.07;color:#fff;display:block}
+#directions #goal{font-size:12px;color:#72fae7;font-weight:800}
+#drive.urban #mission{margin:6px 0 0}
+#drive.urban.inside #mission,#drive.urban.inside #guide{transform:translateY(7vh)}
+#mission:empty{display:none}
+#drive .lit{background:#0f604c;color:#7cffdb;border-color:#62f5cd}
+#steering #hand{font:800 24px system-ui;color:#ffbe56}
+#steering #hand.held{background:#991c1f;color:white}
+#steering #gearSwitch{font:italic 900 21px system-ui;color:#ffcb72;min-width:51px}
+#steering #gearSwitch.reversing{background:#b44c17;color:white}
+#drive .signals{position:absolute;right:16px;bottom:calc(clamp(68px,11vh,98px) + 86px);display:flex;gap:5px}
+#drive .signals button{background:#071222bf;border-radius:50%;padding:6px;width:42px;min-height:42px;color:#ffcf7c}
+#drive .signals .lit{background:#fca51e;color:#04132b}
+@media(max-height:685px){
+ .cityBanner{padding:7px 10px}.cityBanner .face{font-size:20px}
+ #drive .signals{bottom:calc(clamp(68px,11vh,98px) + 69px);right:12px}
+ #drive .signals button{width:36px;min-height:36px}
+ #drive.urban .mini{width:87px}.urbanInfo{gap:4px}
+ #directions{padding:4px 9px}#directions strong{font-size:12px}
+ #drive.urban #guide{font-size:11px;padding:5px 8px}#drive.urban header{margin:8px 10px 0}
+}

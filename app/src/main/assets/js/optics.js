@@ -170,7 +170,7 @@ class Weather {
    fog.color.lerp(nightFog,d);
    env.haze.value.copy(fog.color);env.range.value=fog.far;
  }
- draw(view,z,y,menu){
+ draw(view,z,y,menu,city){
    const q=view.s.quality,c=view.camera,r=view.renderer,plane=this.normal,cam=this.camera;
    const live=env.wet.value>.3&&q>0&&(menu||view.res>.72);
    env.reflected.value=live?1:0;
@@ -183,6 +183,11 @@ class Weather {
    const t=view.track;
    plane.set(0,1,(R.roadY(z+3,t)-R.roadY(z-3,t))/6).normalize();
    this.point.set(0,y,-z);
+   if(city){
+     const h=R.city.altitude,x=city.x;
+     this.point.x=x;
+     plane.set((h(x-2,z)-h(x+2,z))*.25,1,(h(x,z+2)-h(x,z-2))*.25).normalize();
+   }
    cam.position.copy(c.position).sub(this.point).reflect(plane).add(this.point);
    c.getWorldDirection(this.direction).reflect(plane);
    cam.up.set(0,1,0).applyQuaternion(c.quaternion).reflect(plane).negate();

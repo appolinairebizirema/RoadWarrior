@@ -2,7 +2,18 @@
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## Appo 6.0
+## Appo Kigali Rush 7.0 · Open World
+
+Install **Appo Kigali Rush 7** alongside 6.0. This is a separate Android test package with its own local progress. The developer portrait, Garage, touch controls, tilt calibration, graphics presets and the eight highway courses remain available.
+
+- **Tangira** starts in the fictional city. The **Open World** bar selects a mode. To return from a highway, open **Amarushanwa → Kigali · Open World**.
+- **Gutembera / Free roam** uses a 448 m by 448 m street grid inspired by Kigali. Drive in any direction. Tap **GPS** to select one of nine places. The mini map follows the car, the full map points north. Follow turquoise arrows to the gold ring. This local route planner uses no network or real GPS location. Position, heading and destination are saved every three simulation seconds and on pause.
+- **City race** has two rivals and seven ordered gates. **Time trial** gives you 82 seconds for five gates. **Parking** starts beside the yellow bay. Centre the car parallel to its long edges, brake and hold still until the timer completes. Wins earn coins for Garage.
+- Hold **GAZI** to accelerate and **FERI** to brake. Slow before turning. Stop before switching R or D. Hold the circled **P** for the handbrake. Arrow buttons on the right toggle indicators. The lamp icon changes the headlights. Cycle the camera through chase, cabin and high view. The camera looks back in reverse. Use **Pause → Subira mu muhanda** if stuck.
+- Keyboard controls on desktop include arrows or WASD, Space to handbrake, R to shift, L for lamps, H for horn, C for camera and M for map.
+- The city uses its own two-way traffic. Observe signals when driving. The existing automatic crossing brake and the one-way setting apply to highway modes. Buildings and petrol stations are scenery. Refuelling and police pursuits in the district are outside this version.
+
+## Earlier highway features · Appo 6.0
 
 The portrait and developer page remain available. The Android app uses a separate test package to keep version 5 installed. On first launch the lightweight car appears until the detailed model is decoded offline.
 

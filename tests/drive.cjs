@@ -143,3 +143,60 @@ test('traffic leaves the crossing clear in both directions and resumes on green'
    g.signal=RW.signalAt(0,8);g.traffic(1/60);assert.ok(car.v>0);
  }
 });
+
+require('../app/src/main/assets/js/city.js');
+test('GPS connects every pair of city destinations without going off road',()=>{
+ const {places,route,road}=RW.city;
+ for(const p of places)for(const q of places){
+   const line=route(p,q);
+   assert.ok(RW.city.dist(line.at(-1),q)<.1);
+   for(let i=1;i<line.length;i++)for(let j=0;j<=100;j++){
+     const a=line[i-1],b=line[i],u=j/100;
+     assert.ok(road(a.x+(b.x-a.x)*u,a.z+(b.z-a.z)*u));
+   }
+ }
+});
+test('urban steering, missed junction rerouting, reverse and handbrake',()=>{
+ const g=new RW.City(RW.upgrade());
+ const start=g.nav.total;
+ drive(g,()=>({gas:true,steer:g.z>-121&&g.a<1.48?1:0,brake:g.v>13}),10);
+ assert.ok(g.x>40&&Math.abs(g.z+112)<5&&Math.abs(g.a-Math.PI/2)<.05);
+ assert.ok(g.nav.total!==start&&g.nav.turn===3);
+ drive(g,()=>({hand:true}),1);assert.equal(g.v,0);const x=g.x;
+ g.reverse=true;drive(g,()=>({gas:true}),1);assert.ok(g.x<x&&g.v<=7);
+});
+test('traffic stays on city roads, buses stop and different directions get green lights',()=>{
+ const g=new RW.City(RW.upgrade());let bus,departed=false;
+ drive(g,(_,i)=>{
+   for(const e of g.fleet){
+     assert.ok(RW.city.road(e.x,e.z));
+     if(e.type==='bus'&&e.wait>0&&e.v<.01&&!bus)bus=e;
+   }
+   if(bus&&bus.v>2)departed=true;
+   return {gas:i===0,brake:i>0}
+ },78);
+ assert.ok(departed);
+ for(const j of RW.city.crossings)for(let i=0;i<26;i++){
+   const f=RW.city.phase(j,i);
+   assert.ok(!f.ns||!f.ew);if(f.walk)assert.ok(!f.ns&&!f.ew);
+ }
+});
+test('parking requires alignment and stopping, pays once, city clocks expire',()=>{
+ const s=RW.upgrade(),g=new RW.City(s,'parking');
+ drive(g,()=>({gas:g.x<18.1,hand:g.x>=18.1}),8);
+ assert.ok(g.win&&g.done);assert.equal(s.coins,45);
+ g.finish(true);assert.equal(s.coins,45);
+ for(const mode of ['clock','circuit']){
+   const r=new RW.City(s,mode);drive(r,(_,i)=>({gas:i===0,brake:i>0}),118);
+   assert.ok(r.done&&!r.win);
+ }
+});
+test('free roam restores position and destination separately from timed drives',()=>{
+ const kv=new Map();
+ global.localStorage={setItem:(k,v)=>kv.set(k,v),getItem:k=>kv.get(k)};
+ try{
+   const g=new RW.City(RW.upgrade());g.choose(3);drive(g,()=>({gas:true}),2);
+   g.save();const r=new RW.City(RW.upgrade());assert.equal(r.dest,3);assert.equal(r.z,g.z);
+   const p=new RW.City(RW.upgrade(),'parking');p.save();assert.equal(RW.city.readCity().z,g.z);
+ }finally{delete global.localStorage}
+});

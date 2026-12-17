@@ -62,7 +62,7 @@ adb shell wm density 300
 sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo6
+pkg=com.appo.roadwarrior.kigalirush.appo7
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
@@ -82,8 +82,31 @@ for shot in cover start; do
   fi
 done
 adb emu sensor set acceleration 0:9.7:1
-adb shell input tap 360 1210
-sleep 16
+# Wait for a visible game pedal. A tap can be lost on the first WebView frame.
+function check_pedals() {
+  adb exec-out screencap | python3 -c '
+import sys,struct
+data=sys.stdin.buffer.read()
+w,h,fmt=struct.unpack_from("<III",data)
+assert (w,h)==(720,1440)
+def pixel(x,y):
+    start=len(data)-w*h*4+(w*y+x)*4
+    return data[start:start+3]
+green=sum(1 for x in range(500,680,4) for y in range(1290,1390,5)
+          if pixel(x,y)[1] > pixel(x,y)[0]+36 and pixel(x,y)[2] > pixel(x,y)[0]+18)
+sys.exit(0 if green>185 else 1)'
+}
+for attempt in 1 2 3; do
+  adb shell input tap 360 1210
+  sleep 12
+  if check_pedals; then break; fi
+  if [[ "$attempt" == 3 ]]; then
+    adb exec-out screencap -p > device/unexpected.png
+    echo "Could not confirm that Free Roam started"
+    exit 1
+  fi
+done
+sleep 4
 adb exec-out screencap -p > device/idle.png
 # Hold the right pedal with a real Android pointer and tilt the emulated device.
 adb shell input swipe 592 1320 592 1320 15500 &
@@ -102,7 +125,7 @@ pedal=$!
 sleep 6
 adb exec-out screencap -p > device/stop.png
 wait "$pedal"
-adb shell input tap 535 65
+adb shell input tap 552 65
 sleep 7
 adb exec-out screencap -p > device/cockpit.png
 adb shell input keyevent 4

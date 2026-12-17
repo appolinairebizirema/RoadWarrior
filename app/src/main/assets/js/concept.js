@@ -121,7 +121,7 @@ R.concept=function(id,s){
    dash:led(0xd55b15),rim:mat([0xc8d3e4,0xf5af47,0x57cbff,0xf24e37][s.rims||0],{shininess:70,specular:0xffffff}),
    tyre:mat(0x767676,{map:cached.tyre}),tread:mat(0x15171b),brake:mat(0xe93115),disc:mat(0x4e5155),
    head:led(0xdeefff),tail:led(0xfa1025),signal:led(0x551603)};
- info.coat=mats.paint;info.tail=mats.tail;info.signal=mats.signal;
+ info.head=mats.head;info.coat=mats.paint;info.tail=mats.tail;info.signal=mats.signal;
  for(const part of cached.parts.values()){
    const pivot=new T.Group();pivot.position.copy(part.at);body.add(pivot);
    if(part.wheel){pivot.rotation.order='YXZ';info.wheels.push(pivot)}

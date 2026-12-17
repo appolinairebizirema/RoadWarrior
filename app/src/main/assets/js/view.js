@@ -141,6 +141,11 @@ class RearMirror {
      const t=view.track;
      cam.position.set(X(g.z,t)+g.x,Y(g.z,t)+1.38+g.y,-g.z+1.75);
      cam.lookAt(X(g.z-13,t)+g.x,Y(g.z-13,t)+.92,-g.z+13);
+     if(g.city){
+       const x=g.x,z=g.z,sn=Math.sin(g.a),cs=Math.cos(g.a),h=R.city.altitude;
+       cam.position.set(x-1.8*sn,h(x,z)+1.39,-z+1.8*cs);
+       cam.lookAt(x-14*sn,h(x-14*sn,z-14*cs)+1.03,-z+14*cs);
+     }
      const visible=view.cabin.root.visible;view.cabin.root.visible=false;
      renderer.setRenderTarget(this.texture);renderer.render(view.scene,cam);
      renderer.setRenderTarget(null);view.cabin.root.visible=visible;
@@ -225,6 +230,11 @@ class View{
    o.rotation.set((Y(z+2,t)-Y(z-2,t))/4,-Math.atan(slope(z,t))+rotation,0,'YXZ');
  }
  render(g,time,garage=false,cockpit=false){
+   if(g&&g.city){
+     if(!this.urban)this.urban=new R.CityView(this);
+     this.urban.draw(this,g,time,cockpit);return;
+   }
+   if(this.urban?.root.visible){this.urban.root.visible=false;this.weather.flip=0;this.scene.fog.near=31}
    const t=this.track,menu=!g,z=menu?0:g.z,x=menu?0:g.x,y=Y(z,t),rot=slope(z,t),cam=this.camera,quality=this.s.quality;
    const elapsed=Math.max(0,Math.min(.1,time-this.previousTime));this.previousTime=time;
    if(!garage){this.doors=false;this.opening=0}
@@ -339,5 +349,5 @@ class View{
    }
  }
 }
-R.View=View;
+R.View=View;R.RearMirror=RearMirror;
 })(RW,THREE);

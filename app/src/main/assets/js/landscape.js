@@ -258,5 +258,5 @@ function gate(){
  b.box(0x36ecff,0,6.64,0,16,.12,.84);
  a.add(g,solid);b.add(g,light);return g;
 }
-Object.assign(R,{sky,dome,chunk,gate});
+Object.assign(R,{sky,dome,chunk,gate,building,towers,Cards,treeMats,bulbMat});
 })(RW,THREE);
