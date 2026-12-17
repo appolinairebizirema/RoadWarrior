@@ -42,9 +42,17 @@ const assert=require('node:assert/strict');
    await page.waitForTimeout(1600);await pic('roam');
    await act('atlas');await pic('map7');await act('poi-1');
    await page.locator('#street').filter({hasText:'Kimironko'}).waitFor();
-   await act('lights');await act('blink-r');await act('gear');
+   await act('fuel');await page.locator('#street').filter({hasText:'Lake Fuel'}).waitFor();
+   await act('engine');await page.waitForSelector('#engine[aria-pressed=false]');
+   await act('engine');await page.waitForSelector('#engine[aria-pressed=true]');
+   await act('lights');await act('blink-r');await act('gear');await pic('selector');
+   await act('range-R');
    await page.locator('#gear').filter({hasText:'R'}).waitFor();
-   await act('gear');await act('camera');await pic('interior7');
+   for(const k of ['P','N','S','D']){
+     await act('gear');await act('range-'+k);
+     await page.locator('#gear').filter({hasText:k}).waitFor();
+   }
+   await act('camera');await page.waitForTimeout(600);await pic('interior8');
    await act('pause');await act('district');await pic('district');
    await act('urban-parking');
    await page.waitForTimeout(600);await pic('park7');
@@ -77,13 +85,19 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('[data-hold=horn].held').count(),1);
    await send('touchEnd',[]);
    const gas=await finger(1,'gas'),brake=await finger(2,'brake');
+   const shoe=()=>page.locator('.gas .shoe').evaluate(e=>getComputedStyle(e).transform);
+   const resting=await shoe();
    await send('touchStart',[gas]);
    await page.locator('#distance').filter({hasText:/^[1-9][0-9]+ m$/}).waitFor({timeout:60000});
    await pic('race');
+   assert.notEqual(await shoe(),resting);
    await send('touchStart',[gas,brake]);
    await page.locator('#speed').filter({hasText:/^0$/}).waitFor({timeout:30000});
    assert.equal(await page.locator('[data-hold].held').count(),2);
    await pic('braking');await send('touchEnd',[]);
+   await page.waitForTimeout(450);
+   assert.equal(await shoe(),resting);
+   assert.equal(await page.locator('[data-hold].held').count(),0);
    await act('camera');await pic('cockpit');
    await act('pause');await act('resume');await act('pause');await act('quit');
    await page.setViewportSize({width:320,height:568});await pic('small');
@@ -93,6 +107,12 @@ const assert=require('node:assert/strict');
    await page.locator('#intro-back').tap();
    await act('home');
    assert.equal((await page.locator('[data-act=play]').textContent()).trim(),'Race now');
+   await act('events');await act('district');await act('urban-roam');
+   await page.waitForSelector('#mini');await pic('small-drive');
+   for(const selector of ['.gas','.brake','#engine','#hand','#gearSwitch','#fuel']){
+     const b=await page.locator(selector).boundingBox();
+     assert.ok(b.x>=0&&b.x+b.width<=321&&b.y+b.height<=569,selector);
+   }
    assert.deepEqual(errors,[]);
    await page.close();await require("./visual.cjs")(browser);await require("./audio.cjs")(browser);
  }catch(error){

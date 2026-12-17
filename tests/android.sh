@@ -62,7 +62,7 @@ adb shell wm density 300
 sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo7
+pkg=com.appo.roadwarrior.kigalirush.appo8
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
@@ -92,9 +92,13 @@ assert (w,h)==(720,1440)
 def pixel(x,y):
     start=len(data)-w*h*4+(w*y+x)*4
     return data[start:start+3]
-green=sum(1 for x in range(500,680,4) for y in range(1290,1390,5)
-          if pixel(x,y)[1] > pixel(x,y)[0]+36 and pixel(x,y)[2] > pixel(x,y)[0]+18)
-sys.exit(0 if green>185 else 1)'
+# Each shoe has a bright, neutral metal face and dark grip rows.
+def metallic(x0,x1):
+    colors=[pixel(x,y) for x in range(x0,x1,4) for y in range(1270,1390,4)]
+    silver=sum(1 for c in colors if min(c)>120 and max(c)-min(c)<43)
+    rubber=sum(1 for c in colors if max(c)<63)
+    return silver>140 and rubber>110
+sys.exit(0 if metallic(40,180) and metallic(550,665) else 1)'
 }
 for attempt in 1 2 3; do
   adb shell input tap 360 1210

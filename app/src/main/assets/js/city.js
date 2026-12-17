@@ -185,15 +185,36 @@ function traffic(g,dt){
  }
 }
 
+// Cast three short rays from the active bumper. Measure against the
+// drivable boundary, wheel stops and oriented footprints of nearby vehicles.
+const stops=lots.flatMap(p=>[-2,-1,0,1,2].map(k=>point(p.x+3.6,p.z+3.9*k)));
+function clearance(g){
+ const sn=Math.sin(g.a),cs=Math.cos(g.a),sign=g.reverse?-1:1;
+ const cars=g.fleet.concat(g.rivals).filter(e=>dist(e,g)<13);
+ const blocks=stops.filter(p=>dist(p,g)<9);
+ for(let i=0;i<=16;i++){
+   const d=i*.25,along=sign*(2.16+d);
+   for(const side of [-.93,0,.93]){
+     const x=g.x+along*sn+side*cs,z=g.z+along*cs-side*sn;
+     if(!road(x,z,.18))return d;
+     for(const b of blocks)if(Math.abs(x-b.x)<.21&&Math.abs(z-b.z)<1.28)return d;
+     for(const e of cars){
+       const s=Math.sin(e.a),c=Math.cos(e.a),dx=x-e.x,dz=z-e.z;
+       if(Math.abs(s*dx+c*dz)<=R.lengthOf(e.type)/2&&Math.abs(c*dx-s*dz)<=R.widthOf(e.type))return d;
+     }
+   }
+ }
+ return Infinity;
+}
 const saveKey='appo_city_7';
 function readCity(){
- const empty={x:2,z:-183,a:0,dest:0,best:{},visited:0};
+ const empty={fuel:100,x:2,z:-183,a:0,dest:0,best:{},visited:0};
  try{
    const p=JSON.parse(localStorage.getItem(saveKey));
    if(p&&[p.x,p.z,p.a].every(Number.isFinite)&&fits(p.x,p.z,p.a)&&places[p.dest]){
      const best={};
      for(const m of modes)if(Number.isFinite(p.best?.[m])&&p.best[m]>0)best[m]=p.best[m];
-     return {...empty,x:p.x,z:p.z,a:p.a,dest:p.dest|0,visited:p.visited|0,best};
+     return {...empty,fuel:Number.isFinite(p.fuel)?clamp(p.fuel,0,100):100,x:p.x,z:p.z,a:p.a,dest:p.dest|0,visited:p.visited|0,best};
    }
  }catch(_){}
  return empty;
@@ -202,11 +223,14 @@ class City{
  constructor(s,mode='roam',emit=()=>{},fresh=false){
    const file=readCity(),roam=mode==='roam',park=mode==='parking';
    Object.assign(this,{city:true,mode,s,car:R.cars[s.car],track:R.tracks[0],emit,file,
-     x:2,z:-183,a:0,v:0,vx:0,y:0,miles:0,gear:1,rpm:940,shift:0,reverse:false,
+     x:2,z:-183,a:0,v:0,vx:0,y:0,miles:0,gear:1,rpm:940,shift:0,range:'D',coastBack:false,
+     ride:new R.Chassis(),engine:!roam||file.fuel>0,fuel:roam?file.fuel:100,
+     proximity:Infinity,ping:0,scan:0,
      lights:true,indicate:0,steering:0,hand:false,braking:false,hurt:0,t:0,started:false,
      done:false,win:false,saveIn:3,refresh:0,stage:0,hold:0,limit:mode==='clock'?82:mode==='circuit'?115:0,
      targets:park?[places[8]]:mode==='clock'?timed:mode==='circuit'?raceGates:null,
      dest:roam?file.dest:8,fleet:[],rivals:[],paid:false,autoBlink:0,manual:0});
+   if(!this.engine)this.rpm=0;
    if(roam&&!fresh)Object.assign(this,{x:file.x,z:file.z,a:file.a});
    if(park)Object.assign(this,{x:4,z:-153,a:Q});
    const kinds=['bus','taxi','sedan','bike','truck','sedan'];
@@ -224,6 +248,40 @@ class City{
      this.rivals=[0,1].map((v,i)=>vehicle(circuit,gridStart+10+i*10,'rival',10+i*1.7,i+1));
    }
    this.navigate();
+ }
+ get reverse(){return this.range==='R'||(this.range==='N'&&this.coastBack)}
+ set reverse(on){this.range=on?'R':'D'}
+ select(range){
+   if(!['P','R','N','D','S'].includes(range))return false;
+   const backwards=this.reverse;
+   if(this.v>.15&&(range==='P'||(range!=='N'&&backwards!==(range==='R'))))return false;
+   if(this.v<=.15){this.v=0;this.gear=1;this.shift=0}
+   this.coastBack=backwards;this.range=range;
+   this.scan=0;this.navigate();return true;
+ }
+ ignition(){
+   if(this.v>.15||!this.fuel)return false;
+   this.engine=!this.engine;this.v=0;this.gas=false;this.rpm=this.engine?940:0;
+   this.emit(this.engine?'ignition':'shutdown');return true;
+ }
+ get atPump(){return this.mode==='roam'&&dist(this,places[6])<12}
+ refuel(){
+   if(this.v>.15||this.mode!=='roam'||(!this.atPump&&this.fuel>0))return false;
+   // Emergency reserve if stranded. It covers a route across the district.
+   this.fuel=this.atPump?100:15;this.save();return true;
+ }
+ sensors(dt){
+   this.scan-=dt;this.ping-=dt;
+   if(!this.engine||this.range==='P'||this.v>5.6){
+     this.proximity=Infinity;this.scan=this.ping=0;return;
+   }
+   if(this.scan<=0){
+     this.scan=.08;
+     this.proximity=clearance(this);
+   }
+   if(this.proximity<Infinity&&this.ping<=0){
+     this.emit('sonar');this.ping=.105+this.proximity*.17;
+   }
  }
  navigate(){
    this.goal=this.targets?this.targets[this.stage]:places[this.dest];
@@ -250,10 +308,11 @@ class City{
    this.dest=id;this.arrived=false;this.navigate();this.save();
  }
  save(){
-   if(this.mode==='roam')Object.assign(this.file,{x:this.x,z:this.z,a:this.a,dest:this.dest});
+   if(this.mode==='roam')Object.assign(this.file,{fuel:this.fuel,x:this.x,z:this.z,a:this.a,dest:this.dest});
    try{localStorage.setItem(saveKey,JSON.stringify(this.file));return true}catch(_){return false}
  }
  reset(){
+   this.ride=new R.Chassis();
    this.v=this.steering=this.vx=0;this.reverse=false;this.hand=false;
    if(this.mode==='parking'){this.x=4;this.z=-153;this.a=Q}
    else{
@@ -295,16 +354,30 @@ class City{
  }
  step(dt,i={}){
    if(this.done)return;
-   this.started=this.started||!!i.gas;
-   if(!this.started&&this.mode!=='roam')return;
+   const engaged=this.range!=='N'&&this.range!=='P';
+   this.started=this.started||!!(this.engine&&engaged&&i.gas);
+   if(!this.started&&this.mode!=='roam'){
+     if(this.engine)this.rpm+=((this.range==='N'&&i.gas?4900:940)-this.rpm)*Math.min(1,dt*9);
+     this.sensors(dt);return;
+   }
    this.t+=dt;this.saveIn-=dt;this.refresh-=dt;
    this.hurt=Math.max(0,this.hurt-dt);
-   this.hand=!!i.hand;this.braking=this.hand||!!i.brake;
-   this.gas=!!i.gas&&!this.braking;
+   this.hand=!!i.hand;this.braking=this.hand||!!i.brake||this.range==='P';
+   this.gas=this.engine&&!!i.gas&&!this.braking;
    this.skid=this.hand&&this.v>6;
    const max=this.reverse?7:this.mode==='parking'?6.7:this.car[2]*.77+this.s.up.engine;
-   this.v=clamp(this.v+dt*(this.hand?-28:this.braking?-18:this.gas?9*(1-.85*this.v/max):-2.7),0,max);
-   R.Race.prototype.drivetrain.call(this,dt);
+   const sport=this.range==='S';
+   const power=(sport?11.5:9)*(1-.85*this.v/max);
+   const accel=this.hand?-28:this.braking?-18:!engaged?-.85:this.gas?power:-2.7;
+   this.v=clamp(this.v+dt*accel,0,max);
+   if(this.engine){
+     if(engaged)R.Race.prototype.drivetrain.call(this,dt);
+     else this.rpm+=((this.gas?4900:940)-this.rpm)*Math.min(1,dt*9);
+     if(this.mode==='roam'){
+       this.fuel=Math.max(0,this.fuel-dt*(.008+this.v*.007+(this.gas?.065:0))*(sport?1.25:1));
+       if(!this.fuel){this.engine=this.gas=false;this.rpm=0;this.emit('shutdown');this.save()}
+     }
+   }
    const steer=clamp((i.steer||0)*this.s.steer,-1,1);
    this.steering+=(steer-this.steering)*(1-Math.exp(-dt*13));
    this.vx=this.steering*11;
@@ -339,10 +412,11 @@ class City{
    }
    this.miles+=sign*Math.hypot(x-this.x,z-this.z);
    this.x=x;this.z=z;this.a=angle(a);
+   this.ride.step(this,dt);this.sensors(dt);
    this.check(dt);
    if(this.refresh<=0)this.navigate();
    if(this.saveIn<0&&this.mode==='roam'){this.save();this.saveIn=3}
  }
 }
-Object.assign(R,{City,city:{road,fits,route,directions,places,lots,crossings,phase,busStops,dist,angle,heading,altitude,edges,nodes,modes,snap,readCity}});
+Object.assign(R,{City,city:{road,fits,clearance,route,directions,places,lots,crossings,phase,busStops,dist,angle,heading,altitude,edges,nodes,modes,snap,readCity}});
 })(RW);

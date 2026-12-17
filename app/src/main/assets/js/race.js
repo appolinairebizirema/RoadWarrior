@@ -91,6 +91,35 @@ function steerAxis(value,center=0){
   return d===0||u===0?0:Math.sign(d)*u*(.63+.37*u);
 }
 // Fractions of the car's unboosted top speed at each upshift.
+// A damped suspension driven by changes in velocity and road grade. All
+// responses are integrated on the same substeps as the driving simulation.
+class Chassis{
+ constructor(){
+   this.pitch=this.roll=this.heave=this.pitchRate=this.rollRate=this.bounce=0;
+   this.speed=this.rise=this.air=0;
+   this.temperature=27;
+ }
+ step(g,dt){
+   if(dt<=0)return;
+   const speed=g.reverse?-g.v:g.v;
+   const accel=clamp((speed-this.speed)/dt,-25,25);
+   const road=g.city?root.RW.city.altitude(g.x,g.z):roadY(g.z,g.track);
+   const rise=clamp((road-(this.height??road))/dt,-6,6);
+   const load=g.engine===false?27:83+g.rpm*.002;
+   this.temperature+=(load-this.temperature)*(1-Math.exp(-dt/39));
+   const pitch=clamp(accel*.002,-.045,.032);
+   const roll=clamp(g.vx*g.v*.00018,-.059,.059);
+   this.pitchRate+=((pitch-this.pitch)*132-14*this.pitchRate)*dt;
+   this.rollRate+=((roll-this.roll)*96-12*this.rollRate)*dt;
+   this.pitch+=this.pitchRate*dt;
+   this.roll+=this.rollRate*dt;
+   if(this.air>0&&!g.y)this.bounce-=1.6;
+   else if(!g.y)this.bounce-=clamp(rise-this.rise,-.8,.8)*.55;
+   this.bounce-=dt*(155*this.heave+13*this.bounce);
+   this.heave=clamp(this.heave+dt*this.bounce,-.09,.07);
+   this.air=g.y;this.speed=speed;this.height=road;this.rise=rise;
+ }
+}
 const shifts=[.285,.47,.67,.84,1.035,1.54];
 class Race{
  constructor(s,mode,map,emit=()=>{}){
@@ -99,7 +128,7 @@ class Race{
    const goal=mode==='career'?['race','time','chase','drift','boss'][chapter]:mode;
    const track=tracks[map], car=cars[s.car],rng=random(9511+map);
    const hp=car[3]+s.up.armor*20,cap=100+25*s.up.nitro;
-   Object.assign(this,{s,mode,map,chapter,goal,track,car,hp,maxHp:hp,nitro:cap,cap,rng,emit,
+   Object.assign(this,{ride:new Chassis(),s,mode,map,chapter,goal,track,car,hp,maxHp:hp,nitro:cap,cap,rng,emit,
      z:0,x:0,v:0,gas:false,braking:false,gear:1,rpm:940,shift:0,started:false,vx:0,y:0,vy:0,t:0,boost:false,lock:false,combo:1,comboTime:0,
      shield:0,spread:0,hurt:0,points:0,coins:0,score:0,near:0,drift:0,skid:false,
      cd:0,shot:[],objects:[],next:43,passTimer:.72,passNumber:0,level:1,done:false,paid:false,win:false,position:1,
@@ -252,7 +281,7 @@ class Race{
      paint:(n+3)%6,hp:2,init:2,passing:true,cruise:v,dir:1,vehicle:true,wait:4});
  }
  drivetrain(dt){
-   const speed=this.v/this.car[2];
+   const sport=this.range==='S',speed=this.v/this.car[2]/(sport?1.13:1);
    if(this.shift<=0&&this.gear<6&&speed>shifts[this.gear-1]){
      this.gear++;this.shift=.15;
    }else if(this.gear>1&&speed<shifts[this.gear-2]*.80){
@@ -260,7 +289,7 @@ class Race{
    }
    this.shift=Math.max(0,this.shift-dt);
    const load=this.gas&&this.shift<.05;
-   const target=clamp(910+speed/shifts[this.gear-1]*5350+(load?510:0)+(this.boost?130:0),910,7100);
+   const target=clamp(910+speed/shifts[this.gear-1]*(sport?6100:5350)+(load?510:0)+(this.boost?130:0),910,7100);
    this.rpm+=(target-this.rpm)*(1-Math.exp(-dt*(load?10:16)));
  }
  step(dt,i={}){
@@ -311,6 +340,7 @@ class Race{
      this.vy=7.1;this.emit('jump');this.points+=35;
    }
    this.vy-=17*dt;this.y=Math.max(0,this.y+this.vy*dt);if(!this.y)this.vy=0;
+   this.ride.step(this,dt);
    this.spawn();this.traffic(dt);
    if((this.goal==='boss'||this.goal==='endless')&&!this.boss&&this.z>=this.bossAt){
      const hp=27+this.level*6;this.boss={type:'boss',x:0,z:this.z+70,v:1,hp,init:hp,cd:2};this.emit('boss');
@@ -368,5 +398,5 @@ class Race{
    }
  }
 }
-root.RW={Race,signalAt,lengthOf,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
+root.RW={Race,Chassis,widthOf,signalAt,lengthOf,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
 })(globalThis);

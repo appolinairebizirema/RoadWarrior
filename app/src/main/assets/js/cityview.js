@@ -314,8 +314,8 @@ class CityView{
    for(const k in v.cache)for(let i=v.visible[k]||0;i<v.cache[k].length;i++)v.cache[k][i].visible=false;
    hero.visible=!cockpit;place(hero,g.x,g.z,g.a,.035);
    const body=hero.userData.body,info=body.userData;
-   body.rotation.set(g.braking&&g.v>1?-.025:0,0,-g.steering*g.v*.0014);
-   body.position.y=0;
+   body.rotation.set(g.ride.pitch,0,g.ride.roll);
+   body.position.y=g.ride.heave;
    v.left.visible=g.indicate<0&&t%.64<.32;v.right.visible=g.indicate>0&&t%.64<.32;
    if(info.doors){
      for(const door of info.doors)door.rotation.set(0,0,0);
@@ -327,16 +327,17 @@ class CityView{
    }
    for(const lamp of info.brakes)lamp.material.opacity=g.braking?1.2:.48;
    for(const jet of info.jets)jet.visible=false;
-   for(const w of info.wheels){w.rotation.x=-g.miles/.38;w.rotation.y=w.position.z<0?-g.steering*.45:0}
+   for(const w of info.wheels){R.travel(body,w,g.ride);w.rotation.x=-g.miles/.38;w.rotation.y=w.position.z<0?-g.steering*.45:0}
    const a=g.a+(g.reverse?P:0),sn=Math.sin(a),cs=Math.cos(a),high=camId===2;
    const back=cockpit?-.4:high?3.2:Math.max(7.6,4.18/cam.aspect);
    const look=high?5.1:10;
    const y=H(g.x,g.z),base=H(g.x-sn*back,g.z-cs*back);
    const inTunnel=Math.abs(g.x+112)<11&&g.z>18&&g.z<94;
-   const lift=cockpit?1.4:high&&!inTunnel?22.8:3.62;
+   const lift=cockpit?1.4+g.ride.heave:high&&!inTunnel?22.8:3.62;
    cam.position.set(g.x-sn*back,Math.max(base+.92,base*.55+y*.45+lift),-g.z+cs*back);
-   cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?.56:.64),-g.z-cs*look);
+   cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?.56+g.ride.pitch*3:-.85),-g.z-cs*look);
    cam.fov=cockpit?70:high?60:61;cam.updateProjectionMatrix();
+   if(cockpit)cam.rotateZ(-g.ride.roll*.45);
    v.cabin.update(cam,cockpit,g);
    v.weather.draw(v,g.z,y,false,g);
    v.renderer.render(v.scene,cam);

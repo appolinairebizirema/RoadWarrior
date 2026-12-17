@@ -72,23 +72,8 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
 #guide:empty{display:none}
 #drive [hidden]{display:none!important}
 #drive button>*{pointer-events:none}
-#steering{--pedal:clamp(68px,11vh,98px);position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;width:min(100%,580px);transform:translateX(-50%);display:grid;gap:9px;padding:0 16px;pointer-events:none}
+#steering{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;width:min(100%,580px);transform:translateX(-50%);display:grid;gap:9px;padding:0 16px;pointer-events:none}
 #steering button{pointer-events:auto;min-height:0;gap:5px;line-height:1;touch-action:none}
-#pedals{display:grid;grid-template-columns:1fr .96fr 1fr;align-items:end;gap:8px}
-#pedals button{height:var(--pedal);border:2px solid currentColor;border-radius:18px 18px 12px 12px;flex-direction:column;background:linear-gradient(#202d3cdb,#091019ec);box-shadow:inset 0 -6px #0005,0 4px 8px #0005;font:24px Rush;letter-spacing:.04em;padding:8px 4px}
-#pedals .gas{color:#65ffcb;background:linear-gradient(#175961ed,#072731eb)}
-#pedals .brake{height:calc(var(--pedal)*.85);color:#ffa592;background:linear-gradient(#622e33e6,#24141ce6)}
-#pedals button i{display:block;width:52%;height:37%;border-radius:4px;opacity:.77}
-#pedals .gas i{background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 9px)}
-#pedals .brake i{background:repeating-linear-gradient(180deg,currentColor 0 3px,transparent 3px 7px)}
-#pedals button.held{color:#081723;background:#56e9bd;box-shadow:0 0 21px #17fad864;transform:translateY(3px)}
-#pedals .brake.held{background:#ff866d;box-shadow:0 0 18px #ff664765}
-#pedals .center{background:#071222a6;border-radius:14px;padding:5px 0;line-height:1}
-#speed{font-size:clamp(30px,9vw,44px)}
-#pedals small{font-size:10px}
-#rev{width:75%;margin:5px auto 3px;height:4px;background:#8995aa66}
-#rev i{display:block;background:linear-gradient(90deg,#44efa8,#f2d662 79%,#ff5454);width:100%;height:100%;transform-origin:left}
-#gear{font-size:13px;color:var(--c);display:block}
 #steering .aux{display:flex;justify-content:space-between;align-items:end}
 #steering .aux button,.pulse{background:#071222ca;border-radius:14px;border:1px solid #c8daffaa;padding:6px 10px;font:18px Rush;height:48px}
 #steering #arrows{display:flex;gap:8px;order:-1}
@@ -99,7 +84,7 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
 #tiltline i{position:absolute;top:-3px;width:10px;height:10px;border-radius:9px;background:#41f9ca;transform:translateX(-50%)}
 #steering .aux .held,.pulse.held{background:#008aa5}
 .pulse{position:absolute;bottom:calc(16px + 11vh + 68px);right:16px;border-color:#fa7778}
-@media(max-height:685px){#steering{bottom:9px;gap:6px;padding:0 12px}#pedals button{font-size:19px}#pedals .center{padding:3px 0}#steering .aux button,.pulse{height:40px}#speed{font-size:27px}#pedals small{font-size:9px}#gear{font-size:11px}#count{top:37%}#guide{max-width:85%;margin-top:5px}}
+@media(max-height:685px){#steering{bottom:9px;gap:6px;padding:0 12px}#steering .aux button,.pulse{height:40px}#count{top:37%}#guide{max-width:85%;margin-top:5px}}
 #fx{box-shadow:inset 0 0 70px #ff4100;opacity:0;transition:opacity .12s}
 @media(max-height:685px){.brand{margin-top:0}h1{font-size:9vh}.panel{padding-top:10px;padding-bottom:8px;gap:7px}.bottom{gap:5px}.garage{--garage:46%}nav button{gap:3px}.modal{gap:9px;padding:18px}#guide{font-size:12px}}
 @media(min-width:620px){:root{--pad:24px}#drive header{margin:24px}#guide{max-width:70%}}

@@ -2,16 +2,23 @@
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## Appo Kigali Rush 7.0 · Open World
+## Appo Kigali Rush 8.0 · Driver controls
 
-Install **Appo Kigali Rush 7** alongside 6.0. This is a separate Android test package with its own local progress. The developer portrait, Garage, touch controls, tilt calibration, graphics presets and the eight highway courses remain available.
+Install **Appo Kigali Rush 8** alongside V7. The debug package has its own local saves. The portrait, Garage, touch controls, tilt calibration, graphics presets and all eight highway courses remain available.
+
+- Both city and highway controls have animated metal pedals, a tachometer, digital speed and simulated engine temperature. Pressing both pedals gives braking priority. The brake requests a short vibration on supported phones. Switch cameras for the moving 3D wheel and gauges. Body pitch, roll and vertical travel react to acceleration, steering, hills and landings.
+- In the city, start in **D** with the engine running. Stop before using **START STOP** or selecting **P** (Park). Tap the gear letter to choose **R** (Reverse), **N** (coast), **D** (Drive) or **S** (Sport). Stop before changing direction. Sport accelerates harder and shifts later. The circled **Ⓟ** is the handbrake.
+- In Free Roam, tap the fuel percentage for directions to **Lake Fuel**. Stop within 12 m and tap it again to refill for free. Below 20% the gauge turns amber. If stranded, stop and tap the empty gauge for a 15% reserve, then press **START STOP**. Fuel is saved with the car. Other city modes use a fixed full tank. Highway events retain automatic shifting and nitro.
+- At low speed, a distance indicator and increasingly frequent beeps warn of nearby vehicles, curb boundaries and parking stops in front, or behind when reversing. These are approximate game distances. The sound setting controls the beeps.
+
+## Driving in the city
 
 - **Tangira** starts in the fictional city. The **Open World** bar selects a mode. To return from a highway, open **Amarushanwa → Kigali · Open World**.
 - **Gutembera / Free roam** uses a 448 m by 448 m street grid inspired by Kigali. Drive in any direction. Tap **GPS** to select one of nine places. The mini map follows the car, the full map points north. Follow turquoise arrows to the gold ring. This local route planner uses no network or real GPS location. Position, heading and destination are saved every three simulation seconds and on pause.
 - **City race** has two rivals and seven ordered gates. **Time trial** gives you 82 seconds for five gates. **Parking** starts beside the yellow bay. Centre the car parallel to its long edges, brake and hold still until the timer completes. Wins earn coins for Garage.
-- Hold **GAZI** to accelerate and **FERI** to brake. Slow before turning. Stop before switching R or D. Hold the circled **P** for the handbrake. Arrow buttons on the right toggle indicators. The lamp icon changes the headlights. Cycle the camera through chase, cabin and high view. The camera looks back in reverse. Use **Pause → Subira mu muhanda** if stuck.
-- Keyboard controls on desktop include arrows or WASD, Space to handbrake, R to shift, L for lamps, H for horn, C for camera and M for map.
-- The city uses its own two-way traffic. Observe signals when driving. The existing automatic crossing brake and the one-way setting apply to highway modes. Buildings and petrol stations are scenery. Refuelling and police pursuits in the district are outside this version.
+- Hold **GAZI** to accelerate and **FERI** to brake. Slow before turning. Hold the circled **P** for the handbrake. Arrow buttons on the right toggle indicators. The lamp icon changes the headlights. Cycle the camera through chase, cabin and high view. The camera looks back in reverse. Use **Pause → Subira mu muhanda** if stuck.
+- Keyboard controls on desktop include arrows or WASD, Space to handbrake, R to toggle reverse, E for ignition, L for lamps, H for horn, C for camera and M for map.
+- The city uses its own two-way traffic. Observe signals when driving. The existing automatic crossing brake and the one-way setting apply to highway modes.
 
 ## Earlier highway features · Appo 6.0
 

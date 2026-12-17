@@ -99,6 +99,8 @@ class Sound{
  event(k){
    if(!this.s.sound)return;
    if(k==='passL'||k==='passR'){this.rush(k==='passL'?-1:1);return}
+   if(k==='shutdown'){this.note(94,32,.38,.084,'triangle');return}
+   if(k==='sonar'){this.note(1140,1140,.086,.075);return}
    if(k==='ignition'){
      for(let j=0;j<4;j++)this.note(77,33,.093,.083,'sawtooth',j*.069);
      this.note(51,128,.42,.12,'triangle',.235);this.note(123,61,.46,.104,'triangle',.61);return;
@@ -117,7 +119,7 @@ class Sound{
    const c=this.ctx;if(!c||!this.gain)return;
    if(!this.loops||!this.hiss)return;
    const t=now??c.currentTime;
-   const audible=g&&this.s.sound;
+   const audible=g&&this.s.sound,motor=audible&&g.engine!==false;
    const [pitch,freq,db,whine]=profiles[this.s.car]||profiles[0];
    const drive=(voice,volume,hz)=>{
      voice.volume.setTargetAtTime(volume,t,.025);
@@ -125,14 +127,14 @@ class Sound{
    };
    drive(this.horns[0],audible&&g.horn?.078:0);
    drive(this.horns[1],audible&&g.horn?.138:0);
-   drive(this.exhaust,audible?(g.gas?.118:.044):0,g&&Math.max(43,g.rpm/25*pitch));
-   drive(this.turbo,audible&&g.gas?whine*Math.min(1,g.rpm/5300)*(g.boost?1.8:1):0,g&&490+g.rpm*.218);
+   drive(this.exhaust,motor?(g.gas?.118:.044):0,g&&Math.max(43,g.rpm/25*pitch));
+   drive(this.turbo,motor&&g.gas?whine*Math.min(1,g.rpm/5300)*(g.boost?1.8:1):0,g&&490+g.rpm*.218);
    drive(this.squeal,audible&&g.skid?.043:0,g&&714+g.v*5.9);
    this.rain.gain.setTargetAtTime(audible&&g.track[2]==='rain'?.028:0,t,.07);
-   if(audible&&this.loaded&&!g.gas&&g.rpm>2950)this.rush(0,.104,t);
-   this.loaded=audible&&g.gas;
+   if(motor&&this.loaded&&!g.gas&&g.rpm>2950)this.rush(0,.104,t);
+   this.loaded=motor&&g.gas;
    this.bass.frequency.value=freq;this.bass.gain.value=db;
-   if(!g||!this.s.sound){
+   if(!motor){
      this.gain.gain.setTargetAtTime(0,t,.012);this.hiss.gain.setTargetAtTime(0,t,.012);
    }else{
      const m=engineMix(g);

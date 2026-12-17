@@ -31,6 +31,14 @@ function pickup(kind){
   a.add(g,solid);b.add(g,light);return g;
 }
 // Driver view. The dashboard lives in camera space, on the main pass only.
+// Approximate vertical displacement at each contact patch from pitch and
+// roll. Use the rest position each frame, including when entering Garage.
+R.travel=function(body,wheel,ride){
+ const w=wheel.position,scale=body.scale;
+ if(wheel.userData.rideY===undefined)wheel.userData.rideY=w.y;
+ const offset=ride?ride.pitch*w.z*scale.z-ride.roll*w.x*scale.x-ride.heave:0;
+ w.y=wheel.userData.rideY+clamp(offset,-.128,.128)/scale.y;
+};
 class Cabin{
  constructor(camera){
    this.root=new T.Group();camera.add(this.root);
@@ -62,23 +70,39 @@ class Cabin{
    dash.add(this.root,R.solid);marks.add(this.root,R.light);
    this.wheel=new T.Group();this.root.add(this.wheel);
    this.wheel.position.set(0,-.274,.196);
-   rim.put(new T.TorusGeometry(.481,.056,12,56),0x101218);
-   rim.put(new T.TorusGeometry(.481,.0567,10,5,.055),0xe4b556,0,0,0,1,1,1,0,0,Math.PI/2-.027);
-   rim.put(foot,leather,0,0,.007,.225,.183,.081);
-   for(let q of [-1,1]){
-     rim.box(leather,.315*q,.005,0,.355,.115,.075,0,0,q*.23);
-     rim.box(steel,q*.319,-.022,.04,.27,.016,.026,0,0,q*.23);
-     rim.box(steel,q*.027,0,.09,.063,.012,.014,0,0,q*.32);
+   const silver=0xb9c6cf,red=0xe84330;
+   rim.put(new T.TorusGeometry(.481,.062,14,80),0x272b33);
+   rim.put(new T.TorusGeometry(.481,.064,14,6,.079),0xffac29,0,0,0,1,1,1,0,0,Math.PI/2-.0395);
+   for(let i=0;i<94;i++){
+     const u=i*Math.PI*2/94;
+     rim.box(red,Math.sin(u)*.444,Math.cos(u)*.444,.051,.019,.006,.005,0,0,-u);
    }
+   for(const q of [-1,1]){
+     rim.put(foot,0x20242d,.444*q,.102,.006,.074,.142,.067,0,0,q*.29);
+     rim.box(leather,.31*q,.002,0,.326,.145,.083,0,0,q*.2);
+     rim.box(silver,q*.31,-.045,.045,.27,.019,.022,0,0,q*.20);
+     rim.box(steel,q*.076,-.306,.006,.043,.30,.04,0,0,-q*.16);
+     rim.box(leather,q*.079,-.305,.025,.023,.26,.024,0,0,-q*.16);
+     for(let i=0;i<3;i++){
+       rim.box(0x394451,q*(.242+.052*i),.021+.01*i,.049,.046,.058,.018,0,0,q*.2);
+       rim.box(0xbed3e7,q*(.242+.052*i),.021+.01*i,.06,.021,.006,.004,0,0,q*.2);
+     }
+   }
+   rim.put(foot,steel,0,0,.01,.223,.182,.07);
+   rim.put(foot,0x1f2631,0,.006,.035,.214,.168,.074);
+   rim.cyl(silver,0,0,.108,.083,.014,Math.PI/2);
+   rim.cyl(0x080b11,0,0,.117,.073,.01,Math.PI/2);
+   for(const q of [-1,1])rim.box(0xffbb39,.021*q,0,.124,.018,.094,.007,0,0,.43*q);
+   rim.box(0xffbb39,0,-.01,.124,.05,.013,.008);
    rim.add(this.wheel,R.solid);
    this.root.traverse(o=>o.layers.set(1));this.root.visible=false;
  }
  update(cam,visible,g){
    const frame=this.root;frame.visible=visible;if(!visible)return;
    const half=Math.tan(cam.fov*Math.PI/360);
-   frame.position.set(0,-.62*half,-1);
+   frame.position.set(0,-.19*half,-1);
    frame.scale.setScalar(Math.min(.61,cam.aspect)*half);
-   this.wheel.rotation.z=-R.clamp(g.vx*.061,-.68,.68);
+   this.wheel.rotation.z=-R.clamp(g.city?g.steering:g.vx*.08,-1,1)*1.68;
    this.needles[0].rotation.z=2.32-4.64*Math.min(1,g.v/98);
    this.needles[1].rotation.z=2.32-4.64*g.rpm/7500;
  }
@@ -282,11 +306,12 @@ class View{
      detail.tail.color.setHex(g&&g.braking?0xff555f:0xfb0018);
      detail.signal.color.setHex(blink&&g.indicate?0xff7800:0x642100);
    }
-   body.position.y=menu?0:g.y;
-   body.rotation.x=menu?0:g.braking&&g.v>0?-.026:g.gas?.009:0;
+   body.position.y=menu?0:g.y+g.ride.heave;
+   body.rotation.x=menu?0:g.ride.pitch;
    body.rotation.y=menu?0:-clamp(g.vx*.014*(g.skid?2.45:1),-.42,.42);
-   body.rotation.z=menu?0:clamp(-g.vx*.005,-.079,.079);
+   body.rotation.z=menu?0:g.ride.roll;
    for(const wheel of body.userData.wheels){
+     R.travel(body,wheel,menu?null:g.ride);
      wheel.rotation.x=-z/(detail.doors?.384:.37);
      if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
    }
@@ -304,8 +329,8 @@ class View{
      cam.lookAt(X(0,t)+(garage?.10:.24),y+(garage?-1.14+door*.29:.91),0);
    }else{
      const dist=cockpit?-.43:eye;
-     cam.position.set(X(z,t)+x*.92-Math.sin(dir)*dist+shake,y+(cockpit?1.32:3.41)+j*.79,-z+Math.cos(dir)*dist);
-     cam.lookAt(X(z,t)+x*.84+rot*12,y+(.18+12*(Y(z+1,t)-y))+j*.27,-z-12);
+     cam.position.set(X(z,t)+x*.92-Math.sin(dir)*dist+shake,y+(cockpit?1.32+g.ride.heave:3.41)+j*.79,-z+Math.cos(dir)*dist);
+     cam.lookAt(X(z,t)+x*.84+rot*12,y+((cockpit?.18+g.ride.pitch*3:-1.36)+12*(Y(z+1,t)-y))+j*.27,-z-12);
    }
    cam.rotateZ(menu?0:-body.rotation.z*.35);
    this.visible={};

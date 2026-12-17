@@ -219,3 +219,62 @@ test('both urban races are winnable with the starter car using only pedal and st
    assert.ok(g.done&&g.win&&g.t<g.limit);
  }
 });
+
+test('ignition, gearbox interlocks, neutral coast and brake priority',()=>{
+ const g=new RW.City(RW.upgrade());g.fleet=[];
+ assert.ok(g.ignition());drive(g,()=>({gas:true}),1);
+ assert.equal(g.v,0);assert.equal(g.rpm,0);
+ assert.ok(g.ignition());assert.ok(g.select('P'));
+ drive(g,()=>({gas:true}),1);assert.equal(g.v,0);
+ assert.ok(g.select('N'));drive(g,()=>({gas:true}),1);
+ assert.ok(g.rpm>4000);assert.equal(g.v,0);
+ assert.ok(g.select('D'));drive(g,()=>({gas:true}),1);
+ assert.ok(g.v>6);assert.ok(!g.select('P')&&!g.select('R')&&!g.ignition());
+ assert.ok(g.select('S'));assert.ok(g.select('N'));
+ const v=g.v;drive(g,()=>({gas:true}),.5);assert.ok(g.v<v&&g.v>0);
+ drive(g,()=>({gas:true,brake:true}),1);
+ assert.equal(g.v,0);assert.ok(g.select('R'));
+ drive(g,()=>({gas:true}),.4);assert.ok(!g.select('S'));
+ const z=g.z;assert.ok(g.select('N'));drive(g,()=>({}),.25);
+ assert.ok(g.z<z);assert.ok(!g.select('D'));
+});
+test('Sport holds first gear longer and trades fuel for acceleration',()=>{
+ const d=new RW.City(RW.upgrade()),s=new RW.City(RW.upgrade());s.select('S');
+ for(const g of [d,s]){g.fleet=[];drive(g,()=>({gas:true}),1)}
+ assert.ok(s.v>d.v&&s.fuel<d.fuel);
+ for(const g of [d,s]){
+   g.v=g.car[2]*.3;RW.Race.prototype.drivetrain.call(g,1/60);
+ }
+ assert.equal(d.gear,2);assert.equal(s.gear,1);
+});
+test('Free Roam keeps fuel across saves, supports the station and recovers an empty tank',()=>{
+ let stored;global.localStorage={setItem:(_,v)=>stored=v,getItem:()=>stored};
+ try{
+   let g=new RW.City(RW.upgrade());g.fuel=.001;g.step(.1,{gas:true});
+   assert.equal(g.fuel,0);assert.ok(!g.engine);
+   g=new RW.City(RW.upgrade());assert.equal(g.fuel,0);assert.ok(!g.ignition());
+   assert.ok(g.refuel());assert.equal(g.fuel,15);assert.ok(!g.refuel());assert.ok(g.ignition());
+   g.choose(6);g.x=g.goal.x;g.z=g.goal.z;g.v=3;assert.ok(!g.refuel());
+   g.v=0;assert.ok(g.refuel());assert.equal(RW.city.readCity().fuel,100);
+   const parking=new RW.City(RW.upgrade(),'parking');assert.ok(!parking.refuel());
+ }finally{delete global.localStorage}
+});
+test('proximity beeps speed up approaching a wheel stop and switch ends in reverse',()=>{
+ let n=0;const g=new RW.City(RW.upgrade(),'parking',k=>{if(k==='sonar')n++});
+ g.fleet=[];g.x=17.25;drive(g,()=>({}),1);
+ assert.ok(n>0&&g.proximity>2);const far=n;
+ n=0;g.x=20;drive(g,()=>({}),1);assert.ok(n>far&&g.proximity<.8);
+ g.select('R');g.sensors(.1);assert.equal(g.proximity,Infinity);
+ g.fleet=[{x:14,z:g.z,a:g.a,type:'sedan'}];
+ assert.ok(RW.city.clearance(g)<3);
+ g.v=8;g.sensors(.1);assert.equal(g.proximity,Infinity);
+});
+test('chassis squats, dives, settles and warms up while idling',()=>{
+ const g=new RW.City(RW.upgrade());g.fleet=[];
+ drive(g,()=>({gas:true}),1);assert.ok(g.ride.pitch>.005);
+ drive(g,()=>({brake:true}),.35);assert.ok(g.ride.pitch<-.01);
+ drive(g,()=>({brake:true}),3);
+ assert.ok(Math.abs(g.ride.pitch)+Math.abs(g.ride.heave)<.0001&&g.ride.temperature>27);
+ const ride=new RW.Chassis();g.y=1;ride.step(g,.016);g.y=0;ride.step(g,.016);
+ assert.ok(ride.heave<0&&ride.heave>=-.09);
+});
