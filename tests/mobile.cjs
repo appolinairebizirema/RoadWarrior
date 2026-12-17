@@ -46,7 +46,7 @@ const assert=require('node:assert/strict');
    await page.locator('#gear').filter({hasText:'R'}).waitFor();
    await act('gear');await act('camera');await pic('interior7');
    await act('pause');await act('district');await pic('district');
-   await act('urban-parking');await act('camera');await act('camera');
+   await act('urban-parking');
    await page.waitForTimeout(600);await pic('park7');
    await act('pause');await act('quit');
    await act('settings');

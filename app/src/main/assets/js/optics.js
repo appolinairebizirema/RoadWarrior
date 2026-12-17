@@ -155,7 +155,7 @@ class Weather {
  }
  light(view,z,x,time,menu,g){
    env.traffic.value=view.s.twoWay?1:0;
-   env.crossing.value=g&&g.signal?g.signal.at:-999;
+   env.crossing.value=g&&g.signal&&!g.city?g.signal.at:-999;
    env.motion.value=g?Math.min(1,g.v/75):0;
    const t=view.track,fog=view.scene.fog;
    // Gradually fade through twilight instead of switching skyboxes.

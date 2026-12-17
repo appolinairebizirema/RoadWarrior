@@ -96,7 +96,7 @@ function directions(start,goal){
    if(!turn&&len>2&&!(i===line.length-1&&len<7)){
      const bearing=heading(a,b),diff=angle(bearing-start.a);
      if(total<8&&len>11&&Math.abs(diff)>2.4){turn=3;next=0}
-     else if(i>1&&Math.abs(diff)>.74){turn=Math.sign(diff);next=total}
+     else if((i>1||len>9)&&Math.abs(diff)>.74){turn=Math.sign(diff);next=total}
    }
    total+=len;
  }
@@ -133,7 +133,8 @@ const paths=[
  [[-112,-224],[-112,224],[112,224],[112,-224]],
  [[224,224],[-224,224],[-224,-224],[224,-224]],
  [[112,112],[-112,112],[-112,-112],[112,-112]],
- [[224,-224],[-112,-224],[-112,112],[224,112]]
+ [[224,-224],[-112,-224],[-112,112],[224,112]],
+ [[-112,-224],[-112,-112],[0,-112],[0,-224]]
 ];
 // Ordinary traffic stays on the perimeter of the roundabout block.
 const routes=paths.map((r,i)=>pathOf(r,i===2||i===0?4.35:3.5));
@@ -151,7 +152,7 @@ function vehicle(path,s,type,speed,paint){
  const e={path,s,type,speed,paint,v:speed,wait:0,cool:0};position(e);return e;
 }
 function traffic(g,dt){
- const fleet=g.fleet;
+ const fleet=g.fleet,nearby=[g,...fleet];
  for(const e of fleet){
    let target=e.speed*(Math.abs(e.turn)>.18?.63:1);
    const sn=Math.sin(e.a),cs=Math.cos(e.a);
@@ -161,7 +162,7 @@ function traffic(g,dt){
      const state=phase(j,g.t),green=Math.abs(cs)>.7?state.ns:state.ew;
      if(green!==2)target=Math.min(target,Math.sqrt(Math.max(0,10*(along-12.8-R.lengthOf(e.type)/2))));
    }
-   for(const b of [g,...fleet]){
+   for(const b of nearby){
      if(e===b)continue;
      const x=b.x-e.x,z=b.z-e.z,d=x*sn+z*cs;
      if(d<.1||d>28||Math.abs(x*cs-z*sn)>2.22)continue;
@@ -190,7 +191,9 @@ function readCity(){
  try{
    const p=JSON.parse(localStorage.getItem(saveKey));
    if(p&&[p.x,p.z,p.a].every(Number.isFinite)&&fits(p.x,p.z,p.a)&&places[p.dest]){
-     return {...empty,...p,best:p.best||{}};
+     const best={};
+     for(const m of modes)if(Number.isFinite(p.best?.[m])&&p.best[m]>0)best[m]=p.best[m];
+     return {...empty,x:p.x,z:p.z,a:p.a,dest:p.dest|0,visited:p.visited|0,best};
    }
  }catch(_){}
  return empty;
@@ -212,6 +215,7 @@ class City{
      for(let j=0;j<count;j++){
        const kind=kinds[(i+j)%6],e=vehicle(p,(j+.24)*p.length/count,kind,kind==='bus'?9:11+(j%4),j%5);
        if(i===0&&j===0){e.s=p.pts[12].at-153-p.pts[12].z;position(e)}
+       if(i===6&&j===1){e.s=p.pts[38].at+145+p.pts[38].z;position(e)}
        if(dist(e,this)>18&&this.fleet.every(k=>dist(e,k)>12))this.fleet.push(e);
      }
    }
@@ -224,6 +228,22 @@ class City{
  navigate(){
    this.goal=this.targets?this.targets[this.stage]:places[this.dest];
    this.nav=directions(this,this.goal);this.refresh=.18;
+   // Show the upcoming turn before the checkpoint is reached.
+   const next=this.targets?.[this.stage+1];
+   if(next&&!this.nav.turn){
+     const bend=angle(heading(this.goal,next)-this.a);
+     if(Math.abs(bend)>.71)this.nav.turn=Math.sign(bend);
+   }
+   this.signal=null;
+   if(this.mode==='roam'&&!this.reverse)for(const j of crossings){
+     const dx=j.x-this.x,dz=j.z-this.z;
+     const sn=Math.sin(this.a),cs=Math.cos(this.a);
+     const along=sn*dx+cs*dz;
+     if(along>10&&along<53&&Math.abs(cs*dx-sn*dz)<8){
+       const state=phase(j,this.t);
+       this.signal={light:Math.abs(cs)>.7?state.ns:state.ew,walk:state.walk,dist:along-10};break;
+     }
+   }
  }
  choose(id){
    if(this.mode!=='roam'||!places[id])return;
@@ -276,7 +296,7 @@ class City{
  step(dt,i={}){
    if(this.done)return;
    this.started=this.started||!!i.gas;
-   if(!this.started)return;
+   if(!this.started&&this.mode!=='roam')return;
    this.t+=dt;this.saveIn-=dt;this.refresh-=dt;
    this.hurt=Math.max(0,this.hurt-dt);
    this.hand=!!i.hand;this.braking=this.hand||!!i.brake;

@@ -175,3 +175,7 @@ input{user-select:text;-webkit-user-select:text;border:1px solid var(--edge);bor
  #directions{padding:4px 9px}#directions strong{font-size:12px}
  #drive.urban #guide{font-size:11px;padding:5px 8px}#drive.urban header{margin:8px 10px 0}
 }
+#steering #hand{min-width:50px}
+#hand svg{width:30px;height:28px}
+#drive .signals svg{fill:currentColor;stroke-width:1}
+#atlas{touch-action:manipulation}

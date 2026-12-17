@@ -147,7 +147,7 @@ function cityPicker(){
  const data=R.city.readCity();
  const notes=[tr('Hitamo aho ujya kuri GPS','Choose a destination on the map','Choisis une destination'),
  tr('Siga abandi babiri unyure ku birango','Beat two rivals through every gate','Bats deux rivaux sur le circuit'),
- tr('Masegonda 82 · 5','5 gates in 82 seconds','5 étapes en 82 secondes'),
+ tr('Nyura ku birango 5 mu masegonda 82','5 gates in 82 seconds','5 étapes en 82 secondes'),
  tr('Hagarara hagati mu mwanya','Stop squarely inside the marked bay','Gare-toi dans la place indiquée')];
  let html=title('Open World')+'<div class="sheet"><h3 class="cyan">Kigali · 7.0</h3>';
  R.city.modes.forEach((id,i)=>{
@@ -167,15 +167,23 @@ function atlas(){
    html+='</div>';
  }else html+='<h3>'+cityName(g.mode)+'</h3><p>'+tr('Gutembera bituma uhitamo aho ujya.','Select Free roam to change destinations.','Choisis Exploration pour changer de destination.')+'</p>';
  panel(html+'</div>'+btn('resume',tr('Komeza','Resume','Reprendre'),'play','id="atlasResume"'));
- R.drawCityMap($('atlas'),g,true);
+ const atlasCanvas=$('atlas');
+ R.drawCityMap(atlasCanvas,g,true);
+ if(g.mode==='roam')atlasCanvas.addEventListener('click',event=>{
+   const box=atlasCanvas.getBoundingClientRect();
+   const scale=Math.min(box.width/600,box.height/520)*520/512;
+   const tap={x:(event.clientX-box.left-box.width/2)/scale,z:-(event.clientY-box.top-box.height/2)/scale};
+   const byTap=R.city.places.slice().sort((a,b)=>R.city.dist(a,tap)-R.city.dist(b,tap));
+   if(R.city.dist(byTap[0],tap)*scale<20)action('poi-'+byTap[0].id);
+ });
 }
 function cityStart(fresh){
- clear();say('');first=null;pausedDrive=null;cityCam=0;camera=false;cityOn=true;
+ clear();say('');first=null;pausedDrive=null;cityCam=cityMode==='parking'?2:0;camera=false;cityOn=true;
  g=new R.City(s,cityMode,k=>{
    snd.event(k);
    if(k==='arrive')say('✓ '+g.goal.name,2300);
- });
- if(fresh&&cityMode==='roam'){g.x=2;g.z=-183;g.a=0;g.navigate()}
+ },fresh);
+ 
  page='play';motion(true);view.map(0);view.setCar(s.car);view.weather.flip=0;
  delay=g.limit?2.4:0;last=performance.now();snd.event('ignition');
  const light='<svg viewBox="0 0 24 24"><path d="M11 5q13 0 10 10-1 4-10 4Q8 12 11 5ZM2 7h5M2 12h5M2 17h5"/></svg>';
@@ -183,7 +191,7 @@ function cityStart(fresh){
  '<div class="urbanInfo"><div class="row">'+btn('lights',light,'square','aria-label="Lights" id="lights"')+btn('camera',icon('cam'),'square','aria-label="Camera"')+btn('pause',icon('pause'),'square','aria-label="Pause"')+'</div>'+
  '<div id="directions"><b id="bearing"></b><div><strong id="street"></strong><div id="goal"></div></div></div></div></header>'+
  '<div id="mission"></div><div id="count" class="face"></div><div id="guide"></div>'+
- '<div class="signals">'+btn('blink-l',icon('left'),'','id="signalL" aria-label="Left signal"')+btn('blink-r',icon('right'),'','id="signalR" aria-label="Right signal"')+'</div>'+
+ '<div class="signals">'+btn('blink-l','<svg viewBox="0 0 24 24"><path d="M3 12L12 4V9H21V15H12V20Z"/></svg>','','id="signalL" aria-label="Left signal"')+btn('blink-r','<svg viewBox="0 0 24 24"><path d="M21 12L12 4V9H3V15H12V20Z"/></svg>','','id="signalR" aria-label="Right signal"')+'</div>'+
  driverControls(true)+'</div>';
  cityHud();
 }
@@ -204,8 +212,9 @@ function cityHud(){
  $('street').textContent=free?g.goal.name:cityName(g.mode);
  $('bearing').textContent=g.arrived?'✓':park?'P':n.turn===3?'↶':n.turn<0?'↰':n.turn>0?'↱':'↑';
  $('goal').textContent=g.arrived?tr('Wahageze','Arrived','Arrivée'):park?Math.round(R.city.dist(g,g.goal))+' m':
-   (n.turn?Math.round(n.next)+' m  ·  ':'')+Math.round(n.total)+' m';
- $('mission').textContent=free?'':park?(g.aligned?tr('Hagarara','Hold still','Arrête-toi')+'  '+Math.round(g.hold*100/1.2)+'%':tr('Paka ah’umuhondo','Park in yellow','Gare-toi en jaune')):
+   (n.turn&&free?Math.round(n.next)+' m  ·  ':'')+Math.round(n.total)+' m';
+ const signal=g.signal;
+ $('mission').textContent=free?(signal?(['🔴','🟠','🟢'][signal.light]+'  '+Math.ceil(signal.dist)+' m'+(signal.walk?' · '+tr('Abanyamaguru','Pedestrians','Piétons'):'')):''):park?(g.aligned?tr('Hagarara','Hold still','Arrête-toi')+'  '+Math.round(g.hold*100/1.2)+'%':tr('Paka ah’umuhondo','Park in yellow','Gare-toi en jaune')):
    (g.stage+1)+' / '+g.targets.length+'   ·   '+Math.max(0,g.limit-g.t).toFixed(1)+' s';
  $('guide').textContent=!g.started?(tilt?tr('Fata GAZI • Bogamisha telefone','Hold GAS • Tilt to steer','Maintiens GAZ • Incline le téléphone'):tr('Fata GAZI • Koresha imyambi','Hold GAS • Use arrows','Maintiens GAZ • Utilise les flèches')):'';
  R.drawCityMap($('mini'),g);
@@ -232,7 +241,7 @@ function cityActions(k,v){
  if(page!=='play')return false;
  if(k==='gear'){
    if(g.v>.55)say(tr('Banza uhagarare','Stop before shifting','Arrête-toi avant de changer'));
-   else{g.v=0;g.reverse=!g.reverse;view.weather.flip=0}
+   else{g.v=0;g.reverse=!g.reverse;g.navigate();view.weather.flip=0}
  }else if(k==='lights')g.lights=!g.lights;
  else if(k==='camera'){cityCam=(cityCam+1)%3;view.weather.flip=0;$('drive').classList.toggle('inside',cityCam===1)}
  else if(k==='blink'){const side=v==='l'?-1:1;g.manual=g.manual===side?0:side;g.indicate=g.manual;g.autoBlink=0}
@@ -243,7 +252,7 @@ function cityActions(k,v){
 function driverControls(urban){
  return '<button class="horn" data-hold="horn" aria-label="Klaxon"><svg viewBox="0 0 24 24"><path d="M3 10h4l8-5v14l-8-5H3zM18 9q3 3 0 6M21 6q5 6 0 12"/></svg></button>'+
  '<div id="steering"><div class="aux">'+(urban?
- '<button data-act="gear" id="gearSwitch" aria-label="R / D">R</button><button data-hold="hand" id="hand" aria-label="Handbrake">Ⓟ</button>':
+ '<button data-act="gear" id="gearSwitch" aria-label="R / D">R</button><button data-hold="hand" id="hand" aria-label="Handbrake"><svg viewBox="0 0 32 28"><path d="M7 4Q-2 14 7 24M25 4Q34 14 25 24M13 20V8H17a3.5 3.5 0 0 1 0 7H13"/><circle cx="16" cy="14" r="10"/></svg></button>':
  '<button data-hold="boost" class="nitro">'+icon('bolt')+'NITRO</button>')+
  '<button data-act="zero" id="balance" hidden><span id="tiltline"><i></i></span>'+tr('Gorora','Centre','Centrer')+'</button>'+
  '<div id="arrows"><button aria-label="Left" data-hold="left">'+icon('left')+'</button><button aria-label="Right" data-hold="right">'+icon('right')+'</button></div></div>'+
@@ -333,6 +342,7 @@ function action(id){
  if(['home','garage','settings','scores','events','stats','help','credits','modelinfo','club'].includes(id)){
    if(page==='club')club.leave();
    if(id==='home')pausedDrive=null;
+   if(id==='events')cityOn=false;
    return change(id);
  }
  if(cityActions(k,v))return;

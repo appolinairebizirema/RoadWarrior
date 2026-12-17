@@ -200,3 +200,22 @@ test('free roam restores position and destination separately from timed drives',
    const p=new RW.City(RW.upgrade(),'parking');p.save();assert.equal(RW.city.readCity().z,g.z);
  }finally{delete global.localStorage}
 });
+
+test('both urban races are winnable with the starter car using only pedal and steering inputs',()=>{
+ for(const mode of ['clock','circuit']){
+   const g=new RW.City(RW.upgrade(),mode);
+   const trip=[{x:g.x,z:g.z},...g.targets];
+   let next=1;
+   drive(g,()=>{
+     const from=trip[next-1],dir=RW.city.heading(from,trip[next]);
+     const sn=Math.sin(dir),cs=Math.cos(dir);
+     const along=(trip[next].x-g.x)*sn+(trip[next].z-g.z)*cs;
+     if(along<9&&next<trip.length-1)next++;
+     const cross=(g.x-from.x)*cs-(g.z-from.z)*sn;
+     const error=RW.city.angle(dir-g.a+Math.atan(-cross/10));
+     const target=Math.abs(error)>.55||along<26?13:17;
+     return {steer:RW.clamp(error*2.7,-1,1),gas:g.v<target,brake:g.v>target+.95};
+   },116);
+   assert.ok(g.done&&g.win&&g.t<g.limit);
+ }
+});

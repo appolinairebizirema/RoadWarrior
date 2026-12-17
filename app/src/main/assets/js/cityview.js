@@ -127,6 +127,25 @@ function block(x,z){
 function landmarks(root){
  const a=new Batch(),b=new Batch();
  const dome=R.dome();dome.position.set(34,H(34,-63)-1.4,63);root.add(dome);
+ // Storefronts face the pavement. Keep the vehicle entrances clear.
+ for(const [x,z,rot,name,col] of [
+   [-14,-146,half,'APPO MOTORS',0x39dae7],
+   [160,126,P,'KIMIRONKO MARKET',0xffad38],
+   [-164,-98,P,'NYAMIRAMBO PLAZA',0x23d8a0],
+   [146,-161,-half,'BIZI-P GARAGE',0x28cddd],
+   [52,238,P,'HILLTOP HOTEL',0xf2b652]]){
+   const h=H(x,z),sn=Math.sin(rot),cs=Math.cos(rot);
+   const box=(batch,c,u,v,y,w,t,d)=>batch.box(c,x+sn*v+cs*u,h+y,-z+cs*v-sn*u,w,t,d,0,rot);
+   box(a,0x233448,0,-2.2,2,22,6.8,4.8);
+   for(let j=-3;j<=3;j++){
+     box(a,0x143747,j*3,.22,1.9,2.89,3.9,.29);
+     box(b,j%2?0xf7bf78:0x78caca,j*3,.38,2.8,2.61,.32,.04);
+     box(a,0x253140,j*3,.39,1.6,.12,3.8,.12);
+   }
+   box(a,0x172939,0,1,4.1,22.3,.32,2.17);
+   box(b,col,0,2.1,4.14,22.3,.14,.09);
+   sign(root,name,x+sn*.49,z-cs*.49,rot,'#123349',5.14,10.2);
+ }
  // Central fountain and rings.
  const y=H(0,0);
  a.cyl(0xbcc6d1,0,y-.4,0,7.38,2.35);a.cyl(0x19506b,0,y+.81,0,6.94,.26);
@@ -252,7 +271,7 @@ class CityView{
    const {line}=g.nav,p=g.goal,parking=g.mode==='parking';
    this.pin.visible=this.pulse.visible=!parking&&!g.arrived&&dist(g,p)<126;
    this.pin.position.set(p.x,H(p.x,p.z)+3.4+.25*Math.sin(4*t),-p.z);this.pin.rotation.y=-g.a;
-   this.pulse.position.set(p.x,H(p.x,p.z)+.13,-p.z);this.pulse.rotation.x=-half;
+   place(this.pulse,p.x,p.z,0,.103);this.pulse.rotateX(-half);
    this.bay.visible=parking;
    if(parking){
      place(this.bay,p.x,p.z,0,.098);this.bay.rotateX(-half);this.bay.material.color.setHex(g.aligned?0x3dff86:0xffac16);
@@ -310,14 +329,14 @@ class CityView{
    for(const jet of info.jets)jet.visible=false;
    for(const w of info.wheels){w.rotation.x=-g.miles/.38;w.rotation.y=w.position.z<0?-g.steering*.45:0}
    const a=g.a+(g.reverse?P:0),sn=Math.sin(a),cs=Math.cos(a),high=camId===2;
-   const back=cockpit?-.4:high?5.4:Math.max(7.6,4.18/cam.aspect);
-   const look=high?2.2:10;
+   const back=cockpit?-.4:high?3.2:Math.max(7.6,4.18/cam.aspect);
+   const look=high?5.1:10;
    const y=H(g.x,g.z),base=H(g.x-sn*back,g.z-cs*back);
    const inTunnel=Math.abs(g.x+112)<11&&g.z>18&&g.z<94;
-   const lift=cockpit?1.4:high&&!inTunnel?13.8:3.62;
+   const lift=cockpit?1.4:high&&!inTunnel?22.8:3.62;
    cam.position.set(g.x-sn*back,Math.max(base+.92,base*.55+y*.45+lift),-g.z+cs*back);
    cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?.56:.64),-g.z-cs*look);
-   cam.fov=cockpit?70:high?54:61;cam.updateProjectionMatrix();
+   cam.fov=cockpit?70:high?60:61;cam.updateProjectionMatrix();
    v.cabin.update(cam,cockpit,g);
    v.weather.draw(v,g.z,y,false,g);
    v.renderer.render(v.scene,cam);
