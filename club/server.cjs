@@ -38,22 +38,23 @@ async function service(op,d,token){
   if(op==='/top')return {rows:[...users].map(([name,u])=>({name,score:u.score})).sort((a,b)=>b.score-a.score).slice(0,10)};
   if(op==='/create'){
     requireTrue(rooms.size<200,429);
-    const room=id(4);rooms.set(room,{players:new Map([[name,{z:0,x:0}]]),expires:Date.now()+300000});return {room};
+    const room=id(4);rooms.set(room,{finish:d.version===9?18750:1500,players:new Map([[name,{z:0,x:0}]]),expires:Date.now()+300000});return {room};
   }
   const room=rooms.get(d.room);requireTrue(room&&room.expires>Date.now(),404);
   if(op==='/join'){
-    requireTrue(!room.players.has(name)&&room.players.size===1,409);
+    requireTrue(!room.players.has(name)&&room.players.size===1&&(d.version===9)===(room.finish===18750),409);
     room.players.set(name,{x:0,z:0});room.begin=Date.now()+1400;return {room:d.room};
   }
   requireTrue(op==='/sync'&&room.players.has(name),403);
-  requireTrue(Number.isFinite(d.x)&&Math.abs(d.x)<=7&&Number.isFinite(d.z)&&d.z>=0&&d.z<=1510);
+  requireTrue(Number.isFinite(d.x)&&Math.abs(d.x)<=7&&Number.isFinite(d.z)&&d.z>=0&&d.z<=room.finish+10);
   const prev=room.players.get(name);
   if(!prev.finished){
-    const finished=d.finished===true&&d.z>=1500&&Date.now()-room.begin>15000;
-    room.players.set(name,{x:d.x,z:d.z,finished});
+    const finished=d.finished===true&&d.z>=room.finish&&Date.now()-room.begin>room.finish*8;
+    room.players.set(name,{x:d.x,z:d.z,name,paint:Math.max(0,Math.min(5,d.paint|0)),finished});
+    room.expires=Date.now()+300000;
     if(finished&&Number.isInteger(d.score)&&d.score>user.score&&d.score<=50000){user.score=d.score;persist()}
   }
-  return {ready:!!room.begin,delay:(room.begin||0)-Date.now(),peer:[...room.players].find(x=>x[0]!==name)?.[1]};
+  return {distance:room.finish,ready:!!room.begin,delay:(room.begin||0)-Date.now(),peer:[...room.players].find(x=>x[0]!==name)?.[1]};
 }
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');

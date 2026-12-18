@@ -240,9 +240,9 @@ function junction(root,j){
    });
  };
 }
-function marker(){
+function marker(col=0x41ffec){
  const o=new T.Group(),b=new Batch();
- for(const q of [-1,1])b.box(0x41ffec,q*.415,0,0,.99,.042,.246,0,-q*.49);
+ for(const q of [-1,1])b.box(col,q*.415,0,0,.99,.042,.246,0,-q*.49);
  b.add(o,light);o.layers.set(1);return o;
 }
 class CityView{
@@ -265,16 +265,52 @@ class CityView{
    this.pulse=new T.Mesh(new T.RingGeometry(2.8,3.09,48),new T.MeshBasicMaterial({color:0xffbe32,side:T.DoubleSide}));
    root.add(this.pulse);
    this.bay=new T.Mesh(new T.PlaneGeometry(6.8,3.61),new T.MeshBasicMaterial({color:0x27ffe0,transparent:true,opacity:.46,depthWrite:false,side:T.DoubleSide}));
-   root.add(this.bay);
+   root.add(this.bay);this.bayTip=marker(0xfff692);root.add(this.bayTip);
+   this.stripe=R.gate();root.add(this.stripe);place(this.stripe,0,-183);
+   const check=new Batch();
+   for(let i=0;i<24;i++)for(let k=0;k<3;k++)
+     check.box((i+k)%2?0xf9f9f9:0x141424,i*.61-7,.129,k*.54,.61,.04,.54);
+   check.add(this.stripe,light);
+   const fans=new Batch();
+   for(let q of [-1,1])for(let j=0;j<12;j++){
+     const x=q*8.86,z=1.1*j-6;
+     fans.cyl(0x203046,x,.42,z,.176,.86);
+     fans.leaf([0x15bdc3,0xff4634,0xffa72b,0x2266f3][j%4],x,1.07,z,.262,.389,.23);
+     fans.leaf([0x9c5a35,0x603016,0xeba375][j%3],x,1.6,z,.14,.167,.136);
+     for(let w of [-1,1])fans.box(0xc27953,x,1.33,z+.31*w,.114,.586,.117,.82*w);
+   }
+   fans.add(this.stripe,solid);
+   this.garage=new T.Group();root.add(this.garage);
+   const walls=new Batch(),fixtures=new Batch();
+   for(const q of [-1,1]){
+     walls.box(0x777f8d,12*q,2,0,.33,5,27);
+     for(let j=-2;j<=2;j++){
+       walls.box(0x454854,11*q,2,5*j,.88,5,.88);
+       fixtures.box(0xf6bf21,11*q,1.1,5*j,.91,.39,.91);
+       fixtures.box(0xebfaff,5*q,4.15,5*j,5,.04,.41);
+     }
+   }
+   walls.add(this.garage,solid);fixtures.add(this.garage,light);
+   this.roof=new T.Mesh(new T.BoxGeometry(26,.2,28),new T.MeshLambertMaterial({color:0x505969}));
+   this.roof.position.y=4.31;this.garage.add(this.roof);
+   this.suv=R.car(2,{plate:'SCHOOL',paint:5});
+   const cabin=new Batch();cabin.box(0x141e29,0,1.26,.82,1.72,.79,2.25);
+   cabin.box(0xe5ebee,0,1.681,.77,1.79,.116,2.38);
+   for(let q of [-1,1]){
+     for(let z of [.33,1.52,1.92])cabin.box(0xdfebef,q*.858,1.293,z,.052,.78,.102);
+     cabin.box(0x30343d,q*.64,1.79,.81,.056,.097,2.02);
+   }
+   cabin.add(this.suv.userData.body,solid);root.add(this.suv);this.suv.visible=false;
  }
  guide(g,t){
    const {line}=g.nav,p=g.goal,parking=g.mode==='parking';
    this.pin.visible=this.pulse.visible=!parking&&!g.arrived&&dist(g,p)<126;
    this.pin.position.set(p.x,H(p.x,p.z)+3.4+.25*Math.sin(4*t),-p.z);this.pin.rotation.y=-g.a;
    place(this.pulse,p.x,p.z,0,.103);this.pulse.rotateX(-half);
-   this.bay.visible=parking;
+   this.bayTip.visible=this.bay.visible=parking;
    if(parking){
-     place(this.bay,p.x,p.z,0,.098);this.bay.rotateX(-half);this.bay.material.color.setHex(g.aligned?0x3dff86:0xffac16);
+     place(this.bayTip,p.x,p.z,g.lesson.parallel?g.lesson.start.a:g.lesson.backwards?-half:half,.159);
+     place(this.bay,p.x,p.z,g.lesson.parallel?half:0,.098);this.bay.rotateX(-half);this.bay.material.color.setHex(g.aligned?0x3dff86:0xffac16);
    }
    let n=0,skip=7;
    if(!g.arrived&&!parking)for(let i=1;i<line.length&&n<this.trail.length;i++){
@@ -291,7 +327,8 @@ class CityView{
    for(;n<this.trail.length;n++)this.trail[n].visible=false;
  }
  draw(v,g,t,camId){
-   const {camera:cam,hero}=v,q=v.s.quality,cockpit=camId===1&&!g.reverse;
+   const hero=g.lesson?.suv?this.suv:v.hero;this.suv.visible=false;v.hero.visible=false;
+   const {camera:cam}=v,q=v.s.quality,cockpit=camId===1&&!g.reverse;
    if(!this.root.visible||v.chunks.size){
      this.root.visible=true;v.clearChunks();v.chunkId=null;v.weather.flip=0;
    }
@@ -300,6 +337,16 @@ class CityView{
    const fog=v.scene.fog;fog.far=[105,148,181,212][q];fog.near=fog.far*.39;
    for(const item of this.blocks)item.o.visible=dist(g,item)<fog.far+74;
    for(const j of this.cross)j(g);
+   this.stripe.visible=g.mode==='circuit';
+   this.garage.visible=!!g.lesson?.covered;
+   if(this.garage.visible){
+     place(this.garage,g.lesson.lot.x,g.lesson.lot.z);
+     this.roof.visible=cockpit;
+   }
+   if(g.lesson?.rain){
+     v.rain.visible=true;v.rain.position.set(g.x,0,-g.z);
+     v.rain.position.y=-(t*13%7);
+   }
    this.guide(g,t);
    v.weather.light(v,Math.abs(g.miles),g.x,t,false,g);
    pavement.uniforms.driver.value.set(g.x,g.z,g.a,g.lights?1:0);
@@ -322,18 +369,18 @@ class CityView{
      info.tail.color.setHex(g.braking?0xff5744:0xf5101e);
      info.head.color.setHex(g.lights?0xebfcff:0x243443);
      info.signal.color.setHex(v.left.visible||v.right.visible?0xff8b18:0x612416);
-     info.coat.uniforms.wear.value=0;
+     R.damage(body,g);if(!g.lights)info.head.color.setHex(0x263344);
      for(const mesh of info.inside)mesh.visible=q>1;
    }
    for(const lamp of info.brakes)lamp.material.opacity=g.braking?1.2:.48;
-   for(const jet of info.jets)jet.visible=false;
+   for(const jet of info.jets)jet.visible=g.shift>.079&&g.gas&&g.gear>1;
    for(const w of info.wheels){R.travel(body,w,g.ride);w.rotation.x=-g.miles/.38;w.rotation.y=w.position.z<0?-g.steering*.45:0}
    const a=g.a+(g.reverse?P:0),sn=Math.sin(a),cs=Math.cos(a),high=camId===2;
    const back=cockpit?-.4:high?3.2:Math.max(7.6,4.18/cam.aspect);
-   const look=high?5.1:10;
+   const look=high?(cam.aspect>1?1.6:4.3):10;
    const y=H(g.x,g.z),base=H(g.x-sn*back,g.z-cs*back);
    const inTunnel=Math.abs(g.x+112)<11&&g.z>18&&g.z<94;
-   const lift=cockpit?1.4+g.ride.heave:high&&!inTunnel?22.8:3.62;
+   const lift=cockpit?1.4+g.ride.heave:high&&!inTunnel?(cam.aspect>1?27:22.8):3.62;
    cam.position.set(g.x-sn*back,Math.max(base+.92,base*.55+y*.45+lift),-g.z+cs*back);
    cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?.56+g.ride.pitch*3:-.85),-g.z-cs*look);
    cam.fov=cockpit?70:high?60:61;cam.updateProjectionMatrix();

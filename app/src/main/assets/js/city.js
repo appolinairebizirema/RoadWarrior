@@ -206,6 +206,79 @@ function clearance(g){
  }
  return Infinity;
 }
+// Each district has five painted rows. Keep all starts inside the lot,
+ // including the narrow approach to the second and third lots.
+function school(level){
+ const k=clamp(level|0,1,50)-1,group=Math.floor(k/5),n=k%5;
+ const lot=lots[group%3],row=[0,1,-1,2,-2][n],parallel=group===2||group===9;
+ const backwards=group===1||group===4||group===7||group===9;
+ const dir=backwards?-1:1;
+ const x=lot.x-(parallel?4:0),z=lot.z+3.9*row;
+ const goal={x,z,name:'P'+(k+1)};
+ const start=parallel?{x:x-4,z:lot.z+(row>0?-7:7),a:row>0?0:PI}:
+   {x:lot.x-(k===0?15:10.2),z:lot.z+3.9*row*(group<2?.74:.32),a:Q*dir};
+ const blocks=[];
+ const add=(x,z,a)=>blocks.push({x,z,a,type:'sedan',v:0,paint:(blocks.length+group)%6,parked:true});
+ if(parallel){
+   goal.z=lot.z+row*1.55;
+   start.z=lot.z+(row>0?-8:8);
+   start.a=((row>0)===backwards)?PI:0;
+   for(const q of [-1,1])add(x,goal.z+q*5.95,0);
+ }else if(group>=3){
+   for(let j=-2;j<=2;j++)if(j!==row)add(lot.x,lot.z+3.9*j,Q);
+ }
+ return {level:k+1,lot,group,n,goal,start,blocks,parallel,backwards,suv:group===8,
+  night:group===6||group===9,rain:group===7||group===9,covered:group===5,
+  target:group===0?12:parallel?46:group===1?21:28};
+}
+function grid(g){
+ const field=[];
+ for(let id=0;id<7;id++){
+   const driver=R.drivers[id],lane=id%2?-5.6:0;
+   const car=vehicle(circuit,gridStart+8+Math.floor(id/2)*8,'rival',
+     [11.6,14.3,17.6,21][g.s.difficulty]*(.88+.021*id),driver.car);
+   Object.assign(car,{id,driver,lane,offset:lane,wait:0,v:0});
+   car.x+=lane;field.push(car);
+ }
+ return field;
+}
+function runGrid(g,dt){
+ const field=[...g.rivals,g,...g.fleet];
+ let rank=1;
+ const back=g.stage?g.targets[g.stage-1]:g.targets.at(-1);
+ const leg=dist(back,g.goal);
+ const along=clamp(leg-dist(g,g.goal),0,leg);
+ const progress=g.completed+(g.targets.slice(0,g.stage).reduce((d,b,j)=>d+dist(b,g.targets[(j+6)%7]),0)+along)/1120;
+ for(const e of g.rivals){
+   const sx=Math.sin(e.a),cz=Math.cos(e.a);
+   let speed=e.speed*(Math.abs(e.turn)>.3?.68:1);
+   e.wait-=dt;
+   for(const b of field){
+     if(b===e)continue;
+     const dx=b.x-e.x,dz=b.z-e.z;
+     const ahead=dx*sx+dz*cz,side=dx*cz-dz*sx;
+     if(ahead<0||ahead>22||Math.abs(side)>2.35)continue;
+     const other=e.lane<0?0:-5.6,shift=other-e.offset;
+     if(e.wait<0&&Math.abs(e.turn)<.12&&field.every(o=>o===e||
+      Math.hypot(o.x-e.x-cz*shift,o.z-e.z+sx*shift)>10)){
+        e.lane=other;e.wait=1.6;
+     }
+     if(ahead<13)speed=Math.min(speed,Math.max(0,(b.v||0)+(ahead-7)*1.8),Math.max(0,(ahead-4.7)/dt));
+   }
+   e.braking=e.v>speed+.15;e.v+=clamp(speed-e.v,-22*dt,7*dt);
+   e.s+=dt*e.v;
+   position(e);
+   const offset=e.offset+clamp(e.lane-e.offset,-dt*5,dt*5);
+   const x=e.x+Math.cos(e.a)*offset,z=e.z-Math.sin(e.a)*offset;
+   if(fits(x,z,e.a)){e.offset=offset;e.x=x;e.z=z}
+   else{e.offset=e.lane=0}
+   if(Math.abs(e.lane-e.offset)>.2)e.indicator=Math.sign(e.lane-e.offset);
+   const f=(e.s-gridStart)/circuit.length;
+   if(f>progress)rank++;
+   if(f>=g.laps&&!e.finished)e.finished=g.t;
+ }
+ g.position=rank;
+}
 const saveKey='appo_city_7';
 function readCity(){
  const empty={fuel:100,x:2,z:-183,a:0,dest:0,best:{},visited:0};
@@ -213,7 +286,7 @@ function readCity(){
    const p=JSON.parse(localStorage.getItem(saveKey));
    if(p&&[p.x,p.z,p.a].every(Number.isFinite)&&fits(p.x,p.z,p.a)&&places[p.dest]){
      const best={};
-     for(const m of modes)if(Number.isFinite(p.best?.[m])&&p.best[m]>0)best[m]=p.best[m];
+     for(const m of [...modes,'circuit3','circuit5','circuit10'])if(Number.isFinite(p.best?.[m])&&p.best[m]>0)best[m]=p.best[m];
      return {...empty,fuel:Number.isFinite(p.fuel)?clamp(p.fuel,0,100):100,x:p.x,z:p.z,a:p.a,dest:p.dest|0,visited:p.visited|0,best};
    }
  }catch(_){}
@@ -232,7 +305,14 @@ class City{
      dest:roam?file.dest:8,fleet:[],rivals:[],paid:false,autoBlink:0,manual:0});
    if(!this.engine)this.rpm=0;
    if(roam&&!fresh)Object.assign(this,{x:file.x,z:file.z,a:file.a});
-   if(park)Object.assign(this,{x:4,z:-153,a:Q});
+   this.health=100;this.bumps=0;this.completed=this.splitAt=this.lastLap=0;this.bestLap=Infinity;
+   this.laps=mode==='circuit'?s.laps:1;this.position=mode==='circuit'?8:1;
+   if(mode==='circuit')this.limit=this.laps*[150,130,112,95][s.difficulty];
+   if(park){
+     this.lesson=school(s.school);Object.assign(this,this.lesson.start);
+     this.targets=[this.lesson.goal];this.indicate=0;
+     if(this.lesson.suv)this.car=R.cars[2];
+   }
    const kinds=['bus','taxi','sedan','bike','truck','sedan'];
    for(let i=0;i<routes.length;i++){
      const p=routes[i],count=Math.ceil(p.length/180);
@@ -243,9 +323,10 @@ class City{
        if(dist(e,this)>18&&this.fleet.every(k=>dist(e,k)>12))this.fleet.push(e);
      }
    }
+   if(park)this.fleet=this.lesson.blocks;
    if(mode==='circuit'){
      this.fleet=this.fleet.filter(e=>e.path===routes[3]);
-     this.rivals=[0,1].map((v,i)=>vehicle(circuit,gridStart+10+i*10,'rival',10+i*1.7,i+1));
+     this.rivals=grid(this);
    }
    this.navigate();
  }
@@ -314,7 +395,7 @@ class City{
  reset(){
    this.ride=new R.Chassis();
    this.v=this.steering=this.vx=0;this.reverse=false;this.hand=false;
-   if(this.mode==='parking'){this.x=4;this.z=-153;this.a=Q}
+   if(this.lesson)Object.assign(this,this.lesson.start);
    else{
      const p=closest(this).foot;
      if(Math.hypot(p.x,p.z)<24){this.x=3.6;this.z=-28;this.a=0}
@@ -330,7 +411,14 @@ class City{
    if(this.done)return;
    this.done=true;this.win=win;
    if(win){
-     this.file.best[this.mode]=Math.min(this.file.best[this.mode]||Infinity,this.t);
+     if(this.lesson){
+       const l=this.lesson,k=l.level-1;
+       this.rating=1+(this.bumps===0?1:0)+(this.t<=l.target?1:0);
+       this.s.stars[k]=Math.max(this.rating,this.s.stars[k]||0);
+       this.s.times[k]=Math.min(this.s.times[k]||Infinity,Math.ceil(this.t*100));
+     }
+     const key=this.mode==='circuit'?this.mode+this.laps:this.mode;
+     this.file.best[key]=Math.min(this.file.best[key]||Infinity,this.t);
      this.prize=this.mode==='circuit'?180:this.mode==='parking'?45:120;
      this.s.coins+=this.prize;this.s.xp+=this.prize;R.save(this.s);
    }
@@ -343,17 +431,34 @@ class City{
        this.arrived=true;this.file.visited|=1<<this.dest;this.emit('arrive');this.save();
      }else if(d>17)this.arrived=false;
    }else if(this.mode==='parking'){
-     this.aligned=Math.abs(Math.cos(this.a))<.22&&Math.abs(this.x-this.goal.x)<1.33&&Math.abs(this.z-this.goal.z)<.93;
+     const l=this.lesson,dx=Math.abs(this.x-this.goal.x),dz=Math.abs(this.z-this.goal.z);
+     const target=l.parallel?l.start.a:(l.backwards?-Q:Q);
+     const tolerance=l.suv?.69:l.group===9?.6:.91;
+     this.aligned=Math.abs(angle(this.a-target))<.235&&
+       (l.parallel?dx<tolerance&&dz<1.15:dx<1.26&&dz<tolerance)&&(!l.backwards||this.usedReverse);
      this.hold=this.aligned&&this.v<.12?this.hold+dt:0;
      if(this.hold>1.2)this.finish(true);
-   }else if(d<16){
-     if(this.stage===this.targets.length-1)this.finish(true);
-     else{this.stage++;this.navigate();this.emit('ding')}
+   }else if(d<(this.mode==='circuit'&&this.stage===6?5:16)){
+     if(this.stage===this.targets.length-1){
+       if(this.mode==='circuit'){
+         R.split(this);
+         if(this.completed>=this.laps){
+           this.position=1+this.rivals.filter(e=>e.finished).length;
+           this.finish(this.position===1);
+         }else{this.stage=0;this.navigate()}
+       }else this.finish(true);
+     }else{this.stage++;this.navigate();this.emit('ding')}
    }
    if(this.limit&&this.t>=this.limit)this.finish(false);
  }
+ contact(){
+   if(this.hurt||this.v<.4)return;
+   this.hurt=1;this.bumps++;this.emit('hit');
+   this.health=clamp(this.health-Math.round(3+this.v*.55),5,100);
+ }
  step(dt,i={}){
    if(this.done)return;
+   R.gears(this,dt,i);
    const engaged=this.range!=='N'&&this.range!=='P';
    this.started=this.started||!!(this.engine&&engaged&&i.gas);
    if(!this.started&&this.mode!=='roam'){
@@ -367,7 +472,7 @@ class City{
    this.skid=this.hand&&this.v>6;
    const max=this.reverse?7:this.mode==='parking'?6.7:this.car[2]*.77+this.s.up.engine;
    const sport=this.range==='S';
-   const power=(sport?11.5:9)*(1-.85*this.v/max);
+   const power=(1-(100-this.health)*.002)*(sport?11.5:9)*(1-.85*this.v/max);
    const accel=this.hand?-28:this.braking?-18:!engaged?-.85:this.gas?power:-2.7;
    this.v=clamp(this.v+dt*accel,0,max);
    if(this.engine){
@@ -384,32 +489,31 @@ class City{
    if(Math.abs(steer)>.3){this.autoBlink=.86;this.lastSide=Math.sign(steer)}
    this.autoBlink-=dt;this.indicate=this.manual||(this.autoBlink>0?this.lastSide:0);
    const sign=this.reverse?-1:1;
-   const yaw=this.steering*Math.min(this.v/4.7,2.4/(1+this.v*.022))*(this.hand?1.42:1);
+   const yaw=(this.lesson?.suv?.81:1)*this.steering*Math.min(this.v/4.7,2.4/(1+this.v*.022))*(this.hand?1.42:1);
    let a=this.a+sign*yaw*dt;
    const correction=Math.round(a/Q)*Q-a;
    if(!steer&&Math.abs(correction)<.35&&Math.hypot(this.x,this.z)>20&&this.v>1)a+=correction*Math.min(1,dt*5);
    const dx=Math.sin(a)*this.v*dt*sign,dz=Math.cos(a)*this.v*dt*sign;
    let x=this.x+dx,z=this.z+dz;
    if(!fits(x,z,a)){
+     this.contact();
      if(fits(x,this.z,a)&&Math.abs(dx)>.001)z=this.z;
      else if(fits(this.x,z,a)&&Math.abs(dz)>.001)x=this.x;
      else{x=this.x;z=this.z;a=this.a;this.v=0}
      this.v*=.91;
    }
-   traffic(this,dt);
-   for(const e of this.rivals){
-     e.s+=dt*e.speed*(Math.abs(e.turn)>.3?.69:1);
-     position(e);if(e.s>=circuit.length+gridStart)this.finish(false);
-   }
+   if(!this.lesson)traffic(this,dt);
+   if(this.rivals.length)runGrid(this,dt);
    for(const e of [...this.fleet,...this.rivals]){
      const l=(x-e.x)*Math.sin(e.a)+(z-e.z)*Math.cos(e.a);
      const w=(x-e.x)*Math.cos(e.a)-(z-e.z)*Math.sin(e.a);
-     if(Math.abs(l)<R.lengthOf(e.type)*.5+1.55&&Math.abs(w)<(e.type==='bike'?1.22:1.92)&&
+     if(Math.abs(l)<R.lengthOf(e.type)*.5+1.55&&Math.abs(w)<(e.type==='bike'?1.22:this.lesson?.suv?2.08:1.92)&&
         dist({x,z},e)<dist(this,e)){
-       if(!this.hurt&&this.v>4){this.emit('hit');this.hurt=1}
+       this.contact();
        x=this.x;z=this.z;this.v=0;break;
      }
    }
+   if(this.reverse&&this.v>.1)this.usedReverse=true;
    this.miles+=sign*Math.hypot(x-this.x,z-this.z);
    this.x=x;this.z=z;this.a=angle(a);
    this.ride.step(this,dt);this.sensors(dt);
@@ -418,5 +522,5 @@ class City{
    if(this.saveIn<0&&this.mode==='roam'){this.save();this.saveIn=3}
  }
 }
-Object.assign(R,{City,city:{road,fits,clearance,route,directions,places,lots,crossings,phase,busStops,dist,angle,heading,altitude,edges,nodes,modes,snap,readCity}});
+Object.assign(R,{City,city:{school,road,fits,clearance,route,directions,places,lots,crossings,phase,busStops,dist,angle,heading,altitude,edges,nodes,modes,snap,readCity}});
 })(RW);

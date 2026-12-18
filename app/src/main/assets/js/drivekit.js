@@ -44,7 +44,9 @@ R.pedals=function(tr,urban){
  }
  const panel='<div class="cluster"><div class="dial"><svg class="tach" viewBox="0 0 120 89">'+
   '<path stroke="#33404e" d="M9 75A53 53 0 1 1 111 75"/><path stroke="#ff6952" d="M96 21A53 53 0 0 1 111 75"/>'+
-  '<path id="rev" stroke="#4bffdc" pathLength="100" stroke-dasharray="0 100" d="M9 75A53 53 0 1 1 111 75"/>'+ticks+'</svg>'+
+  '<path id="rev" stroke="#4bffdc" pathLength="100" stroke-dasharray="0 100" d="M9 75A53 53 0 1 1 111 75"/>'+ticks+
+  '<path id="velocity" pathLength="350" stroke="#ffbd43" stroke-width="3" stroke-dasharray="0 350" d="M16 72A46 46 0 1 1 104 72"/>'+
+  '<g stroke="none" fill="#ffd785" font-size="8.5" font-weight="800"><text x="12" y="85">0</text><text x="92" y="85">350</text></g></svg>'+
   '<div id="speed" class="face">0</div><small>KM/H</small><b id="gear"></b></div>'+
   '<div class="meters">'+(urban?'<button data-act="fuel" id="fuel">'+fuel+'<span></span></button>':'')+
   '<span id="temp"></span></div></div>';

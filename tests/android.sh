@@ -63,7 +63,7 @@ adb shell wm density 300
 sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo8
+pkg=com.appo.roadwarrior.kigalirush.appo9
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
@@ -172,6 +172,17 @@ for camera in 1 2 3 4; do
   fi
 done
 adb exec-out screencap -p > device/cockpit.png
+adb emu sensor set acceleration 9.7:0:1
+sleep 7
+adb exec-out screencap -p > device/landscape.png
+python3 - <<'PY'
+import struct
+w,h=struct.unpack('>II',open('device/landscape.png','rb').read(24)[16:])
+print('Rotated screen',w,h)
+assert w>h
+PY
+adb emu sensor set acceleration 0:9.7:1
+sleep 5
 adb shell input keyevent 4
 sleep 3
 adb exec-out screencap -p > device/back.png

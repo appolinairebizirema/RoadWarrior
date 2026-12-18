@@ -160,7 +160,7 @@ class Weather {
    const t=view.track,fog=view.scene.fog;
    // Gradually fade through twilight instead of switching skyboxes.
    const p=z%2500,fade=R.clamp(Math.min(p-870,2430-p)/420,0,1);
-   const d=menu?0:fade*fade*(3-2*fade);
+   const d=menu?0:g?.lesson?.night?1:fade*fade*(3-2*fade);
    env.dusk.value=d;env.hours.value=time;
    env.head.value.set(x,z,menu?0:.64+d*1.66);
    view.sun.intensity=(1-d)*1.19+.23;

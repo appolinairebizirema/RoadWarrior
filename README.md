@@ -2,9 +2,21 @@
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
-## Appo Kigali Rush 8.0 · Driver controls
+## Appo Kigali Rush 9.0
 
-Install **Appo Kigali Rush 8** alongside V7. The debug package has its own local saves. The portrait, Garage, touch controls, tilt calibration, graphics presets and all eight highway courses remain available.
+Install the **RoadWarrior-apk** artifact from Build APK on this branch. The debug APK has package `com.appo.roadwarrior.kigalirush.appo9`. It can coexist with V8, which keeps its own progress. Open **Igenamiterere → Uko V9 ikora** for the in-game guide.
+
+- **Garage → Moteri** previews each of the six cars. New players start with all six unlocked. The McLaren 765LT, Lamborghini Huracán Performante, Porsche 911 Turbo, Porsche 911 GT3 RS, Lamborghini Temerario and Lamborghini Aventador SVJ entries are artistic interpretations. Each uses a reshaped version of the [credited Car Concept mesh](app/src/main/assets/models/CarConcept.CREDITS.txt) with custom lamps, aero and exhaust parts. These are unofficial approximations. The six local engine banks use 69 recorded loops in total. Some mix multiple years or variants of the same car family. See the [recording credits and modifications](app/src/main/assets/audio/credits.txt).
+- **Open World → Irushanwa mu mujyi** runs a street circuit with seven named AI rivals and ordered gates. **Amarushanwa → Race** uses consecutive highway sectors of 3.75 km or longer as laps. Pick 3, 5 (default) or 10 and Easy, Medium, Hard or Extreme. The time depends on driving speed. Single timed challenges and campaign chapters retain their shorter distances.
+- Drivers change lanes around traffic, compete for position and carry helmet icons, names and country codes. Damage affects the detailed body and lights. Cross a highway lap line for a partial repair. The digital gauge includes an amber speed arc to 350 km/h. Results show best lap, a podium on victory and **Ongera urebe** to replay the final seconds. The replay is temporary and holds up to 360 snapshots.
+- **Open World → Gupaka** has 50 lessons across ten sections including reverse, parallel, garage, night, rain and SUV practice. Aim the nose along the yellow chevron, stop inside the bay and hold for just over 1.2 seconds. Finish to unlock the next lesson. Earn bonus stars for avoiding bumps and beating the target time.
+- Turn the phone during play for portrait or landscape. Hold it steady, then use **Gorora** to re-centre steering if needed. Stop, select **R** (in the city, tap **D** first), then press **GAZI**. Holding the touch brake for two seconds at rest also selects reverse. Select **D** at rest to go forward. The highway start line limits reverse travel.
+- **Amarushanwa → Rush Link → Telefone ebyiri** connects two human players for five laps in Kigali. One creates an invite and sends the code privately. The friend pastes it, answers, and sends the response back. The first player pastes that response and taps Connect. Both devices need to keep the game open. Only share with a trusted opponent. The invite can contain network addresses and the feature uses Google STUN. Direct WebRTC can fail on restrictive networks. There is no relay, public matchmaking or hosted server included. The optional account-based Rush Club needs its own HTTPS deployment of the updated [server](club/server.cjs). Older servers have a different finish distance.
+- Run `node --test tests/drive.cjs` for gameplay and local club checks. Browser checks also connect two local Chrome peers, render the scene at both orientations and save a six-car audio comparison in Garage order. The Android check installs the APK on an Android 14 emulator and rotates its virtual accelerometer.
+
+## Driver controls retained from 8.0
+
+The portrait, Garage, touch controls, tilt calibration, graphics presets and all eight highway courses remain available.
 
 - Both city and highway controls have animated metal pedals, a tachometer, digital speed and simulated engine temperature. Pressing both pedals gives braking priority. The brake requests a short vibration on supported phones. Switch cameras for the moving 3D wheel and gauges. Body pitch, roll and vertical travel react to acceleration, steering, hills and landings.
 - In the city, start in **D** with the engine running. Stop before using **START STOP** or selecting **P** (Park). Tap the gear letter to choose **R** (Reverse), **N** (coast), **D** (Drive) or **S** (Sport). Stop before changing direction. Sport accelerates harder and shifts later. The circled **Ⓟ** is the handbrake.
@@ -15,7 +27,7 @@ Install **Appo Kigali Rush 8** alongside V7. The debug package has its own local
 
 - **Tangira** starts in the fictional city. The **Open World** bar selects a mode. To return from a highway, open **Amarushanwa → Kigali · Open World**.
 - **Gutembera / Free roam** uses a 448 m by 448 m street grid inspired by Kigali. Drive in any direction. Tap **GPS** to select one of nine places. The mini map follows the car, the full map points north. Follow turquoise arrows to the gold ring. This local route planner uses no network or real GPS location. Position, heading and destination are saved every three simulation seconds and on pause.
-- **City race** has two rivals and seven ordered gates. **Time trial** gives you 82 seconds for five gates. **Parking** starts beside the yellow bay. Centre the car parallel to its long edges, brake and hold still until the timer completes. Wins earn coins for Garage.
+- **City race** has seven rivals and seven ordered gates per lap. **Time trial** gives you 82 seconds for five gates. **Parking** starts beside the yellow bay. Centre the car parallel to its long edges, brake and hold still until the timer completes. Wins earn coins for Garage.
 - Hold **GAZI** to accelerate and **FERI** to brake. Slow before turning. Hold the circled **P** for the handbrake. Arrow buttons on the right toggle indicators. The lamp icon changes the headlights. Cycle the camera through chase, cabin and high view. The camera looks back in reverse. Use **Pause → Subira mu muhanda** if stuck.
 - Keyboard controls on desktop include arrows or WASD, Space to handbrake, R to toggle reverse, E for ignition, L for lamps, H for horn, C for camera and M for map.
 - The city uses its own two-way traffic. Observe signals when driving. The existing automatic crossing brake and the one-way setting apply to highway modes.
@@ -38,11 +50,11 @@ The Android launcher uses the Appo emblem. The local splash screen shows **Appo 
 
 The personalized cover in `app/src/main/assets/kigali.webp` is an AI-assisted edit of the developer's own portrait. The original photo is not part of the repository. The app displays the prepared image offline, with the title and credit positioned independently of the photograph. An illustrated cover remains available if the WebP fails to load.
 
-Install **Appo Kigali Rush 6** alongside **Appo Kigali Rush** (version 5). Test builds use temporary signing keys. Appo has separate progress.
+Test builds use temporary signing keys.
 
-The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in the portrait Android app. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
+The Android app measures screen-relative tilt with the gravity sensor or accelerometer. The sensor shuts off on pause. A centre dead zone and smoothing reduce jitter. Tilt works in both orientations. Use the touch arrows on a phone without a sensor, in a browser, or after turning off tilt. The Classic 2D game retains the original controls.
 
-The engine uses 12 recorded loops, seven under load and five on overrun. The six-speed automatic transmission controls pitch, crossfades and torque dips. The recordings are stored as 24 kHz companded mono inside local scripts and play without a network request. See [credits and CC BY 3.0 sources](app/src/main/assets/audio/credits.txt) or Settings → Engine credits. Original recordings by Hungarian Supercar Spotters, FiExhaust and Supercars67. The preview sound file in Rush-checks is rendered with the same Web Audio engine.
+The McLaren pack uses 12 recorded loops, seven under load and five on overrun. The six-speed automatic transmission controls pitch, crossfades and torque dips. The recordings are stored as 24 kHz companded mono inside local scripts and play without a network request. See [credits and CC BY 3.0 sources](app/src/main/assets/audio/credits.txt) or Settings → Engine credits. Original recordings by Hungarian Supercar Spotters, FiExhaust and Supercars67. The preview sound file in Rush-checks is rendered with the same Web Audio engine.
 
 - Smooth body panels, reflective glass, turning wheels, brake lights, and a low lip or raised spoiler in Garage.
 - The in-car camera adds a 3D dashboard with needles, steering animation and vents. The chase camera shows tyre spray in rain while the car is moving at speed.

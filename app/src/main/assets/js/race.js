@@ -2,9 +2,9 @@
 (function(root) {
 'use strict';
 const cars=[
-  ['Bolt',0,48,100,10,0x087aff],['Viper',800,53,90,11,0xff3628],
-  ['Tank',1500,45,160,9,0x268357],['Phantom',3000,57,120,12,0x973bff],
-  ['Inyange',4200,58,110,13,0xe6e9ff],['Inkuba',6200,62,135,12,0xff9d09]
+  ['McLaren 765LT',0,48,100,10,0x087aff],['Huracán Performante',800,53,90,11,0xff3628],
+  ['911 Turbo',1500,45,160,9,0x268357],['911 GT3 RS',3000,57,120,12,0x973bff],
+  ['Temerario',4200,58,110,13,0xe6e9ff],['Aventador SVJ',6200,62,135,12,0xff9d09]
 ];
 const tracks=[
  // name, style, weather, sky, horizon, foliage, distance, road seed
@@ -17,18 +17,26 @@ const tracks=[
  ['New York','metro','clear',0x152252,0xf16c69,0x113941,2600,7],
  ['Alps','alpine','snow',0x669ace,0xd7ebff,0xb6cbdd,2800,8]
 ];
+const drivers=[
+ ['Kevin','KE',1],['Sofia','IT',3],['James','US',0],['Patrick','UG',2],
+ ['David','GB',5],['Aline','RW',4],['Alex','DE',1]
+].map(([name,country,car],id)=>({id,name,country,car}));
 const modes=['career','race','time','chase','endless','drift','boss','free','duo','online'];
 const chapters=[0,1,3,5,7], ranks=['Bronze','Silver','Gold','Diamond','Master','Road Legend'];
 const cost=l=>150+l*200,clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
 function random(seed) {return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+function phaseAt(z,t,k){
+ const tau=2*Math.PI,span=3750+(t[7]-1)*120;
+ return z*(Math.round(k*span/tau)*tau/span);
+}
 function roadX(z,t){
-  let i=t[7];return (i===2||i===8?26:17)*Math.sin(z*(.011+i*.00031)) + 7*Math.sin(z*.024+i)+3*Math.sin(z*.043);
+  let i=t[7];return (i===2||i===8?26:17)*Math.sin(phaseAt(z,t,.011+i*.00031)) + 7*Math.sin(phaseAt(z,t,.024)+i)+3*Math.sin(phaseAt(z,t,.043));
 }
 function slope(z,t){return (roadX(z+1,t)-roadX(z-1,t))*.5}
-function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(z*.018)+1.2*Math.sin(z*.033+t[7])}
+function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(phaseAt(z,t,.018))+1.2*Math.sin(phaseAt(z,t,.033)+t[7])}
 const key='rw_kigali_2';
 function upgrade(data){
-  const s={version:2,coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
+  const s={version:2,laps:5,difficulty:1,school:1,stars:[],times:[],coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
     paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:false,
     lang:0,quality:1,voice:false,tilt:true,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
@@ -36,6 +44,11 @@ function upgrade(data){
   for(const k in s){
     if(typeof s[k]===typeof data[k] && typeof s[k]!=='object' && (typeof s[k]!=='number'||Number.isFinite(data[k])))s[k]=data[k];
   }
+  if(![3,5,10].includes(s.laps))s.laps=5;
+  s.difficulty=clamp(s.difficulty|0,0,3);
+  s.school=clamp(s.school|0,1,50);
+  s.stars=Array.from({length:50},(_,j)=>clamp(data.stars?.[j]|0,0,3));
+  s.times=Array.from({length:50},(_,j)=>clamp(data.times?.[j]|0,0,99999));
   if(Array.isArray(data.owned))s.owned=s.owned.map((_,i)=>!i||!!data.owned[i]);
   if(!s.owned[s.car]||!cars[s.car])s.car=0;
   for(const k in s.up)s.up[k]=clamp((data.up&&data.up[k])|0,0,5);
@@ -46,8 +59,13 @@ function upgrade(data){
   return s;
 }
 function load() {
-  try{return upgrade(JSON.parse(localStorage.getItem(key)||localStorage.getItem('roadwarrior_v1')||'{}'))}
-  catch(_){return upgrade()}
+  try{
+    const old=localStorage.getItem(key)||localStorage.getItem('roadwarrior_v1');
+    if(old)return upgrade(JSON.parse(old));
+  }catch(_){}
+  const starter=upgrade({});
+  starter.owned.fill(true);
+  return starter;
 }
 function save(s){try{localStorage.setItem(key,JSON.stringify(s));return true}catch(_){return false}}
 function buy(s,k,i) {
@@ -121,6 +139,53 @@ class Chassis{
  }
 }
 const shifts=[.285,.47,.67,.84,1.035,1.54];
+// Store crossed lines, not the current quotient, so reversing over a
+// stripe can never award a second lap. The clock only advances in play.
+function split(g){
+ const seconds=g.t-g.splitAt;
+ g.splitAt=g.t;g.bestLap=Math.min(g.bestLap,seconds);g.lastLap=seconds;
+ g.completed++;
+ if(g.completed<g.laps){if(!g.city)g.hp=Math.min(g.maxHp,g.hp+65);g.emit('lap')}
+}
+function gears(g,dt,i){
+ // Only touch holds opt into the convenience shortcut. A long handbrake,
+ // a second finger on the accelerator or a brief stop never changes gear.
+ if(!i.autoReverse||!i.brake||i.gas||i.hand||g.v>.05||g.reverse||g.engine===false||
+   (g.city&&!['S','D'].includes(g.range))){g.brakeTime=0;return i}
+ g.brakeTime=(g.brakeTime||0)+dt;
+ if(g.brakeTime>=2){g.select('R');g.emit('reverse');g.brakeTime=0}
+ return i;
+}
+function highwayField(g,dt){
+ const traffic=g.objects.filter(o=>o.vehicle&&!o.dead);
+ const racing=[g,...g.rivals,...traffic],lanesOK=g.s.twoWay?lanes.slice(1):lanes;
+ g.position=1;
+ for(const r of g.rivals){
+   let speed=r.speed*(1+.036*Math.sin(g.t*.74+r.id));
+   let ahead=Infinity,leader; r.wait-=dt;
+   for(const e of racing){
+     const gap=e.z-r.z;
+     if(e!==r&&gap>0&&gap<ahead&&Math.abs(e.x-r.lane)<2.03){leader=e;ahead=gap}
+   }
+   if(ahead<28&&r.wait<=0){
+     const options=lanesOK.filter(x=>Math.abs(Math.abs(x-r.lane)-3.8)<.1&&
+       racing.every(o=>o===r||Math.abs(o.z-r.z)>17||Math.min(Math.abs(o.x-x),Math.abs((o.lane??o.x)-x))>2.1));
+     if(options.length){r.lane=options[(r.id+g.completed)%options.length];r.wait=1.3}
+   }
+   if(leader&&Math.abs(leader.x-r.x)<2.06&&ahead<18)
+     speed=Math.min(speed,Math.max(0,leader.v+(ahead-7)*2));
+   r.indicator=Math.abs(r.lane-r.x)>.24?Math.sign(r.lane-r.x):0;
+   r.x+=clamp(r.lane-r.x,-dt*6,dt*6);
+   r.braking=speed<r.v-.5;
+   r.v+=clamp(speed-r.v,-32*dt,17*dt);
+   const gap=leader&&Math.abs(leader.x-r.x)<2?Math.max(0,ahead-4.85):Infinity;
+   r.z+=Math.min(gap,dt*r.v);
+   if(r.z>g.z)g.position++;
+   if(r.z>g.z&&r.z-g.z<4.28&&Math.abs(r.x-g.x)<1.78&&g.v>r.v&&g.y<.6){
+     g.hit(7);g.v=Math.min(g.v,r.v);g.z=Math.min(g.z,r.z-4.28);
+   }
+ }
+}
 class Race{
  constructor(s,mode,map,emit=()=>{}){
    const chapter=Math.min(4,s.chapter);
@@ -134,13 +199,29 @@ class Race{
      cd:0,shot:[],objects:[],next:43,passTimer:.72,passNumber:0,level:1,done:false,paid:false,win:false,position:1,
      cp:500,timeLeft:20,police:108,boss:null,bossAt:goal==='boss'?220:1200,
      finish:['free','endless','boss'].includes(goal)?Infinity:track[6],rivals:[],driftTarget:Math.round(track[6]*.07)});
+   this.multi=['race','online','duo'].includes(mode);
+   this.laps=mode==='online'?5:this.multi?s.laps:1;
+   this.lapLength=this.multi?3750+map*120:this.finish;
+   this.finish=this.laps*this.lapLength;
+   this.splitAt=this.completed=this.lastLap=0;this.bestLap=Infinity;
+   this.reverse=false;this.position=1;
    if(goal==='race'||goal==='duo'){
-     for(let i=0;i<3;i++)this.rivals.push({type:'rival',x:lanes[i+(s.twoWay?1:0)],z:12+i*11,speed:car[2]*(.86+i*.092),id:i,hp:999});
+     const offsets=s.twoWay?lanes.slice(1):lanes;
+     for(let i=0;i<7;i++){
+       const lane=offsets[i%offsets.length],speed=car[2]*[.78,.96,1.12,1.25][s.difficulty]*(.88+i*.024);
+       this.rivals.push({type:'rival',x:lane,lane,z:7+8*Math.floor(i/offsets.length),speed,id:i,
+         v:0,wait:0,hp:999,driver:drivers[i],paint:drivers[i].car});
+     }
+     this.position=8;
    }
    this.signals=goal==='free'&&['city','neon','metro'].includes(track[1]);
    this.signal=this.signals?signalAt(0,0):null;
    this.oppositeNext=84;this.spawned=0;this.steering=0;this.indicate=0;this.blink=0;
    this.spawn();
+ }
+ select(gear){
+   if(this.v>.15||!['D','R'].includes(gear))return false;
+   this.reverse=gear==='R';this.v=0;this.gear=1;this.shift=0;return true;
  }
  spawn(){
    const r=this.rng,lo=this.s.twoWay?1:0;
@@ -174,7 +255,7 @@ class Race{
  }
  hit(n){
    if(this.shield>0||this.hurt>0||this.y>1||this.goal==='free')return;
-   this.hp=Math.max(0,this.hp-n);this.hurt=1.05;this.combo=1;this.comboTime=0;this.v*=.67;this.emit('hit');
+   this.hp=Math.max(0,this.hp-n*(this.multi?.34:1));this.hurt=1.05;this.combo=1;this.comboTime=0;this.v*=.67;this.emit('hit');
  }
  chain(){
    this.combo=Math.min(10,this.combo+1);this.comboTime=4;this.nitro=Math.min(this.cap,this.nitro+18);
@@ -294,7 +375,7 @@ class Race{
  }
  step(dt,i={}){
    if(this.done)return;
-   this.braking=!!i.brake;
+   gears(this,dt,i);this.braking=!!i.brake;
    this.gas=!!i.gas&&!this.braking;
    if(this.gas)this.started=true;
    // Keep the grid, time limits and race clock still until first throttle.
@@ -307,24 +388,25 @@ class Race{
    if(!this.comboTime)this.combo=1;
    const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
    this.skid=!!(i.brake&&Math.abs(turn)>.16&&this.v>17);
-   const boost=!!(this.gas&&i.boost&&!this.lock);
+   const boost=!!(!this.reverse&&this.gas&&i.boost&&!this.lock);
    if(boost&&!this.boost){this.emit('nitro');if(this.nitro>this.cap*.92){this.points+=25;this.emit('perfect')}}
    this.boost=boost;
    this.nitro=clamp(this.nitro+(boost?-24:this.skid?14:5)*dt,0,this.cap);
    if(this.nitro<=0)this.lock=true;if(this.nitro>this.cap*.25)this.lock=false;
-   const top=this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:1.06)*(1+Math.min(8,this.level-1)*.025);
+   const top=this.reverse?7:this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:1.06)*(1+Math.min(8,this.level-1)*.025);
    if(this.braking)this.v=Math.max(0,this.v-dt*(this.skid?15:36));
    else if(this.gas){
      const power=boost?38+this.s.up.turbo*4:16+.55*this.s.up.engine;
      this.v+=clamp((top-this.v)*2.35,-20,power*(this.shift>.06?.38:1))*dt;
    }else this.v=Math.max(0,this.v-dt*(5.2+.125*this.v));
-   if(this.signal&&this.signal.color==='red'){
+   if(!this.reverse&&this.signal&&this.signal.color==='red'){
      const dist=this.signal.at-this.z-6;
      if(dist>=-.01&&this.v>=Math.sqrt(32*Math.max(0,dist))){
        this.v=Math.min(this.v,Math.sqrt(32*Math.max(0,dist)),Math.max(0,dist/dt));
        this.braking=true;this.gas=this.boost=false;this.autoStop=true;
      }
    }
+   if(this.reverse)this.v=Math.min(this.v,7);
    this.steering=steer;
    if(Math.abs(steer)>.22){this.indicate=Math.sign(steer);this.blink=.92}
    else if((this.blink-=dt)<=0)this.indicate=0;
@@ -332,9 +414,9 @@ class Race{
    const response=turn*this.car[4]*(this.skid?1.25:1)*Math.min(1,this.v/10);
    this.vx+=(response-this.vx)*Math.min(1,dt*(this.skid?5:12));
    if(!this.v)this.vx=0;
-   this.x=clamp(this.x+this.vx*dt,-6.52,6.52);
+   this.x=clamp(this.x+(this.reverse?-1:1)*this.vx*dt,-6.52,6.52);
    if(this.skid&&Math.abs(this.x)<6.5){this.drift+=this.v*dt;this.points+=this.v*dt*.9}
-   const prev=this.z;this.z+=this.v*dt;
+   const prev=this.z;this.z=Math.max(0,this.z+(this.reverse?-1:1)*this.v*dt);if(this.reverse&&!this.z)this.v=0;
    // Jump pads on the two centre lanes. The landing is independent of frame rate.
    if(Math.floor((prev-340)/650)<Math.floor((this.z-340)/650)&&Math.abs(this.x)<3.3&&this.v>29){
      this.vy=7.1;this.emit('jump');this.points+=35;
@@ -375,12 +457,8 @@ class Race{
    }
    if(['boss','endless','chase'].includes(this.goal))this.pulse(dt,i);
    this.objects=this.objects.filter(e=>!e.dead&&e.z>this.z-(e.vehicle?65:12)&&e.z<this.z+380);
-   this.position=1;
-   for(const r of this.rivals){
-     r.z+=dt*r.speed*Math.min(1,.22+this.t*.32)*(1+.06*Math.sin(this.t*.63+r.id));
-     r.x=lanes[r.id+(this.s.twoWay?1:0)]+.65*Math.sin(this.t*.72+r.id);
-     if(r.z>this.z)this.position++;
-   }
+   if(this.rivals.length)highwayField(this,dt);
+   if(this.multi&&this.completed<this.laps&&this.z>=(this.completed+1)*this.lapLength)split(this);
    if(this.goal==='time')this.timeLeft-=dt;
    if(this.goal==='chase')this.police=clamp(this.police+(this.v-this.car[2]*.958)*dt,0,125);
    if(this.z>=this.cp&&this.cp<this.finish){
@@ -398,5 +476,5 @@ class Race{
    }
  }
 }
-root.RW={Race,Chassis,widthOf,signalAt,lengthOf,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
+root.RW={drivers,split,gears,Race,Chassis,widthOf,signalAt,lengthOf,steerAxis,cars,tracks,modes,chapters,ranks,random,clamp,roadX,roadY,slope,upgrade,load,save,calendar,settle,buy,cost};
 })(globalThis);

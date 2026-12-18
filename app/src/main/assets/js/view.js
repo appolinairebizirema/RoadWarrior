@@ -100,10 +100,10 @@ class Cabin{
  update(cam,visible,g){
    const frame=this.root;frame.visible=visible;if(!visible)return;
    const half=Math.tan(cam.fov*Math.PI/360);
-   frame.position.set(0,-.19*half,-1);
-   frame.scale.setScalar(Math.min(.61,cam.aspect)*half);
+   frame.position.set(0,-(cam.aspect>1?.45:.19)*half,-1);
+   frame.scale.setScalar(Math.min(cam.aspect>1?.76:.61,cam.aspect)*half);
    this.wheel.rotation.z=-R.clamp(g.city?g.steering:g.vx*.08,-1,1)*1.68;
-   this.needles[0].rotation.z=2.32-4.64*Math.min(1,g.v/98);
+   this.needles[0].rotation.z=2.32-4.64*Math.min(1,g.v*3.6/350);
    this.needles[1].rotation.z=2.32-4.64*g.rpm/7500;
  }
 }
@@ -254,6 +254,7 @@ class View{
    o.rotation.set((Y(z+2,t)-Y(z-2,t))/4,-Math.atan(slope(z,t))+rotation,0,'YXZ');
  }
  render(g,time,garage=false,cockpit=false){
+   if(g?.reverse&&!g.city)cockpit=false;
    if(g&&g.city){
      if(!this.urban)this.urban=new R.CityView(this);
      this.urban.draw(this,g,time,cockpit);return;
@@ -286,6 +287,7 @@ class View{
      this.dome.position.set(X(dz,t)+29,Y(dz,t),-dz);
    }
    let check=g?Math.min(g.cp,g.finish):0;
+   if(g?.multi&&g.lapLength*(g.completed+1)-z<183)check=g.lapLength*(g.completed+1);
    this.gate.visible=!!g&&check-z<183;this.ramp.visible=!!g;
    if(g){
      this.place(this.gate,0,check);
@@ -298,11 +300,11 @@ class View{
    this.left.visible=blink&&g.indicate<0;this.right.visible=blink&&g.indicate>0;
    if(detail.doors){
      for(const leaf of detail.doors){
-       leaf.rotation.x=-door*1.12;
-       leaf.rotation.y=door*.19*Math.sign(leaf.position.x);
+       leaf.rotation.x=-door*([0,5].includes(this.carId)?1.12:.06);
+       leaf.rotation.y=door*([0,5].includes(this.carId)?.19:.99)*Math.sign(leaf.position.x);
      }
      for(const mesh of detail.inside)mesh.visible=menu||quality>1;
-     detail.coat.uniforms.wear.value=g?1-g.hp/g.maxHp:0;
+     R.damage(body,g);
      detail.tail.color.setHex(g&&g.braking?0xff555f:0xfb0018);
      detail.signal.color.setHex(blink&&g.indicate?0xff7800:0x642100);
    }
@@ -316,29 +318,34 @@ class View{
      if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
    }
    for(const stop of body.userData.brakes)stop.material.opacity=g&&g.braking?1.22:.64;
-   for(const jet of body.userData.jets)jet.visible=!!g&&g.boost;
+   for(const jet of body.userData.jets)jet.visible=!!g&&(g.boost||g.shift>.079&&g.gas&&g.gear>1);
    const fov=menu?50:cockpit?70:g.boost?69:61;
    cam.fov+=(fov-cam.fov)*.17;cam.updateProjectionMatrix();
-   const a=clamp(cam.aspect,.32,1);
+   const a=clamp(cam.aspect,.32,1),wide=cam.aspect>1.07;
    const eye=menu?Math.max(5,5.49*.56/a):Math.max(7.2,8.16*.52/a);
    let shake=g&&g.hurt>.8?Math.sin(time*81)*.05:0;
    const dir=Math.atan(rot),j=g?g.y:0;
    if(menu){
-     let d=garage?eye*(1.96+door*.21):eye*1.64;
+     let d=wide?(garage?6.1:6.8):garage?eye*(1.96+door*.21):eye*1.64;
      cam.position.set(X(0,t)-Math.sin(dir)*d,y+(garage?2.78:2.42),Math.cos(dir)*d);
-     cam.lookAt(X(0,t)+(garage?.10:.24),y+(garage?-1.14+door*.29:.91),0);
+     cam.lookAt(X(0,t)+(garage?.10:.24),y+(wide?.77:garage?-1.14+door*.29:.91),0);
+     if(wide)cam.translateX(garage?d*cam.aspect*.19:-d*cam.aspect*.14);
    }else{
      const dist=cockpit?-.43:eye;
      cam.position.set(X(z,t)+x*.92-Math.sin(dir)*dist+shake,y+(cockpit?1.32+g.ride.heave:3.41)+j*.79,-z+Math.cos(dir)*dist);
      cam.lookAt(X(z,t)+x*.84+rot*12,y+((cockpit?.18+g.ride.pitch*3:-1.36)+12*(Y(z+1,t)-y))+j*.27,-z-12);
    }
+   if(g?.reverse){
+     cam.position.set(X(z,t)+x+Math.sin(dir)*eye,y+3.28,-z-Math.cos(dir)*eye);
+     cam.lookAt(X(z,t)+x-rot*10,y-1.38-10*(Y(z+1,t)-y),-z+10);
+   }
    cam.rotateZ(menu?0:-body.rotation.z*.35);
    this.visible={};
    if(g){
      const draw=e=>{
-       if(e.z-z>this.scene.fog.far||e.z-z<(cockpit&&quality>0?-64:-7)||e.dead)return;
+       if(e.z-z>this.scene.fog.far||e.z-z<(g.reverse?-180:cockpit&&quality>0?-64:-7)||e.dead)return;
        let k=e.type,car=e.vehicle||!!e.v||k==='rival';
-       const id=k==='rival'?1+(e.id||0):k==='truck'?(e.paint||0)%3:k==='sedan'?(e.paint??1):3;
+       const id=k==='rival'?(e.paint??((1+(e.id||0))%6)):k==='truck'?(e.paint||0)%3:k==='sedan'?(e.paint??1):3;
        let o=this.get(car?k+id:k,()=>car?R.fleet(id,k):pickup(k));
        this.place(o,e.x,e.z,car?0:.94+Math.sin(e.z+time*4)*.118,k==='coin'?Math.sin(time*4+e.z)*1.27:0);
        if(car){

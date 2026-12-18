@@ -18,7 +18,7 @@ R.club=({s,tr,btn,modal,say,persist,onStart})=>{
      const back=btn('home','Menu');
      const head='<h2>Rush Club</h2>';
      if(!token){
-       modal(head+'<p>'+tr('Saba nyiri seriveri ya Rush Club aderesi ya HTTPS. Koresha izina n’ijambo ry’ibanga bishya kuri seriveri wizeye gusa.','Requires your own trusted HTTPS server. Use a new game-only name and password.','Serveur HTTPS de confiance requis. Utilise un compte réservé au jeu.')+'</p>'+
+       modal(head+btn('guest-menu','Rush Link · '+tr('Telefone ebyiri','Two phones','Deux téléphones'),'play')+'<p>'+tr('Saba nyiri seriveri ya Rush Club aderesi ya HTTPS. Koresha izina n’ijambo ry’ibanga bishya kuri seriveri wizeye gusa.','Requires your own trusted HTTPS server. Use a new game-only name and password.','Serveur HTTPS de confiance requis. Utilise un compte réservé au jeu.')+'</p>'+
        '<input id="base" type="url" placeholder="https://…" autocomplete="off"><input id="alias" placeholder="Player ID" maxlength="14" autocomplete="off"><input id="pass" type="password" placeholder="Password • 10+" maxlength="96" autocomplete="new-password">'+
        btn('net-signin',tr('Injira','Log in','Connexion'))+btn('net-register',tr('Fungura konti','Create account','Inscription'))+back);
      }else modal(head+'<small>'+name+'</small><input id="code" maxlength="8" placeholder="Room code">'+
@@ -50,12 +50,13 @@ R.club=({s,tr,btn,modal,say,persist,onStart})=>{
          api.show();return say('✓');
        }
        if(k==='create'||k==='join'){
-         const res=await call(k,{room:clean($('code').value)});if(n!==generation)return;
+         const res=await call(k,{room:clean($('code').value),version:9});if(n!==generation)return;
          room=clean(res.room);modal('<h2>'+room+'</h2><p>'+tr('Tegereza mugenzi wawe','Waiting for rival','En attente')+'</p>'+btn('home','Menu'));
          async function wait(){
            if(generation!==n)return;
            try{
-             const d=await call('sync',{room,z:0,x:0});
+             const d=await call('sync',{room,z:0,x:0,paint:s.car});
+             if(d.distance!==18750)throw Error('Update Rush Club');
              if(n!==generation)return;
              if(d.ready){
                api.racing=true;peer=null;last=0;sending=false;
@@ -69,15 +70,18 @@ R.club=({s,tr,btn,modal,say,persist,onStart})=>{
    },
    update(g){
      if(!api.racing)return;
-     if(peer)g.peer={type:'rival',x:peer.x,z:peer.z,id:1};
+     if(peer){
+       g.peer={type:'rival',x:peer.x,z:peer.z,paint:R.clamp(peer.paint|0,0,5),driver:{id:1,name:clean(peer.name||'P2'),country:'P2'}};
+       if(peer.finished){g.end(false,'place');return}
+     }
      if(sending||performance.now()-last<165)return;
      sending=true;last=performance.now();
      const n=generation;
-     call('sync',{room,x:g.x,z:g.z}).then(d=>{if(n===generation)peer=d.peer}).catch(()=>{if(n===generation)g.end(false,'offline')}).finally(()=>{sending=false});
+     call('sync',{room,x:g.x,z:g.z,paint:s.car}).then(d=>{if(n===generation)peer=d.peer}).catch(()=>{if(n===generation)g.end(false,'offline')}).finally(()=>{sending=false});
    },
    status(g){return peer?(peer.finished?'P2 · FINISH':(g.z>=peer.z?'P1':'P2')+' · '+Math.round(Math.abs(g.z-peer.z))+' m'):'KIGALI · DUEL'},
    finish(g){
-     if(api.racing)call('sync',{room,x:g.x,z:g.z,score:g.score,finished:g.win}).catch(()=>{});
+     if(api.racing)call('sync',{room,x:g.x,z:g.z,paint:s.car,score:g.score,finished:g.win}).catch(()=>{});
      api.leave();
    },
    leave(){api.racing=false;generation++;clearTimeout(poll);room=''}

@@ -1,0 +1,100 @@
+/* Championship screens */
+textarea{user-select:text;-webkit-user-select:text;width:100%;resize:none;color:white;background:#030e1e;border:1px solid #476381;padding:11px;border-radius:9px}
+#reverse{color:#ffc562;min-width:46px}
+#reverse.lit{background:#a43919}
+#pilotNames{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pilot{position:absolute;transform:translate(-50%,-100%);border-left:3px solid;border-radius:4px;background:#071325e0;padding:4px 6px;font:800 10px system-ui;white-space:nowrap;box-shadow:0 2px 4px #03091044}
+.pilot:after{content:"";position:absolute;top:100%;left:45%;border:4px solid transparent;border-top-color:#071325e0}
+.raceOptions{display:grid;gap:8px;background:#112239ce;border:1px solid #354968;border-radius:20px;padding:14px}
+.options,.unit>div{display:flex;gap:6px}
+.options button,.unit button{flex:1;min-width:0;padding:6px 2px;font-size:13px}
+.unit{background:#102039bf;border:1px solid #365275;border-radius:14px;padding:10px;display:grid;gap:8px}
+.unit button{display:flex;flex-direction:column;gap:2px;font-size:18px}
+.unit button small{font-size:10px;color:#ffbf42;letter-spacing:-.04em}
+.unit button:disabled{opacity:.5}
+.helmet{width:38px;height:38px;stroke:none}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.roster>div{display:flex;align-items:center;gap:7px;background:linear-gradient(100deg,#132c43,#0c1a30);padding:9px 5px;border-radius:12px;border:1px solid #36506f}
+.roster>div:first-child{border-color:#5efed6;background:#115452}
+.roster span,.roster small{display:block;font-size:10px;color:#cbdae6}
+.roster small{display:inline;color:#56eed4}
+.roster b{font-size:14px}
+.podium{display:flex;justify-content:center;align-items:end}
+.podium>div{display:flex;flex:1;flex-direction:column;align-items:center;font-size:13px;gap:2px}
+.podium b{width:100%;background:linear-gradient(#bcd3e8,#395375);padding:3px;color:#06122b;font:23px Rush;border-radius:8px 8px 0 0}
+.podium>div:nth-child(2) b{background:linear-gradient(#ffda63,#d57e00);height:54px}
+.podium>div:last-child b{background:linear-gradient(#faab68,#854320);height:22px;line-height:.78}
+.podium .helmet{width:51px;height:51px}
+.watch{color:#58eede}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;height:12px;width:5px;top:-20px;animation:fly 2.7s linear forwards}
+@keyframes fly{to{transform:translate(31px,110vh) rotate(480deg) rotateY(560deg)}}
+.replayBar{position:absolute;inset:12px 14px auto;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.replayBar h3{padding:6px 11px;background:#cd243f;border-radius:5px}
+.garageTools{display:flex;align-items:center;justify-content:center;gap:7px;z-index:1}
+.garageTools .doorSwitch{padding:6px 10px;font-size:12px}
+.garage header h2{font-size:clamp(21px,6vw,32px)}
+.garage .sheet small:first-child{text-align:center;color:#71ffe6}
+@media (max-height:690px){
+ .garage .panel{gap:5px}.garageTools{position:absolute;top:calc(var(--garage) - 32px);left:0;right:0}
+ .garageTools .doorSwitch{min-height:31px;font-size:11px}
+}
+@media (orientation:landscape){
+ .panel{max-width:860px;gap:7px;padding:9px max(17px,env(safe-area-inset-left))}
+ .panel.shade{max-width:none;align-items:stretch;background:linear-gradient(90deg,#060e1b99,transparent 35%,#050c1ac7 70%,#050c1af7)}
+ .panel.shade .bottom{width:43%;align-self:end;gap:6px;margin:auto 0}
+ .shade .brand.titlemark{position:absolute;left:6%;top:18%;width:min(29vw,42vh);display:block}
+ .shade .route{min-height:43px;padding:6px 8px}
+ .shade .route .face{font-size:20px}
+ .shade .route small,.shade .row{font-size:11px}
+ .shade .play{min-height:46px;font-size:24px}
+ .shade nav button{font-size:10px}
+ .garage{max-width:none;background:linear-gradient(90deg,#0308163b,transparent 38%,#031126e0 60%);--garage:16%}
+ .garage header{width:51%;padding:0;gap:4px}
+ .garage .sheet{top:8px;left:56%;right:12px}
+ .garage header h2{font-size:clamp(20px,3vw,27px)}
+ .garageTools{position:absolute;left:0;right:46%;top:auto;bottom:9px}
+ #turn{inset:30% 47% 12% 0;height:auto}
+ .modal{max-height:95vh;padding:15px;gap:8px}
+ .modal .face{font-size:37px}
+ .roster{grid-template-columns:repeat(4,1fr)}
+ .options button{min-height:38px}
+ .raceOptions{grid-template-columns:1fr 1.4fr;grid-template-rows:auto auto;grid-auto-flow:column;padding:9px}
+ #drive{--well:clamp(82px,26vh,132px);--row:clamp(35px,10vh,47px)}
+ #steering{width:100%;max-width:none;padding-inline:max(8px,env(safe-area-inset-left));gap:6px}
+ #pedals{overflow:visible;background:none;border:none;box-shadow:none;grid-template-columns:clamp(99px,19vw,165px) auto clamp(92px,18vw,155px);justify-content:space-between}
+ #pedals:before{display:none}
+ #pedals button[data-hold]{background:linear-gradient(#080d1673,#030712d6);border-radius:17px 17px 0 0;overflow:hidden;box-shadow:0 0 0 1px #98b7da59}
+ #pedals .held .etch{font-weight:900}
+ .cluster{width:125px;height:min(24vh,100px);align-self:end;margin:0 0 2px;background:#08111ef2}
+ .dial #speed{font-size:clamp(22px,7vh,32px)}
+ .meters{font-size:10px}
+ #drive .horn,#drive .signals,#drive .pulse{bottom:calc(var(--well) + var(--row) + var(--safe) + 11px)}
+ #drive .signals button,#drive .horn{width:36px;height:36px;min-height:36px}
+ #steering .aux{padding:0 1px;justify-content:flex-start;gap:9px}
+ #steering #arrows button{width:clamp(42px,8vw,70px)}
+ #steering #engine{font-size:8px}
+ #steering #gearSwitch,#steering .nitro{margin-left:auto}
+ #steering #reverse{margin-right:auto}
+ #steering #balance{order:-1}
+ #drive.urban header,#drive header{margin:7px max(11px,env(safe-area-inset-left)) 0}
+ #drive.urban .mini{width:clamp(68px,20vh,97px)}
+ #drive .square{min-height:36px;width:41px;height:36px;padding:6px}
+ #drive #directions{padding:4px 9px}
+ #drive #directions strong,#drive #goal{font-size:11px}
+ #drive #mission,#drive #guide,#drive #sonar{position:absolute;left:50%;transform:translateX(-50%);top:7px;margin:0;max-width:43vw;font-size:11px;padding:6px 8px}
+ #drive:not(.urban) #mission{top:74px}
+ #drive #guide{top:38px}
+ #drive:not(.urban) #guide{top:100px}
+ #drive #sonar{top:68px}
+ #drive.urban.inside #guide,#drive.urban.inside #mission{transform:translateX(-50%)}
+ #drive #hud{padding:1px 13px;font-size:10px}
+ #drive #gauges{width:18%;font-size:9px}
+ #drive #gauges small{font-size:8px}
+ #drive #score{font-size:19px}
+ #drive #count{top:29%}
+ #notice{top:22%;font-size:12px}
+ .pilot{font-size:10px}
+}
+@media(max-width:350px){.options button{font-size:11px}.roster .helmet{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}

@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 module.exports=async browser=>{
  const page=await browser.newPage();
- for(const f of ['js/race',...Array.from({length:7},(_,i)=>'audio/bank'+i),'js/sound']){
+ for(const f of ['js/race',...fs.readdirSync('app/src/main/assets/audio').filter(f=>f.endsWith('.js')).map(f=>'audio/'+f.slice(0,-3)),'js/sound']){
    await page.addScriptTag({path:path.resolve('app/src/main/assets/'+f+'.js')});
  }
  const {pcm,rms,peak,gears}=await page.evaluate(async()=>{
@@ -39,5 +39,32 @@ module.exports=async browser=>{
  h.write('data',36);h.writeUInt32LE(body.length,40);
  fs.writeFileSync('checks/engine.wav',Buffer.concat([h,body]));
  fs.copyFileSync('app/src/main/assets/audio/credits.txt','checks/credits.txt');
+ // Exercise the Garage audition through each car's own Web Audio graph.
+ const revs=await page.evaluate(async()=>{
+   const chunks=[];
+   for(let id=0;id<6;id++){
+     const ctx=new OfflineAudioContext(1,96000,24000),s=RW.load();
+     s.car=id;
+     const m=new RW.Sound(s);m.init(ctx);
+     for(let frame=0;frame<240;frame++){
+       const t=frame/60,phase=Math.max(0,Math.min(1,(t-.36)/1.7));
+       const rpm=t<2.06?980+5990*phase:980+5990*Math.exp(-(t-2.06)*2.4);
+       m.step(t>3.4?null:{demo:id,v:0,rpm,shift:0,gas:t>.36&&t<2.06,track:[]},t);
+     }
+     const data=(await ctx.startRendering()).getChannelData(0);
+     let raw='',power=0;
+     for(const x of data){
+       power+=x*x;
+       const n=Math.round(Math.min(1,Math.max(-1,x))*32767);
+       raw+=String.fromCharCode(n&255,(n>>8)&255);
+     }
+     if(!(power/data.length>.0001))throw Error('Empty engine '+id);
+     chunks.push(btoa(raw));
+   }
+   return chunks;
+ });
+ const all=Buffer.concat(revs.map(x=>Buffer.from(x,'base64')));
+ h.writeUInt32LE(all.length+36,4);h.writeUInt32LE(all.length,40);
+ fs.writeFileSync('checks/garage.wav',Buffer.concat([h,all]));
  await page.close();
 };

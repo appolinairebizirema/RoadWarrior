@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 require('../app/src/main/assets/js/race.js');
-function drive(g,control,secs=105){
+function drive(g,control,secs=g.multi?800:105){
   for(let n=0;n<60*secs&&!g.done;n++)g.step(1/60,control(g,n));
 }
 test('track and mode simulation',()=>{
@@ -44,6 +44,12 @@ test('room, leaderboard and personal save round trip',async t=>{
  await call('register',alias('inkuba'));const {token:b}=await call('signin',alias('inkuba'));
  const {room}=await call('create',{},a);await call('join',{room},b);
  const info=await call('sync',{room,x:1,z:0},a);assert.ok(info.ready);assert.equal(info.peer.x,0);
+ const duel=await call('create',{version:9},a);
+ await call('join',{version:9,room:duel.room},b);
+ await call('sync',{room:duel.room,x:2,z:13501,paint:5},a);
+ const status=await call('sync',{room:duel.room,x:-1,z:11000,paint:3},b);
+ assert.equal(status.distance,18750);assert.equal(status.peer.name,'bolt');
+ assert.equal(status.peer.paint,5);assert.equal(status.peer.z,13501);
  const data=RW.upgrade({coins:420});await call('backup',{data},a);assert.equal((await call('restore',{},a)).data.coins,420);
  assert.equal((await call('top',{},b)).rows.length,2);
 });
@@ -187,7 +193,7 @@ test('parking requires alignment and stopping, pays once, city clocks expire',()
  assert.ok(g.win&&g.done);assert.equal(s.coins,45);
  g.finish(true);assert.equal(s.coins,45);
  for(const mode of ['clock','circuit']){
-   const r=new RW.City(s,mode);drive(r,(_,i)=>({gas:i===0,brake:i>0}),118);
+   const r=new RW.City(s,mode);drive(r,(_,i)=>({gas:i===0,brake:i>0}),r.limit+1);
    assert.ok(r.done&&!r.win);
  }
 });
@@ -204,7 +210,7 @@ test('free roam restores position and destination separately from timed drives',
 test('both urban races are winnable with the starter car using only pedal and steering inputs',()=>{
  for(const mode of ['clock','circuit']){
    const g=new RW.City(RW.upgrade(),mode);
-   const trip=[{x:g.x,z:g.z},...g.targets];
+   const trip=[{x:g.x,z:g.z},...Array.from({length:g.laps},()=>g.targets).flat()];
    let next=1;
    drive(g,()=>{
      const from=trip[next-1],dir=RW.city.heading(from,trip[next]);
@@ -215,7 +221,7 @@ test('both urban races are winnable with the starter car using only pedal and st
      const error=RW.city.angle(dir-g.a+Math.atan(-cross/10));
      const target=Math.abs(error)>.55||along<26?13:17;
      return {steer:RW.clamp(error*2.7,-1,1),gas:g.v<target,brake:g.v>target+.95};
-   },116);
+   },g.limit+1);
    assert.ok(g.done&&g.win&&g.t<g.limit);
  }
 });
@@ -277,4 +283,68 @@ test('chassis squats, dives, settles and warms up while idling',()=>{
  assert.ok(Math.abs(g.ride.pitch)+Math.abs(g.ride.heave)<.0001&&g.ride.temperature>27);
  const ride=new RW.Chassis();g.y=1;ride.step(g,.016);g.y=0;ride.step(g,.016);
  assert.ok(ride.heave<0&&ride.heave>=-.09);
+});
+
+test('all six starter cars have independent, decodable motor recordings',()=>{
+ const fs=require('node:fs'),dir=__dirname+'/../app/src/main/assets/audio/';
+ for(const f of fs.readdirSync(dir))if(f.endsWith('.js'))require(dir+f);
+ const banks=RW.cars.map((_,i)=>RW.engineBank(i));
+ assert.equal(RW.load().owned.filter(Boolean).length,6);
+ assert.equal(new Set(banks).size,6);
+ assert.equal(banks.reduce((n,b)=>n+Object.keys(b).length,0),69);
+ banks.forEach((bank,id)=>{
+   for(const key of Object.keys(bank)){
+     const pcm=RW.unpackEngine(key,bank);
+     assert.ok(pcm.length>1000&&pcm.every(x=>Number.isFinite(x))&&pcm.some(x=>Math.abs(x)>.05));
+   }
+   for(const gas of [true,false])for(let rpm=920;rpm<7200;rpm+=100){
+     const {voices}=RW.engineMix({gas,rpm,shift:0},id);
+     let power=0;for(const [k,v] of Object.entries(voices)){assert.ok(bank[k]);power+=v*v}
+     assert.ok(Math.abs(power-1)<.0001);
+   }
+ });
+});
+test('championship distances, grid, lap accounting, rewind and damage repair',()=>{
+ const s=RW.upgrade();
+ assert.equal(s.laps,5);
+ for(const laps of [3,5,10]){
+   const g=new RW.Race({...s,laps},'race',0);
+   assert.equal(g.rivals.length,7);assert.equal(g.finish,3750*laps);
+   assert.equal(new Set(g.rivals.map(r=>r.driver.name)).size,7);
+   g.z=g.lapLength-.03;g.v=20;g.hp=15;g.t=61;g.step(1/60,{gas:true});
+   assert.equal(g.completed,1);assert.ok(g.hp>15&&g.bestLap>61);
+   g.z=g.lapLength-.03;g.step(1/60,{gas:true});
+   assert.equal(g.completed,1);
+ }
+ assert.equal(new RW.Race({...s,laps:10},'online',0).finish,18750);
+ for(const g of [new RW.Race(s,'free',0),new RW.City(s,'roam')]){
+   drive(g,()=>({brake:true,autoReverse:true}),1.9);assert.ok(!g.reverse);
+   drive(g,()=>({brake:true,autoReverse:true}),.3);assert.ok(g.reverse);
+ }
+ const r=new RW.Race(s,'race',0);r.z=48;assert.ok(r.select('R'));
+ drive(r,()=>({gas:true}),.9);assert.ok(r.z<48&&r.v>0);assert.ok(!r.select('D'));
+});
+test('50 parking goals require a stopped aligned car and preserve personal results',()=>{
+ const s=RW.upgrade({});
+ for(let i=1;i<=50;i++){
+   s.school=i;
+   const g=new RW.City(s,'parking'),l=g.lesson;
+   assert.ok(!g.fleet.some(p=>Math.hypot(p.x-g.x,p.z-g.z)<3.5));
+   Object.assign(g,{x:g.goal.x,z:g.goal.z,a:l.start.a+1,v:0,t:5});
+   g.check(2);assert.ok(!g.done);
+   g.a=l.start.a;
+   if(l.backwards){g.check(2);assert.ok(!g.done);g.usedReverse=true}
+   g.v=2;g.check(2);assert.ok(!g.done);g.v=0;
+   g.check(.8);g.check(.5);assert.ok(g.win);assert.equal(s.stars[i-1],3);
+ }
+ assert.equal(RW.upgrade(JSON.parse(JSON.stringify(s))).times.filter(v=>v===500).length,50);
+});
+test('replay buffer keeps the end of a race without modifying live poses',()=>{
+ require('../app/src/main/assets/js/tour.js');
+ const g=new RW.Race(RW.upgrade(),'race',1),t=new RW.tour.Replay();
+ g.started=true;
+ for(let i=0;i<500;i++){g.t=i/10;g.rivals[0].x=i;t.add(g,0)}
+ assert.equal(t.frames.length,360);assert.ok(t.start());
+ assert.equal(t.sample(0).rivals[0].x,140);assert.equal(g.rivals[0].x,499);
+ assert.equal(t.sample(60),null);
 });

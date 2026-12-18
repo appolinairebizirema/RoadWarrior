@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public float axis() { return side; }
 
+        void resetAxis() { side = 2f; last = 0; }
+
         void stop() {
             if (listening) manager.unregisterListener(this);
             listening = false;
@@ -94,7 +96,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.setLongClickable(false);
+        web.setLongClickable(true);
         web.setHapticFeedbackEnabled(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
@@ -133,6 +135,13 @@ public class MainActivity extends Activity {
         root.postOnAnimation(() -> root.postOnAnimation(() -> {
             if (!isDestroyed()) web.loadUrl("file:///android_asset/index.html");
         }));
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        hideBars();
+        if (wheel != null) wheel.resetAxis();
     }
 
     private void dismissCover() {

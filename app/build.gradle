@@ -5,10 +5,10 @@ android {
     namespace 'com.appo.roadwarrior'
     compileSdk 34
     defaultConfig {
-        applicationId "com.appo.roadwarrior.kigalirush.appo8"
+        applicationId "com.appo.roadwarrior.kigalirush.appo9"
         minSdk 21
         targetSdk 34
-        versionCode 8
-        versionName "8.0"
+        versionCode 9
+        versionName "9.0"
     }
 }

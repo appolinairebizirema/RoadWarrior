@@ -54,7 +54,17 @@ const assert=require('node:assert/strict');
    }
    await act('camera');await page.waitForTimeout(600);await pic('interior8');
    await act('pause');await act('district');await pic('district');
-   await act('urban-parking');
+   await act('urban-circuit');await pic('grid9');await act('green');
+   await page.waitForSelector('#mini');await page.waitForTimeout(850);await pic('circuit9');
+   await page.setViewportSize({width:820,height:390});
+   await page.waitForTimeout(900);await pic('landscape9');
+   for(const id of ['.gas','.brake','#gearSwitch','#engine','#hand','#fuel']){
+     const b=await page.locator(id).boundingBox();
+     assert.ok(b.x>=-1&&b.x+b.width<=821&&b.y>=-1&&b.y+b.height<=391,id);
+   }
+   await page.setViewportSize({width:390,height:820});
+   await act('pause');await act('district');
+   await act('urban-parking');await pic('school9');await page.locator('.play[data-act=lesson-1]').tap();
    await page.waitForTimeout(600);await pic('park7');
    await act('pause');await act('quit');
    await act('settings');
@@ -67,14 +77,16 @@ const assert=require('node:assert/strict');
    await act('home');
    await page.evaluate(()=>RW.loadConcept().then(()=>true));
    await act('garage');await act('doors');
-   assert.equal(await page.locator('.doorSwitch').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('[data-act=doors]').getAttribute('aria-pressed'),'true');
    await page.waitForTimeout(1350);await pic('doors');
-   await act('doors');await act('next');await pic('garage');await act('home');
+   await act('doors');await act('next');await act('listen');await pic('garage');await act('home');
    await act('events');await pic('events');await act('mode-free');await page.locator('.play[data-act=home]').tap();
    await act('play');
    await page.locator('#guide').filter({hasText:/GAZI/}).waitFor({timeout:60000});
    assert.equal(await page.locator('#distance').textContent(),'0 m');
    await pic('pedals');
+   await act('reverse');await page.locator('#gear').filter({hasText:'R'}).waitFor();
+   await pic('reverse9');await act('reverse');
    const finger=async (id,name)=>{
      const b=await page.locator('[data-hold='+name+']').boundingBox();
      return {id,x:b.x+b.width/2,y:b.y+b.height/2};
@@ -119,7 +131,7 @@ const assert=require('node:assert/strict');
      assert.ok(b.x>=0&&b.x+b.width<=321&&b.y+b.height<=569,selector);
    }
    assert.deepEqual(errors,[]);
-   await page.close();await require("./visual.cjs")(browser);await require("./audio.cjs")(browser);
+   await page.close();await require("./visual.cjs")(browser);await require("./audio.cjs")(browser);await require("./duel.cjs")(browser);
  }catch(error){
    if(page)await page.screenshot({path:'checks/problem.png',timeout:30000}).catch(()=>{});
    throw error;
