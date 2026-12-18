@@ -54,8 +54,11 @@ const assert=require('node:assert/strict');
    }
    await act('camera');await page.waitForTimeout(600);await pic('interior8');
    await act('pause');await act('district');await pic('district');
-   await act('urban-circuit');await pic('grid9');await act('green');
-   await page.waitForSelector('#mini');await page.waitForTimeout(850);await pic('circuit9');
+   await act('urban-circuit');await pic('grid9');
+   await act('laps-0');await act('skill-3');
+   assert.match(await page.locator('[data-act=green]').textContent(),/3 LAPS/);
+   await act('laps-1');await act('skill-1');await act('green');
+   await page.waitForSelector('#mini');await page.waitForTimeout(850);await pic('circuit9');assert.equal(await page.locator('#pilotNames .pilot').count(),7);
    await page.setViewportSize({width:820,height:390});
    await page.waitForTimeout(900);await pic('landscape9');
    for(const id of ['.gas','.brake','#gearSwitch','#engine','#hand','#fuel']){
@@ -80,7 +83,10 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('[data-act=doors]').getAttribute('aria-pressed'),'true');
    await page.waitForTimeout(1350);await pic('doors');
    await act('doors');await act('next');await act('listen');await pic('garage');await act('home');
-   await act('events');await pic('events');await act('mode-free');await page.locator('.play[data-act=home]').tap();
+   await act('events');await pic('events');await act('mode-race');
+   await page.locator('.play[data-act=home]').tap();await act('play');await act('green');
+   await page.waitForTimeout(800);await pic('highway9');
+   await act('pause');await act('quit');await act('events');await act('mode-free');await page.locator('.play[data-act=home]').tap();
    await act('play');
    await page.locator('#guide').filter({hasText:/GAZI/}).waitFor({timeout:60000});
    assert.equal(await page.locator('#distance').textContent(),'0 m');

@@ -4,6 +4,9 @@
 'use strict';
 const colours=['#178ddb','#f65841','#f6ba21','#4bd4c1','#c286ff','#cd365c','#55c190','#6382ff'];
 const me={id:7,name:'Appo',country:'RW'};
+function flag(code){
+ return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'';
+}
 function face(id){
  const c=colours[id%8],skin=['#894326','#dc9a68','#703115','#b26440','#d68851','#683723','#f2be90','#8d4628'][id%8];
  return '<svg class="helmet" viewBox="0 0 52 52" aria-hidden="true">'+
@@ -39,7 +42,7 @@ function grid(s,tr,btn){
  return '<div class="raceOptions"><small>'+tr('Inzenguruko','Laps','Tours')+'</small>'+
  row('laps',[3,5,10],[3,5,10].indexOf(s.laps))+'<small>'+tr('Ubukana','Difficulty','Difficulté')+'</small>'+
  row('skill',['Easy','Medium','Hard','Extreme'],s.difficulty)+'</div>'+
- '<div class="roster">'+starters.map(d=>'<div>'+face(d.id)+'<div><b>'+d.name+' <small>'+d.country+'</small></b><span>'+R.cars[d.car][0]+'</span></div></div>').join('')+'</div>';
+ '<div class="roster">'+starters.map(d=>'<div>'+face(d.id)+'<div><b>'+d.name+' <small>'+flag(d.country)+' '+d.country+'</small></b><span>'+R.cars[d.car][0]+'</span></div></div>').join('')+'</div>';
 }
 function award(g,tr,btn){
  const podium=g.win&&g.rivals.length?'<div class="podium">'+
@@ -70,6 +73,7 @@ function tags(g,cam,host){
      node.style.borderLeftColor=colours[car.driver.id%8];host.append(node);
    }
  }
+ const occupied=[];
  cars.forEach((car,i)=>{
    const el=host.children[i],d=car.driver;
    if(g.city)p.set(car.x,R.city.altitude(car.x,car.z)+2.45,-car.z);
@@ -77,8 +81,11 @@ function tags(g,cam,host){
    const distance=p.distanceTo(cam.position);p.project(cam);
    el.hidden=distance>65||p.z<0||p.z>1||Math.abs(p.x)>.88||p.y>.66||p.y<-.55;
    if(el.hidden)return;
+   const x=innerWidth*(.5+.5*p.x),y=innerHeight*(.5-.5*p.y);
+   if(occupied.some(a=>Math.abs(a.x-x)<76&&Math.abs(a.y-y)<23)){el.hidden=true;return}
+   occupied.push({x,y});
    const text=d.name+' · '+d.country;if(el.textContent!==text)el.textContent=text;
-   el.style.left=(50+50*p.x)+'%';el.style.top=(50-50*p.y)+'%';
+   el.style.left=x+'px';el.style.top=y+'px';
  });
 }
 class Replay{
