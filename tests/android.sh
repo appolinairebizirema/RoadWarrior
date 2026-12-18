@@ -154,6 +154,14 @@ sleep 6
 adb exec-out screencap -p > device/stop.png
 wait "$pedal"
 sleep 3
+# A long brake hold at rest can now engage R, with its rear-facing view.
+# Select Drive explicitly so the camera control can enter the cockpit.
+adb exec-out screencap -p > device/brake-hold.png
+adb shell input tap 233 1151
+sleep 3
+adb exec-out screencap -p > device/ranges.png
+adb shell input tap 465 1033
+sleep 4
 for camera in 1 2 3 4; do
   adb shell input tap 552 65
   for frame in 1 2 3 4 5; do

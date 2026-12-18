@@ -266,6 +266,7 @@ class CityView{
    root.add(this.pulse);
    this.bay=new T.Mesh(new T.PlaneGeometry(6.8,3.61),new T.MeshBasicMaterial({color:0x27ffe0,transparent:true,opacity:.46,depthWrite:false,side:T.DoubleSide}));
    root.add(this.bay);this.bayTip=marker(0xfff692);root.add(this.bayTip);
+   const stem=new Batch();stem.box(0xfff692,0,0,.667,.235,.043,1.5);stem.add(this.bayTip,light);
    this.stripe=R.gate();root.add(this.stripe);place(this.stripe,0,-183);
    const check=new Batch();
    for(let i=0;i<24;i++)for(let k=0;k<3;k++)

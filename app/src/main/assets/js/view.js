@@ -318,7 +318,10 @@ class View{
      if(wheel.position.z<0)wheel.rotation.y=menu?-.15:body.rotation.y*.42;
    }
    for(const stop of body.userData.brakes)stop.material.opacity=g&&g.braking?1.22:.64;
-   for(const jet of body.userData.jets)jet.visible=!!g&&(g.boost||g.shift>.079&&g.gas&&g.gear>1);
+   for(const jet of body.userData.jets){
+     jet.visible=!!g&&(g.boost||g.shift>.079&&g.gas&&g.gear>1);
+     if(jet.isGroup&&jet.visible)jet.scale.z=.82+.35*Math.sin(53*time+jet.position.x*8);
+   }
    const fov=menu?50:cockpit?70:g.boost?69:61;
    cam.fov+=(fov-cam.fov)*.17;cam.updateProjectionMatrix();
    const a=clamp(cam.aspect,.32,1),wide=cam.aspect>1.07;

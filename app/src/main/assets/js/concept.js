@@ -144,16 +144,28 @@ function panels(source,id,part){
 function signature(body,id,col){
  const b=new R.Batch(),led=new R.Batch(),reverse=new R.Batch(),dark=0x0c1018,red=0xff1627;
  const porsche=id===2||id===3;
+ // Follow the curved rear quarter instead of mounting a flat light board.
+ const depth=(x,y)=>2.15-.09*x*x-.065*x**4-.39*(y-.74)-1.85*(y-.74)**2+
+   (id===5?.088:porsche?.054:id===4||id===1?.021:0);
+ function strip(side,points,r=.015){
+   const path=dz=>new T.CatmullRomCurve3(points.map(([x,y])=>
+     new T.Vector3(x*side,y,depth(x,y)+dz)),false,'centripetal');
+   const count=points.length*4;
+   b.put(new T.TubeGeometry(path(.012),count,r*2.6,7,false),0x0e1019);
+   led.put(new T.TubeGeometry(path(.041),count,r,7,false),red);
+ }
  const port=(x,y,z,size)=>{
-   b.cyl(0xa0abb1,x,y,z,size,.16,Math.PI/2);
-   b.cyl(0x03060b,x,y,z+.024,size*.84,.15,Math.PI/2);
+   b.cyl(0x131921,x,y,z-.023,size*1.2,.153,Math.PI/2);
+   b.cyl(0x6e7882,x,y,z,size,.117,Math.PI/2);
+   b.cyl(0x060810,x,y,z+.017,size*.89,.101,Math.PI/2);
+   b.put(new T.TorusGeometry(size*.965,.005,5,24),0xd1c7b1,x,y,z+.062);
  };
  for(const q of [-1,1]){
    reverse.box(0xddffff,q*.38,.49,2.193,.16,.039,.026);
    if(porsche){
      // Continuous rear light bridge, raised oval headlamps and wing vents.
-     b.box(dark,q*.48,.79,2.111,.98,.114,.085,0,.097*q);
-     led.box(red,q*.48,.801,2.16,.97,.031,.028,0,.097*q);
+     strip(q,[[0,.789],[.36,.789],[.65,.793],[.89,.794],[.994,.786]],.014);
+     strip(q,[[.67,.743],[.8,.745],[.924,.755],[.993,.784]],.013);
      b.cyl(dark,q*.66,.79,-1.918,.179,.059,1.02);
      led.put(new T.TorusGeometry(.138,.015,6,28),0xe6ffff,q*.66,.814,-1.95,1,1,1,-.53);
      for(const k of [-1,1])led.box(0xfaffff,q*.66+k*.052,.81,-1.965,.039,.042,.039);
@@ -163,17 +175,22 @@ function signature(body,id,col){
        b.box(dark,q*.962,1.46,1.87,.03,.213,.433);
      }
    }else{
-     b.box(dark,q*.592,.762,2.114,.778,.195,.082,0,.109*q);
      if(id===0){
-       for(let j=0;j<17;j++)led.box(red,q*(.296+j*.039),.74+.087*Math.sin(j*.196),2.21-j*.004,.047,.028,.023);
+       strip(q,[[.286,.765],[.382,.805],[.54,.821],[.724,.812],[.908,.776],[.962,.738],[.875,.717],[.664,.714]],.016);
+       for(let j=0;j<5;j++){
+         const x=.498+.054*j;
+         b.box(0x19202b,q*x,.757,depth(x,.757)+.013,.019,.063,.041,0,.17*q,-q*.42);
+       }
      }else if(id===4){
-       led.put(new T.TorusGeometry(.144,.025,5,6),red,q*.667,.743,2.195,1.43,.61,1);
+       strip(q,[[.428,.753],[.538,.83],[.806,.824],[.929,.741],[.826,.675],[.538,.682],[.428,.753]],.019);
+       for(let j=0;j<3;j++)b.box(0x101824,q*.673,.719+j*.034,depth(.67,.74)+.008,.315,.022,.023,0,.201*q);
        b.box(col,.842*q,.46,-2.055,.216,.135,.053);
        led.put(new T.TorusGeometry(.114,.016,5,6),0xe3ffff,.84*q,.46,-2.107,1,.8,1);
      }else{
        for(let j=0;j<(id===5?3:2);j++){
-         const x=q*(.389+j*.208);
-         for(const a of [-1,1])led.box(red,x,.762+.035*a,2.216-j*.016,.17,.028,.02,0,0,q*a*.44);
+         const x=(id===5?.357:.502)+j*.21;
+         strip(q,[[x+.166,.825],[x+.057,.777],[x,.765],[x+.059,.744],[x+.166,.691]],id===5?.014:.018);
+         if(id===1)strip(q,[[x-.11,.765],[x,.765]],.013);
        }
        for(const a of [-1,1])led.box(0xe6fdff,q*.71,.624+a*.044,-2.036,.245,.022,.022,0,q*.3,q*a*.42);
      }
@@ -181,7 +198,7 @@ function signature(body,id,col){
    }
    // Distinct low, centre and high-mounted exhaust layouts.
    const [ox,oy]=[[.379,.637],[.616,.237],[.69,.235],[.122,.218],[.109,.61],[.136,.553]][id];
-   port(q*ox,oy,2.174,id===4?.123:.097);
+   port(q*ox,oy,id===5?2.206:id===4?2.18:2.153,id===4?.099:id===0?.083:.094);
    if(id===1||id===2)port(q*(ox+.19),oy,2.146,.081);
    if(id===5||id===1){
      b.box(dark,q*.749,1.061,1.79,.067,.268,.102,.24);
@@ -205,6 +222,7 @@ R.damage=function(body,g){
  const d=body.userData,loss=g?1-(g.city?g.health/100:g.hp/g.maxHp):0;
  if(!d.coat)return;
  d.coat.uniforms.wear.value=loss;
+ d.signature.position.z=-.08*loss;
  d.reverseLights.visible=!!g?.reverse;
  d.signature.visible=loss<.72||!!g.braking;
  d.head.color.setHex(loss>.55?0x526177:0xdeefff);
@@ -266,7 +284,14 @@ R.concept=function(id,s){
  for(const q of [-1,1]){
    const [ox,oy]=[[.379,.637],[.616,.237],[.69,.235],[.122,.218],[.109,.61],[.136,.553]][id];
    info.brakes.push(R.glow(body,0xff071a,q*.46,.972,1.932,1.3,.58,.63));
-   info.jets.push(R.glow(body,0x50cfff,q*ox,oy,2.33,.62,.55,1));
+   const flame=new T.Group(),plume=new R.Batch();
+   flame.position.set(q*ox,oy,2.241);
+   plume.put(new T.ConeGeometry(.067,.28,7),0x4797ff,0,0,.124,1,1,1,Math.PI/2);
+   plume.put(new T.ConeGeometry(.037,.47,7),0xffd581,0,0,.26,1,1,1,Math.PI/2);
+   plume.add(flame,R.light);body.add(flame);
+   R.glow(flame,0x42bdff,0,0,.083,.56,.48,.88);
+   R.glow(flame,0xff6d1a,0,0,.305,.29,.27,.87);
+   info.jets.push(flame);
    R.glow(group,0xff190d,q*.49,.041,2.54,1.01,2.54,.47,true);
  }
  trim.add(body,R.solid);signature(body,id,col);

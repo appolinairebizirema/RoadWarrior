@@ -82,7 +82,7 @@ function tags(g,cam,host){
    el.hidden=distance>65||p.z<0||p.z>1||Math.abs(p.x)>.88||p.y>.66||p.y<-.55;
    if(el.hidden)return;
    const x=innerWidth*(.5+.5*p.x),y=innerHeight*(.5-.5*p.y);
-   if(occupied.some(a=>Math.abs(a.x-x)<76&&Math.abs(a.y-y)<23)){el.hidden=true;return}
+   if(occupied.some(a=>Math.abs(a.x-x)<82&&Math.abs(a.y-y)<23)){el.hidden=true;return}
    occupied.push({x,y});
    const text=d.name+' · '+d.country;if(el.textContent!==text)el.textContent=text;
    el.style.left=x+'px';el.style.top=y+'px';
