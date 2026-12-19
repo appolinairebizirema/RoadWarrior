@@ -660,18 +660,30 @@ await AppoIntro.painted;
 try{view=new R.View($('world'),s)}catch(err){console.error(err);fallback();AppoIntro.finish();return}
 club=R.club({s,tr,btn,modal,say,persist,go:()=>change('home'),onStart:id=>{network=club;cityOn=false;mode='online';map=id;begin()}});
 link=R.direct({s,tr,btn,modal,say,onStart:id=>{network=link;cityOn=false;mode='online';map=id;begin()}});
+// Touch and pen can lose a synthesized click under a heavy WebGL load.
+ // Dispatch once on release inside the original button. Keyboard and mouse
+ // retain normal click behaviour. Scrolling a menu cancels the gesture.
+const taps=new Map();
+let touchAt=-Infinity;
 app.addEventListener('click',e=>{
+ if(e.detail>0&&performance.now()-touchAt<650&&e.pointerType!=='mouse')return;
  const b=e.target.closest('[data-act]');
  if(b&&!b.disabled)action(b.dataset.act);
 });
-// Make the primary start button respond to pointer release even when
-// Chromium suppresses the compatibility click on a low frame rate device.
-app.addEventListener('pointerup',e=>{
- if(page!=='home'||e.target.closest('[data-act]')?.dataset.act!=='play')return;
- const b=e.target.closest('[data-act]').getBoundingClientRect();
- if(e.clientY>=b.top&&e.clientY<=b.bottom&&e.clientX>=b.left&&e.clientX<=b.right){
-   e.preventDefault();action('play');
- }
+app.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse')return;
+ const b=e.target.closest('[data-act]');
+ if(b&&!b.disabled)taps.set(e.pointerId,{b,x:e.clientX,y:e.clientY});
+});
+window.addEventListener('pointercancel',e=>taps.delete(e.pointerId));
+window.addEventListener('pointerup',e=>{
+ const tap=taps.get(e.pointerId);if(!tap)return;
+ taps.delete(e.pointerId);touchAt=performance.now();
+ if(!tap.b.isConnected||tap.b.disabled)return;
+ const box=tap.b.getBoundingClientRect();
+ if(Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>23||
+    e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
+ e.preventDefault();action(tap.b.dataset.act);
 });
 app.addEventListener('pointerdown',press);app.addEventListener('pointermove',move);
 for(const k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,release);

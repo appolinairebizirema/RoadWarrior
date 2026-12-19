@@ -83,11 +83,17 @@ class Ridge{
    for(const jet of u.jets)jet.visible=false;
    for(const l of u.brakes)l.material.opacity=g.braking?1.6:.49;
    v.left.visible=(g.hazard||g.indicate<0)&&t%.64<.32;v.right.visible=(g.hazard||g.indicate>0)&&t%.64<.32;
-   const back=cab?-.18:high?4:Math.max(8.4,4.35/cam.aspect),look=high?3:cab?11:6;
+   const back=cab?-.18:high?4:Math.max(8.4,5.4/cam.aspect),look=high?3:cab?11:4.6;
    const bx=x-sn*back,bz=z-cs*back,ey=H(x,z)+(high?22:cab?1.68:4.12);
    cam.position.set(bx,Math.max(H(bx,bz)+1,ey),-bz);
    cam.lookAt(x+sn*look,H(x+sn*look,z+cs*look)+(cab?1.2:-.76),-z-cs*look);
-   cam.fov=cab?69:61;cam.updateProjectionMatrix();
+   cam.fov=cab?69:61;
+   if(g.reverse&&!high){
+     hero.visible=false;
+     cam.position.set(x,H(x,z)+2.06,-z);
+     cam.lookAt(x+6*sn,H(x+6*sn,z+6*cs),-z-6*cs);cam.fov=cam.aspect<1?88:74;
+   }
+   cam.updateProjectionMatrix();
    v.cabin.update(cam,cab,g);
    v.rain.visible=g.wet&&v.s.quality>0;v.rain.position.set(x,-(t*13%7)+H(x,z),-z);
    v.weather.light(v,g.miles,x,t,false,g);

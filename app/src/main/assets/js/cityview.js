@@ -403,7 +403,17 @@ class CityView{
    const lift=cockpit?(large?2.28:1.4)+g.ride.heave:high&&!inTunnel?(cam.aspect>1?27:22.8):large?5.34:3.62;
    cam.position.set(g.x-sn*back,Math.max(base+.92,base*.55+y*.45+lift),-g.z+cs*back);
    cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?(large?1.32:.56)+g.ride.pitch*3:large?.4:-.85),-g.z-cs*look);
-   cam.fov=cockpit?70:high?60:61;cam.updateProjectionMatrix();
+   cam.fov=cockpit?70:high?60:61;
+   if(g.reverse&&!high){
+     // Look out of the rear glass. A chase camera in front of a parked
+     // car often ends up inside a building or the bus at a traffic light.
+     hero.visible=false;
+     const eye=large?2.6:1.9,d=large?7.2:5.8;
+     cam.position.set(g.x,y+eye,-g.z);
+     cam.lookAt(g.x+sn*d,H(g.x+sn*d,g.z+cs*d)+.12,-g.z-cs*d);
+     cam.fov=cam.aspect<1?88:74;
+   }
+   cam.updateProjectionMatrix();
    if(g.intro>0&&g.mode==='circuit'&&!cockpit&&camId===0){
      const u=Math.pow(Math.max(0,(g.intro-.25)/2.15),2);
      cam.position.x+=6.5*u;cam.position.y+=3.2*u;

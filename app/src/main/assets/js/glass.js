@@ -119,7 +119,7 @@ function glass(canvas,v,g,t){
    };
    c.lineCap='round';
    for(let j=0;j<3;j++){
-     const start=2.4+j*1.62;
+     const start=(g.job==='bus'?4.4:g.job==='delivery'?3.3:2.4)+j*1.62;
      c.beginPath();for(let q of [-1,1]){
        c.moveTo(...edge(start,q));for(let i=1;i<=12;i++)c.lineTo(...edge(start+i*.132,q));
        c.lineTo(...edge(start+1.584,q*.64));

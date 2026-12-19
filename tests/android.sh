@@ -156,14 +156,37 @@ sleep 6
 adb exec-out screencap -p > device/stop.png
 wait "$pedal"
 sleep 3
-# A long brake hold at rest can now engage R, with its rear-facing view.
-# Select Drive explicitly so the camera control can enter the cockpit.
+# Holding the brake at rest can put the car in R. The direct R/D
+# button is orange only when R is engaged. Test the new control itself.
+function in_reverse() {
+  adb exec-out screencap | python3 -c '
+import sys
+data=sys.stdin.buffer.read()
+start=len(data)-720*1440*4
+def lit(x,y):
+    i=start+(720*y+x)*4
+    r,g,b=data[i:i+3]
+    return r>155 and r>g+64 and b<66
+sys.exit(0 if sum(lit(x,y) for x in range(70,150,3) for y in range(1123,1183,3))>225 else 1)'
+}
 adb exec-out screencap -p > device/brake-hold.png
-adb shell input tap 355 1151
-sleep 3
-adb exec-out screencap -p > device/ranges.png
-adb shell input tap 465 1033
-sleep 4
+if ! in_reverse; then
+  adb shell input tap 111 1152
+  sleep 6
+fi
+if ! in_reverse; then
+  echo 'Reverse did not engage'
+  adb exec-out screencap -p > device/unexpected.png
+  exit 1
+fi
+adb exec-out screencap -p > device/reverse.png
+for attempt in 1 2 3; do
+  adb shell input tap 111 1152
+  sleep 5
+  if ! in_reverse; then break; fi
+done
+if in_reverse; then echo 'Drive did not engage'; exit 1; fi
+adb exec-out screencap -p > device/forward.png
 for camera in 1 2 3 4; do
   adb shell input tap 552 65
   for frame in 1 2 3 4 5; do
