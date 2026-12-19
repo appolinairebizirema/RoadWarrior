@@ -42,4 +42,6 @@ jobs:
           name: Screens-PC
           path: checks/*
       - name: Run driving, audio, parking, job and save tests
-        run: node --test tests/drive.cjs
+        run: |
+          sed 's|app/src/main/assets/|build/PC/Game/|g' tests/drive.cjs > build/pc-drive.cjs
+          node --test build/pc-drive.cjs pc/handling.cjs

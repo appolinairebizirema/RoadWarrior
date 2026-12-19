@@ -1,4 +1,16 @@
-# Appo Kigali Rush
+# Appo Kigali Rush V10 · PC Edition
+
+This branch builds the Windows x64 player and an offline browser edition using the V10 game. [Download the latest successful PC build from Actions](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-pc-v10) by opening a successful **PC Edition** run and selecting the **Appo-Kigali-Rush-10-PC** artifact. GitHub may require sign-in. Extract the full ZIP. Launch **Appo-Kigali-Rush-10-PC.exe** with WebView2 installed or open **Play.html** in Chrome or Edge. The Windows binary is unsigned.
+
+Press **Enter** to drive, **F1** for help and **F** for fullscreen. Use WASD, arrows or a standard gamepad. Stop, press R and hold W to reverse. See [Readme.txt](pc/Readme.txt) for Kinyarwanda and English instructions. Appo FM plays a session playlist from your PC. Desktop saves are separate. Traffic density varies in Open World free drive, Taxi and arcade highway modes. Fixed missions and campaign balance are preserved.
+
+## Build and test the PC edition
+
+* With Node 22, run `node pc/build.mjs`. Open `build/PC/Play.html`. The assembly process reads the Android assets and applies desktop changes only to the generated copy. If V10 source markers change, the build stops.
+* On Windows x64 with .NET Framework 4.8 and WebView2 installed, run `./pc/windows.ps1` from Windows PowerShell after building the HTML. This retrieves the pinned WebView2 SDK from NuGet, compiles the player, and tests startup and driving. Distribute the whole `build/PC` directory.
+* Run `node --test pc/handling.cjs` after building. The PC workflow runs the V10 simulation suite on the generated game plus an offline Chrome test with simulated gamepad input. No Android package is built by this workflow.
+
+## Android V10 reference
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 

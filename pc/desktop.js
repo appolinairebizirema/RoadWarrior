@@ -87,6 +87,7 @@ R.deck=({s,tr,btn,title,panel,persist,say})=>{
    muted=0;persist();audio();radio();
  }
  function audition(){muted=performance.now()+3350;audio();setTimeout(()=>audio(false),3400)}
+ R.pcAudioState=()=>({local:!!objectURL,playing:!player.paused&&!blocked});
  R.nextSong=()=>choose(now+1,false);
  R.song=song;
  return {audio,song,radio,station,audition,bulb};
@@ -247,6 +248,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
  }
  function disconnected(){
    padIndex=-1;resetPad();
+   if($('device'))$('device').innerHTML=art('keys');
    if(screen()==='play')pause();
    say(tr('Gamepad yavuyeho','Gamepad disconnected','Manette déconnectée'));
  }
@@ -281,15 +283,15 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    else if(edge(13)||edge(15))chooseMenu(1);
    prior=pressed;
  }
- function tick(now){
-   if(!document.hidden)poll();
+ function tick(){if(!document.hidden)poll()}
+ function drawn(now){
    if(screen()==='play'){
      if(lastTime){elapsed+=now-lastTime;frames++}
      if(elapsed>650){fps=Math.round(frames*1000/elapsed);elapsed=frames=0}
      lastTime=now;
    }else lastTime=0;
  }
- return {home,strip,pad,resetPad,command,listen,tick};
+ return {home,strip,pad,resetPad,command,listen,tick,drawn};
 };
 })(RW);
 

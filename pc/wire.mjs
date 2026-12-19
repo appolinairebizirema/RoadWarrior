@@ -4,12 +4,12 @@ export default function wire(patch){
    ['lang:0,quality:2','density:1,mirrors:true,lang:0,quality:2'],
    ["s.fps=data.fps===30?30:60;","s.fps=[30,60,120].includes(data.fps)?data.fps:60;s.density=clamp(s.density|0,0,2);s.control=2;s.custom=false;"],
    ["localStorage.getItem(key)||localStorage.getItem('roadwarrior_v1')","localStorage.getItem(key)"],
-   ['this.next+=Math.max(44,55-this.level*2)+r()*14;', 'this.next+=(Math.max(44,55-this.level*2)+r()*14)*(this.mode==="online"?1:[1,.78,.61][this.s.density]);'],
-   ['this.oppositeNext+=54+r()*18;', 'this.oppositeNext+=(54+r()*18)*(this.mode==="online"?1:[1,.78,.61][this.s.density]);'],
+   ['this.next+=Math.max(44,55-this.level*2)+r()*14;', 'this.next+=(Math.max(44,55-this.level*2)+r()*14)*(["online","career"].includes(this.mode)?1:[1,.78,.61][this.s.density]);'],
+   ['this.oppositeNext+=54+r()*18;', 'this.oppositeNext+=(54+r()*18)*(["online","career"].includes(this.mode)?1:[1,.78,.61][this.s.density]);'],
    ['power*(this.ratio||1)','power*(i.throttle??1)*(this.ratio||1)'],
    ['(this.skid?15:36)*(this.grip||1)','(this.skid?15:36)*(i.hand?1:i.pressure??1)*(this.grip||1)']);
  patch('js/city.js',
-   ['Math.ceil(p.length/180)','Math.ceil(p.length/([180,122,95][mode==="roam"||["bus","taxi","delivery"].includes(mode)?s.density:0]))'],
+   ['Math.ceil(p.length/180)','Math.ceil(p.length/([180,122,95][mode==="roam"||mode==="taxi"?s.density:0]))'],
    ['this.braking?-18*(this.grip||1)','this.braking?-18*(i.pressure??1)*(this.grip||1)'],
    ['this.gas?power:-2.7','this.gas?power*(i.throttle??1):-2.7']);
  patch('js/view.js',
@@ -49,6 +49,11 @@ export default function wire(patch){
    ["if(k==='fps')s.fps=s.fps===60?30:60;","if(k==='fps')s.fps=({30:60,60:120,120:30})[s.fps];"],
    ["real.hudAction(k,g,keys.q||","real.hudAction(k,g,pc.pad.clutch||keys.q||"],
    ["real.controls(urban,g)+","pc.strip(urban)+real.controls(urban,g)+"],
+   ["Musimburane kuri telefone imwe","Musimburane kuri PC imwe"],
+   ["Take turns on this phone","Take turns on this PC"],["Kuri iyi telefone","Kuri iyi PC"],
+   [/ \['10 · Real Drive',[^\n]+/, " ['10 · PC Edition',tr('Kanda F1 urebe uko ukoresha keyboard na gamepad. F yagura ecran.','F1 shows keyboard and gamepad controls. F toggles fullscreen.','F1 affiche les commandes. F active le plein écran.')],"],
+   [/ \['01 · '\+tr\('Gutwara',[^\n]+/," ['01 · '+tr('Gutwara','Drive','Conduire'),tr('W ni gazi, S ni feri, A na D ni ukuyobora. Hagarara, ukande R hanyuma ufate W usubire inyuma.','W for gas, S for brake, A and D to steer. Stop, press R and hold W to reverse.','Accélère avec W, freine avec S. A et D pour tourner. Arrête-toi, appuie sur R puis maintiens W pour reculer.')],"],
+   ["if(page!=='play'&&!$('wind').hidden)","pc.drawn(now);\n if(page!=='play'&&!$('wind').hidden)"],
    [/function controls\(\)\{[\s\S]*?\n\}/,`function controls(){
  const h=Object.values(pressed),p=pc.pad;
  const steer=(keys.arrowright||keys.d||h.includes('right')?1:0)-(keys.arrowleft||keys.a||h.includes('left')?1:0);
