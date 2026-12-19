@@ -129,10 +129,10 @@ test('opposite lane, signals and forward vehicle classes',()=>{
  for(const k of ['truck','bike','taxi','bus','sedan'])assert.ok(kinds.has(k));
  assert.ok(blink);assert.equal(new RW.Race(RW.upgrade(),'race',0).signal,null);
 });
-test('six engine profiles, two traffic directions and detail preference survive save',()=>{
+test('twelve engine profiles, two traffic directions and detail preference survive save',()=>{
  const s=RW.upgrade({detail:false,twoWay:false});
  assert.equal(s.detail,false);assert.equal(s.twoWay,false);
- assert.equal(new Set(RW.profiles.map(p=>p[0])).size,6);
+ assert.equal(new Set(RW.profiles.map(p=>p[0])).size,12);
 });
 
 test('traffic leaves the crossing clear in both directions and resumes on green',()=>{
@@ -150,7 +150,7 @@ test('traffic leaves the crossing clear in both directions and resumes on green'
  }
 });
 
-require('../app/src/main/assets/js/city.js');
+require('../app/src/main/assets/js/city.js');require('../app/src/main/assets/js/work.js');
 test('GPS connects every pair of city destinations without going off road',()=>{
  const {places,route,road}=RW.city;
  for(const p of places)for(const q of places){
@@ -285,13 +285,13 @@ test('chassis squats, dives, settles and warms up while idling',()=>{
  assert.ok(ride.heave<0&&ride.heave>=-.09);
 });
 
-test('all six starter cars have independent, decodable motor recordings',()=>{
+test('twelve cars use seven recorded engine banks',()=>{
  const fs=require('node:fs'),dir=__dirname+'/../app/src/main/assets/audio/';
  for(const f of fs.readdirSync(dir))if(f.endsWith('.js'))require(dir+f);
  const banks=RW.cars.map((_,i)=>RW.engineBank(i));
- assert.equal(RW.load().owned.filter(Boolean).length,6);
- assert.equal(new Set(banks).size,6);
- assert.equal(banks.reduce((n,b)=>n+Object.keys(b).length,0),69);
+ assert.equal(RW.load().owned.filter(Boolean).length,12);
+ assert.equal(new Set(banks).size,7);
+ assert.equal([...new Set(banks)].reduce((n,b)=>n+Object.keys(b).length,0),73);
  banks.forEach((bank,id)=>{
    for(const key of Object.keys(bank)){
      const pcm=RW.unpackEngine(key,bank);
@@ -347,4 +347,45 @@ test('replay buffer keeps the end of a race without modifying live poses',()=>{
  assert.equal(t.frames.length,360);assert.ok(t.start());
  assert.equal(t.sample(0).rivals[0].x,140);assert.equal(g.rivals[0].x,499);
  assert.equal(t.sample(60),null);
+});
+
+test('V10 jobs require a stop, pursuit or gates, pay once and rotate routes',()=>{
+ const s=RW.upgrade();
+ assert.equal(RW.cars.length,12);
+ for(const [i,id] of RW.work.ids.entries()){
+   const g=new RW.City(s,id),before=s.coins;
+   assert.equal(g.job,id);
+   assert.equal(g.targets.length,[2,3,5,1,17][i]);
+   if(g.trail)assert.equal(RW.work.off(g),0);
+   for(let n=0;n<g.targets.length;n++){
+     const target=g.goal;
+     g.x=target.x;g.z=target.z;g.v=3;
+     if(id==='police'){g.a=target.a;g.v=target.v;g.siren=false}
+     if(!g.trail){
+       for(let j=0;j<120;j++)g.check(1/60);
+       assert.equal(g.stage,n);assert.ok(!g.done);
+       if(id==='police')g.siren=true;else g.v=0;
+     }
+     for(let j=0;j<120&&!g.done&&g.stage===n;j++)g.check(1/60);
+   }
+   assert.ok(g.done&&g.win,id);g.finish(true);
+   assert.equal(s.workWins[i],1);
+   assert.equal(s.coins,before+RW.work.catalog[id][1]+25);
+   if(g.limit){
+     const fail=new RW.City(s,id);fail.t=fail.limit;fail.check(.02);
+     assert.ok(fail.done&&!fail.win);assert.equal(s.workWins[i],1);
+   }
+ }
+});
+test('V10 manual neutral disconnects, clutch gates shifts and wet roads lose grip',()=>{
+ const s=RW.upgrade();s.manualBox=true;s.weather=3;s.period=3;
+ const g=new RW.City(s,'roam');
+ g.range='D';g.gear=1;g.v=0;
+ assert.equal(RW.work.gear(g,-1,false),'clutch');
+ assert.equal(RW.work.gear(g,-1,true),'ok');
+ RW.work.engage(g,{});assert.ok(g.detached);
+ assert.equal(RW.work.gear(g,1,true),'ok');
+ RW.work.engage(g,{});assert.ok(!g.detached&&g.gearCap>0);
+ RW.work.sky(g);assert.ok(g.dark===1&&g.wet&&g.grip<1);
+ g.health=59;RW.work.wear(g);assert.equal(s.wear[s.car],41);
 });

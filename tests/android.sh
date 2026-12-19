@@ -63,7 +63,7 @@ adb shell wm density 300
 sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo9
+pkg=com.appo.roadwarrior.kigalirush.appo10
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
@@ -157,7 +157,7 @@ sleep 3
 # A long brake hold at rest can now engage R, with its rear-facing view.
 # Select Drive explicitly so the camera control can enter the cockpit.
 adb exec-out screencap -p > device/brake-hold.png
-adb shell input tap 233 1151
+adb shell input tap 355 1151
 sleep 3
 adb exec-out screencap -p > device/ranges.png
 adb shell input tap 465 1033

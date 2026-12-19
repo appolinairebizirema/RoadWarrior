@@ -48,7 +48,7 @@ const pavement=new T.ShaderMaterial({
      vec2 dir=vec2(sin(driver.z),cos(driver.z));
      float forward=dot(dir,delta),lateral=dot(vec2(dir.y,-dir.x),delta);
      float beam=abs(lateral)-1.;
-     col+=vec3(.16,.19,.22)*driver.w*exp(-.32*beam*beam-.012*(forward-9.)*(forward-9.))*smoothstep(1.9,4.,forward);
+     col+=vec3(.16,.19,.22)*driver.w*exp(-.32*beam*beam-.012*(forward-driver.w*9.)*(forward-driver.w*9.))*smoothstep(1.9,4.,forward);
      col+=vec3(.18,.019,.005)*exp(-.9*lateral*lateral-.4*(forward+3.)*(forward+3.));
      col*=.9+.23*noise.b;
    }else if(street<4.8||park<1.1){
@@ -257,6 +257,14 @@ class CityView{
    landmarks(root);
    this.cross=crossings.map(j=>junction(root,j));
    this.trail=Array.from({length:21},()=>{const o=marker();root.add(o);return o});
+   this.people=[0xffae24,0x21bbee,0x30da98].map(color=>{const o=R.walker(color);root.add(o);return o});
+   this.parcel=new T.Group();root.add(this.parcel);
+   const freight=new Batch();
+   for(let i=0;i<3;i++){
+     freight.box(0xba7436,(i%2)*.62,.3+Math.floor(i/2)*.579,0,.606,.556,.606);
+     freight.box(0xffd792,(i%2)*.62,.3+Math.floor(i/2)*.579,0,.107,.569,.623);
+   }
+   freight.add(this.parcel,solid);
    this.pin=new T.Group();root.add(this.pin);
    const tag=new Batch();
    for(const q of [-1,1])tag.box(0xffbf32,q*.67,0,0,1.84,.36,.36,0,0,q*.6);
@@ -305,6 +313,15 @@ class CityView{
  }
  guide(g,t){
    const {line}=g.nav,p=g.goal,parking=g.mode==='parking';
+   this.people.forEach((o,i)=>{
+     o.visible=(g.job==='taxi'&&g.stage===0&&!i||g.job==='bus')&&dist(p,g)<109;
+     if(o.visible){
+       const q=Math.min(1,g.hold),vert=Math.abs(p.x-R.city.snap(p.x))<9;
+       place(o,p.x+(vert?1.9-q:1.2*i),p.z+(vert?1.13*i:1.9-q),P);
+     }
+   });
+   this.parcel.visible=g.job==='delivery'&&dist(p,g)<95;
+   if(this.parcel.visible)place(this.parcel,p.x+1.29,p.z,0);
    this.pin.visible=this.pulse.visible=!parking&&!g.arrived&&dist(g,p)<126;
    this.pin.position.set(p.x,H(p.x,p.z)+3.4+.25*Math.sin(4*t),-p.z);this.pin.rotation.y=-g.a;
    place(this.pulse,p.x,p.z,0,.103);this.pulse.rotateX(-half);
@@ -344,15 +361,15 @@ class CityView{
      place(this.garage,g.lesson.lot.x,g.lesson.lot.z);
      this.roof.visible=cockpit;
    }
-   if(g.lesson?.rain){
+   if(g.wet??g.lesson?.rain){
      v.rain.visible=true;v.rain.position.set(g.x,0,-g.z);
      v.rain.position.y=-(t*13%7);
    }
    this.guide(g,t);
    v.weather.light(v,Math.abs(g.miles),g.x,t,false,g);
-   pavement.uniforms.driver.value.set(g.x,g.z,g.a,g.lights?1:0);
+   pavement.uniforms.driver.value.set(g.x,g.z,g.a,g.lights?(g.high?2.4:1):0);
    v.visible={};
-   for(const car of [...g.fleet,...g.rivals]){
+   for(const car of [...g.fleet,...g.rivals,...(g.suspect?[g.suspect]:[])]){
      if(dist(car,g)>fog.far)continue;
      const k=car.type,id=car.paint;
      const o=v.get('urban'+k+id,()=>R.fleet(id,k));
@@ -364,7 +381,9 @@ class CityView{
    const body=hero.userData.body,info=body.userData;
    body.rotation.set(g.ride.pitch,0,g.ride.roll);
    body.position.y=g.ride.heave;
-   v.left.visible=g.indicate<0&&t%.64<.32;v.right.visible=g.indicate>0&&t%.64<.32;
+   if(info.beacons)info.beacons.forEach((m,i)=>m.visible=g.siren&&Math.floor(t*7)%2===i);
+   if(info.stop)info.stop.visible=g.braking;
+   v.left.visible=(g.hazard||g.indicate<0)&&t%.64<.32;v.right.visible=(g.hazard||g.indicate>0)&&t%.64<.32;
    if(info.doors){
      for(const door of info.doors)door.rotation.set(0,0,0);
      info.tail.color.setHex(g.braking?0xff5744:0xf5101e);
@@ -377,14 +396,19 @@ class CityView{
    for(const jet of info.jets)jet.visible=g.shift>.079&&g.gas&&g.gear>1;
    for(const w of info.wheels){R.travel(body,w,g.ride);w.rotation.x=-g.miles/.38;w.rotation.y=w.position.z<0?-g.steering*.45:0}
    const a=g.a+(g.reverse?P:0),sn=Math.sin(a),cs=Math.cos(a),high=camId===2;
-   const back=cockpit?-.4:high?3.2:Math.max(7.6,4.18/cam.aspect);
+   const large=g.job==='bus'||g.job==='delivery',back=cockpit?-.4:high?3.2:Math.max(large?12.2:7.6,4.18/cam.aspect);
    const look=high?(cam.aspect>1?1.6:4.3):10;
    const y=H(g.x,g.z),base=H(g.x-sn*back,g.z-cs*back);
    const inTunnel=Math.abs(g.x+112)<11&&g.z>18&&g.z<94;
-   const lift=cockpit?1.4+g.ride.heave:high&&!inTunnel?(cam.aspect>1?27:22.8):3.62;
+   const lift=cockpit?(large?2.28:1.4)+g.ride.heave:high&&!inTunnel?(cam.aspect>1?27:22.8):large?5.34:3.62;
    cam.position.set(g.x-sn*back,Math.max(base+.92,base*.55+y*.45+lift),-g.z+cs*back);
-   cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?.56+g.ride.pitch*3:-.85),-g.z-cs*look);
+   cam.lookAt(g.x+sn*look,H(g.x+sn*look,g.z+cs*look)+(high?0:cockpit?(large?1.32:.56)+g.ride.pitch*3:large?.4:-.85),-g.z-cs*look);
    cam.fov=cockpit?70:high?60:61;cam.updateProjectionMatrix();
+   if(g.intro>0&&g.mode==='circuit'&&!cockpit&&camId===0){
+     const u=Math.pow(Math.max(0,(g.intro-.25)/2.15),2);
+     cam.position.x+=6.5*u;cam.position.y+=3.2*u;
+     cam.lookAt(g.x+sn*look*(1-u),y-.85+1.65*u,-g.z-cs*look*(1-u));
+   }
    if(cockpit)cam.rotateZ(-g.ride.roll*.45);
    v.cabin.update(cam,cockpit,g);
    v.weather.draw(v,g.z,y,false,g);
@@ -411,11 +435,12 @@ RW.drawCityMap=function(canvas,g,large=false){
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
  }
  ctx.lineJoin='round';ctx.lineCap='round';
- for(const edge of edges)path(edge,'#496078',14*zoom);
- for(const p of lots){ctx.fillStyle='#667d9a';ctx.fillRect(X(p)-12*zoom,Y(p)-13*zoom,25*zoom,26*zoom)}
- dot(0,0,20*zoom,'#496078');dot(0,0,8*zoom,'#102d2a');
+ if(g.trail)path(RW.work.trail,'#b57936',10*zoom);
+ else for(const edge of edges)path(edge,'#496078',14*zoom);
+ if(!g.trail)for(const p of lots){ctx.fillStyle='#667d9a';ctx.fillRect(X(p)-12*zoom,Y(p)-13*zoom,25*zoom,26*zoom)}
+ if(!g.trail){dot(0,0,20*zoom,'#496078');dot(0,0,8*zoom,'#102d2a')}
  if(g.nav&&!g.arrived)path(g.nav.line,'#24ffdc',large?7:6);
- if(large)for(const p of places){
+ if(large&&!g.trail)for(const p of places){
    const x=X(p),y=Y(p);dot(x,y,15,'#071327');dot(x,y,12,p===g.goal?'#ffc54f':'#e6f5ff');
    ctx.font='bold 17px sans-serif';ctx.fillStyle='#0b1429';ctx.textAlign='center';ctx.fillText(p.id+1,x,y+6);
  }

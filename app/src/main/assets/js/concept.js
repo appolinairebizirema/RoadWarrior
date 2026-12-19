@@ -230,6 +230,7 @@ R.damage=function(body,g){
 };
 
 
+R.lacquer=coat;
 R.concept=function(id,s){
  if(!cached)return null;
  const group=new T.Group(),body=new T.Group();

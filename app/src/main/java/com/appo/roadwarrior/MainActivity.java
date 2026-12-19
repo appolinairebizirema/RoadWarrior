@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
             }
         });
         wheel = new Wheel();
+        web.addJavascriptInterface(radio, "RushRadio");
         web.addJavascriptInterface(wheel, "RushWheel");
         web.addJavascriptInterface(new Share(), "RushShare");
         FrameLayout root = new FrameLayout(this);
@@ -160,6 +161,106 @@ public class MainActivity extends Activity {
         }
     }
 
+    // The web game can request a picker or control playback. It never receives
+    // a file path, the selected URI or the bytes of a private recording.
+    private final Radio radio = new Radio();
+    public final class Radio {
+        private android.media.MediaPlayer player;
+        private boolean ready, active, custom;
+        private float volume;
+
+        @JavascriptInterface public void pick() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("audio/*");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(i, 100); }
+                catch (android.content.ActivityNotFoundException e) { report(false); }
+            });
+        }
+        private String uri() { return getPreferences(MODE_PRIVATE).getString("song", ""); }
+        @JavascriptInterface public boolean available() { return !uri().isEmpty(); }
+        @JavascriptInterface public void set(boolean on, boolean local, float level) {
+            runOnUiThread(() -> {
+                active = on;
+                volume = Math.max(0f, Math.min(.86f, level));
+                boolean useFile = local && available();
+                if (custom != useFile) dispose();
+                custom = useFile;
+                sync();
+            });
+        }
+        private void report(boolean ok) {
+            web.evaluateJavascript("if(window.rushSong)window.rushSong("+ok+")",null);
+        }
+        private void failure() {
+            boolean lost = custom;
+            dispose();
+            if (lost) {
+                custom = false;
+                getPreferences(MODE_PRIVATE).edit().remove("song").apply();
+                report(false);
+                sync();
+            } else report(false);
+        }
+        private void choose(android.net.Uri next) {
+            if (!"content".equals(next.getScheme())) { report(false); return; }
+            String before = uri();
+            try {
+                getContentResolver().takePersistableUriPermission(next, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getPreferences(MODE_PRIVATE).edit().putString("song", next.toString()).apply();
+            } catch (SecurityException e) { report(false); return; }
+            if (!before.isEmpty() && !next.toString().equals(before)) {
+                try { getContentResolver().releasePersistableUriPermission(android.net.Uri.parse(before), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                catch (SecurityException ignored) {}
+            }
+            dispose();
+            custom = true;
+            report(true);
+        }
+        void sync() {
+            if (!active || !resumed) {
+                if (player != null && ready && player.isPlaying()) player.pause();
+                return;
+            }
+            if (player != null) {
+                if (ready) { player.setVolume(volume, volume); if (!player.isPlaying()) player.start(); }
+                return;
+            }
+            android.media.MediaPlayer p = new android.media.MediaPlayer();
+            player = p;
+            try {
+                if (custom) p.setDataSource(MainActivity.this, android.net.Uri.parse(uri()));
+                else try (android.content.res.AssetFileDescriptor f = getAssets().openFd("audio/outfoxing.mp3")) {
+                    p.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                }
+                p.setLooping(true);
+                p.setOnPreparedListener(m -> {
+                    if (player != m) return;
+                    ready = true;
+                    sync();
+                });
+                p.setOnErrorListener((m, what, extra) -> { if (m == player) failure(); return true; });
+                p.prepareAsync();
+            } catch (RuntimeException | java.io.IOException e) { failure(); }
+        }
+        void dispose() {
+            if (player != null) player.release();
+            player = null;
+            ready = false;
+        }
+    }
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == 100 && result == RESULT_OK && data != null && data.getData() != null)
+            radio.choose(data.getData());
+    }
+    @Override protected void onDestroy() {
+        radio.dispose();
+        super.onDestroy();
+    }
+
     public final class Share {
         @JavascriptInterface
         public void score(String text) {
@@ -189,10 +290,10 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { resumed = false; wheel.stop(); super.onPause(); web.evaluateJavascript("if(window.pauseRace)window.pauseRace()",null); web.onPause(); }
+    protected void onPause() { resumed = false; radio.sync(); wheel.stop(); super.onPause(); web.evaluateJavascript("if(window.pauseRace)window.pauseRace()",null); web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); resumed = true; web.onResume(); hideBars(); }
+    protected void onResume() { super.onResume(); resumed = true; radio.sync(); web.onResume(); hideBars(); }
 
     @Override
     public void onBackPressed() {

@@ -349,5 +349,5 @@ function car(id,s={},kind='hero'){
  if(kind==='boss')group.scale.set(1.58,1.22,1.3);
  return group;
 }
-Object.assign(R,{Batch,solid,light,shell,car,paintTexture,glow,palette,flares,rig});
+Object.assign(R,{alloyWheel:wheel,bodyPatch:patch,Batch,solid,light,shell,car,paintTexture,glow,palette,flares,rig});
 })(RW,THREE);

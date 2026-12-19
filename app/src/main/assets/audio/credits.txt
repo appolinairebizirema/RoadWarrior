@@ -76,3 +76,19 @@ Creative Commons Attribution 3.0 licence (https://creativecommons.org/licenses/b
 - "Porsche 911 Turbo (992) with Kline exhaust - engine and exhaust sound (YouTube 8tknvHMRiLQ)" by Kline Innovation, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Porsche_911_Turbo_(992)_with_Kline_exhaust_-_engine_and_exhaust_sound_(YouTube_8tknvHMRiLQ).opus (changes: excerpts pitch-flattened to constant rpm, looped, level-matched)
 - "Porsche 911 Turbo S (991) with Armytrix exhaust - engine and exhaust sound (YouTube dSxwdW02c2M)" by ARMYTRIX OFFICIAL SECOND CHANNEL, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Porsche_911_Turbo_S_(991)_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_dSxwdW02c2M).opus (changes: excerpts pitch-flattened to constant rpm, looped, level-matched)
 
+
+Appo Kigali Rush 10 • Radio
+"Outfoxing the Fox" by Kevin MacLeod (incompetech.com), ISRC USUAN1700083.
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1700083
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Excerpt from https://github.com/mdn/webaudio-examples/tree/main/audio-basics, MP3 played in a loop with adjustable level. Local music stays on the phone.
+
+Ferrari sound bank • All four audio/italia*.js loops remain CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Ferrari 458 Italia and Ferrari F430 (2010), recordings by Edvvc
+https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia.ogg
+https://commons.wikimedia.org/wiki/File:Ferrari_F430_(2010).ogg
+Loops by ssabeeth, trimmed, flattened and level matched
+https://github.com/ssabeeth/v8-engine-explorer/blob/main/src/42_samples.js
+Additional modifications in Appo Kigali Rush include downmix to mono, 24 kHz resampling, companding, pitch and gain modulation.
+The other five new cars use related sound designs from existing banks with new profiles, not individual factory recordings.

@@ -1,0 +1,76 @@
+/* Appo Kigali Rush 10 */
+#wind{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.quick10,.quick10 button,#tools10,#manual{display:flex;align-items:center;gap:6px}
+.quick10 button{flex:1;min-height:34px;padding:6px 7px;background:linear-gradient(125deg,#162a42f5,#071221ea);font:800 13px system-ui;color:#cceffc;letter-spacing:.02em;border-radius:10px;border-color:#b4c8dd5c}
+.quick10 button:first-child{color:#fcda9c}
+.quick10 svg{height:16px;width:18px}
+.contract{padding:12px;gap:10px}
+.contract div{flex:1}
+.contract strong{color:#ffe196}
+.contract h3{font:900 19px/1.1 system-ui}
+.contract small{margin:0 0 4px}
+.contract p{margin:4px 0 0;line-height:1.28}
+.index10{width:30px;height:36px;display:grid;place-items:center;transform:skew(-9deg);font:900 17px system-ui;color:#092033;background:#67f9d5;border-radius:5px}
+.contract:last-of-type .index10{background:#ffbd67}
+.record{text-align:center;background:linear-gradient(154deg,#134359,#0d1524);padding:20px 5px 10px;border-radius:17px}
+.record i{font:900 29px system-ui;margin:0 auto 17px;width:min(120px,24vh);aspect-ratio:1;border-radius:50%;color:#04111f;display:grid;place-items:center;background:radial-gradient(#64e8c1 28%,transparent 29%),repeating-radial-gradient(#162031 0px,#111523 2px,#061123 4px);box-shadow:0 5px 12px #0005,inset 0 0 0 2px #496673}
+.record h2{margin:6px 0 0;font:900 24px system-ui}
+#drive{--acc:calc(var(--safe) + var(--row) + var(--well) + 17px);--rim:clamp(85px,26vw,125px)}
+#steering .aux{position:relative;padding:0 2.4% 0 26%;gap:4px;justify-content:space-between}
+#steering .aux #reverse{position:absolute;left:15.5%;width:16%;min-width:0;transform:translateX(-50%);margin:0;padding:4px;font:900 22px/1 system-ui;color:#ffbe78;border:1px solid #eea24e;background:linear-gradient(145deg,#392a24,#171a21)}
+#steering .aux #reverse.lit{background:#c44515;color:#fff}
+#steering #arrows{gap:4px;order:0}
+#steering #arrows button{width:clamp(39px,11vw,58px);padding:4px}
+#steering .aux #balance{width:clamp(55px,17vw,78px);padding:3px}
+#manual,#tools10,#rim,#console10{position:absolute}
+#tools10{bottom:calc(var(--acc) + 50px);flex-direction:column;right:12px}
+#manual{bottom:var(--acc);left:48%;transform:translateX(-50%);gap:4px}
+#drive :is(#tools10,#manual) button{min-height:0;height:39px;min-width:38px;padding:4px 7px;font:900 14px system-ui;background:linear-gradient(#192b3cde,#061429eb);border:1px solid #aec4d787;color:#c3e6f9;border-radius:12px}
+#drive #manual button{font-size:19px;height:43px;width:43px}
+#drive #manual [data-hold]{font-size:10px;letter-spacing:.04em;width:66px}
+#drive #tools10 #hazard{color:#ff8e69;font-size:22px}
+#drive #tools10 #music10{font-size:20px}
+#drive :is(#tools10,#manual) :is(.held,.lit){color:#0a1b2c;background:#59e4d8}
+#drive #tools10 #hazard.lit{background:#ec3a17;color:white}
+#drive #tools10 #siren.lit{background:#306cff;color:white}
+#drive #rim{bottom:var(--acc);left:2%;border-radius:50%;height:var(--rim);width:var(--rim);min-height:0;padding:0;background:radial-gradient(#19233260 59%,#0008);touch-action:none;box-shadow:0 2px 6px #0017}
+#rim svg{width:100%;height:100%;stroke-linejoin:round;stroke:#101822;stroke-width:11}
+#rim path{fill:#bac6d2;stroke:black;stroke-width:1}
+#rim circle:nth-of-type(2){fill:#203146;stroke:#80909f;stroke-width:2}
+#rim path:last-of-type{stroke:#ffa741;stroke-width:8}
+#rim text{fill:white;font:italic 900 15px system-ui;stroke:none}
+#drive:has(#rim) .horn{bottom:calc(var(--acc) + var(--rim) + 6px)}
+#drive:has(#rim) #manual{bottom:calc(var(--acc) + 50px);left:53%}
+#console10{bottom:calc(var(--safe) + var(--well) + var(--row) + 68px);left:50%;transform:translateX(-50%);border-left:3px solid;background:#051424de;color:#b8ffee;font:800 10px system-ui;white-space:nowrap;overflow:hidden;max-width:49%;text-overflow:ellipsis;border-radius:3px;padding:4px 7px;pointer-events:none}
+#drive:has(#manual) #console10{display:none}
+.medal10{font-size:46px;text-align:center;animation:lift .8s cubic-bezier(.18,.9,.3,1.37)}
+@keyframes lift{from{opacity:0;transform:translateY(30px) scale(.2) rotate(-25deg)}}
+@media(max-width:360px){
+ #steering .aux{padding-left:25%;padding-right:1%}
+ #steering #gearSwitch,#steering #hand{min-width:39px;padding:2px}
+ #drive #manual button{width:35px;min-width:35px;height:38px}
+ #drive #manual [data-hold]{width:56px}
+ #drive:has(#rim) #manual{left:51%}
+ #tools10{gap:4px}
+ #drive #tools10 button{height:33px}
+ .quick10 button{min-height:30px;padding:3px}
+}
+@media(orientation:landscape){
+ #drive{--rim:clamp(74px,22vh,102px);--acc:calc(var(--safe) + var(--well) + var(--row) + 11px)}
+ #steering .aux{padding:0 1% 0 20%;gap:9px}
+ #steering .aux #reverse{left:clamp(49.5px,9.5vw,82.5px);width:clamp(54px,9vw,79px)}
+ #steering #arrows{order:-1}
+ #steering #arrows button{width:clamp(43px,8vw,70px)}
+ #drive #tools10{flex-direction:row;right:max(8px,env(safe-area-inset-right));bottom:calc(var(--safe) + 10px);right:22%;gap:3px}
+ #drive #tools10 button{width:34px;min-width:32px;height:34px;padding:3px;font-size:11px}
+ #drive #manual,#drive:has(#rim) #manual{bottom:calc(var(--safe) + 10px);left:23%;transform:none}
+ #drive #manual button{min-width:33px;width:35px;height:36px}
+ #drive #manual [data-hold]{width:58px}
+ #drive:has(#rim) .horn{bottom:var(--acc);left:calc(var(--rim) + 4%)}
+ #console10{bottom:var(--acc);max-width:30vw}
+}
+@media(orientation:landscape) and (max-width:750px){
+ #drive #tools10{right:9px;bottom:calc(var(--acc) + 42px)}
+ #drive #manual,#drive:has(#rim) #manual{bottom:var(--acc);left:50%;transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce){.medal10{animation:none}}

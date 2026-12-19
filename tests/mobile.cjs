@@ -136,6 +136,21 @@ const assert=require('node:assert/strict');
      const b=await page.locator(selector).boundingBox();
      assert.ok(b.x>=0&&b.x+b.width<=321&&b.y+b.height<=569,selector);
    }
+   await act('pause');await act('quit');
+   await page.setViewportSize({width:390,height:820});
+   await act('radio');await pic('radio10');await act('radio-play');
+   await page.locator('.play[data-act=home]').tap();
+   await act('settings');await act('control');await act('manualBox');
+   await act('weather');await act('weather');await act('home');
+   await act('jobs');await pic('jobs10');await act('shift-trail');
+   await page.waitForSelector('#rim');await page.waitForTimeout(800);await pic('trail10');
+   const reverseBox=await page.locator('#reverse').boundingBox();
+   const brakeBox=await page.locator('.brake').boundingBox();
+   assert.ok(Math.abs(reverseBox.x+reverseBox.width/2-brakeBox.x-brakeBox.width/2)<3);
+   assert.ok(reverseBox.y+reverseBox.height<=brakeBox.y);
+   await act('reverse');await page.locator('#gear').filter({hasText:'R'}).waitFor({timeout:6000});
+   await pic('rear10');await act('reverse');await act('camera');
+   await page.setViewportSize({width:820,height:390});await page.waitForTimeout(900);await pic('cabin10');
    assert.deepEqual(errors,[]);
    await page.close();await require("./visual.cjs")(browser);await require("./audio.cjs")(browser);await require("./duel.cjs")(browser);
  }catch(error){

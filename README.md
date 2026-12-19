@@ -2,6 +2,16 @@
 
 An Android arcade driving game set on eight fictional routes. The Android package opens local HTML, Three.js and procedural 3D models. The offline game needs no account, downloads or network access.
 
+## Appo Kigali Rush 10.0 · Real Drive
+
+Install the debug APK as a separate app (package suffix appo10). V9 progress stays with V9.
+
+* **Akazi / Jobs** offers five paid offline drives. Stop inside the ring for 1.1 seconds to load or unload a taxi, van or bus. In Police, keep the siren on and follow the red car in the same direction within 15 m for 1.6 seconds at a similar speed. Off-road has 17 gates and its own hills. A clean job earns 25 extra coins.
+* Tap **R** just above the brake at a standstill, then use the accelerator to reverse. Tap **D** to drive forward. Settings include tilt, a touch wheel, arrows, manual shift (hold CLUTCH and press + or −), time of day, weather and a 30/60 fps target. Parking provides 50 lessons and projected reversing guides. Visual detail and mirrors depend on device performance.
+* Open **Radio** for a licensed instrumental excerpt of Outfoxing the Fox or pick your own track through Android. The game stores the selected document reference on the device. No music upload is needed. Use the music note during play to mute the track independently of engine sound.
+* The 12 garage cars are stylized interpretations. Six new bodies use procedural geometry. The new Ferrari audio includes recordings of the 458 and F430. Other new cars reuse the existing banks with different tuning. See app/src/main/assets/audio/credits.txt for attribution.
+* Rush Link remains the existing V9 feature. This version adds no matchmaking service.
+
 ## Appo Kigali Rush 9.0
 
 Install the **RoadWarrior-apk** artifact from Build APK on this branch. The debug APK has package `com.appo.roadwarrior.kigalirush.appo9`. It can coexist with V8, which keeps its own progress. Open **Igenamiterere → Uko V9 ikora** for the in-game guide.

@@ -4,7 +4,10 @@
 const cars=[
   ['McLaren 765LT',0,48,100,10,0x087aff],['Huracán Performante',800,53,90,11,0xff3628],
   ['911 Turbo',1500,45,160,9,0x268357],['911 GT3 RS',3000,57,120,12,0x973bff],
-  ['Temerario',4200,58,110,13,0xe6e9ff],['Aventador SVJ',6200,62,135,12,0xff9d09]
+  ['Temerario',4200,58,110,13,0xe6e9ff],['Aventador SVJ',6200,62,135,12,0xff9d09],
+  ['BMW M4',0,53,125,12,0x22ad83],['Ferrari 458 Italia',0,61,108,13,0xe91638],
+  ['Bugatti Chiron',0,68,160,11,0x216af6],['Range Rover',0,47,184,9,0x617461],
+  ['Rolls-Royce Phantom',0,51,158,9,0x302153],['Mercedes-AMG G 63',0,48,196,10,0x344553]
 ];
 const tracks=[
  // name, style, weather, sky, horizon, foliage, distance, road seed
@@ -36,14 +39,19 @@ function slope(z,t){return (roadX(z+1,t)-roadX(z-1,t))*.5}
 function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(phaseAt(z,t,.018))+1.2*Math.sin(phaseAt(z,t,.033)+t[7])}
 const key='rw_kigali_2';
 function upgrade(data){
-  const s={version:2,laps:5,difficulty:1,school:1,stars:[],times:[],coins:0,best:0,owned:[true,false,false,false,false,false],car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
-    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:false,
+  const s={version:2,laps:5,difficulty:1,school:1,stars:[],times:[],coins:0,best:0,owned:cars.map((_,i)=>!i),car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
+    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:true,volume:2,custom:false,fps:60,control:0,manualBox:false,weather:0,period:0,wear:cars.map(()=>0),workWins:[0,0,0,0,0],
     lang:0,quality:1,voice:false,tilt:true,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
   for(const k in s){
     if(typeof s[k]===typeof data[k] && typeof s[k]!=='object' && (typeof s[k]!=='number'||Number.isFinite(data[k])))s[k]=data[k];
   }
+  s.wear=cars.map((_,i)=>clamp(data.wear?.[i]|0,0,80));
+  s.workWins=Array.from({length:5},(_,i)=>clamp(data.workWins?.[i]|0,0,99999));
+  s.fps=data.fps===30?30:60;
+  for(const [k,max] of Object.entries({volume:4,control:2,weather:4,period:3}))s[k]=clamp(s[k]|0,0,max);
+  s.tilt=s.control===0&&data.tilt!==false;
   if(![3,5,10].includes(s.laps))s.laps=5;
   s.difficulty=clamp(s.difficulty|0,0,3);
   s.school=clamp(s.school|0,1,50);
@@ -53,7 +61,7 @@ function upgrade(data){
   if(!s.owned[s.car]||!cars[s.car])s.car=0;
   for(const k in s.up)s.up[k]=clamp((data.up&&data.up[k])|0,0,5);
   for(const k of ['quality','lang','chapter','paint','rims','neon','spoiler','pattern','tint'])s[k]=clamp(s[k]|0,k==='paint'?-1:0,({quality:3,lang:2,chapter:5,paint:7,rims:3,neon:3,spoiler:2,pattern:2,tint:2})[k]);
-  s.plate=s.plate.replace(/[^0-9a-z ]/ig,'').substring(0,8).toUpperCase()||'BOLT';
+  s.car=clamp(s.car|0,0,cars.length-1);s.plate=s.plate.replace(/[^0-9a-z ]/ig,'').substring(0,8).toUpperCase()||'BOLT';
   s.steer=clamp(s.steer,.5,1.6);
   if(Array.isArray(data.records))s.records=data.records.filter(x=>x&&tracks[x.map]&&modes.includes(x.mode)&&Number.isFinite(x.score)).slice(0,12);
   return s;
@@ -121,7 +129,7 @@ class Chassis{
    if(dt<=0)return;
    const speed=g.reverse?-g.v:g.v;
    const accel=clamp((speed-this.speed)/dt,-25,25);
-   const road=g.city?root.RW.city.altitude(g.x,g.z):roadY(g.z,g.track);
+   const road=g.trail?root.RW.work.hill(g.x,g.z):g.city?root.RW.city.altitude(g.x,g.z):roadY(g.z,g.track);
    const rise=clamp((road-(this.height??road))/dt,-6,6);
    const load=g.engine===false?27:83+g.rpm*.002;
    this.temperature+=(load-this.temperature)*(1-Math.exp(-dt/39));
@@ -217,6 +225,9 @@ class Race{
    this.signals=goal==='free'&&['city','neon','metro'].includes(track[1]);
    this.signal=this.signals?signalAt(0,0):null;
    this.oppositeNext=84;this.spawned=0;this.steering=0;this.indicate=0;this.blink=0;
+   this.lights=true;this.high=false;this.hazard=false;
+   if(!['duo','online'].includes(mode))this.hp=hp*(1-(s.wear[s.car]||0)/100);
+   root.RW.work?.sky(this);
    this.spawn();
  }
  select(gear){
@@ -363,6 +374,15 @@ class Race{
  }
  drivetrain(dt){
    const sport=this.range==='S',speed=this.v/this.car[2]/(sport?1.13:1);
+   if(this.detached){
+     this.shift=Math.max(0,this.shift-dt);
+     this.rpm+=((this.gas?6400:940)-this.rpm)*Math.min(1,dt*9);return;
+   }
+   if(this.s.manualBox&&!this.reverse){
+     this.shift=Math.max(0,this.shift-dt);
+     this.rpm+=(clamp(this.v/Math.max(.5,this.gearCap)*6560+(this.gas?550:0),930,7110)-this.rpm)*Math.min(1,dt*12);
+     return;
+   }
    if(this.shift<=0&&this.gear<6&&speed>shifts[this.gear-1]){
      this.gear++;this.shift=.15;
    }else if(this.gear>1&&speed<shifts[this.gear-2]*.80){
@@ -375,7 +395,8 @@ class Race{
  }
  step(dt,i={}){
    if(this.done)return;
-   gears(this,dt,i);this.braking=!!i.brake;
+   gears(this,dt,i);root.RW.work?.sky(this);root.RW.work?.engage(this,i);
+   this.braking=!!(i.brake||i.hand);
    this.gas=!!i.gas&&!this.braking;
    if(this.gas)this.started=true;
    // Keep the grid, time limits and race clock still until first throttle.
@@ -387,17 +408,18 @@ class Race{
    for(const k of ['hurt','shield','spread','comboTime'])this[k]=Math.max(0,this[k]-dt);
    if(!this.comboTime)this.combo=1;
    const steer=clamp(i.steer||0,-1,1),turn=steer*this.s.steer;
-   this.skid=!!(i.brake&&Math.abs(turn)>.16&&this.v>17);
-   const boost=!!(!this.reverse&&this.gas&&i.boost&&!this.lock);
+   this.skid=!!(this.braking&&Math.abs(turn)>.16&&this.v>17);
+   const boost=!!(!this.detached&&!this.reverse&&this.gas&&i.boost&&!this.lock);
    if(boost&&!this.boost){this.emit('nitro');if(this.nitro>this.cap*.92){this.points+=25;this.emit('perfect')}}
    this.boost=boost;
    this.nitro=clamp(this.nitro+(boost?-24:this.skid?14:5)*dt,0,this.cap);
    if(this.nitro<=0)this.lock=true;if(this.nitro>this.cap*.25)this.lock=false;
    const top=this.reverse?7:this.car[2]*(1+.025*this.s.up.engine)*(boost?1.55+this.s.up.turbo*.025:1.06)*(1+Math.min(8,this.level-1)*.025);
-   if(this.braking)this.v=Math.max(0,this.v-dt*(this.skid?15:36));
-   else if(this.gas){
+   if(this.braking)this.v=Math.max(0,this.v-dt*(this.skid?15:36)*(this.grip||1));
+   else if(this.gas&&!this.detached){
      const power=boost?38+this.s.up.turbo*4:16+.55*this.s.up.engine;
-     this.v+=clamp((top-this.v)*2.35,-20,power*(this.shift>.06?.38:1))*dt;
+     const max=Math.min(this.gearCap??Infinity,top*(.79+.21*this.hp/this.maxHp));
+     this.v+=clamp((max-this.v)*2.35,-20,power*(this.ratio||1)*(this.grip||1)*(this.shift>.06?.38:1))*dt;
    }else this.v=Math.max(0,this.v-dt*(5.2+.125*this.v));
    if(!this.reverse&&this.signal&&this.signal.color==='red'){
      const dist=this.signal.at-this.z-6;
@@ -412,7 +434,7 @@ class Race{
    else if((this.blink-=dt)<=0)this.indicate=0;
    this.drivetrain(dt);
    const response=turn*this.car[4]*(this.skid?1.25:1)*Math.min(1,this.v/10);
-   this.vx+=(response-this.vx)*Math.min(1,dt*(this.skid?5:12));
+   this.vx+=(response-this.vx)*Math.min(1,dt*(this.skid?5:12)*(this.grip||1));
    if(!this.v)this.vx=0;
    this.x=clamp(this.x+(this.reverse?-1:1)*this.vx*dt,-6.52,6.52);
    if(this.skid&&Math.abs(this.x)<6.5){this.drift+=this.v*dt;this.points+=this.v*dt*.9}

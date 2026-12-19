@@ -4,11 +4,12 @@ plugins {
 android {
     namespace 'com.appo.roadwarrior'
     compileSdk 34
+    androidResources { noCompress += ["mp3"] }
     defaultConfig {
-        applicationId "com.appo.roadwarrior.kigalirush.appo9"
+        applicationId "com.appo.roadwarrior.kigalirush.appo10"
         minSdk 21
         targetSdk 34
-        versionCode 9
-        versionName "9.0"
+        versionCode 10
+        versionName "10.0"
     }
 }

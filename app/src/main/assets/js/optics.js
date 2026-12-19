@@ -6,7 +6,7 @@ for(let i=0;i<pixels.length;i++)pixels[i]=rng()*256;
 const grain=new T.DataTexture(pixels,256,256);
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.generateMipmaps=true;
 grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipMapLinearFilter;grain.needsUpdate=true;
-const env={...R.rig,traffic:{value:0},crossing:{value:-999},motion:{value:0},grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{value:new T.Color()},
+const env={...R.rig,sunY:{value:.116},flash:{value:0},traffic:{value:0},crossing:{value:-999},motion:{value:0},grain:{value:grain},hours:{value:0},wet:{value:0},sunset:{value:new T.Color()},
   upper:{value:new T.Color()},ridge:{value:null},sunX:{value:.34},head:{value:new T.Vector3()},
   mirror:{value:null},mirrorVP:{value:new T.Matrix4()},reflected:{value:0}};
 
@@ -21,7 +21,7 @@ function atmosphere(){
      gl_Position.z=gl_Position.w;
    }`,
  fragmentShader:`
-   uniform float dusk,hours,sunX;
+   uniform float dusk,hours,sunX,sunY,flash;
    uniform vec3 upper,sunset;
    uniform sampler2D grain,ridge;
    varying vec3 ray;
@@ -33,7 +33,7 @@ function atmosphere(){
      vec3 d=normalize(ray);
      float h=max(.0,d.y);
      float x=atan(d.x,-d.z);
-     float radial=length(vec2(x-sunX,d.y-.116));
+     float radial=length(vec2(x-sunX,d.y-sunY));
      vec3 sky=mix(sunset,upper,1.-exp(-h*6.7));
      vec3 light=vec3(1.,.45,.13);
      sky+=light*(.48*exp(-radial*6.)+.23*exp(-radial*25.));
@@ -50,6 +50,7 @@ function atmosphere(){
      moon+=smoothstep(.991,.999,texture2D(grain,vec2(x,h)*.59).r)*.29;
      sky=mix(sky,moon*(1.-.63*c),dusk);
      vec4 hills=texture2D(ridge,vec2(.5+x*.315,clamp(.12+d.y*2.82,.0,1.)));
+     sky+=vec3(.45,.6,.78)*flash;
      sky=mix(sky,hills.rgb*(1.-.68*dusk),hills.a);
      gl_FragColor=vec4(sky,1.);
      #include <encodings_fragment>
@@ -126,7 +127,7 @@ const paving=new T.ShaderMaterial({uniforms:env,side:T.DoubleSide,vertexShader:`
    // Elliptical headlight falloff follows the vehicle, even on dry tracks.
    float ahead=z-head.y;
    float along=abs(x-head.x);
-   float beam=exp(-.022*(ahead-8.)*(ahead-8.)-.54*pow(abs(along-1.19),2.));
+   float reach=8.+clamp(head.z-2.,0.,3.)*5.;float beam=exp(-.022*(ahead-reach)*(ahead-reach)-.54*pow(abs(along-1.19),2.));
    color+=vec3(.076,.103,.132)*head.z*beam*(.71+salt)*smoothstep(1.55,3.1,ahead);
    float lampThrow=exp(-pow(abs(x-head.x-.75)*.6,2.)-pow(abs(ahead-.3)*.33,2.));
    color*=1.-lampThrow*.52*(1.-dusk*.8);
@@ -160,13 +161,19 @@ class Weather {
    const t=view.track,fog=view.scene.fog;
    // Gradually fade through twilight instead of switching skyboxes.
    const p=z%2500,fade=R.clamp(Math.min(p-870,2430-p)/420,0,1);
-   const d=menu?0:g?.lesson?.night?1:fade*fade*(3-2*fade);
+   const d=menu?0:g?.dark??(g?.lesson?.night?1:fade*fade*(3-2*fade));
+   env.wet.value=g?.sky?(g.wet?.92:g.sky===4?.36:.03):t[2]==='rain'?1:t[2]==='mist'?.53:t[2]==='snow'?.29:0;
+   env.flash.value=g?.stormFlash||0;
+   env.sunY.value=menu?.116:g?.s?.period===1?.42:.056+.31*(1-d);
+   if(g?.sky===4){fog.far=Math.min(79,fog.far);fog.near=6}
+   else if(!g?.city)fog.near=31;
+   env.upper.value.set(g?.wet?0x384861:g?.sky===4?0x9aabb5:t[0]==='Kigali'?0x305ea4:t[3]);
    env.dusk.value=d;env.hours.value=time;
-   env.head.value.set(x,z,menu?0:.64+d*1.66);
-   view.sun.intensity=(1-d)*1.19+.23;
+   env.head.value.set(x,z,menu||g?.lights===false?0:(g?.high?2.5:1)*(.64+d*1.66));
+   view.sun.intensity=(1-d)*(g?.wet?.68:1.19)+.23+env.flash.value*3.8;
    view.skyLight.intensity=.88-.46*d;
    view.rim.intensity=.49+.18*d;
-   fog.color.set(t[2]==='mist'?0xc1d3d9:t[1]==='neon'?0x655181:t[2]==='rain'?0x7f7691:0xa9b5c2);
+   fog.color.set(g?.sky===4?0xb8c7cc:t[2]==='mist'?0xc1d3d9:t[1]==='neon'?0x655181:t[2]==='rain'?0x7f7691:0xa9b5c2);
    fog.color.lerp(nightFog,d);
    env.haze.value.copy(fog.color);env.range.value=fog.far;
  }

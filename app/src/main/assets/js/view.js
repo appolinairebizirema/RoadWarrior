@@ -99,6 +99,7 @@ class Cabin{
  }
  update(cam,visible,g){
    const frame=this.root;frame.visible=visible;if(!visible)return;
+   R.dress?.(this,g);
    const half=Math.tan(cam.fov*Math.PI/360);
    frame.position.set(0,-(cam.aspect>1?.45:.19)*half,-1);
    frame.scale.setScalar(Math.min(cam.aspect>1?.76:.61,cam.aspect)*half);
@@ -166,7 +167,7 @@ class RearMirror {
      cam.position.set(X(g.z,t)+g.x,Y(g.z,t)+1.38+g.y,-g.z+1.75);
      cam.lookAt(X(g.z-13,t)+g.x,Y(g.z-13,t)+.92,-g.z+13);
      if(g.city){
-       const x=g.x,z=g.z,sn=Math.sin(g.a),cs=Math.cos(g.a),h=R.city.altitude;
+       const x=g.x,z=g.z,sn=Math.sin(g.a),cs=Math.cos(g.a),h=g.trail?R.work.hill:R.city.altitude;
        cam.position.set(x-1.8*sn,h(x,z)+1.39,-z+1.8*cs);
        cam.lookAt(x-14*sn,h(x-14*sn,z-14*cs)+1.03,-z+14*cs);
      }
@@ -177,7 +178,7 @@ class RearMirror {
    const width=Math.min(.46,.245/view.camera.aspect);
    this.quad.scale.set(width,width*view.camera.aspect/3.55,1);
    this.quad.position.y=.623;
-   renderer.autoClear=false;renderer.render(this.screen,this.ortho);renderer.autoClear=true;
+   renderer.autoClear=false;renderer.render(this.screen,this.ortho);renderer.autoClear=true;R.mirrors?.(this,view,g,time);
  }
 }
 class View{
@@ -225,15 +226,16 @@ class View{
    this.weather.setTrack(this.track,this.sky);
    this.scene.fog=new T.Fog(this.track[2]==='mist'?0xb8d3d4:0x9b8da4,31,178);
  }
- setCar(id){
-   this.carId=id;
+ setCar(id,mission){
+   this.assignment=mission;this.carId=id;
    if(this.s.detail&&!this.carReady)this.carReady=R.loadConcept().then(()=>{
      this.conceptReady=true;
-     if(this.s.detail)this.setCar(this.carId);
+     if(this.s.detail)this.setCar(this.carId,this.assignment);
      return true;
    }).catch(err=>{console.warn('Using compact garage model',err);return false});
    if(this.hero){this.flags.removeFromParent();this.scene.remove(this.hero);release(this.hero)}
-   this.hero=(this.s.detail&&R.concept(id,this.s))||R.car(id,this.s);
+   this.hero=R.contractCar?.(mission,this.s)||(id>=6&&R.coachwork?R.coachwork(id,this.s):
+     (this.s.detail&&R.concept(id,this.s))||R.car(id%6,this.s));
    this.hero.userData.body.add(this.flags);
    this.flags.position.set(0,this.hero.userData.realistic?0:-.19,this.hero.userData.realistic?0:.49);
    this.scene.add(this.hero);
@@ -254,7 +256,11 @@ class View{
    o.rotation.set((Y(z+2,t)-Y(z-2,t))/4,-Math.atan(slope(z,t))+rotation,0,'YXZ');
  }
  render(g,time,garage=false,cockpit=false){
+   if(this.ridge?.root.visible&&!g?.trail){
+     this.ridge.root.visible=false;this.scene.fog.near=31;this.weather.flip=0;
+   }
    if(g?.reverse&&!g.city)cockpit=false;
+   if(g?.trail){if(!this.ridge)this.ridge=new R.Ridge(this);this.ridge.draw(this,g,time,cockpit);return}
    if(g&&g.city){
      if(!this.urban)this.urban=new R.CityView(this);
      this.urban.draw(this,g,time,cockpit);return;
@@ -297,16 +303,17 @@ class View{
    let body=this.hero.userData.body;
    const detail=body.userData;
    const blink=!!g&&g.t%.68<.36;
-   this.left.visible=blink&&g.indicate<0;this.right.visible=blink&&g.indicate>0;
+   this.left.visible=blink&&(g.hazard||g.indicate<0);this.right.visible=blink&&(g.hazard||g.indicate>0);
    if(detail.doors){
      for(const leaf of detail.doors){
-       leaf.rotation.x=-door*([0,5].includes(this.carId)?1.12:.06);
-       leaf.rotation.y=door*([0,5].includes(this.carId)?.19:.99)*Math.sign(leaf.position.x);
+       leaf.rotation.x=-door*([0,5,8].includes(this.carId)?1.12:.06);
+       leaf.rotation.y=door*([0,5,8].includes(this.carId)?.19:.99)*Math.sign(leaf.position.x);
      }
      for(const mesh of detail.inside)mesh.visible=menu||quality>1;
-     R.damage(body,g);
+     R.damage(body,g||{city:true,health:100-(this.s.wear?.[this.carId]||0)});
+     if(g?.lights===false)detail.head.color.setHex(0x323843);
      detail.tail.color.setHex(g&&g.braking?0xff555f:0xfb0018);
-     detail.signal.color.setHex(blink&&g.indicate?0xff7800:0x642100);
+     detail.signal.color.setHex(blink&&(g.indicate||g.hazard)?0xff7800:0x642100);
    }
    body.position.y=menu?0:g.y+g.ride.heave;
    body.rotation.x=menu?0:g.ride.pitch;
@@ -329,7 +336,8 @@ class View{
    let shake=g&&g.hurt>.8?Math.sin(time*81)*.05:0;
    const dir=Math.atan(rot),j=g?g.y:0;
    if(menu){
-     let d=wide?(garage?6.1:6.8):garage?eye*(1.96+door*.21):eye*1.64;
+     let d=(wide?(garage?6.1:6.8):garage?eye*(1.96+door*.21):eye*1.64)*(this.carId>=9?1.16:1);
+     if(garage&&this.orbit)this.angle+=elapsed*.23;
      cam.position.set(X(0,t)-Math.sin(dir)*d,y+(garage?2.78:2.42),Math.cos(dir)*d);
      cam.lookAt(X(0,t)+(garage?.10:.24),y+(wide?.77:garage?-1.14+door*.29:.91),0);
      if(wide)cam.translateX(garage?d*cam.aspect*.19:-d*cam.aspect*.14);
@@ -341,6 +349,11 @@ class View{
    if(g?.reverse){
      cam.position.set(X(z,t)+x+Math.sin(dir)*eye,y+3.28,-z-Math.cos(dir)*eye);
      cam.lookAt(X(z,t)+x-rot*10,y-1.38-10*(Y(z+1,t)-y),-z+10);
+   }
+   if(g?.intro>0&&g.rivals.length&&!cockpit){
+     const u=Math.pow(Math.max(0,(g.intro-.3)/2.4),2);
+     cam.position.x-=6.7*u;cam.position.y+=4.2*u;
+     cam.lookAt(X(z,t)+x*.84+rot*12*(1-u),y-1.36+12*(Y(z+1,t)-y)+2*u,-z-12*(1-u));
    }
    cam.rotateZ(menu?0:-body.rotation.z*.35);
    this.visible={};
@@ -366,7 +379,7 @@ class View{
      }
    }
    for(const k in this.cache)for(let n=this.visible[k]||0;n<this.cache[k].length;n++)this.cache[k][n].visible=false;
-   this.rain.visible=!!quality&&['rain','snow'].includes(t[2]);
+   this.rain.visible=!!quality&&(g?.wet??['rain','snow'].includes(t[2]));
    if(this.rain.visible){
      this.rain.position.set(X(z,t),y-5,-z);
      const p=this.rain.geometry.attributes.position;
@@ -375,7 +388,7 @@ class View{
      p.needsUpdate=true;
    }
    this.cabin.update(cam,cockpit,g);
-   this.spray.update(g,this.hero,quality>0&&!cockpit&&t[2]==='rain');
+   this.spray.update(g,this.hero,quality>0&&!cockpit&&(g?.wet??t[2]==='rain'));
    this.weather.draw(this,z,y,menu);
    this.renderer.render(this.scene,cam);
    if(cockpit&&g&&quality>0&&this.res>.72){

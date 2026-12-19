@@ -48,7 +48,7 @@ function award(g,tr,btn){
  const podium=g.win&&g.rivals.length?'<div class="podium">'+
  [...g.rivals].sort((a,b)=>g.city?a.s-b.s:a.z-b.z).slice(-2).reverse()
  .flatMap((e,i)=>i?[e.driver]:[e.driver,me]).map((d,i)=>'<div>'+face(d.id)+d.name+'<b>'+[2,1,3][i]+'</b></div>').join('')+'</div>':'';
- return podium+(g.bestLap<Infinity?'<p>'+tr('Igihe cyiza','Best lap','Meilleur tour')+' · '+shortTime(g.bestLap)+'</p>':'')+
+ return (g.win?'<div class="medal10">🏆</div>':'')+podium+(g.bestLap<Infinity?'<p>'+tr('Igihe cyiza','Best lap','Meilleur tour')+' · '+shortTime(g.bestLap)+'</p>':'')+
  (g.lesson?'<h3 class="amber">'+stars(g.rating||0)+'</h3>':'')+
  (g.t>.15?btn('watch','▶  '+tr('Ongera urebe','Replay finish','Revoir la fin'),'watch'):'');
 }
@@ -95,6 +95,7 @@ class Replay{
    this.last=g.t;
    const frame={...g,ride:{...g.ride},camera};
    for(const key of ['fleet','objects','shot','rivals'])if(g[key])frame[key]=g[key].map(o=>({...o}));
+   if(g.suspect)frame.goal=frame.suspect={...g.suspect};
    if(g.peer)frame.peer={...g.peer};
    if(g.boss)frame.boss={...g.boss};
    if(g.city)frame.reverse=g.reverse;
