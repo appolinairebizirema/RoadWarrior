@@ -664,9 +664,16 @@ link=R.direct({s,tr,btn,modal,say,onStart:id=>{network=link;cityOn=false;mode='o
  // Dispatch once on release inside the original button. Keyboard and mouse
  // retain normal click behaviour. Scrolling a menu cancels the gesture.
 const taps=new Map();
-let touchAt=-Infinity;
+let handledTouch=false;
+window.addEventListener('pointerdown',()=>{handledTouch=false},true);
+// Some WebViews retarget the click to a cover that opened on pointerup.
+// Cancel only the extra click, never a keyboard event or the next tap.
+window.addEventListener('click',e=>{
+ if(handledTouch&&e.detail>0){
+   handledTouch=false;e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
 app.addEventListener('click',e=>{
- if(e.detail>0&&performance.now()-touchAt<650&&e.pointerType!=='mouse')return;
  const b=e.target.closest('[data-act]');
  if(b&&!b.disabled)action(b.dataset.act);
 });
@@ -678,7 +685,7 @@ app.addEventListener('pointerdown',e=>{
 window.addEventListener('pointercancel',e=>taps.delete(e.pointerId));
 window.addEventListener('pointerup',e=>{
  const tap=taps.get(e.pointerId);if(!tap)return;
- taps.delete(e.pointerId);touchAt=performance.now();
+ taps.delete(e.pointerId);handledTouch=true;
  if(!tap.b.isConnected||tap.b.disabled)return;
  const box=tap.b.getBoundingClientRect();
  if(Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>23||
