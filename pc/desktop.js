@@ -140,7 +140,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    meter($('gasPC'),g.gas?(pad.gas||1):0);meter($('slowPC'),g.braking?(pad.brake||1):0);
    $('padPC').textContent=padIndex>=0?'GAMEPAD':'';
    $('fpsPC').textContent=showFPS?fps+' FPS':'';
-   if(!g.started&&!g.job&&!g.lesson&&g.engine!==false&&(!g.city||['D','S','R'].includes(g.range))&&g.intro<=0)
+   if(!g.started&&!g.job&&!g.lesson&&!g.atPump&&!(g.fuel<=20)&&g.engine!==false&&(!g.city||['D','S','R'].includes(g.range))&&g.intro<=0)
      $('guide').textContent=padIndex>=0?'RT　/　LT　·　LS':'W　/　S　·　A　/　D';
    if(g.lesson&&!g.started)$('guide').textContent=g.lesson.backwards?'R　→　W　·　A / D':'W / S　·　A / D';
    if($('console10')&&!$('console10').hidden)$('console10').title=R.song();
@@ -185,12 +185,15 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    if(!options.length)return;
    const active=options.indexOf(document.activeElement);
    let index=active<0?options.findIndex(o=>o.matches('.play')):(active+dir+options.length)%options.length;
-   const b=options[Math.max(0,index)];b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
+   const b=options[Math.max(0,index)];app.querySelector('.padFocus')?.classList.remove('padFocus');
+   b.classList.add('padFocus');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
  }
  function accept(){
    if(overlay.open){overlay.close();return}
    const focus=document.activeElement;
-   if(focus?.matches('button:enabled')&&app.contains(focus))return focus.click();
+   if(focus?.matches('button:enabled')&&app.contains(focus)){
+     if(screen()!=='home'||focus.matches(':focus-visible')||focus.matches('.padFocus'))return focus.click();
+   }
    if(screen()==='home')action('play');
    else if(screen()==='pause'||screen()==='atlas')action('resume');
    else (app.querySelector('.play:enabled')||app.querySelector('button:enabled'))?.click();
@@ -209,6 +212,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    action(k);
  }
  function listen(){
+   app.addEventListener('pointerdown',()=>app.querySelector('.padFocus')?.classList.remove('padFocus'));
    window.addEventListener('keydown',e=>{
      if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
      const k=e.key.toLowerCase();

@@ -54,6 +54,14 @@ export default function wire(patch){
    [/ \['10 · Real Drive',[^\n]+/, " ['10 · PC Edition',tr('Kanda F1 urebe uko ukoresha keyboard na gamepad. F yagura ecran.','F1 shows keyboard and gamepad controls. F toggles fullscreen.','F1 affiche les commandes. F active le plein écran.')],"],
    [/ \['01 · '\+tr\('Gutwara',[^\n]+/," ['01 · '+tr('Gutwara','Drive','Conduire'),tr('W ni gazi, S ni feri, A na D ni ukuyobora. Hagarara, ukande R hanyuma ufate W usubire inyuma.','W for gas, S for brake, A and D to steer. Stop, press R and hold W to reverse.','Accélère avec W, freine avec S. A et D pour tourner. Arrête-toi, appuie sur R puis maintiens W pour reculer.')],"],
    ["if(page!=='play'&&!$('wind').hidden)","pc.drawn(now);\n if(page!=='play'&&!$('wind').hidden)"],
+   [/Kanda D uhitemo vitesi\.[^\n]+?(?='\)\+'<\/p>)/,
+     "G ihitamo vitesi, Space ni feri y’intoki, U ikwereka Lake Fuel kuri GPS.','G selects gears, Space is the handbrake and U routes to Lake Fuel.','G pour les rapports, Espace pour le frein à main, U pour trouver Lake Fuel."],
+   [/ \['02 · R \/ D',[^\n]+/, " ['02 · R / D',tr('R ihindura icyerekezo wahagaze. Mu mujyi kanda G, ukoreshe ← na →, wemeze na Enter.','At rest press R to change direction. In the city press G, choose with ← or →, then press Enter.','À l’arrêt, R inverse le sens. En ville utilise G, puis ← ou → et Entrée.')],"],
+   [/ \}else if\(p==='help'\)\{\n[^\n]+/, ""],
+   [/ modal\('<h2>Appo Kigali Rush<\/h2><p>WebGL 3D [^\n]+/,
+     " modal('<h2>Appo Kigali Rush · PC</h2><p>'+tr('WebGL ntiyafungutse. Reba ko graphics acceleration ikora, wongere ufungure Play.html muri Chrome cyangwa Edge.','WebGL is unavailable. Check graphics acceleration and reopen Play.html in Chrome or Edge.','WebGL indisponible. Vérifie l’accélération graphique et ouvre Play.html dans Chrome ou Edge.')+'</p>');"],
+   ["Kanda START ucane moteri','Tap START to run the engine','Appuie sur START pour démarrer","Kanda E ucane moteri','Press E to start the engine','Appuie sur E pour démarrer"],
+   ["Kanda R hejuru ya FERI. Fata GAZI.','Switch D → R, hold GAS','Choisis R, maintiens GAZ","Kanda R ufate W.','Press R and hold W','Appuie sur R et maintiens W"],
    [/function controls\(\)\{[\s\S]*?\n\}/,`function controls(){
  const h=Object.values(pressed),p=pc.pad;
  const steer=(keys.arrowright||keys.d||h.includes('right')?1:0)-(keys.arrowleft||keys.a||h.includes('left')?1:0);
@@ -67,7 +75,6 @@ export default function wire(patch){
    ["g.horn=!!(keys.h||","g.horn=!!(keys.h||pc.pad.horn||"],
    [/window\.addEventListener\('keydown',e=>\{[\s\S]*?(?=window\.addEventListener\('blur')/,"pc.listen();\n"],
    ["window.addEventListener('blur',()=>{clear();pause()});","window.addEventListener('blur',()=>{pc.resetPad();clear();pause()});"],
-   ["function clear(){real.reset();","function clear(){keys={};real.reset();"],
-   ["'Fata GAZI • Koresha imyambi','Hold GAS • Use arrows','Maintiens GAZ • Utilise les flèches'","'W cyangwa ↑   •   A / D','W or ↑   •   A / D','W ou ↑   •   A / D'"]);
+   [/'Fata GAZI • Koresha imyambi','Hold GAS • Use arrows','Maintiens GAZ • Utilise les flèches'/g,"'W cyangwa ↑   •   A / D','W or ↑   •   A / D','W ou ↑   •   A / D'"]);
 }
 

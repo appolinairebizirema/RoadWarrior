@@ -3,7 +3,7 @@
 .desktop button,.desktop a{cursor:pointer;transition:border-color .14s,box-shadow .14s,background-color .14s}
 .desktop button:disabled{cursor:default}
 .desktop button:focus-visible,.desktop button:focus{outline:2px solid #ffcb63;outline-offset:-3px}
-.desktop button:focus:not(:focus-visible){outline:0}
+.desktop button:focus:not(:focus-visible):not(.padFocus){outline:0}
 .desktop button:enabled:hover{border-color:#e3f8ff99;background-color:#1c3853}
 .desktop button svg{flex-shrink:0}
 .desktop .panel{max-width:min(940px,95%);padding:clamp(12px,3.3vh,40px);gap:14px}
