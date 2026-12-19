@@ -1,4 +1,149 @@
-.desktop button{cursor:pointer}
-.desktop button:focus-visible{outline:3px solid #ffbd42;outline-offset:3px}
-.desktop #pedals>.brake,.desktop #pedals>.gas,.desktop #steering .aux #arrows{display:none!important}
-.desktop #pedals .cluster{grid-column:2}
+/* Landscape cockpit for keyboard and standard dual-stick gamepads */
+.desktop{--gutter:clamp(24px,4.3vw,100px);--gold:#ffbd40;--ice:#72f3df;--panel:#0b1a2cde;--edge:#8baaCC44}
+.desktop button,.desktop a{cursor:pointer;transition:border-color .14s,box-shadow .14s,background-color .14s}
+.desktop button:disabled{cursor:default}
+.desktop button:focus-visible,.desktop button:focus{outline:2px solid #ffcb63;outline-offset:-3px}
+.desktop button:focus:not(:focus-visible){outline:0}
+.desktop button:enabled:hover{border-color:#e3f8ff99;background-color:#1c3853}
+.desktop button svg{flex-shrink:0}
+.desktop .panel{max-width:min(940px,95%);padding:clamp(12px,3.3vh,40px);gap:14px}
+.desktop .sheet{scrollbar-width:thin;scrollbar-color:#457493 transparent;padding-right:9px}
+.desktop .sheet .grid{gap:11px}
+.desktop .sheet .card:not(.chosen):hover{background-color:#203e58}
+.desktop .panel.garage{max-width:none;background:linear-gradient(90deg,#03071740,transparent 35%,#081329d9 58%,#06101cf7)}
+.desktop .garage header{width:49%;padding:0;align-items:center}
+.desktop .garage .sheet{top:3vh;bottom:2vh;left:55%;right:var(--gutter);max-width:630px;gap:12px}
+.desktop .garageTools{bottom:6vh}
+.desktop .garageTools button{font-size:15px;padding:10px 17px}
+.desktop .garage header h2{font-size:clamp(26px,3.4vw,48px)}
+.desktop .modal{max-height:90vh;max-width:540px;padding:24px;gap:10px;scrollbar-width:thin}
+.desktop .panel>.play{min-height:46px;margin:0}
+.desktop #intro{background:radial-gradient(ellipse at 50% 20%,#24406c,#081223 49%,#020711 87%)}
+.desktop #intro .art{mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent)}
+.desktop #intro .titlemark{width:min(38vw,43vh)}
+.desktop .pcHome{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(90deg,transparent 19%,#040b160d 39%,#030a15bc 62%,#030b16f5 92%),
+ linear-gradient(#04112696,transparent 22%,transparent 66%,#030a16ad 88%,#030917ed)}
+.desktop .pcHome+.panel{display:block;max-width:none;inset:0;position:absolute;padding:0;margin:0;overflow:hidden}
+.pcTop,.pcFoot,.pcBar,.pcBrand,.pcCaption span,.pcMisc,.pcSong,.pcEyebrow,.pcTiles,.rankPC,.pcTile,.statePC,.gearHints{display:flex;align-items:center}
+.pcTop,.pcFoot{position:absolute;left:var(--gutter);right:var(--gutter);justify-content:space-between}
+.pcTop{top:clamp(14px,4.4vh,64px)}
+.pcBrand{display:grid;grid-template-columns:auto auto;column-gap:17px;filter:drop-shadow(0 3px 5px #04101e)}
+.pcBrand img{width:clamp(123px,12vw,212px)}
+.pcBrand span{grid-row:2;letter-spacing:.34em;text-align:center;font:italic 950 clamp(11px,.95vw,17px) system-ui;letter-spacing:.29em}
+.pcBrand em{grid-area:1/2/3/3;border-left:1px solid #ddecff66;padding:4px 0 4px 15px;color:#ffc251;font:italic 900 12px system-ui;letter-spacing:.08em}
+.pcBar{gap:10px}
+.rankPC,.pcBar .balance,.pcIcon{height:42px;min-height:0;background:#071221b8;box-shadow:inset 0 1px #bddef212;border:1px solid #c1d9f52b}
+.rankPC,.pcBar .balance{border-radius:9px;padding:0 14px;font:750 14px system-ui;gap:9px}
+.rankPC svg{color:#ffbe52;width:19px}
+.pcIcon{width:45px;color:#ebf5ff;border-radius:9px;padding:10px}
+.pcIcon svg{width:21px;height:21px}
+.pcCaption{position:absolute;bottom:10.6%;left:var(--gutter);text-shadow:0 3px 10px #010714}
+.pcCaption h2{font-size:clamp(30px,4.8vh,64px);margin:7px 0 10px;letter-spacing:.012em}
+.pcCaption span,.pcEyebrow{font:900 12px system-ui;letter-spacing:.15em;text-transform:uppercase;gap:7px;color:#dbedff}
+.pcCaption svg{width:15px;height:17px;color:var(--gold)}
+.pcAccent{height:4px;width:69px;transform:skew(-25deg);background:linear-gradient(90deg,#ffb93a 62%,transparent 62% 68%,#fed378 68% 80%,transparent 80% 86%,#ffffffa3 86%)}
+.launchPC{position:absolute;top:51%;right:calc(var(--gutter) + 1.9vw);transform:translateY(-50%);width:clamp(345px,32vw,600px);display:flex;flex-direction:column;gap:clamp(9px,1.7vh,22px)}
+.pcEyebrow{color:var(--ice);font-size:clamp(11px,1.45vh,15px)}
+.pcEyebrow i{background:var(--ice);padding:4px;box-shadow:0 0 12px #76ffe885;border-radius:50%}
+.desktop .modePC{border:0;justify-content:space-between;border-radius:0;background:none;color:#fff;padding:0 5px 0 0;gap:7px;text-align:left}
+.desktop .modePC:hover{background:transparent!important;color:#ffce6c}
+.modePC b{font:normal clamp(42px,min(7.5vh,5.1vw),91px)/.96 Rush;text-transform:uppercase;letter-spacing:-.012em}
+.modePC svg{width:30px;height:30px}
+.desktop .goPC{min-height:clamp(56px,8.7vh,94px);border:0;border-radius:9px;justify-content:space-between;gap:16px;padding:10px 22px;background:linear-gradient(110deg,#ffd662,#ffac13 82%);box-shadow:inset 0 1px #ffec9e,0 3px #ad5d09,0 7px 24px #ff950012;color:#181407;font:normal clamp(29px,4.7vh,56px) Rush;margin:7px 0 3px}
+.desktop .goPC:hover{filter:brightness(1.12);box-shadow:0 0 30px #ffb12a29}
+.goPC kbd{margin-left:auto;background:none;color:#221a0c;border:1px solid #26190182}
+.goPC svg{width:30px;height:27px;stroke-width:2.7}
+.pcTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcTile,.pcSong,.pcMisc button{background:linear-gradient(125deg,#1c334dee,#0c1a2ddb);border:1px solid #90bcdf44;border-radius:9px}
+.pcTile{flex-direction:column;min-height:clamp(71px,10.7vh,118px);gap:9px;color:#eff6ff;font-size:clamp(12px,1.05vw,16px);padding:7px 3px}
+.pcTile svg,.pcSong svg:first-child{color:var(--ice);height:26px;width:26px}
+.pcSong{padding:11px 17px;justify-content:start;gap:15px;min-height:clamp(56px,8.4vh,89px)}
+.pcSong span{text-align:left;min-width:0}
+.pcSong b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;font-size:15px}
+.pcSong small{display:block;font-size:10px;letter-spacing:.17em}
+.pcSong svg:last-child{margin-left:auto;width:17px}
+.pcMisc{gap:10px}
+.pcMisc button{flex:1;min-height:37px;font-size:13px;background:#09132195;color:#b5cbe2}
+.pcMisc svg{width:16px;height:16px;color:#ffbf4d}
+.pcFoot{bottom:3.4%;justify-content:start;gap:24px}
+.pcFoot button,.gearHints button{padding:0;background:none;border:none;font:700 12px system-ui;color:#d4e7f7;min-height:27px;gap:8px}
+.pcFoot small{margin-left:auto;letter-spacing:.21em;color:#8ea5be;font-size:10px}
+kbd{display:inline-block;font:800 11px system-ui;color:#edf8ff;border:1px solid #94adca74;padding:3px 7px;border-radius:5px;background:#06111caf}
+.desktop #station{align-self:center;width:min(580px,100%)}
+.desktop .record{padding:12px 15px}
+.record h2,.songRow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record i{width:88px}
+.mix button{flex:1}
+.mix .play{min-width:120px;font-size:23px;margin:0}
+.songRow b{flex:1}
+#bindings{color:white;width:min(640px,96%);border:1px solid #8aadc361;background:#0d1b2c;padding:22px;border-radius:18px;max-height:93vh;scrollbar-width:thin}
+#bindings::backdrop{background:#010816b8;backdrop-filter:blur(6px)}
+#bindings header{margin-bottom:14px}
+#bindings header button{min-height:38px;padding:6px}
+.keyRow{font-size:14px;display:grid;grid-template-columns:1.2fr 1fr 1.08fr;padding:7px 5px;border-top:1px solid #a8c6ff18}
+.keyRow span:last-child{color:#77e6d4}
+#bindings p{padding:12px 0 0;font-size:13px}
+.desktop #drive{--well:clamp(110px,18vh,186px);background:linear-gradient(#020c1b6e,transparent 18%,transparent 72%,#030a1677)}
+.desktop #drive .aux,.desktop #drive #manual,.desktop #pedals>.gas,.desktop #pedals>.brake,.desktop #drive .signals,.desktop #drive .horn,.desktop #drive .pulse{display:none!important}
+.desktop #drive #steering{width:calc(var(--well)*1.28);right:2.3vw;left:auto;bottom:2.8vh;transform:none;padding:0;gap:0}
+.desktop #drive #pedals{display:block;overflow:visible;background:none;box-shadow:none;border:none;height:var(--well)}
+.desktop #pedals .cluster{width:100%;height:100%;background:linear-gradient(#061322b8,#050d1bf5);box-shadow:0 0 0 1px #abc9f14a,0 5px 16px #0106105e;border-radius:46% 46% 14px 14px}
+.desktop .dial #speed{font-size:calc(var(--well)*.286)}
+.desktop #pedals #gear{font-size:calc(var(--well)*.128)}
+.desktop #pedals .dial small{font-size:calc(var(--well)*.07)}
+.desktop .meters{font-size:13px}
+.desktop #drive .mini{width:clamp(106px,16vh,170px)}
+.desktop #drive header{margin:2.6vh 2.3vw 0}
+.desktop #drive .square{width:43px;height:42px}
+.desktop #drive #directions strong,.desktop #drive #goal{font-size:14px}
+.desktop #drive #directions{padding:9px 12px}
+.desktop #drive #tools10{right:calc(2.3vw + var(--well)*1.28 + 14px);bottom:2.8vh;display:flex;flex-direction:column;gap:6px}
+.desktop #drive #tools10 button{min-width:37px;height:35px}
+.desktop #drive #ranges{position:fixed;bottom:calc(var(--well) + 5vh);left:auto;right:2.5vw;transform:none}
+.desktop #drive #console10{bottom:2.8vh;font-size:12px;padding:6px 10px;max-width:30vw}
+.deskHUD{position:absolute;bottom:2.8vh;left:2.3vw}
+.gearHints{align-items:center;gap:15px;background:#041124d6;border-radius:9px;padding:8px 12px}
+.gearHints button{font-size:11px;font-weight:700;gap:6px}
+.pcMeters{display:flex;gap:6px;margin-top:6px}
+.barPC{flex:1;height:4px;border-radius:3px;overflow:hidden;background:#102434b0}
+.barPC i{height:100%;display:block;background:#4ff4cd;transform:scaleX(0);transform-origin:left}
+.brakeBar i{background:#ff745f;transform-origin:right}
+.statePC{position:absolute;right:2.5vw;bottom:calc(var(--well) + 4vh);font:800 11px system-ui;gap:11px;text-shadow:0 1px 3px #000}
+.desktop #drive #mission,.desktop #drive #guide,.desktop #drive #sonar{font-size:14px;line-height:1.2;padding:7px 12px}
+.desktop #drive.urban #mission{top:2.5vh}
+.desktop #drive.urban #guide{top:calc(2.5vh + 37px)}
+.desktop #drive.urban #sonar{top:calc(2.5vh + 79px)}
+.desktop #drive.inside #mission{top:22vh}
+.desktop #drive.inside #guide{top:calc(22vh + 38px)}
+.desktop #drive.inside #sonar{top:calc(22vh + 76px)}
+.desktop #drive #hud{font-size:13px;padding:8px 2.4vw}
+.desktop #drive #score{font-size:30px}
+.desktop #drive #gauges{font-size:12px}
+.desktop #drive #gauges small{font-size:11px}
+.desktop #drive #count{top:34%}
+.desktop #notice{font-size:14px;top:16%}
+@media(max-width:1180px){
+ .desktop #drive #console10{display:none}
+ .gearHints{gap:9px}
+}
+@media(max-height:650px){
+ .launchPC{gap:8px}
+ .pcTile{min-height:62px;gap:4px}
+ .desktop .goPC{min-height:46px}
+ .pcSong{padding:7px 12px;min-height:46px}
+ .pcTop{top:13px}.pcFoot{bottom:10px}
+ .pcCaption{bottom:12%}
+ .desktop .modal{padding:15px;gap:7px}
+}
+@media(max-aspect-ratio:6/5){
+ .desktop .pcHome{background:linear-gradient(transparent 25%,#020c1bd4 55%,#040c19 100%)}
+ .launchPC{top:auto;bottom:9vh;right:50%;transform:translateX(50%);width:min(92vw,490px)}
+ .pcCaption,.pcBrand em,.rankPC,.pcFoot small{display:none}
+ .pcBar{gap:5px}
+}
+@media(max-width:700px){
+ .pcBrand span,.pcBar .balance,.gearHints button:nth-child(n+3){display:none}
+ .pcBrand img{width:90px}
+}
+

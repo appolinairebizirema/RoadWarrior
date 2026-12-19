@@ -9,7 +9,7 @@ fs.cpSync(src,game,{recursive:true,filter:f=>path.basename(f)!=='classic.html'})
 const save=(f,content)=>fs.writeFileSync(path.join(game,f),content);
 const patch=(name,...pairs)=>{
  const filepath=path.join(game,name);
- let text=fs.readFileSync(filepath,'utf8');
+ let text=fs.readFileSync(filepath,'utf8').replaceAll('\r\n','\n');
  for(const [from,to] of pairs){
    if(typeof from==='string'?!text.includes(from):!from.test(text))throw Error('Unexpected V10 source in '+name+' at '+String(from).slice(0,85));
    text=text.replace(from,()=>to);

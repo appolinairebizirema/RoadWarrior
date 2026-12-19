@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url');
    await page.waitForSelector('#intro[hidden]',{state:'attached',timeout:60000});
    await page.waitForSelector('[data-act=play]');
    await pic('home');await page.keyboard.press('Enter');await page.waitForSelector('#drive');
-   await page.keyboard.down('w');await page.waitForFunction(()=>Number(document.getElementById('speed')?.textContent)>2,null,{timeout:30000});await page.keyboard.up('w');
+   await page.keyboard.down('w');await page.locator('#speed').filter({hasText:/[1-9]/}).waitFor({timeout:30000});await page.keyboard.up('w');
    await pic('drive');await page.keyboard.press('c');await page.waitForTimeout(1100);await pic('cabin');
    assert.deepEqual(errors,[]);
  }catch(e){await pic('problem').catch(()=>{});throw e}finally{await browser.close()}

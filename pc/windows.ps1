@@ -7,7 +7,7 @@ Copy-Item 'build/webview/lib/net462/Microsoft.Web.WebView2.Core.dll','build/webv
 Get-ChildItem 'build/webview' -File | Where-Object { $_.Name -match 'LICENSE|NOTICE' } | Copy-Item -Destination $bundle
 $exe = "$bundle\Appo-Kigali-Rush-10-PC.exe"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /optimize+ /platform:x64 "/out:$exe" /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "/r:$bundle\Microsoft.Web.WebView2.Core.dll" "/r:$bundle\Microsoft.Web.WebView2.WinForms.dll" pc/Player.cs
+& $csc /nologo /target:winexe /optimize+ /platform:x64 "/out:$exe" /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "/r:$bundle\Microsoft.Web.WebView2.Core.dll" "/r:$bundle\Microsoft.Web.WebView2.WinForms.dll" "$PSScriptRoot\Player.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Could not compile the Windows player' }
 $process = Start-Process $exe -ArgumentList '--check' -PassThru
 if (!$process.WaitForExit(90000)) { $process.Kill(); throw 'PC startup timed out' }
