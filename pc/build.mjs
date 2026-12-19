@@ -1,0 +1,32 @@
+// The Android source tree is immutable. Assemble a separate offline desktop tree.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const pc=path.dirname(fileURLToPath(import.meta.url)),root=path.dirname(pc);
+const src=path.join(root,'app/src/main/assets'),dest=path.join(root,'build/PC'),game=path.join(dest,'Game');
+fs.mkdirSync(game,{recursive:true});
+fs.cpSync(src,game,{recursive:true,filter:f=>path.basename(f)!=='classic.html'});
+const save=(f,content)=>fs.writeFileSync(path.join(game,f),content);
+const patch=(name,...pairs)=>{
+ const filepath=path.join(game,name);
+ let text=fs.readFileSync(filepath,'utf8');
+ for(const [from,to] of pairs){
+   if(typeof from==='string'?!text.includes(from):!from.test(text))throw Error('Unexpected V10 source in '+name+' at '+String(from).slice(0,85));
+   text=text.replace(from,()=>to);
+ }
+ save(name,text);
+};
+fs.writeFileSync(path.join(dest,'Play.html'),'<!doctype html><html lang="rw"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=Game/index.html"><title>Appo Kigali Rush • PC Edition</title><a href="Game/index.html">Tangira • Play Appo Kigali Rush</a></html>');
+patch('index.html',['<title>Appo Kigali Rush</title>','<title>Appo Kigali Rush 10 · PC Edition</title>'],
+ ["script-src 'self' file:;", "script-src 'self' file:; media-src 'self' file: blob:;"],
+ ['</head>','<link rel="stylesheet" href="pc.css">\n</head>'],
+ ['<body>','<body class="desktop">'],['<script defer src="js/app.js"></script>','<script defer src="js/desktop.js"></script>\n<script defer src="js/app.js"></script>']);
+patch('js/race.js',["'rw_kigali_2'","'appo_pc_10'"],['lang:0,quality:1','lang:0,quality:2']);
+patch('js/city.js',["'appo_city_7'","'appo_city_pc_10'"]);
+for(const file of ['pc.css','desktop.js']){
+ fs.copyFileSync(path.join(pc,file),path.join(game,file==='pc.css'?file:'js/'+file));
+}
+if(fs.existsSync(path.join(pc,'wire.mjs'))) (await import('./wire.mjs')).default(patch);
+if(fs.existsSync(path.join(pc,'Readme.txt')))fs.copyFileSync(path.join(pc,'Readme.txt'),path.join(dest,'Readme.txt'));
+console.log('PC game ready at '+dest);
+

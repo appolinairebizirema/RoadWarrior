@@ -1,65 +1,45 @@
-name: Build APK
+name: PC Edition
 on:
   push:
+    branches: [kigali-rush-pc-v10]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - run: gradle assembleDebug --no-daemon
+          node-version: 22
+      - run: node pc/build.mjs
+      - name: Compile and exercise Windows desktop player
+        shell: powershell
+        run: ./pc/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: RoadWarrior-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Check APK signature
-        run: |
-          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$tools" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-      - name: Test driving logic and local Rush Club
-        run: |
-          for file in app/src/main/assets/js/*.js; do node --check "$file"; done
-          node --test tests/drive.cjs
-  mobile:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - name: Test offline menus and WebGL on mobile screen sizes
-        run: |
-          npm install --prefix "$RUNNER_TEMP/rush" --no-audit --ignore-scripts --no-fund playwright-core@1.52.0
-          NODE_PATH="$RUNNER_TEMP/rush/node_modules" node tests/mobile.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Rush-checks
-          path: checks/*
-          if-no-files-found: warn
-  android:
-    if: github.ref == 'refs/heads/kigali-rush-drive' || github.ref == 'refs/heads/kigali-rush-3d'
-    needs: build
+          name: Appo-Kigali-Rush-10-PC
+          path: build/PC/
+          if-no-files-found: error
+  desktop:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: RoadWarrior-apk
-      - name: Install, launch and check Android 14
-        run: bash tests/android.sh
+          node-version: 22
+      - run: node pc/build.mjs
+      - name: Exercise offline PC game in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rush" --no-audit --ignore-scripts playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/rush/node_modules" node pc/test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Android-checks
-          path: device/*.png
-          if-no-files-found: warn
+          name: Screens-PC
+          path: checks/*
+      - name: Run driving, audio, parking, job and save tests
+        run: node --test tests/drive.cjs

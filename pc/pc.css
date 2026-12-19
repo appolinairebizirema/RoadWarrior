@@ -1,0 +1,4 @@
+.desktop button{cursor:pointer}
+.desktop button:focus-visible{outline:3px solid #ffbd42;outline-offset:3px}
+.desktop #pedals>.brake,.desktop #pedals>.gas,.desktop #steering .aux #arrows{display:none!important}
+.desktop #pedals .cluster{grid-column:2}
