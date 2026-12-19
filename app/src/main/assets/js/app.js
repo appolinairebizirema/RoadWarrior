@@ -469,9 +469,10 @@ function result(){
 let pausedDrive;
 function action(id){
  snd.init();
- real.audio();
+ try{real.audio()}catch(err){console.error('Music error',err.message)}
  const [k,v]=id.split('-'), sheet=app.querySelector('.sheet'),offset=sheet?sheet.scrollTop:0;
  if(k==='jobs'){page='jobs';clear();return real.works()}
+ if(k==='truck'){s.trailCar=(s.trailCar+1)%3;persist();return real.works()}
  if(k==='shift'&&R.work.ids.includes(v)){cityMode=v;return cityStart(true)}
  if(k==='radio'||k==='volume'){page='radio';return real.station(k,v)}
  if(k==='fixcar'){
@@ -659,7 +660,19 @@ await AppoIntro.painted;
 try{view=new R.View($('world'),s)}catch(err){console.error(err);fallback();AppoIntro.finish();return}
 club=R.club({s,tr,btn,modal,say,persist,go:()=>change('home'),onStart:id=>{network=club;cityOn=false;mode='online';map=id;begin()}});
 link=R.direct({s,tr,btn,modal,say,onStart:id=>{network=link;cityOn=false;mode='online';map=id;begin()}});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');
+ if(b&&!b.disabled)action(b.dataset.act);
+});
+// Make the primary start button respond to pointer release even when
+// Chromium suppresses the compatibility click on a low frame rate device.
+app.addEventListener('pointerup',e=>{
+ if(page!=='home'||e.target.closest('[data-act]')?.dataset.act!=='play')return;
+ const b=e.target.closest('[data-act]').getBoundingClientRect();
+ if(e.clientY>=b.top&&e.clientY<=b.bottom&&e.clientX>=b.left&&e.clientX<=b.right){
+   e.preventDefault();action('play');
+ }
+});
 app.addEventListener('pointerdown',press);app.addEventListener('pointermove',move);
 for(const k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,release);
 window.addEventListener('keydown',e=>{

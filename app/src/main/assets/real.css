@@ -74,3 +74,7 @@
  #drive #manual,#drive:has(#rim) #manual{bottom:var(--acc);left:50%;transform:translateX(-50%)}
 }
 @media(prefers-reduced-motion:reduce){.medal10{animation:none}}
+
+.truckChoice{color:#a5c6d8;font-size:11px;min-height:42px;background:#0d2133;flex-shrink:0}
+.truckChoice strong{font-size:13px;color:#80ffdc}
+.sheet .contract{flex-shrink:0}

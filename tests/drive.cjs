@@ -389,3 +389,42 @@ test('V10 manual neutral disconnects, clutch gates shifts and wet roads lose gri
  RW.work.sky(g);assert.ok(g.dark===1&&g.wet&&g.grip<1);
  g.health=59;RW.work.wear(g);assert.equal(s.wear[s.car],41);
 });
+
+test('V10 can complete all five contracts with pedals and steering alone',()=>{
+const {heading,dist,angle}=RW.city;
+const coords={
+ taxi:[[0,-68],[0,-36],[0,-15],[10,-7],[20,0],[112,0],[112,112],[160,112]],
+ delivery:[[0,-112],[112,-112],[112,-161],[112,-224],[-112,-224],[-112,-112],[-164,-112],[-224,-112],[-224,112],[160,112]],
+ bus:[[2,-136],[1,0],[0,112],[52,112],[112,112],[112,65],[112,-56],[112,-112],[-112,-112],[-112,174]],
+ police:[[2.8,-20],[8,-10],[16,0],[7,11],[3,20],[3,112]]
+}
+for(const mode of RW.work.ids){
+ const speed={taxi:9,bus:16,delivery:12,police:12,trail:12}[mode];
+ const s=RW.upgrade(),g=new RW.City(s,mode)
+ const path=(coords[mode]||[]).map(([x,z])=>({x,z}));
+ if(g.trail)path.push(...g.targets)
+ const stops=path.map((p,i)=>!g.trail&&mode!=='police'?g.targets.findIndex(t=>dist(t,p)<10):-1)
+ let next=0;
+ for(let k=0;k<60*160&&!g.done;k++){
+  let p=path[next]||g.goal,d=dist(g,p),distToStop=dist(g,g.goal),stopping=stops[next]===g.stage;
+  if(!g.trail&&mode!=='police'&&!stopping&&d<Math.max(8,g.v*.85)&&next<path.length-1){next++;p=path[next];stopping=stops[next]===g.stage}
+  if(g.trail){next=g.stage;p=path[next]}
+  if(mode==='police')p=g.z<-120?{x:2.8,z:-111}:g.x<7?{x:10,z:-114}:g.goal;
+  if(mode==='bus'&&next===2&&g.z<11&&g.z>-28)p=g.z<-12?{x:10,z:-8}:g.z<2?{x:13,z:8}:{x:5,z:19}
+  let err=angle(heading(g,p)-g.a)
+  let cap=(Math.abs(err)>.6?7:speed);
+  if(mode==='police')cap=g.x<9?(g.z<-134?27:14):Math.min(16+speed,15+(distToStop-5)*.57)
+  else if(stopping)cap=Math.min(cap,distToStop<6?0:Math.sqrt((distToStop-6)*23))
+  const steer=RW.clamp(err*2.35,-1,1);
+  g.step(1/60,{gas:g.v<cap,brake:g.v>cap+.45,steer})
+ }
+ assert.ok(g.win,mode);assert.ok(g.prize>0);
+}
+});
+test('V10 trail fleet preference survives a restart',()=>{
+ for(const [trailCar,car] of RW.work.trucks.entries()){
+   const g=new RW.City(RW.upgrade({trailCar}),'trail');
+   assert.equal(g.vehicleName,car);
+   assert.equal(g.car[0],car);
+ }
+});

@@ -42,7 +42,7 @@ module.exports=async browser=>{
  // Exercise the Garage audition through each car's own Web Audio graph.
  const revs=await page.evaluate(async()=>{
    const chunks=[];
-   for(let id=0;id<6;id++){
+   for(let id=0;id<RW.cars.length;id++){
      const ctx=new OfflineAudioContext(1,96000,24000),s=RW.load();
      s.car=id;
      const m=new RW.Sound(s);m.init(ctx);

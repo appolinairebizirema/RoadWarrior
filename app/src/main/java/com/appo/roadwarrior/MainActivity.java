@@ -91,6 +91,16 @@ public class MainActivity extends Activity {
         }
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(6, 16, 39));
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            web.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage line) {
+                    if (line.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                        android.util.Log.e("RushWeb", "line " + line.lineNumber() + " " + line.message());
+                    }
+                    return true;
+                }
+            });
+        }
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -181,10 +191,10 @@ public class MainActivity extends Activity {
         }
         private String uri() { return getPreferences(MODE_PRIVATE).getString("song", ""); }
         @JavascriptInterface public boolean available() { return !uri().isEmpty(); }
-        @JavascriptInterface public void set(boolean on, boolean local, float level) {
+        @JavascriptInterface public void playTrack(boolean on, boolean local, int level) {
             runOnUiThread(() -> {
                 active = on;
-                volume = Math.max(0f, Math.min(.86f, level));
+                volume = Math.max(0f, Math.min(.86f, level / 100f));
                 boolean useFile = local && available();
                 if (custom != useFile) dispose();
                 custom = useFile;
@@ -240,6 +250,7 @@ public class MainActivity extends Activity {
                     if (player != m) return;
                     ready = true;
                     sync();
+                    if (m.isPlaying()) android.util.Log.i("RushAudio", "Playing music");
                 });
                 p.setOnErrorListener((m, what, extra) -> { if (m == player) failure(); return true; });
                 p.prepareAsync();

@@ -25,13 +25,13 @@ function tag(root,text,x,y,z,w=.581,h=.135,col='#ffc143'){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
  m.position.set(x,y,z);root.add(m);return m;
 }
-function make(id,s){
+function make(id,s,jeep=false){
  const group=new T.Group(),body=new T.Group();group.add(body);
  group.userData={body,realistic:true};
  const u=body.userData;
- const [l,w,b,h,n,a,r,k,ax,ws]=profiles[id-6],suv=id===9||id===11,fast=id===7||id===8;
- const col=R.palette[s.paint]??R.cars[id][5];
- const roof=id===9?black:id===10?0x9799ac:col;
+ const [l,w,b,h,n,a,r,k,ax,ws]=jeep?[2.201,.994,1.206,1.89,-1.078,-.812,1.963,2.09,1.388,1.245]:profiles[id-6],suv=id===9||id===11,fast=id===7||id===8;
+ const col=jeep?0xf1a331:R.palette[s.paint]??R.cars[id][5];
+ const roof=jeep||id===9?black:id===10?0x9799ac:col;
  const dark=new R.Batch(),skin=new R.Batch(),glass=new R.Batch(),light=new R.Batch(),accent=new R.Batch(),rev=new R.Batch();
  const metal=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:39});
  const lamp=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
@@ -55,7 +55,7 @@ function make(id,s){
  for(const [start,end] of [[-l,n],[k,l]])patch(skin,col,28,26,(x,t)=>hood(mix(start,end,x),2*t-1));
  const rw=w*(suv?.909:fast?.706:.787);
  const roofAt=(x,z)=>[rw*x,h-.038*x*x-(suv?.014:.049)*Math.pow((z-(a+r)*.5)/((r-a)*.5),2),z];
- patch(id===9||id===10?accent:skin,roof,24,14,(u,v)=>roofAt(2*u-1,mix(a,r,v)));
+ patch(jeep||id===9||id===10?accent:skin,roof,24,14,(u,v)=>roofAt(2*u-1,mix(a,r,v)));
  for(const [z1,z2] of [[n,a],[k,r]]){
    const pane=(x,t)=>{
      const bot=hood(z1,x*.995),end=roofAt(x,z2);
@@ -109,7 +109,24 @@ function make(id,s){
    dark.box(black,.43*q,.42,-.142,.542,.139,.61);
    accent.box(id===10?alloy:black,q*(w-.04),bottom+.031,0,.121,.079,ax*2-2*arch);
    const rz=l+.045,fy=top(-l)-.105;
-   if(id===7){
+   if(jeep){
+     // Squared tail lamps, round LED rings and raised fender flares.
+     dark.box(black,.787*q,.887,rz,.239,.289,.121);
+     light.box(red,.787*q,.909,rz+.065,.181,.193,.028);
+     light.box(ice,.787*q,.88,rz+.083,.14,.035,.033);
+     dark.cyl(black,q*.625,.898,-l-.063,.171,.115,pi/2);
+     light.put(new T.TorusGeometry(.119,.016,8,32),ice,q*.625,.898,-l-.127);
+     accent.cyl(alloy,q*.625,.898,-l-.12,.068,.032,pi/2);
+     for(const sign of [-1,1]){
+       const Z=sign*ax;
+       accent.box(black,q*1.014,.994,Z,.226,.109,.948);
+       for(const side of [-1,1])accent.box(black,q*1.014,.845,Z+side*.56,.224,.345,.111,-side*.63);
+     }
+     dark.box(black,.946*q,.698,.073,.16,.1,1.465);
+     for(const Z of [-.712,.358])for(const y of [.717,1.06])
+       accent.box(col,q*1.014,y,Z,.032,.059,.128);
+     accent.box(black,q*.635,h+.011,.476,.067,.095,2.38);
+   }else if(id===7){
      dark.cyl(black,q*.694,.661,rz,.167,.061,pi/2);
      light.put(new T.TorusGeometry(.108,.024,8,24),red,q*.694,.661,rz+.035);
      for(let j=0;j<3;j++)dark.box(black,q*.591,.534+j*.051,rz,.286,.024,.02);
@@ -143,7 +160,7 @@ function make(id,s){
      light.put(new T.TorusGeometry(.142,.017,6,32),ice,q*.709,fy,-l-.062);
      accent.box(black,q*(w+.023),.77,0,.045,.074,4.421);
    }
-   if(id>=9||id===8){
+   if(!jeep&&(id>=9||id===8)){
      const size=id===8?.265:id===10?.396:.44;
      dark.box(black,q*size*.5,fy*.725,-l-.039,size,.54,.075);
      for(let j=0;j<8;j++)accent.box(id===10?alloy:0x69717a,q*size*(j+.39)/8,fy*.725,-l-.083,.014,.493,.014);
@@ -155,17 +172,32 @@ function make(id,s){
    }
    const jet=R.glow(body,0x59bfff,q*m,bottom+.108,l+.163,.52,.44,1);
    jet.visible=false;u.jets.push(jet);
-   u.brakes.push(R.glow(body,red,q*.741,(id===11?.44:b-.173),l+.101,.68,.344,.48));
+   u.brakes.push(R.glow(body,red,q*.741,(jeep?.893:id===11?.44:b-.173),l+.101,.68,.344,.48));
    rev.box(0xf3ffff,q*.436,b-.258,rz,.172,.039,.059);
  }
  dark.box(black,0,.301,0,1.689,.168,l*1.835);
- if(id===11){
+ if(jeep){
+   for(let i=-3;i<=3;i++)dark.box(black,i*.128,.87,-l-.059,.081,.446,.062);
+   for(const q of [-1,1])dark.box(black,0,.446,q*(l+.052),2.02,.203,.199);
+   dark.cyl(black,0,1.12,l+.195,.457,.313,pi/2);
+   accent.cyl(0x434952,0,1.12,l+.354,.268,.028,pi/2);
+   accent.put(new T.TorusGeometry(.243,.016,6,36),alloy,0,1.12,l+.379);
+   for(let j=0;j<8;j++){
+     const t=j*pi/4;
+     dark.cyl(black,Math.cos(t)*.158,1.12+Math.sin(t)*.158,l+.369,.048,.025,pi/2);
+   }
+   for(let j=0;j<32;j++){
+     const t=j*pi/16;
+     dark.box(0x28292d,Math.cos(t)*.454,1.12+Math.sin(t)*.454,l+.195,.032,.054,.32,0,0,t);
+   }
+   for(const z of [-.225,.048,.322,.597,.871,1.145,1.42])accent.box(black,0,h+.066,z,1.42,.058,.059);
+ }else if(id===11){
    dark.cyl(black,0,1.165,2.36,.433,.364,pi/2);
    accent.cyl(col,0,1.165,2.545,.383,.038,pi/2);
    accent.put(new T.TorusGeometry(.383,.023,8,42),alloy,0,1.165,2.569);
  }
  if(id===7)dark.cyl(black,0,bottom+.121,l+.062,.107,.12,pi/2);
- if(s.spoiler&&id<9||suv){
+ if(!jeep&&(s.spoiler&&id<9||suv)){
    const z=suv?k:l-.195,y=suv?h-.043:top(l)+(s.spoiler===2?.25:.081);
    accent.box(black,0,y,z,w*1.72,.051,.245,-.09);
    if(!suv)for(let q of [-1,1])dark.box(black,q*.581,(y+top(l))*.5,z,.051,y-top(l),.09);
@@ -173,8 +205,8 @@ function make(id,s){
  dark.box(black,0,.51,-.771,1.718,.371,.28);
  accent.box(black,0,bottom,-l,1.828,.061,.119);
  if(id===9||id===10)accent.box(alloy,0,b-.048,l+.026,1.705,.022,.037);
- const plateY=id===11?.547:id===9?.739:b-.353;
- dark.box(black,0,plateY,l+.021,.643,.186,.063);tag(body,s.plate,0,plateY,l+.06);
+ const plateY=jeep?.456:id===11?.547:id===9?.739:b-.353;
+ dark.box(black,0,plateY,l+.021,.643,.186,.063);tag(body,s.plate,0,plateY,l+(jeep?.159:.06));
  skin.add(body,u.coat);glass.add(body,u.glass);dark.add(body,metal);accent.add(body,R.shell);
  u.signature=light.add(body,R.light);u.reverseLights=rev.add(body,R.light);u.reverseLights.visible=false;
  new R.Batch().box(ice,0,b-.191,-l-.07,.194,.032,.021).add(body,u.head);
@@ -184,7 +216,8 @@ function make(id,s){
  return group;
 }
 function contractCar(g,s){
- if(!g||!g.job||g.trail)return;
+ if(!g||!g.job)return;
+ if(g.trail)return g.wrangler?make(11,{...s,plate:'WRANGLER',pattern:0,neon:0},true):null;
  const kind=g.job,large=kind==='bus'||kind==='delivery';
  if(large){
    const group=new T.Group(),body=R.fleet(1,kind==='bus'?'bus':'truck');

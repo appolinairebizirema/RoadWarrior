@@ -142,7 +142,12 @@ const assert=require('node:assert/strict');
    await page.locator('.play[data-act=home]').tap();
    await act('settings');await act('control');await act('manualBox');
    await act('weather');await act('weather');await act('home');
-   await act('jobs');await pic('jobs10');await act('shift-trail');
+   await act('jobs');await pic('jobs10');
+   for(const label of ['Range Rover','Mercedes-AMG G 63','Jeep Wrangler']){
+     await act('truck');
+     assert.ok((await page.locator('[data-act=truck]').textContent()).includes(label));
+   }
+   await act('shift-trail');
    await page.waitForSelector('#rim');await page.waitForTimeout(800);await pic('trail10');
    const reverseBox=await page.locator('#reverse').boundingBox();
    const brakeBox=await page.locator('.brake').boundingBox();
@@ -151,6 +156,19 @@ const assert=require('node:assert/strict');
    await act('reverse');await page.locator('#gear').filter({hasText:'R'}).waitFor({timeout:6000});
    await pic('rear10');await act('reverse');await act('camera');
    await page.setViewportSize({width:820,height:390});await page.waitForTimeout(900);await pic('cabin10');
+   await act('pause');await act('quit');
+   await page.setViewportSize({width:390,height:820});await act('settings');
+   await act('manualBox');await act('control');await act('home');
+   for(const kind of ['taxi','delivery','police','bus']){
+     await act('jobs');await act('shift-'+kind);await page.waitForSelector('#mini');
+     await page.waitForTimeout(650);await pic('job-'+kind);
+     if(kind==='police'){await act('siren');await act('siren')}
+     await act('pause');await act('quit');
+   }
+   await act('garage');
+   for(let i=11;i>=6;i--){
+     await act('prev');await page.waitForTimeout(510);await pic('car-'+i);
+   }
    assert.deepEqual(errors,[]);
    await page.close();await require("./visual.cjs")(browser);await require("./audio.cjs")(browser);await require("./duel.cjs")(browser);
  }catch(error){

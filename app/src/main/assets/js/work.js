@@ -10,6 +10,7 @@ const catalog={
  trail:['Off-road',350,11,'05','4×4']
 };
 const ids=Object.keys(catalog);
+const trucks=['Jeep Wrangler','Range Rover','Mercedes-AMG G 63'];
 const stops=[['Nyabugogo',5,-136],['Remera',52,107],['Kimironko',115,65],['Kicukiro',107,-56],['Kigali Heights',-108,174]];
 const path=[[-149,-202],[-145,-159],[-100,-122],[-33,-133],[36,-165],[120,-131],[165,-58],[146,5],[78,55],[32,45],[-19,-4],[-89,1],[-146,61],[-130,121],[-66,174],[29,192],[112,134],[166,169]];
 const trail=path.map(([x,z],i)=>({x,z,name:'Ridge '+i}));
@@ -42,7 +43,8 @@ function start(g,suspect){
  }else if(kind==='police'){
    g.siren=true;g.suspect=suspect;g.targets=[suspect];g.limit=155;
  }else{
-   g.trail=true;g.model=[9,11].includes(g.s.car)?g.s.car:11;g.car=R.cars[g.model];
+   g.trail=true;g.wrangler=g.s.trailCar===0;g.model=g.s.trailCar===1?9:11;
+   g.vehicleName=trucks[g.s.trailCar];g.car=g.wrangler?['Jeep Wrangler',0,41,185,10,0xf1a331]:R.cars[g.model];
    Object.assign(g,trail[0]);g.a=heading(g,trail[1]);g.targets=trail.slice(1);g.fleet=[];g.limit=220;
  }
 }
@@ -94,5 +96,5 @@ function wear(g){
  g.s.wear[id]=clamp(Math.round(value),0,80);
  R.save(g.s);
 }
-R.work={ids,catalog,start,check,trail,hill,off,sky,gear,engage,wear};
+R.work={ids,trucks,catalog,start,check,trail,hill,off,sky,gear,engage,wear};
 })(RW);

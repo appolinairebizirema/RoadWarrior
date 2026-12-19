@@ -40,7 +40,7 @@ function roadY(z,t){return (t[1]==='alpine'||t[1]==='forest'?4.1:1.9)*Math.sin(p
 const key='rw_kigali_2';
 function upgrade(data){
   const s={version:2,laps:5,difficulty:1,school:1,stars:[],times:[],coins:0,best:0,owned:cars.map((_,i)=>!i),car:0,up:{armor:0,gun:0,nitro:0,engine:0,turbo:0},
-    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:true,volume:2,custom:false,fps:60,control:0,manualBox:false,weather:0,period:0,wear:cars.map(()=>0),workWins:[0,0,0,0,0],
+    paint:-1,rims:0,neon:1,spoiler:1,pattern:1,tint:0,plate:'APPO',detail:true,twoWay:true,sound:true,auto:true,music:true,volume:2,trailCar:0,custom:false,fps:60,control:0,manualBox:false,weather:0,period:0,wear:cars.map(()=>0),workWins:[0,0,0,0,0],
     lang:0,quality:1,voice:false,tilt:true,steer:1,chapter:0,xp:0,records:[],daily:'',dayRace:'',wins:0,drifts:0,
     meters:0,week:0,weekly:0,reward:0};
   if(!data||typeof data!=='object')return s;
@@ -50,7 +50,7 @@ function upgrade(data){
   s.wear=cars.map((_,i)=>clamp(data.wear?.[i]|0,0,80));
   s.workWins=Array.from({length:5},(_,i)=>clamp(data.workWins?.[i]|0,0,99999));
   s.fps=data.fps===30?30:60;
-  for(const [k,max] of Object.entries({volume:4,control:2,weather:4,period:3}))s[k]=clamp(s[k]|0,0,max);
+  for(const [k,max] of Object.entries({volume:4,trailCar:2,control:2,weather:4,period:3}))s[k]=clamp(s[k]|0,0,max);
   s.tilt=s.control===0&&data.tilt!==false;
   if(![3,5,10].includes(s.laps))s.laps=5;
   s.difficulty=clamp(s.difficulty|0,0,3);

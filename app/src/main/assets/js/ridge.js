@@ -11,7 +11,7 @@ const place=(o,x,z,a=0,y=0)=>{
 class Ridge{
  constructor(view){
    const root=this.root=new T.Group();view.scene.add(root);
-   const b=new R.Batch(),p=new R.Batch(),wood=new R.Batch(),rng=R.random(1210);
+   const p=new R.Batch(),wood=new R.Batch(),rng=R.random(1210);
    const ground=new T.PlaneGeometry(560,560,192,192);
    ground.rotateX(-Math.PI/2);
    const v=ground.attributes.position,C=new T.Color(),colors=[];
@@ -23,7 +23,7 @@ class Ridge{
      C.multiplyScalar(.7+.33*rng()+.19*Math.sin(x*.11+z*.19));colors.push(C.r,C.g,C.b);
    }
    ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals();
-   b.put(ground,0xffffff);
+   root.add(new T.Mesh(ground,R.solid));
    const cone=new T.ConeGeometry(1,1,8),rock=new T.DodecahedronGeometry(1,0);
    for(let i=0;i<840;i++){
      const x=(rng()-.5)*531,z=(rng()-.5)*531,h=H(x,z);
@@ -34,8 +34,8 @@ class Ridge{
      for(let j=0;j<2;j++)wood.put(cone,j?0x376439:0x20462b,x,h+s*(2.6+j*1.33),-z,s*(1.56-j*.47),3.36*s,s*(1.55-j*.44));
    }
    for(let i=0;i<53;i++){
-     const a=i*2.3999,d=240+45*rng(),h=rng()*73+65;
-     wood.put(cone,i%2?0x4e5c5b:0x695e51,Math.cos(a)*d,1,Math.sin(a)*d,89,h,87);
+     const a=i*2.3999,d=344+49*rng(),h=rng()*74+86;
+     wood.put(cone,i%2?0x4e5c5b:0x695e51,Math.cos(a)*d,18,Math.sin(a)*d,54,h,53);
    }
    for(let j=1;j<trail.length;j++){
      const a=trail[j-1],b=trail[j],sn=Math.sin(R.city.heading(a,b)),cs=Math.cos(R.city.heading(a,b));
@@ -52,7 +52,7 @@ class Ridge{
        }
      }
    }
-   b.add(root,R.solid);wood.add(root,R.solid);p.add(root,R.solid);
+   wood.add(root,R.solid);p.add(root,R.solid);
    const posts=new R.Batch();this.gate=new T.Group();root.add(this.gate);
    for(const q of [-1,1]){
      posts.box(0xff9b21,q*4.65,2.1,0,.23,6,.23);
@@ -83,10 +83,10 @@ class Ridge{
    for(const jet of u.jets)jet.visible=false;
    for(const l of u.brakes)l.material.opacity=g.braking?1.6:.49;
    v.left.visible=(g.hazard||g.indicate<0)&&t%.64<.32;v.right.visible=(g.hazard||g.indicate>0)&&t%.64<.32;
-   const back=cab?-.18:high?4:Math.max(8.3,4.73/cam.aspect),look=high?3:8;
-   const bx=x-sn*back,bz=z-cs*back,ey=H(x,z)+(high?22:cab?1.68:4.4);
+   const back=cab?-.18:high?4:Math.max(8.4,4.35/cam.aspect),look=high?3:cab?11:6;
+   const bx=x-sn*back,bz=z-cs*back,ey=H(x,z)+(high?22:cab?1.68:4.12);
    cam.position.set(bx,Math.max(H(bx,bz)+1,ey),-bz);
-   cam.lookAt(x+sn*look,H(x+sn*look,z+cs*look)+(cab?.96:0),-z-cs*look);
+   cam.lookAt(x+sn*look,H(x+sn*look,z+cs*look)+(cab?1.2:-.76),-z-cs*look);
    cam.fov=cab?69:61;cam.updateProjectionMatrix();
    v.cabin.update(cam,cab,g);
    v.rain.visible=g.wet&&v.s.quality>0;v.rain.position.set(x,-(t*13%7)+H(x,z),-z);

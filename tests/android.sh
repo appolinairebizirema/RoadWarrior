@@ -40,6 +40,7 @@ function stop_emulator() {
   if (( $? != 0 )); then
     if ! kill -0 "$pid" 2>/dev/null; then touch "$RUNNER_TEMP/rush-emulator-died"; fi
     tail -n 35 "$RUNNER_TEMP/rush-emulator.log"
+    timeout 8 adb logcat -d -s RushWeb:E RushAudio:I || true
     timeout 8 adb logcat -d -b crash -t 60 || true
     timeout 8 adb logcat -d -s ActivityManager:I chromium:E AndroidRuntime:E | tail -70 || true
   fi
@@ -102,8 +103,8 @@ def metallic(x0,x1):
 sys.exit(0 if metallic(40,180) and metallic(550,665) else 1)'
 }
 for attempt in 1 2 3; do
-  adb shell input tap 360 1210
-  sleep 12
+  adb shell input tap 360 1220
+  sleep 15
   if check_pedals; then break; fi
   if [[ "$attempt" == 3 ]]; then
     adb exec-out screencap -p > device/unexpected.png
@@ -136,6 +137,7 @@ for frame in $(seq 1 15); do
   if [[ "$frame" == 15 ]]; then echo "Missing city render"; exit 1; fi
 done
 adb exec-out screencap -p > device/idle.png
+adb logcat -d -s RushWeb:E RushAudio:I
 # Hold the right pedal with a real Android pointer and tilt the emulated device.
 adb shell input swipe 592 1320 592 1320 15500 &
 pedal=$!
@@ -194,5 +196,5 @@ sleep 5
 adb shell input keyevent 4
 sleep 3
 adb exec-out screencap -p > device/back.png
-adb logcat -d -s chromium:E AndroidRuntime:E
+adb logcat -d -s RushWeb:E RushAudio:I chromium:E AndroidRuntime:E
 adb shell pidof "$pkg"

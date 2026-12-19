@@ -13,7 +13,10 @@ R.real=({s,tr,btn,btnRow,title,panel,persist,say})=>{
    const key=[playing,s.custom,level].join('-');
    if(cache===key)return;
    cache=key;
-   if(local){local.set(playing,s.custom,level);return}
+   if(local){
+     try{local.playTrack(playing,!!s.custom,Math.round(100*level));return}
+     catch(err){console.error('Radio unavailable',err.message)}
+   }
    if(!music){music=new Audio('audio/outfoxing.mp3');music.loop=true}
    music.volume=level;
    if(playing)music.play().catch(()=>{cache=''});else music.pause();
@@ -47,8 +50,9 @@ R.real=({s,tr,btn,btnRow,title,panel,persist,say})=>{
      const [name,pay,,,badge]=R.work.catalog[k];
      return btn('shift-'+k,'<span class="index10">'+(i+1)+'</span><div><small>'+badge+' · '+(s.workWins[i]||0)+' ✓</small><h3>'+name+'</h3><p>'+desc[i]+'</p></div><strong>+'+pay+'</strong>','card contract');
    }).join('');
-   panel(title(tr('Akazi','Jobs','Missions'))+'<div class="sheet"><small>KIGALI　/　REAL DRIVE</small>'+content+
-     '<p>'+tr('Hagarara mu ruziga. Nirwuzura, ukomeze. Utangije imodoka ubona andi mafaranga 25.','Stop in the ring and wait. Earn 25 extra coins for a clean run.','Attends dans le cercle. Un trajet propre rapporte 25 pièces de bonus.')+'</p></div>'+btn('home','Menu','play'));
+   panel(title(tr('Akazi','Jobs','Missions'))+'<div class="sheet">'+
+     btn('truck','<span>4×4　/　Off-road</span><strong>'+R.work.trucks[s.trailCar]+'　›</strong>','card truckChoice')+content+
+     '<p>'+tr('Hagarara mu ruziga. Nirwuzura, ukomeze. Nurangiza utagonze, wongererwa ibiceri 25.','Stop in the ring and wait. Earn 25 extra coins for a clean run.','Attends dans le cercle. Un trajet propre rapporte 25 pièces de bonus.')+'</p></div>'+btn('home','Menu','play'));
  }
  function jobHud(g){
    const stop=g.hold>0;
@@ -69,7 +73,7 @@ R.real=({s,tr,btn,btnRow,title,panel,persist,say})=>{
    }else if(met<14)$('guide').textContent=stop?'▰ '+Math.floor(100*g.hold/1.1)+'%':tr('Kanda FERI uhagarare','Brake to stop','Freine');
  }
  function controls(urban,g){
-   const foot=s.manualBox?'<div id="manual"><button data-act="downshift" aria-label="Shift down">−</button><button data-hold="clutch">CLUTCH</button><button data-act="upshift" aria-label="Shift up">＋</button></div>':'';
+   const foot=s.manualBox?'<div id="manual"><button data-act="downshift" aria-label="Shift down">−</button><button data-hold="clutch">CLUTCH</button><button data-act="upshift" aria-label="Shift up">+</button></div>':'';
    const rim=s.control===1?'<button id="rim" data-hold="rim" aria-label="Steering wheel"><svg viewBox="-50 -50 100 100"><circle r="44"/><path d="M-43 -6Q0 -17 43 -6L38 5 12 9 7 42H-7L-12 9 -38 5Z"/><circle r="14"/><path d="M-5 -44h10"/><text y="6" text-anchor="middle">A</text></svg></button>':'';
    return foot+rim+'<div id="tools10">'+btn('tune',bulb(),'','id="music10" aria-label="Music"')+
     btn('warning','△','','id="hazard" aria-label="Hazard lights"')+btn('highbeam','HI','','id="beam" aria-label="Headlights"')+
@@ -90,7 +94,7 @@ R.real=({s,tr,btn,btnRow,title,panel,persist,say})=>{
    if(g.inside){
      const model=R.cars[g.model??s.car];
      console10.style.borderColor='#'+model[5].toString(16).padStart(6,'0');
-     console10.textContent=model[0]+'　·　'+(g.city?Math.round(g.nav.total)+' m':g.track[0])+(s.music?'　♫':'');
+     console10.textContent=(g.job?g.vehicleName:model[0])+'　·　'+(g.city?Math.round(g.nav.total)+' m':g.track[0])+(s.music?'　♫':'');
    }
    if(g.job)jobHud(g);
  }
