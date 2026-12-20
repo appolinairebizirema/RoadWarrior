@@ -27,7 +27,12 @@ for(const file of ['pc.css','desktop.js']){
  fs.copyFileSync(path.join(pc,file),path.join(game,file==='pc.css'?file:'js/'+file));
 }
 if(fs.existsSync(path.join(pc,'wire.mjs'))) (await import('./wire.mjs')).default(patch);
-(await import('./edition.mjs')).default(patch);
+const edition=await import('./edition.mjs');
+edition.default(patch);
+edition.camera(patch);
+const extra=['lens','lighting'];
+for(const f of extra)fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
+patch('index.html',['<script defer src="js/desktop.js">',extra.map(f=>'<script defer src="js/'+f+'.js"></script>').join('')+'<script defer src="js/desktop.js">']);
 if(fs.existsSync(path.join(pc,'Readme.txt')))fs.copyFileSync(path.join(pc,'Readme.txt'),path.join(dest,'Readme.txt'));
 console.log('PC game ready at '+dest);
 

@@ -29,3 +29,17 @@ export default function assemble(patch){
  patch('js/view.js', [/this\.renderer\.setPixelRatio\([^\n]+;/,
    'const height=[720,900,1080,1440,2160][this.s.displaySize];this.renderer.setPixelRatio(Math.min(height/h,(height*16/9)/w)*this.res);']);
 }
+
+import surfaces from './surfaces.mjs';
+export function camera(patch){
+ surfaces(patch);
+ patch('js/view.js',
+   ['this.resize();this.map(0);this.setCar(s.car);','this.effects=new R.LightRig(this);this.resize();this.map(0);this.setCar(s.car);'],
+   ['this.weather.draw(this,z,y,menu);', 'this.effects.before(this,g,time,this.hero,cockpit);this.weather.draw(this,z,y,menu);'],
+   ['this.renderer.render(this.scene,cam);','this.effects.lens.draw(this,g,time,garage);']);
+ patch('js/cityview.js',
+   ['v.weather.draw(v,g.z,y,false,g);','v.effects.before(v,g,t,hero,cockpit);v.weather.draw(v,g.z,y,false,g);'],
+   ['v.renderer.render(v.scene,cam);','v.effects.lens.draw(v,g,t,false);']);
+ patch('js/ridge.js',
+   ['v.renderer.render(v.scene,cam);','v.effects.before(v,g,t,hero,cab);v.effects.lens.draw(v,g,t,false);']);
+}
