@@ -29,7 +29,17 @@ jobs:
           test -s Game/models/body11.js
           echo 'Extract All and open Play.html in Chrome or Edge. Press O for Kigali GPS. No installation needed.' > Start.txt
           OUT="$GITHUB_WORKSPACE/$ZIP"
-          zip -q -3 -r "$OUT" Play.html Game Readme.txt Start.txt
+          python3 - "$OUT" <<'PY'
+          import os, sys, zipfile
+          out = sys.argv[1]
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+              for item in ["Play.html", "Readme.txt", "Start.txt"]:
+                  z.write(item)
+              for root, dirs, files in os.walk("Game"):
+                  for f in files:
+                      z.write(os.path.join(root, f))
+          print(os.path.getsize(out))
+          PY
           ls -la "$OUT"
           unzip -tq "$OUT"
       - uses: actions/upload-artifact@v4
