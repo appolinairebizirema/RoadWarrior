@@ -1,0 +1,65 @@
+name: Publish RoadWarrior V15.1 PC
+on:
+  push:
+    branches: [release-pc-v15-1]
+permissions:
+  contents: read
+env:
+  SOURCE: 4171cb2123156351cab76a6abc80178f02164dce
+  ZIP: Appo-Kigali-Rush-15-1-PC.zip
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pc/build.mjs
+      - run: node pc/test14.cjs
+      - run: node pc/test15.cjs
+      - name: Package offline PC game
+        run: |
+          cd build/PC
+          test -s Play.html
+          test -s Game/js/maps13.js
+          test -s Game/models/body11.js
+          echo 'Extract All and open Play.html in Chrome or Edge. Press O for Kigali GPS, M for the map, then search or right-click a road. Press Y for route assist. No installation needed.' > Start.txt
+          OUT="$GITHUB_WORKSPACE/$ZIP"
+          python3 - "$OUT" <<'PY'
+          import os, sys, zipfile
+          out = sys.argv[1]
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+              for item in ["Play.html", "Readme.txt", "Start.txt"]:
+                  z.write(item)
+              for root, dirs, files in os.walk("Game"):
+                  for f in files:
+                      z.write(os.path.join(root, f))
+          print(os.path.getsize(out))
+          PY
+          ls -la "$OUT"
+          unzip -tq "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-v15-1
+          path: ${{ github.workspace }}/${{ env.ZIP }}
+          compression-level: 0
+  release:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-v15-1
+      - name: Publish PC ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create pc-v15-1 "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --latest=false --title 'Appo Kigali Rush V15.1 • PC Edition' --notes 'Download Appo-Kigali-Rush-15-1-PC.zip under Assets. Extract All and open Play.html in Chrome or Edge. Press O for Kigali GPS, M for the map, then search or right-click a road. Press Y for route assist. No Node.js required. PC only.'
+          gh release view pc-v15-1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | .url' | grep -F "/pc-v15-1/$ZIP"
