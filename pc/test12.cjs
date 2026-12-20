@@ -5,7 +5,7 @@ const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>()=>ctx});
 global.document={createElement:()=>({getContext:()=>ctx})};
 global.addEventListener=noop;
 global.localStorage={getItem:()=>null,setItem:noop};
-for(const file of ['vendor/three.min','js/race','js/models','js/concept','js/street','js/optics','js/landscape','js/view','js/city','js/cityview','js/work','js/coachwork','js/tour12']){
+for(const file of ['vendor/three.min','js/routes13','js/drive13','js/race','js/models','js/concept','js/street','js/optics','js/landscape','js/view','js/city','js/cityview','js/work','js/coachwork','js/tour12']){
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 const s=RW.load();
