@@ -11,13 +11,13 @@ const patch=(name,...pairs)=>{
  const filepath=path.join(game,name);
  let text=fs.readFileSync(filepath,'utf8').replaceAll('\r\n','\n');
  for(const [from,to] of pairs){
-   if(typeof from==='string'?!text.includes(from):!from.test(text))throw Error('Unexpected V10 source in '+name+' at '+String(from).slice(0,85));
+   if(typeof from==='string'?!text.includes(from):!from.test(text))throw Error('Unexpected V11 source in '+name+' at '+String(from).slice(0,85));
    text=text.replace(from,()=>to);
  }
  save(name,text);
 };
 fs.writeFileSync(path.join(dest,'Play.html'),'<!doctype html><html lang="rw"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=Game/index.html"><title>Appo Kigali Rush • PC Edition</title><a href="Game/index.html">Tangira • Play Appo Kigali Rush</a></html>');
-patch('index.html',['<title>Appo Kigali Rush</title>','<title>Appo Kigali Rush 10 · PC Edition</title>'],
+patch('index.html',['<title>Appo Kigali Rush</title>','<title>Appo Kigali Rush 11 · PC Edition</title>'],
  ["script-src 'self' file:;", "script-src 'self' file:; media-src 'self' file: blob:;"],
  ['</head>','<link rel="stylesheet" href="pc.css">\n</head>'],
  ['<body>','<body class="desktop">'],['<script defer src="js/app.js"></script>','<script defer src="js/desktop.js"></script>\n<script defer src="js/app.js"></script>']);
@@ -27,6 +27,7 @@ for(const file of ['pc.css','desktop.js']){
  fs.copyFileSync(path.join(pc,file),path.join(game,file==='pc.css'?file:'js/'+file));
 }
 if(fs.existsSync(path.join(pc,'wire.mjs'))) (await import('./wire.mjs')).default(patch);
+(await import('./edition.mjs')).default(patch);
 if(fs.existsSync(path.join(pc,'Readme.txt')))fs.copyFileSync(path.join(pc,'Readme.txt'),path.join(dest,'Readme.txt'));
 console.log('PC game ready at '+dest);
 

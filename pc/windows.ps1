@@ -5,7 +5,7 @@ Invoke-WebRequest -UseBasicParsing -Uri $nuget -OutFile 'build/webview.zip'
 Expand-Archive -Force 'build/webview.zip' 'build/webview'
 Copy-Item 'build/webview/lib/net462/Microsoft.Web.WebView2.Core.dll','build/webview/lib/net462/Microsoft.Web.WebView2.WinForms.dll','build/webview/runtimes/win-x64/native/WebView2Loader.dll' $bundle
 Get-ChildItem 'build/webview' -File | Where-Object { $_.Name -match 'LICENSE|NOTICE' } | Copy-Item -Destination $bundle
-$exe = "$bundle\Appo-Kigali-Rush-10-PC.exe"
+$exe = "$bundle\Appo-Kigali-Rush-11-PC.exe"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & "$PSScriptRoot\icon.ps1"
 & $csc /nologo /target:winexe /win32icon:build/appo.ico /optimize+ /platform:x64 "/out:$exe" /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "/r:$bundle\Microsoft.Web.WebView2.Core.dll" "/r:$bundle\Microsoft.Web.WebView2.WinForms.dll" "$PSScriptRoot\Player.cs"

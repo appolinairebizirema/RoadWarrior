@@ -41,6 +41,7 @@ const {pathToFileURL}=require('node:url');
    await page.keyboard.down('w');await see('#speed',/[1-9]/);await page.keyboard.down('a');
    await page.waitForTimeout(430);await page.keyboard.up('a');await pic('drive');
    await page.keyboard.up('w');await page.keyboard.down('s');await see('#speed',/^0$/);await page.keyboard.up('s');
+   await page.keyboard.down('ArrowDown');await see('#gear','R');await see('#speed',/[1-9]/);await page.keyboard.up('ArrowDown');await see('#gear','D');
    await key('c');await page.waitForTimeout(900);await pic('cabin');
    await key('p');await act('quit');await act('settings');await pic('settings');
    await act('quality');await see('[data-act=quality]','Ultra');

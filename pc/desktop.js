@@ -110,7 +110,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    const car=R.cars[s.car];
    const link=(k,i,t)=>btn(k,i+'<span>'+t+'</span>','pcTile');
    const padIcon=art('pad');
-   return `<div class="pcTop"><div class="pcBrand"><img src="appo.svg" alt="Appo"><span>KIGALI RUSH</span><em>V10　/　PC</em></div>
+   return `<div class="pcTop"><div class="pcBrand"><img src="appo.svg" alt="Appo"><span>KIGALI RUSH</span><em>V11　/　PC</em></div>
      <div class="pcBar"><span class="rankPC">${icon('trophy')} ${rank()}</span>${balance()}
        ${shortcut('bindings',padIndex>=0?padIcon:art('keys'),help()+' · F1','id="device"')}
        ${shortcut('fullscreen',art('screen'),display()+' · F')}
@@ -135,7 +135,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
  }
  R.pcHud=g=>{
    if(!$('drive'))return;
-   $('directionPC').textContent=g.reverse?'Drive':'Reverse';
+   $('directionPC').textContent=g.backAssist?'AUTO R':g.reverse?'Drive':g.holdTime>0?'R · '+Math.ceil(10*Math.max(0,(g.job||g.lesson?1.4:.8)-g.holdTime))/10+'s':'Reverse';
    const meter=(node,n)=>{node.style.transform='scaleX('+n+')'};
    meter($('gasPC'),g.gas?(pad.gas||1):0);meter($('slowPC'),g.braking?(pad.brake||1):0);
    $('padPC').textContent=padIndex>=0?'GAMEPAD':'';
@@ -152,7 +152,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    const rows=[
      [tr('Gazi / Feri','Gas / Brake','Gaz / Frein'),'W / S  ·  ↑ ↓','RT / LT'],
      [tr('Kuyobora','Steer','Direction'),'A / D  ·  ← →','LS'],
-     ['Reverse / Drive','R','Y'],
+     ['Reverse / Drive','R  ·  hold S / ↓','Y  ·  hold LT'],
      [tr('Feri y’intoki','Handbrake','Frein à main'),'Space','B'],
      ['Camera','C','X'],['Nitro / Pulse','Shift / X','A / D-pad ↓'],
      ['Clutch & gear','Q + − / +','LS click + LB / RB'],
@@ -167,7 +167,7 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    overlay.innerHTML=`<header><h2>${help()}</h2><button aria-label="Close">${art('close')}</button></header>
      <div class="keyRow"><b>PC EDITION</b><b>KEYBOARD</b><b>GAMEPAD</b></div>
      ${rows.map(([a,b,c])=>'<div class="keyRow"><span>'+a+'</span><strong>'+b+'</strong><span>'+c+'</span></div>').join('')}
-     <p>${tr('Muri menu ukoresha imyambi na Enter cyangwa D-pad na A. Banza uhagarare mbere yo gukanda R.','Menus use arrows and Enter or D-pad and A. Stop before reversing.','Menus avec flèches et Entrée ou D-pad et A. Arrête-toi avant R.')}</p>`;
+     <p>${tr('Muri menu ukoresha imyambi na Enter cyangwa D-pad na A. Fata S cyangwa ↓ ukomeze usubire inyuma. R ihindura icyerekezo uhagaze.','Menus use arrows and Enter or D-pad and A. Keep holding the brake to reverse, or press R at rest.','Menus avec flèches et Entrée ou D-pad et A. Maintiens le frein pour reculer ou touche R à l’arrêt.')}</p>`;
    overlay.querySelector('button').onclick=()=>overlay.close();
    overlay.showModal();
  }

@@ -1,7 +1,7 @@
 name: PC Edition
 on:
   push:
-    branches: [kigali-rush-pc-v10]
+    branches: [kigali-rush-pc-v11]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
         run: ./pc/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: Appo-Kigali-Rush-10-PC
+          name: Appo-Kigali-Rush-11-PC
           path: build/PC/
           if-no-files-found: error
   desktop:

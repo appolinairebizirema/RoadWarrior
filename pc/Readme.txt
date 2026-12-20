@@ -1,10 +1,10 @@
-APPO KIGALI RUSH V10   /   PC EDITION
+APPO KIGALI RUSH V11   /   PC EDITION
 Appolinaire Bizi-P
 
 UKO UTANGIRA
 
 1. Kanda iburyo kuri ZIP, uhitemo Extract All. Funguza dosiye zimaze kuvamo.
-2. Kuri Windows x64 fungura Appo-Kigali-Rush-10-PC.exe. Igomba kugumana
+2. Kuri Windows x64 fungura Appo-Kigali-Rush-11-PC.exe. Igomba kugumana
    na dosiye za DLL hamwe n'ububiko bwa Game. Ikoresha Microsoft Edge WebView2.
 3. Ushobora no gufungura Play.html muri Chrome cyangwa Edge. Nta internet
    ikenewe mu gukina wenyine. Hitamo uburyo bumwe ujye ukoresha kuko aho
@@ -49,4 +49,4 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v10
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v11

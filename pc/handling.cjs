@@ -31,3 +31,39 @@ test('desktop settings and saved frame rate',()=>{
  assert.equal(s.density,2);assert.equal(s.fps,120);
  assert.equal(s.control,2);assert.equal(s.quality,2);assert.equal(s.mirrors,true);
 });
+
+const holding={holdReverse:true,brake:true,pressure:.9};
+const advance=(g,input,n)=>{for(let j=0;j<n;j++)g.step(1/60,input)};
+for(const mode of ['free','roam','parking','taxi','delivery','bus','police','trail']){
+ test(mode+' brakes before backing up and releases into D',()=>{
+   const s=RW.upgrade({});
+   const g=mode==='free'?new RW.Race(s,mode,0):new RW.City(s,mode);
+   if(!g.city)g.z=86;
+   g.started=true;g.v=3;
+   advance(g,holding,18);assert.ok(!g.reverse);assert.equal(g.v,0);
+   const stop=[g.x,g.z];
+   advance(g,holding,g.job||g.lesson?88:48);
+   assert.ok(g.reverse&&g.backAssist);advance(g,holding,10);
+   assert.ok(Math.hypot(g.x-stop[0],g.z-stop[1])>.013);assert.ok(g.v>0);
+   advance(g,{holdReverse:true},35);assert.ok(!g.reverse&&!g.backAssist);assert.ok(g.v<.1);
+   assert.ok(g.select('R'));advance(g,{holdReverse:true,gas:true},5);
+   assert.ok(g.reverse&&g.v>0);
+ });
+}
+test('short stops, handbrake, engine, range, simultaneous keys and opt-out protect D',()=>{
+ const g=new RW.City(RW.upgrade({}),'roam');
+ for(const i of [{hand:true},{clutch:true},{gas:true},{pressure:.05}]){
+    advance(g,{...holding,...i},120);assert.ok(!g.reverse);
+ }
+ advance(g,holding,41);advance(g,{holdReverse:true},1);advance(g,holding,41);
+ assert.ok(!g.reverse);g.s.holdReverse=false;advance(g,holding,165);assert.ok(!g.reverse);
+ g.s.holdReverse=true;
+ for(const range of ['P','N']){g.select(range);advance(g,holding,110);assert.equal(g.range,range)}
+ g.select('D');g.engine=false;advance(g,holding,110);assert.ok(!g.reverse);
+});
+test('preset and resolution choices survive a reload',()=>{
+ for(let p=0;p<=5;p++){
+   const s=RW.upgrade({preset:p,displaySize:4,adaptive:false});
+   assert.equal(s.preset,p);assert.equal(s.quality,Math.min(p,3));assert.equal(s.displaySize,4);assert.equal(s.adaptive,false);
+ }
+});

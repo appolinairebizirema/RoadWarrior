@@ -8,7 +8,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("Appo Kigali Rush - PC Edition")]
 [assembly: System.Reflection.AssemblyCompany("Appolinaire Bizi-P")]
 [assembly: System.Reflection.AssemblyProduct("Appo Kigali Rush")]
-[assembly: System.Reflection.AssemblyVersion("10.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("11.0.0.0")]
 
 internal sealed class RushWindow : Form
 {
@@ -34,7 +34,7 @@ internal sealed class RushWindow : Form
     {
         test = check;
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Appo Kigali Rush 10  |  PC Edition";
+        Text = "Appo Kigali Rush 11  |  PC Edition";
         MinimumSize = new Size(900, 565);
         ClientSize = new Size(1280, 720);
         StartPosition = FormStartPosition.CenterScreen;
@@ -55,7 +55,7 @@ internal sealed class RushWindow : Form
     {
         try
         {
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Appo Kigali Rush", "PC10", "Browser");
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Appo Kigali Rush", "PC11", "Browser");
             var env = await CoreWebView2Environment.CreateAsync(null, dir);
             await game.EnsureCoreWebView2Async(env);
             var page = game.CoreWebView2;
