@@ -37,6 +37,7 @@ patch('index.html',['<script defer src="js/desktop.js">',extra.map(f=>'<script d
 if(fs.existsSync(path.join(pc,'Readme.txt')))fs.copyFileSync(path.join(pc,'Readme.txt'),path.join(dest,'Readme.txt'));
 (await import('./v12.mjs')).default(game,pc);
 (await import('./v13.mjs')).default(game,pc);
+(await import('./v14.mjs')).default(game,pc);
 console.log('PC game ready at '+dest);
 
 
