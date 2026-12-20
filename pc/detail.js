@@ -160,8 +160,8 @@ R.detailPC=(v,g,t,hero,cab,level)=>{
  v.tyres.update(v,g,hero,cab,level);
  if(g?.city){
     v.spray.update(g,hero,level>0&&!cab&&g.wet);
-    if(g.job==='bus'||g.job==='taxi')R.board?.(v,g,t,hero);
+
  }
- R.living?.(v,g,t,level);
+ R.living(v,g,t,level);
 };
 })(RW,THREE);

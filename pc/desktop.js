@@ -152,9 +152,9 @@ R.desktop=({s,real,btn,icon,tr,say,persist,balance,rank,action,pause,screen,game
    const rows=[
      [tr('Gazi / Feri','Gas / Brake','Gaz / Frein'),'W / S  ·  ↑ ↓','RT / LT'],
      [tr('Kuyobora','Steer','Direction'),'A / D  ·  ← →','LS'],
-     ['Reverse / Drive','R  ·  hold S / ↓','Y  ·  hold LT'],
+     ['Reverse / Drive','R  ·  S / ↓','Y  ·  LT'],
      [tr('Feri y’intoki','Handbrake','Frein à main'),'Space','B'],
-     ['Camera','C','X'],['Nitro / Pulse','Shift / X','A / D-pad ↓'],
+     ['Camera','C','X'],[tr('Reba impande','Look around','Regarder'),'Mouse · RMB ↔','—'],['Nitro / Pulse','Shift / X','A / D-pad ↓'],
      ['Clutch & gear','Q + − / +','LS click + LB / RB'],
      [tr('Guhagarika / Gukomeza','Pause / Resume','Pause / Reprendre'),'P / Esc','Start'],
      [tr('Vitesi / Moteri','Gearbox / Engine','Boîte / Moteur'),'G / E','—'],

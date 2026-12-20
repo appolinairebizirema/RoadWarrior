@@ -45,6 +45,18 @@ vec3 shoulder(vec3 c){
 void main(){
  vec2 p=screenUV;
  vec3 c=scene(p),v=locationAt(p);
+ // Adaptive four-tap filter keeps lane paint, spokes and thin branches
+ // legible after rendering to a non-multisampled HDR target.
+ vec3 luminance=vec3(.2126,.7152,.0722);
+ float edgeContrast=fwidth(dot(c,luminance));
+ if(edgeContrast>.04){
+   vec3 ax=scene(p+vec2(.68*pixel.x,0.))+scene(p-vec2(.68*pixel.x,0.));
+   vec3 ay=scene(p+vec2(0.,.68*pixel.y))+scene(p-vec2(0.,.68*pixel.y));
+   float horizontal=abs(dot(.5*ax-c,luminance));
+   float vertical=abs(dot(.5*ay-c,luminance));
+   float weight=clamp(vertical/(horizontal+vertical+.001),.29,.71);
+   c=mix(c,.5*mix(ay,ax,weight),.52*smoothstep(.04,.19,edgeContrast));
+ }
  float dist=-v.z;
  vec3 dx=dFdx(v),dy=dFdy(v);
  vec3 n=normalize(cross(dx,dy)+vec3(0.,0.,.00000005));

@@ -1,8 +1,18 @@
-# Appo Kigali Rush V10 · PC Edition
+# Appo Kigali Rush V11 · PC Edition
 
-This branch builds the Windows x64 player and an offline browser edition using the V10 game. [Download the latest successful PC build from Actions](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-pc-v10) by opening a successful **PC Edition** run and selecting the **Appo-Kigali-Rush-10-PC** artifact. GitHub may require sign-in. Extract the full ZIP. Launch **Appo-Kigali-Rush-10-PC.exe** with WebView2 installed or open **Play.html** in Chrome or Edge. The Windows binary is unsigned.
+[PC builds](https://github.com/appolinairebizirema/RoadWarrior/actions/workflows/build.yml?query=branch%3Akigali-rush-pc-v11) · [Controls in Kinyarwanda and English](pc/Readme.txt)
 
-Press **Enter** to drive, **F1** for help and **F** for fullscreen. Use WASD, arrows or a standard gamepad. Stop, press R and hold W to reverse. See [Readme.txt](pc/Readme.txt) for Kinyarwanda and English instructions. Appo FM plays a session playlist from your PC. Desktop saves are separate. Traffic density varies in Open World free drive, Taxi and arcade highway modes. Fixed missions and campaign balance are preserved.
+Open a successful PC Edition run and download **Appo-Kigali-Rush-11-PC**. GitHub may require sign-in. Extract the whole ZIP. Run **Appo-Kigali-Rush-11-PC.exe** on Windows x64 with WebView2 or open **Play.html** in Chrome or Edge. The Windows binary is unsigned. Solo play is offline. V11 uses its own save area. The V10 branch, Android assets and APK are independent.
+
+* **Enter** starts driving. **F1** shows controls, **F** toggles fullscreen, **F2** shows FPS and **C** changes cameras. Hold the right mouse button and drag in the cockpit. Use **M** for GPS.
+* **S / Down / LT** brakes. Holding through a stop automatically reverses after 0.8 seconds, or 1.4 seconds in jobs and parking. Release to stop and return to D. Use Space for a long stop. Disable this shortcut in Settings if desired. **R** at rest still toggles manual reverse.
+* **Graphics** defaults to High, 900p and adaptive resolution. Low and Medium favor speed. High adds an HDR path when supported, camera effects, shadows and a live reflection probe. Ultra increases update rates and shadow detail. Cinematic and Extreme trace wet reflections in screen space. The draw buffer follows the selected resolution within the display aspect ratio. Adaptive mode scales it down under load. Presets and frame limits are targets.
+* **City** has 14 destinations on a compact fictional grid. Stands, pedestrians, birds, a moving plane, arena, terminals, offices, animated dome lighting and a lookout interpret Kigali. The map does not represent actual driving distances.
+* **Vehicles and weather** include glowing hot discs, surface dirt, a live dashboard, navigation, tyre marks, adjustable rain and intermittent wipers. The existing garage uses stylized cars and shared assets. Lighting and reflections are approximations. Some effects depend on the camera, hardware, scene or preset.
+
+## Desktop code
+
+The build copies assets to an isolated output and checks source markers before applying the PC integration in `pc/wire.mjs` and `pc/edition.mjs`. The simulation input adapter is in `pc/reverse.mjs`. Lighting and camera passes are in `pc/lighting.js`, `pc/surfaces.mjs` and `pc/lens.js`. Vehicle and city details live in `pc/detail.js`, `pc/citylife.js` and `pc/verge.js`. Only this branch runs the V11 PC workflow.
 
 ## Build and test the PC edition
 

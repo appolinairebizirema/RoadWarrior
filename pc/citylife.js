@@ -27,7 +27,7 @@ function pedestrian(x,z,color,uniform=false){
 }
 function landmark(parent,title,x,z,rotation,style){
  const root=new T.Group(),a=new Batch(),l=new Batch();
- const people=[];root.position.set(x,H(x,z),-z);root.rotation.y=rotation;parent.add(root);
+ root.position.set(x,H(x,z),-z);root.rotation.y=rotation;parent.add(root);
  let lights=null;
  function facade(w,floors,d,glass){
    a.box(blue,0,floors*1.68-1.23,0,w,floors*3.36+2.38,d);
@@ -91,7 +91,7 @@ function landmark(parent,title,x,z,rotation,style){
    for(const i of [-1,1])a.box(0xbe6143,i*11,8.33,8.82,1.33,20.6,1.03);
  }
  a.add(root,R.solid);lights=l.add(root,R.light);
- return {x,z,root,lights,people};
+ return {x,z,root,lights};
 }
 function aircraft(){
  const root=new T.Group(),b=new Batch(),l=new Batch();
@@ -164,6 +164,8 @@ R.living=(v,g,t,level)=>{
  }
  if(!g?.city||g.trail)return;
  const city=v.cityscape||(v.cityscape=populate(v));
+ if(!city.verge)city.verge=new R.Verge(v);
+ city.verge.update(g,t,level);
  city.rings.forEach((m,j)=>m.material.color.setHSL((t*.064+j*.104)%1,.87,.6));
  for(const b of city.buildings)b.root.visible=dist(g,b)<v.scene.fog.far+28;
  const pass=(t*8)%440-220;

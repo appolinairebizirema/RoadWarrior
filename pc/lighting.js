@@ -1,7 +1,7 @@
 (function(R,T){
 'use strict';
 const U=R.rig;
-const origin=new T.Vector3(),toSun=new T.Vector3(),up=new T.Vector3(0,1,0);
+const sunset=new T.Color(0xff9e64),origin=new T.Vector3(),toSun=new T.Vector3(),up=new T.Vector3(0,1,0);
 const tag=o=>{
  if(!o.isMesh||!o.material||o.material.transparent)return;
  const m=o.material;
@@ -38,7 +38,7 @@ class LightRig{
    const old=this.depthAtlas.width;
    this.depthAtlas.setSize(size,size);
    // Quarter-rate at the entry preset, full rate for cinematic/high-detail.
-   if(this.tick%(level>3?1:level===3?2:4)===1||level>=4||old!==size||!U.sunDepth.value||this.changed){
+   if(this.tick%(level>3?1:level===3?2:4)===0||old!==size||!U.sunDepth.value||this.changed){
      const cam=this.shadowCam;
      v.scene.traverseVisible(tag);
      cam.position.copy(origin).addScaledVector(toSun,106);
@@ -62,7 +62,7 @@ class LightRig{
      this.probe=new T.CubeCamera(.24,104,this.env);
      this.face=0;this.filled=false;
    }
-   if(this.changed)this.filled=false;
+   if(this.changed){this.filled=false;this.face=0}
    if(this.tick%(level>2?1:3)===0||!this.filled){
      // Keep the player's mesh out of its own environment map. Capture only
      // one face per refresh, never read from an active render target.
@@ -89,7 +89,7 @@ class LightRig{
    toSun.set(-Math.cos(phi)*.78-.32,Math.max(.21,Math.sin(phi)*.93+.11),-.54).normalize();
    U.sunAxis.value.copy(toSun);
    v.sun.position.copy(origin).addScaledVector(toSun,76);v.sun.target.position.copy(origin);
-   v.sun.color.set(0xffe6c6).lerp(new T.Color(0xff9e64),night*(1.-night)*3);
+   v.sun.color.set(0xffe6c6).lerp(sunset,night*(1.-night)*3);
    U.beamAxis.value.set(0,0,-1).applyQuaternion(hero.quaternion).normalize();
    U.beamOrigin.value.copy(origin).addScaledVector(up,g?.job==='bus'?1.17:.68);
    U.beamPower.value=g&&g.lights!==false?(.076+.92*night)*(g.high?2.2:1):0;

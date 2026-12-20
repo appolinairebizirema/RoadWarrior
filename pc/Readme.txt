@@ -3,7 +3,7 @@ Appolinaire Bizi-P
 
 UKO UTANGIRA
 
-1. Kanda iburyo kuri ZIP, uhitemo Extract All. Funguza dosiye zimaze kuvamo.
+1. Kanda iburyo kuri ZIP, uhitemo Extract All. Fungura ububiko buvuyemo.
 2. Kuri Windows x64 fungura Appo-Kigali-Rush-11-PC.exe. Igomba kugumana
    na dosiye za DLL hamwe n'ububiko bwa Game. Ikoresha Microsoft Edge WebView2.
 3. Ushobora no gufungura Play.html muri Chrome cyangwa Edge. Nta internet
@@ -13,9 +13,17 @@ UKO UTANGIRA
 Kanda Enter utangire. Kanda F1 urebe amabwiriza yose, F yuzuze ecran.
 W cyangwa umwambi wo hejuru ni gazi. S cyangwa hasi ni feri.
 A na D cyangwa imyambi ijya ibumoso n'iburyo ikata imodoka.
-Banza uhagarare. Kanda R, ufate W usubire inyuma.
+Komeza gufata S, umwambi wo hasi cyangwa LT. Nyuma yo guhagarara,
+imodoka itangira gusubira inyuma mu masegonda 0.8. Muri parking no
+mu kazi itegereza amasegonda 1.4 ngo ubanze urangize guhagarara.
+Nurekura feri irahagarara, isubire muri D. Space iyifata ugategereza.
+Ushobora no guhagarara, gukanda R, ugafata W ugasubira inyuma.
 Hagarara nanone, ukande R usubire muri D. Space ni feri y'intoki.
 P ihagarika umukino by'akanya, wongere uyikande ukomeze.
+Kanda C winjire mu modoka. Fata buto y'iburyo ya mouse uyerekeze
+ibumoso cyangwa iburyo urebe impande. M igufungurira GPS mu mujyi.
+Mu Igenamiterere, tangirira kuri High na 900p. Niba umukino ugenda
+buhoro, gerageza Medium na 720p. F2 yerekana FPS.
 Kanda ku izina rya Open World uhitemo nko gukora parking cyangwa gusiganwa.
 Muri Akazi harimo Taxi, Delivery, Bus, Police na Off-road.
 Muri Appo FM hitamo indirimbo kuri PC. Ushobora guhitamo nyinshi.
@@ -29,8 +37,13 @@ Use a WebGL-capable PC. Keep the folder together and use the same launcher
 and path for local saves. The PC, browser and Android saves are separate.
 
 Enter starts driving. F1 shows the controls. F toggles fullscreen.
-WASD or arrows drive. Stop, tap R and hold W to reverse. Stop and tap R
+WASD or arrows drive. Continue holding S, Down or LT after stopping for
+0.8 s (1.4 s on jobs or in parking) to back up. Release to brake to a
+stop and return to Drive. For a long stop use Space, select P or disable
+Hold brake to reverse in Settings. The manual R key works independently.
+Stop, tap R and hold W to back up manually. Stop and tap R
 again for Drive. P pauses and resumes, Esc goes back. C changes camera.
+Hold the right mouse button and drag to look around in the cockpit.
 Space is the handbrake. Shift boosts, X fires Pulse where available.
 In city modes G opens the gear selector. Choose with left/right and Enter.
 E switches the engine, M opens the city map, U refuels at a fuel stop.
@@ -38,7 +51,12 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-High and Ultra use more GPU power. Frame rates are targets.
+V11 starts at High with a 900p rendering target and adaptive resolution.
+Try Medium / 720p on slower devices. Cinematic and Extreme include
+screen-space wet reflections. 4K and 120 FPS are selectable targets.
+Actual performance depends on your hardware. The game uses WebGL2
+for advanced rendering. V11 saves are independent of V10.
+Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
 

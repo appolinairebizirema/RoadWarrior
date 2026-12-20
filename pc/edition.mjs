@@ -10,7 +10,11 @@ export default function assemble(patch){
  patch('js/app.js',
    ['return {steer:steer||p.steer','return {holdReverse:true,steer:steer||p.steer'],
    ["function clear(){","function clear(){if(g)g.holdTime=0;"],
-   [/V10/g,'V11'],[/10\.0 · Car Concept/g,'11.0 · Car Concept'],['Appo Kigali Rush 10.0','Appo Kigali Rush 11.0'],
+   [/V10 tutorial/g,'V11 tutorial'],[/Guide V10/g,'Guide V11'],[/Uko V10/g,'Uko V11'],['Appo · V10','Appo · V11'],['Kigali · 10.0','Kigali · 11.0'],[/10\.0 · Car Concept/g,'11.0 · Car Concept'],['Appo Kigali Rush 10.0','Appo Kigali Rush 11.0'],
+   ["'10 · PC Edition'","'11 · PC Edition'"],
+   ['Hagarara, ukande R hanyuma ufate W usubire inyuma.','Komeza gufata feri usubire inyuma. Nuyirekura, imodoka irahagarara.'],
+   ['Stop, press R and hold W to reverse.','Keep braking after stopping to reverse. Release to stop.'],
+   ['Arrête-toi, appuie sur R puis maintiens W pour reculer.','Maintiens le frein après l’arrêt pour reculer. Relâche pour arrêter.'],
    ["btnRow('quality','Graphics',['Low','Medium','High','Ultra'][s.quality])+",
    `btnRow('quality','Graphics',['Low','Medium','High','Ultra','Cinematic','Extreme'][s.preset])+
     btnRow('resolution','Resolution',['720p','900p','1080p','1440p','4K'][s.displaySize])+
@@ -51,7 +55,6 @@ export function city(patch){
     ['BK Arena',4,-192],['Nyabugogo',-171,-4],['Kacyiru',108,52],
     ['Kigali International Airport',151,-228],['Rebero',-57,228]`]);
  patch('js/cityview.js',
-   ['landmarks(root);','landmarks(root);'],
    ['if(x===56&&z===-56&&i<0)continue;',`if(x===56&&z===-56&&i<0)continue;
    if((u===29&&v===-195)||(u===-139&&v>115)||(z===-56&&x===-168&&j>0)||(u===83&&z===56))continue;`],
    ['if(Math.abs(x)<=224&&Math.abs(z)<=224)buildingAt','if(!(x===56&&z===56)&&Math.abs(x)<=224&&Math.abs(z)<=224)buildingAt'],
@@ -59,7 +62,6 @@ export function city(patch){
    ['const vertical=Math.abs(p.x%112)<10','const vertical=Math.abs(p.x-R.city.snap(p.x))<10'],
    ['place(p,x,z,i===0?half:(u>1)===(i===1)?0:P);',`place(p,x,z,i===0?half:(u>1)===(i===1)?0:P);
      if(i===0&&!f.walk)p.rotation.y+=Math.sin(g.t*3.7)*.75;`],
-   ['const q=Math.min(1,g.hold),vert=',`const q=Math.min(1,g.hold),vert=`],
    ['place(o,p.x+(vert?1.9-q:1.2*i),p.z+(vert?1.13*i:1.9-q),P);',
     `const u=R.clamp((q-i*.15)*1.55,0,1);
        const door=g.job==='bus'?2.42:-.84;
@@ -81,7 +83,6 @@ export function city(patch){
    b.add(o,R.solid);
  }
  const large=kind==='bus'||kind==='truck',x=`],
-   ["if(bus){\n     d.box(ink,side*1.139", "if(bus){\n     d.box(ink,side*1.139"],
    ["d.box(glass,side*1.155,2.07,-3.4+n*1.117,.018,.918,1.018);",`{
        const at=-3.4+n*1.117;
        d.box(glass,side*1.155,2.07,at,.018,.918,1.018);
