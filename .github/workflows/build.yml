@@ -45,3 +45,22 @@ jobs:
         run: |
           sed 's|app/src/main/assets/|build/PC/Game/|g' tests/drive.cjs > build/pc-drive.cjs
           node --test build/pc-drive.cjs pc/handling.cjs
+
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pc/build.mjs
+      - name: Check rain, cockpit, GPS, bus and off-road
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rush" --no-audit --ignore-scripts playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/rush/node_modules" node pc/scenes.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V11-Scenes
+          path: stills/*
