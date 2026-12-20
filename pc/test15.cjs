@@ -13,9 +13,9 @@ const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
 const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
-for(const id of [1,2,3]){
+for(const id of [1,2,3,14,5,6,7,18]){
  m.target=id;N.gps(m);m.assist=true;m.arrived=false;
- for(let i=0;i<36000&&m.assist;i++)g.step(1/60,{steer:0,gas:false,brake:false});
+ for(let i=0;i<90000&&m.assist;i++)g.step(1/60,{steer:0,gas:false,brake:false});
  assert.ok(m.arrived);console.log(N.names[id],Math.round(m.remaining),'m');
 }
 THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
@@ -41,7 +41,12 @@ for(let i=0;i<6;i++){
  m.cam=i;view.render(g,i+1);
  assert.ok(view.camera.matrixWorld.elements.every(Number.isFinite));
 }
-for(let i=0;i<14;i++){
+for(let i=0;i<N.stops.length;i++){
  N.reset(m,i);view.render(g,11+i);
 }
+const pin=-1-N.edges[123].b;
+N.reset(m,0);m.target=pin;N.gps(m);
+assert.equal(m.path.at(-1),N.stopNode(pin));
+assert.ok(N.label(pin));
+N.reset(m,pin);assert.equal(m.remaining,0);
 console.log('All destinations and cameras rendered with test renderer');

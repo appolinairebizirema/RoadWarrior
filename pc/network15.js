@@ -1,13 +1,14 @@
 // World coordinates in metres. East is X, south is Z.
 (function(R){
-const [points,links,stops,names]=Kigali15,adj=points.map(()=>[]),buckets=new Map(),clamp=R.clamp;
+const [points,links,stops,names,streets]=Kigali15,adj=points.map(()=>[]),buckets=new Map(),clamp=R.clamp;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const edges=links.map(([a,b],id)=>{
+const edges=links.map(([a,b,kind,street],id)=>{
  const p=points[a],q=points[b],len=dist(p,q),x=(q[0]-p[0])/len,z=(q[1]-p[1])/len;
- const edge={a,b,p,q,len,x,z,id,angle:Math.atan2(x,-z)};
- adj[a].push({to:b,len});adj[b].push({to:a,len});
+ const width=[3.1,3.8,5.1,6.4][kind];
+ const edge={width,kind,name:streets[street],a,b,p,q,len,x,z,id,angle:Math.atan2(x,-z)};
+ adj[a].push({to:b,len,width});adj[b].push({to:a,len,width});
  const key=Math.floor((p[0]+q[0])/160)+','+Math.floor((p[1]+q[1])/160);
- if(!buckets.has(key))buckets.set(key,[]);
+ edge.tile=key;if(!buckets.has(key))buckets.set(key,[]);
  buckets.get(key).push(edge);return edge;
 });
 function near(x,z,r=1){
@@ -27,19 +28,42 @@ function nearest(x,z,list=near(x,z)){
  return result;
 }
 // Cache a reverse shortest-path tree for each destination.
-const cache=[];
+// Dijkstra in road metres. Bound the cache so cycling stops cannot retain 53 trees.
+const cache=new Map();
+function stopNode(id){return id<0?-id-1:stops[id]}
+function label(id){
+ if(id>=0)return names[id];
+ const p=points[stopNode(id)];return nearest(p[0],p[1]).e.name||'Map pin';
+}
 function route(id){
- if(cache[id])return cache[id];
- const end=stops[id],cost=points.map(()=>Infinity),next=points.map(()=>-1),todo=[end];
- cost[end]=0;
- while(todo.length){
-   const u=todo.pop();
+ if(cache.has(id))return cache.get(id);
+ const end=stopNode(id),cost=new Float64Array(points.length).fill(Infinity),next=new Int32Array(points.length).fill(-1);
+ const heap=[end],prio=[0];cost[end]=0;
+ while(heap.length){
+   const u=heap[0],value=prio[0],last=heap.pop(),tail=prio.pop();
+   if(heap.length){
+     let i=0;
+     while(i*2+1<heap.length){
+       let j=2*i+1;if(prio[j+1]<prio[j])j++;
+       if(prio[j]>=tail)break;
+       heap[i]=heap[j];prio[i]=prio[j];i=j;
+     }
+     heap[i]=last;prio[i]=tail;
+   }
+   if(value!==cost[u])continue;
    for(const {to,len} of adj[u]){
-     if(cost[to]<=cost[u]+len)continue;
-     cost[to]=cost[u]+len;next[to]=u;todo.push(to);
+     const v=value+len;if(cost[to]<=v)continue;
+     cost[to]=v;next[to]=u;
+     let i=heap.length;
+     while(i>0){
+       const j=(i-1)>>1;if(prio[j]<=v)break;
+       heap[i]=heap[j];prio[i]=prio[j];i=j;
+     }
+     heap[i]=to;prio[i]=v;
    }
  }
- return cache[id]={cost,next};
+ if(cache.size>=3)cache.delete(cache.keys().next().value);
+ const tree={cost,next};cache.set(id,tree);return tree;
 }
 function gps(m){
  const {e,d}=m.road,{cost,next}=route(m.target);
@@ -48,8 +72,8 @@ function gps(m){
  for(let n=a<b?e.a:e.b;n!==-1&&m.path.length<points.length;n=next[n])m.path.push(n);
 }
 function reset(m,id){
- const [x,z,h]=points[stops[id]];m.x=x;m.z=z;m.h=h;m.road=nearest(x,z);gps(m);
- const p=points[m.path.find(n=>n!==stops[id])??adj[stops[id]][0].to];m.a=Math.atan2(p[0]-x,z-p[1]);
+ m.autoPath=null;m.arrived=false;const [x,z,h]=points[stopNode(id)];m.x=x;m.z=z;m.h=h;m.road=nearest(x,z);gps(m);
+ const p=points[m.path.find(n=>n!==stopNode(id))??adj[stopNode(id)][0].to];m.a=Math.atan2(p[0]-x,z-p[1]);
 }
 function start(g){
  const m=g.world15={target:1,cam:0,fuel:100,temp:26,roll:0,side:0,dist:0,traffic:[],trail:[],slide:0,history:[],assist:false};
@@ -58,13 +82,30 @@ function start(g){
 }
 function turn(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function steerTo(m){
- let p=points[m.path[0]];
+ let p=points[m.path[0]];if(!p)return 0;
  for(let j=1;j<m.path.length&&Math.hypot(p[0]-m.x,p[1]-m.z)<13;j++)p=points[m.path[j]];
  return turn(Math.atan2(p[0]-m.x,m.z-p[1])-m.a);
 }
+// Follow the selected polyline without jumping to a parallel street at a tight turn.
+function follow(m,distance){
+ let path=m.autoPath;
+ if(!path||m.autoTarget!==m.target){
+   path=m.autoPath=m.path.slice();m.autoTarget=m.target;
+ }
+ while(path.length){
+   const p=points[path[0]],dx=p[0]-m.x,dz=p[1]-m.z,l=Math.hypot(dx,dz);
+   if(l>distance){
+     m.x+=dx*distance/l;m.z+=dz*distance/l;
+     const diff=turn(Math.atan2(dx,-dz)-m.a);
+     m.a+=diff*.18;
+     break;
+   }
+   m.x=p[0];m.z=p[1];distance-=l;path.shift();
+ }
+}
 function step(dt,i){
  const g=this,m=g.world15;
- if(m.replay)return;
+ if(m.replay||m.atlas)return;
  if(m.assist&&(i.steer||i.gas||i.hand||i.brake))m.assist=false;
  if(m.assist){
    const diff=steerTo(m),target=Math.min(16,Math.max(3,15-18*Math.abs(diff)),Math.sqrt(m.remaining*4));
@@ -88,18 +129,25 @@ function step(dt,i){
  const yaw=g.steering*dir*Math.min(g.v*.215,1.76/(1+g.v*.021))*(g.skid?1.32:1);
  m.a+=yaw*dt;m.slide+=((g.skid?-.36:-.047)*yaw*g.v-m.slide)*Math.min(1,dt*6*grip);g.vx=m.slide;
  const vx=Math.sin(m.a)*g.v*dir+Math.cos(m.a)*m.slide,vz=-Math.cos(m.a)*g.v*dir+Math.sin(m.a)*m.slide;
- m.x+=vx*dt;m.z+=vz*dt;
+ if(m.assist)follow(m,g.v*dt);else{m.autoPath=null;m.x+=vx*dt;m.z+=vz*dt;}
  let road=nearest(m.x,m.z);
- if(road.gap>7.35){
-   m.x=road.x+(m.x-road.x)*7.28/road.gap;m.z=road.z+(m.z-road.z)*7.28/road.gap;
+ const edgeLimit=road.e.width-.55;
+ if(road.gap>edgeLimit){
+   m.x=road.x+(m.x-road.x)*(edgeLimit-.03)/road.gap;m.z=road.z+(m.z-road.z)*(edgeLimit-.03)/road.gap;
    if(g.v>6&&g.hurt<=0){g.hp=Math.max(10,g.hp-9);g.emit('hit');g.hurt=.8;m.side=Math.sign(steer||1)}
    g.v*=Math.exp(-dt*5);m.slide=0;
  }
  g.hurt=Math.max(0,g.hurt-dt);m.road=road;m.h+=(road.h-m.h)*Math.min(1,dt*19);
  m.dist+=g.v*dir*dt;g.z+=g.v*dt;g.x=0;g.drivetrain(dt);g.ride.step(g,dt);
  m.roll+=(clamp(yaw*g.v*.006,-.13,.13)-m.roll)*dt*6;
- gps(m);
- if(m.remaining<12&&!m.arrived){m.arrived=true;m.assist=false;g.emit('perfect')}
+ if(m.assist&&m.autoPath){
+   m.path=m.autoPath;
+   const n=m.path[0];
+   m.remaining=n==null?0:Math.hypot(points[n][0]-m.x,points[n][1]-m.z)+route(m.target).cost[n];
+ }else if(m.lastEdge!==road.e||m.lastTarget!==m.target||!m.navAt||g.t-m.navAt>.12){
+   gps(m);m.navAt=g.t;m.lastEdge=road.e;m.lastTarget=m.target;
+ }
+ if(m.remaining<12&&!m.arrived){m.arrived=true;if(m.assist)g.v=0;m.assist=false;m.autoPath=null;g.emit('perfect')}
  if(m.remaining>22)m.arrived=false;
  if(!m.lastFrame||g.t-m.lastFrame>.06){
    m.lastFrame=g.t;m.history.push([m.x,m.h,m.z,m.a,m.dist]);if(m.history.length>220)m.history.shift();
@@ -114,20 +162,20 @@ function traffic(g,dt){
    if(!e||Math.hypot(e.x-m.x,e.z-m.z)>210){
      const edge=m.pool[(j*29+Math.floor(g.t*2))%m.pool.length];
      if(!edge||Math.hypot(edge.p[0]-m.x,edge.p[1]-m.z)<36)continue;
-     e=m.traffic[j]={a:edge.a,b:edge.b,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
+     e=m.traffic[j]={a:edge.a,b:edge.b,width:edge.width,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
    }
    const a=points[e.a],b=points[e.b],l=dist(a,b),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;
-   e.x=a[0]+e.d*x-3*z;e.z=a[1]+e.d*z+3*x;e.y=a[2]+(b[2]-a[2])*e.d/l;e.yaw=Math.atan2(x,-z);
+   e.x=a[0]+e.d*x-e.width*.48*z;e.z=a[1]+e.d*z+e.width*.48*x;e.y=a[2]+(b[2]-a[2])*e.d/l;e.yaw=Math.atan2(x,-z);
    const gap=Math.hypot(m.x-e.x,m.z-e.z),ahead=(m.x-e.x)*x+(m.z-e.z)*z;
    const wait=(gap<13&&ahead>0&&Math.abs((m.x-e.x)*z-(m.z-e.z)*x)<2.4)||m.traffic.some(o=>o&&o!==e&&Math.hypot(e.x-o.x,e.z-o.z)<8&&(o.x-e.x)*x+(o.z-e.z)*z>0&&Math.cos(e.yaw-o.yaw)>.7);
    e.braking=wait||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
-   if(gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
+   if(!m.assist&&gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
    if(e.d>=l){
      let options=adj[e.b].filter(k=>k.to!==e.a);if(!options.length)options=adj[e.b];
-     e.a=e.b;e.b=options[(j+e.turns++)%options.length].to;e.d-=l;
+     e.a=e.b;const option=options[(j+e.turns++)%options.length];e.b=option.to;e.width=option.width;e.d-=l;
      if(e.kind==='bus'&&e.turns%15===0)e.stop=g.t+3.5;
    }
  }
 }
-R.network15={points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
+R.network15={stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
 })(RW);

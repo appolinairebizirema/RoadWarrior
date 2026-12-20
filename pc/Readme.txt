@@ -1,9 +1,12 @@
-APPO KIGALI RUSH V15   /   PC EDITION
+APPO KIGALI RUSH V15.1   /   PC EDITION
 Appolinaire Bizi-P
 
-NEXT GEN EDITION    /    V15
+KIGALI STREETS    /    V15.1
 
 Kuri Home kanda O cyangwa KIGALI GPS. Utangirira ku Kibuga cy'Indege.
+Kanda M uri muri Kigali GPS, ushake aho ujya. Kurikira GPS ishyiraho inzira.
+Kanda iburyo ku ikarita uhitemo n’ahandi ku muhanda.
+Tangira hano ikujyana aho wahisemo. Imyambi yerekana aho ukata.
 Tab ihindura aho ujya. Shift + Tab isubiza inyuma urutonde.
 Y ituma imodoka yitwara ikurikira GPS. Nukata cyangwa ugafata feri
 urongera uyiyobore. Kanda 1 kugeza kuri 6 guhindura kamera.
@@ -11,14 +14,18 @@ urongera uyiyobore. Kanda 1 kugeza kuri 6 guhindura kamera.
 Enter ibika ifoto muri browser. Esc igusubiza mu mukino.
 
 KIGALI GPS   /   O
-About 53.8 km of selected roads. Tab cycles through 14 destinations.
+About 3,284 km of connected road segments, counting parallel carriageways.
+M opens the map. Scroll to zoom. Click a stop or search by name.
+Kurikira GPS sets a route. Tangira hano starts at the selected stop.
+Right-click the map to select a nearby street node as a custom stop.
+Tab cycles through 53 stops. The airport start is on KN 5 Road.
 Y toggles route assist. Intervene at junctions if necessary.
 1 Chase   2 Cockpit   3 Bonnet   4 Bumper   5 Wheel   6 Drone
 7 replays the player's recent path. Other vehicles pause in place.
 F6 then F cycles photo filters. Enter saves a PNG. Esc returns.
 The separate Open World missions and F3 routes are still available.
 The road graph in Game/js/kigali15.js uses OpenStreetMap contributors'
-data under ODbL 1.0, resampled at about 18 m with Mapzen elevation.
+data under ODbL 1.0, simplified and subdivided at up to 36 m with Mapzen elevation.
 Roads are playable both ways. Buildings, junctions and traffic are
 stylized. Do not use this map for navigation.
 
@@ -41,10 +48,9 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V15   •   QUICK TOUR
+V15.1   •   QUICK TOUR
 
-Extract All, then open Play.html in Edge or Chrome. Windows users may
-also use the included WebView2 launcher from V11. It loads the V15 game.
+Extract All, then open Play.html in Edge or Chrome. No Node.js needed.
 Home  F3 opens 8 OSM drives with distance and a moving map.
 Home  F4 opens five city drives and three regional highway drives.
 Garage  J toggles the single optional Car Concept GLB body for this car.
@@ -61,11 +67,8 @@ sample banks. Routes use a compact fictional city and procedural highways.
 UKO UTANGIRA
 
 1. Kanda iburyo kuri ZIP, uhitemo Extract All. Fungura ububiko buvuyemo.
-2. Kuri Windows x64 fungura Appo-Kigali-Rush-15-PC.exe. Igomba kugumana
-   na dosiye za DLL hamwe n'ububiko bwa Game. Ikoresha Microsoft Edge WebView2.
-3. Ushobora no gufungura Play.html muri Chrome cyangwa Edge. Nta internet
-   ikenewe mu gukina wenyine. Hitamo uburyo bumwe ujye ukoresha kuko aho
-   umukino ubika ibyo wagezeho hatandukanye kuri PC, browser na telefone.
+2. Fungura Play.html muri Chrome cyangwa Edge. Kanda O, hanyuma M.
+3. Nta internet ikenewe iyo ukina wenyine.
 
 Kanda Enter utangire. Kanda F1 urebe amabwiriza yose, F yuzuze ecran.
 W cyangwa umwambi wo hejuru ni gazi. S cyangwa hasi ni feri.
@@ -88,8 +91,7 @@ Wongere uzihitemo igihe wongeye gufungura umukino.
 
 QUICK START
 
-Extract the entire ZIP before launching. Use the Windows x64 player with
-WebView2, or open Play.html in Chrome or Edge. This build is unsigned.
+Extract the entire ZIP before launching. Open Play.html in Chrome or Edge.
 Use a WebGL-capable PC. Keep the folder together and use the same launcher
 and path for local saves. The PC, browser and Android saves are separate.
 
@@ -108,11 +110,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V15 starts at High with a 900p rendering target and adaptive resolution.
+V15.1 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V15 saves are independent of V14.
+for advanced rendering. V15.1 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -124,11 +126,12 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v15
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v15-1
 
-V15   /   MAP AND MATERIAL CREDITS
+V15.1   /   MAP AND MATERIAL CREDITS
 
-Route lines in Game/js/routes13.js © OpenStreetMap contributors.
+Kigali street data in pc/kigali151.zlib (zlib JSON) and Game/js/kigali15.js
+and route lines in Game/js/routes13.js © OpenStreetMap contributors.
 https://www.openstreetmap.org/copyright
 The supplied route database is available under the Open Database License 1.0
 https://opendatacommons.org/licenses/odbl/1-0/

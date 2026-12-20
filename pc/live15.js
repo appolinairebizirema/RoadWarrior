@@ -1,18 +1,144 @@
 (function(R,T){
 const N=R.network15,P=N.points,cams=['CHASE','COCKPIT','BONNET','BUMPER','WHEEL','DRONE'];
 let state,board,mix;
+function choose(m,id){
+ m.target=id;m.assist=false;m.arrived=false;m.autoPath=null;N.gps(m);
+}
+function openMap(g){
+ const m=g.world15;if(m.atlas||m.replay)return;
+ const dialog=document.createElement('dialog');
+ dialog.id='kigaliAtlas';
+ dialog.style.cssText='box-sizing:border-box;width:min(96vw,1100px);max-width:none;height:90vh;max-height:none;margin:auto;padding:16px;border:1px solid #407174;border-radius:16px;background:#081924;color:#edf9ff;overflow:hidden';
+ dialog.innerHTML=`<div style="display:grid;grid-template-columns:1fr minmax(195px,29%);height:100%;gap:14px">
+   <div style="min-width:0;position:relative;background:#0e2931;border-radius:10px;overflow:hidden"><canvas style="width:100%;height:100%;cursor:crosshair"></canvas>
+   <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
+   <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
+   <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
+   <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
+   <div class="places" style="flex:1;overflow:auto"></div>
+   <div class="routeInfo" style="font:600 14px system-ui;color:#60f9d3"></div>
+   <button class="goRoute" style="background:#55ebca;color:#092533">Kurikira GPS</button>
+   <button class="spawnHere">Tangira hano</button><button class="closeMap">Subira mu modoka　Esc</button></div></div>`;
+ document.body.append(dialog);m.atlas=true;dialog.showModal();
+ const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
+ let selected=m.target,zoom=1,cx=1650,cz=1000,transform,base;
+ const location=i=>P[N.stopNode(i)];
+ function drawMap(rebuild=false){
+   const w=canvas.clientWidth*2,h=canvas.clientHeight*2;
+   if(!w||!h)return;
+   canvas.width=w;canvas.height=h;
+   const scale=Math.min(w/25000,h/19500)*zoom;
+   const xy=([x,z])=>[(x-cx)*scale+w/2,(z-cz)*scale+h/2];transform={scale,w,h,xy};
+   if(!base||rebuild){
+     base=document.createElement('canvas');base.width=w;base.height=h;
+     const b=base.getContext('2d');
+     for(let k=0;k<4;k++){
+       b.beginPath();b.strokeStyle=['#1e3944','#284957','#497284','#80a1a9'][k];b.lineWidth=[1,1.4,2.6,4][k];
+       for(const e of N.edges)if(e.kind===k){
+         const [x,y]=xy(e.p);
+         if(x< -100||x>w+100||y< -100||y>h+100)continue;
+         b.moveTo(x,y);b.lineTo(...xy(e.q));
+       }
+       b.stroke();
+     }
+   }
+   ctx.drawImage(base,0,0);
+   const path={target:selected,road:m.road};N.gps(path);
+   ctx.strokeStyle='#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
+   for(const n of path.path)ctx.lineTo(...xy(P[n]));ctx.stroke();
+   const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
+   const used=[];
+   for(const i of N.stops.keys())dot(location(i),'#55d4ff',7);
+   dot(location(selected),'#ffe270',13);
+   for(const i of [selected,...N.stops.keys()]){
+     const p=location(i),[x,y]=xy(p);if(x<0||x>w||y<0||y>h)continue;
+
+     const label=N.label(i);ctx.font='600 24px system-ui';
+     const len=ctx.measureText(label).width,px=Math.min(w-len-8,x+11),py=Math.max(29,y-6);
+     if(used.some(([l,r,t])=>px<r&&px+len>l&&Math.abs(py-t)<31))continue;
+     used.push([px-5,px+len+6,py]);ctx.fillStyle='#081924df';ctx.fillRect(px-4,py-24,len+8,30);
+     ctx.fillStyle=i===selected?'#ffe270':'white';ctx.fillText(label,px,py);
+   }
+   dot([m.x,m.z],'white',11);
+   $('.routeInfo').textContent=N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km';
+ }
+ function list(){
+   const el=$('.places');el.replaceChildren();
+   for(const i of N.stops.keys()){
+     if(!N.label(i).toLowerCase().includes(input.value.toLowerCase()))continue;
+     const b=document.createElement('button');b.textContent=N.label(i);b.style.cssText='width:100%;justify-content:flex-start;min-height:34px;font:14px system-ui;padding:7px;margin:1px 0;border-radius:4px;background:'+(selected===i?'#167465':'#132f3d');
+     b.onclick=()=>{selected=i;if(zoom>1)[cx,cz]=location(i);list();drawMap(zoom>1)};el.append(b);
+   }
+ }
+ canvas.onclick=e=>{
+   let best=Infinity;
+   for(const i of N.stops.keys()){
+     const [x,y]=transform.xy(location(i)),d=Math.hypot(e.offsetX*2-x,e.offsetY*2-y);
+     if(d<best){best=d;selected=i}
+   }
+   input.value='';list();drawMap();
+ };
+ canvas.oncontextmenu=e=>{
+   e.preventDefault();
+   const {scale,w,h}=transform;
+   const x=cx+(2*e.offsetX-w/2)/scale,z=cz+(2*e.offsetY-h/2)/scale;
+   const pin=N.nearest(x,z,N.near(x,z,4));if(!pin)return;
+   selected=-1-(pin.d<pin.e.len/2?pin.e.a:pin.e.b);
+   list();drawMap();
+ };
+ canvas.onwheel=e=>{
+   e.preventDefault();
+   const {scale,w,h}=transform,next=R.clamp(zoom*(e.deltaY>0?.7:1.45),1,24);
+   cx+=(e.offsetX*2-w/2)/scale*(1-zoom/next);cz+=(e.offsetY*2-h/2)/scale*(1-zoom/next);
+   zoom=next;if(zoom===1){cx=1650;cz=1000}drawMap(true);
+ };
+ function close(){m.atlas=false;dialog.close();dialog.remove()}
+ dialog.oncancel=e=>{e.preventDefault();close()};
+ dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
+ input.oninput=list;
+ $('.closeMap').onclick=close;
+ $('.goRoute').onclick=()=>{choose(m,selected);close()};
+ $('.spawnHere').onclick=()=>{
+   if(m.target===selected)choose(m,selected===0?1:0);
+   N.reset(m,selected);g.v=g.vx=g.steering=m.slide=m.roll=0;g.reverse=false;
+   m.assist=false;m.history=[];m.traffic=[];m.pool=null;close();
+ };
+ list();drawMap(true);input.focus();
+}
+// Place directional chevrons on the road itself, not on a straight line across corners.
+function guide(v,m){
+ if(!v.arrows16){
+   const shape=new T.Shape();shape.moveTo(0,.87);shape.lineTo(.84,-.46);shape.lineTo(0,-.04);shape.lineTo(-.84,-.46);shape.closePath();
+   const geometry=new T.ShapeGeometry(shape),mat=new T.MeshBasicMaterial({color:0x19ffcc,side:T.DoubleSide,transparent:true,opacity:.79,depthWrite:false});
+   v.arrows16=Array.from({length:10},()=>{const o=new T.Mesh(geometry,mat);v.district15.group.add(o);return o});
+ }
+ for(const a of v.arrows16)a.visible=false;
+ if(m.arrived||m.replay)return;
+ let p=[m.x,m.z,m.h],gap=8,j=0;
+ for(const n of m.path){
+   const q=P[n],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);
+   while(gap<l){
+     const o=v.arrows16[j++],f=gap/l;o.visible=true;
+     o.position.set(p[0]+dx*f,p[2]+(q[2]-p[2])*f+.165,p[1]+dz*f);
+     o.rotation.set(-Math.PI/2+Math.atan2(q[2]-p[2],l),-Math.atan2(dx,-dz),0,'YXZ');
+     if(j===v.arrows16.length)return;gap+=9;
+   }
+   gap-=l;p=q;
+ }
+}
 function bind(get){
  state=get;board=document.createElement('canvas');board.width=480;board.height=358;
  board.style.cssText='position:fixed;left:2%;top:30%;width:min(238px,26vw,36vh);z-index:18;pointer-events:none;border-radius:12px';
  board.hidden=true;document.body.append(board);
  window.addEventListener('keydown',e=>{
    const {action,page,g}=get(),k=e.key.toLowerCase();
+   if(g?.world15?.atlas){if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#kigaliAtlas .closeMap')?.click()}return}
    if(document.querySelector('dialog[open],input:focus')||document.body.classList.contains('still'))return;
    if(page==='home'&&k==='o'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)action('open15');return}
    const m=g?.world15;
-   if(page!=='play'||!m||!['tab','c','1','2','3','4','5','6','7','y'].includes(k))return;
+   if(page!=='play'||!m||!['m','tab','c','1','2','3','4','5','6','7','y'].includes(k))return;
    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-   if(k==='tab'){m.target=(m.target+(e.shiftKey?13:1))%14;N.gps(m);m.arrived=false;m.assist=false}
+   if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
    else if(k==='y'){m.assist=!m.assist&&!m.arrived}
    else if(k==='7'){m.replay=m.replay||m.history.length<2?null:{start:performance.now()}}
    else m.cam=k==='c'?(m.cam+1)%6:Number(k)-1;
@@ -20,7 +146,7 @@ function bind(get){
 }
 function cue(m){
  const d=N.steerTo(m);
- return m.arrived?'You have arrived at '+N.names[m.target]:(Math.abs(d)>2?'Turn around':Math.abs(d)<.32?'Continue':d<0?'Turn left':'Turn right')+' towards '+N.names[m.target];
+ return m.arrived?'You have arrived at '+N.label(m.target):(Math.abs(d)>2?'Turn around':Math.abs(d)<.32?'Continue':d<0?'Turn left':'Turn right')+' towards '+N.label(m.target);
 }
 function sound(m){
  const {snd,s}=state(),c=snd.ctx;
@@ -50,21 +176,22 @@ function hud(page,g){
  c.stroke();c.strokeStyle='#34f6ce';c.lineWidth=7;c.beginPath();c.moveTo(0,0);
  for(const n of m.path.slice(0,70))c.lineTo(...pt(P[n]));c.stroke();
  c.fillStyle='#ffa849';for(const e of m.traffic)if(e)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
- c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
- c.font='bold 27px sans-serif';c.fillText(N.names[m.target],18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
+ c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
+ c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':m.assist?'AUTO':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
- c.fillStyle='#fff';c.fillText('Tab GPS    Y Auto    C Cam    7 Replay',16,321,450);
+ c.fillStyle='#fff';c.fillText('M Map   Tab GPS   Y Auto   C Cam   7 Replay',16,321,450);
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
 }
 function draw(v,g,t){
+ if(g.world15.atlas)return;
  const m=g.world15,hero=v.hero,body=hero.userData.body,u=body.userData,cam=v.camera;
  if(v.chunks.size)v.clearChunks();v.chunkId=null;
  v.gate.visible=v.ramp.visible=v.dome.visible=v.crossing.root.visible=false;
  if(v.urban)v.urban.root.visible=false;if(v.ridge)v.ridge.root.visible=false;
  for(const items of Object.values(v.cache))for(const o of items)o.visible=false;
  v.scene.fog.near=68;v.scene.fog.far=202;v.weather.light(v,g.z,0,t,false,g);
- R.district15(v,g);
+ R.district15(v,g);guide(v,m);
  let {x,h,z,a,dist}=m;
  if(m.replay){
    const j=Math.floor((performance.now()-m.replay.start)/65);
@@ -76,7 +203,7 @@ function draw(v,g,t){
  hero.visible=!cab;hero.position.set(x,h+.064,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
  body.position.y=g.ride.heave;body.rotation.set(g.ride.pitch,0,g.ride.roll);
  for(const leaf of u.doors||[])leaf.rotation.set(0,0,0);
- for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0?-g.steering*.48:0,0,'YXZ')}
+ for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*.48:0,0,'YXZ')}
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);

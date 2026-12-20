@@ -1,7 +1,7 @@
 // Split the original indexed surfaces into independent pivots, keeping UVs and normal maps.
 (function(R,T){
 const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.302,.301],[-.308,.281],[-.277,.32],[-.278,.322],[-.3,.288],[-.313,.285],[-.321,.241]];
-R.split15=function(body,id,len,mesh){
+R.split15=function(body,id,len,mesh,rims=0){
  const u=body.userData,geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array;
  u.finish15={value:new T.Vector3(0,1,0)};
  mesh.material.onBeforeCompile=program=>{
@@ -27,7 +27,7 @@ R.split15=function(body,id,len,mesh){
    let x=0,y=0,z=0;
    for(let k=j;k<j+3;k++){let i=idx[k];x+=pos.getX(i)/3;y+=pos.getY(i)/3;z+=pos.getZ(i)/3}
    let side=x>0?1:0,p=0,ax=z<0?f:r;
-   if(Math.abs(x)>.61&&Math.hypot(y-rad,z-ax)<rad*.975)p=1+side*2+(z>0?1:0);
+   if(Math.hypot(y-rad,z-ax)<rad*1.16)p=0;
    else if(Math.abs(x)>.697&&z>f+.455&&z<.38&&y>.28&&y<roof*.908)p=5+side;
    else if(Math.abs(x)<.705&&y>roof*.395&&z<-.292*len)p=7;
    else if(Math.abs(x)<.71&&y>roof*.45&&z>.327*len)p=8;
@@ -35,6 +35,8 @@ R.split15=function(body,id,len,mesh){
  }
  body.remove(mesh);
  const dark=new R.Batch(),liner=new T.MeshStandardMaterial({color:0x171b23,roughness:.78,side:T.DoubleSide});
+ const silver=new T.MeshStandardMaterial({color:0xbec7d3,metalness:.64,roughness:.28,envMap:V13.maps.pano13?.value??null});
+ const rotor=new T.MeshStandardMaterial({color:0x323741,metalness:.47,roughness:.52});
  const part=(i,x,y,z)=>{
    const g=new T.BufferGeometry();
    for(const key of ['position','uv','normal'])g.setAttribute(key,geo.attributes[key]);
@@ -44,9 +46,32 @@ R.split15=function(body,id,len,mesh){
  part(0,0,0,0);u.doors=[];u.windows=[];u.rear=back;
  for(const q of [-1,1]){
    for(const z of [f,r]){
-     const wheel=part(1+(q>0?2:0)+(z>0?1:0),q*.83,rad,z);
-     const tire=new T.Mesh(new T.CylinderGeometry(rad*.97,rad*.97,.19,40),liner);
-     tire.rotation.z=Math.PI/2;wheel.add(tire);u.wheels.push(wheel);
+     // These GLBs weld tyre vertices to the fender. Keep their outer skin
+     // intact and spin only a fitted wheel face inside each tyre.
+     let x=0;
+     for(let j=0;j<pos.count;j++){
+       if(Math.hypot(pos.getY(j)-rad,pos.getZ(j)-z)<rad*.67)x=Math.max(x,q*pos.getX(j));
+     }
+     const wheel=new T.Group(),face=new T.Group();
+     wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=true;
+     face.rotation.y=q*Math.PI/2;wheel.add(face);body.add(wheel);
+     const radius=rad*(id===4?.52:.636);
+     const disk=(geometry,mat,depth)=>{
+       const o=new T.Mesh(geometry,mat);o.position.z=depth;face.add(o);
+     };
+     disk(new T.CircleGeometry(radius,40),liner,0);
+     disk(new T.RingGeometry(radius*.29,radius*.78,40),rotor,.002);
+     disk(new T.TorusGeometry(radius*.94,.011,6,40),silver,.006);
+     disk(new T.CircleGeometry(radius*.22,24),silver,.016);
+     disk(new T.CircleGeometry(radius*.125,24),liner,.017);
+     const count=[5,6,8,10][rims%4];
+     for(let k=0;k<count;k++)for(const side of [-1,1]){
+       const spoke=new T.Mesh(new T.BoxGeometry(radius*.092,radius*.84,.016),silver);
+       const a=k*Math.PI*2/count+side*.092;
+       spoke.position.set(-Math.sin(a)*radius*.56,Math.cos(a)*radius*.56,.008);
+       spoke.rotation.z=a+side*.112;face.add(spoke);
+     }
+     u.wheels.push(wheel);
    }
    const door=part(q<0?5:6,q*.86,waist,f+.455);u.doors.push(door);
    dark.box(0x111827,q*.674,waist*.75,-.21,.048,waist*.93,1.24);
@@ -55,11 +80,12 @@ R.split15=function(body,id,len,mesh){
  }
  const front=part(7,0,waist,-.292*len),deck=part(8,0,waist,.327*len);
  u.lid=back?deck:front;u.boot=back?front:deck;
- for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.38*q,1.45,.17,len*.235);
+ for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.36*q,1.23,.12,len*.17);
  dark.add(body,R.solid);
- RW.tour12.engine(body,id,waist*.86,back?.33*len:-.48*len,back?.46*len:-.32*len);
+ const bay=new T.Group();body.add(bay);u.bay=bay;bay.visible=false;
+ RW.tour12.engine(bay,id,waist*.86,back?.33*len:-.48*len,back?.46*len:-.32*len);
  const lamp=c=>new T.MeshBasicMaterial({color:c});
  u.head=lamp(0xffffff);u.tail=u.lamps14;u.signal=lamp(0xffae14);
- u.parts15=bins.map(x=>x.length/3);
+ u.parts15=bins.filter(x=>x.length).map(x=>x.length/3);
 };
 })(RW,THREE);
