@@ -1,16 +1,36 @@
-APPO KIGALI RUSH V14   /   PC EDITION
+APPO KIGALI RUSH V15   /   PC EDITION
 Appolinaire Bizi-P
 
-REALITY EDITION    /    V14
+NEXT GEN EDITION    /    V15
+
+Kuri Home kanda O cyangwa KIGALI GPS. Utangirira ku Kibuga cy'Indege.
+Tab ihindura aho ujya. Shift + Tab isubiza inyuma urutonde.
+Y ituma imodoka yitwara ikurikira GPS. Nukata cyangwa ugafata feri
+urongera uyiyobore. Kanda 1 kugeza kuri 6 guhindura kamera.
+7 isubiramo urugendo ruheruka. F6 ifata ifoto, F ihindura amabara,
+Enter ibika ifoto muri browser. Esc igusubiza mu mukino.
+
+KIGALI GPS   /   O
+About 53.8 km of selected roads. Tab cycles through 14 destinations.
+Y toggles route assist. Intervene at junctions if necessary.
+1 Chase   2 Cockpit   3 Bonnet   4 Bumper   5 Wheel   6 Drone
+7 replays the player's recent path. Other vehicles pause in place.
+F6 then F cycles photo filters. Enter saves a PNG. Esc returns.
+The separate Open World missions and F3 routes are still available.
+The road graph in Game/js/kigali15.js uses OpenStreetMap contributors'
+data under ODbL 1.0, resampled at about 18 m with Mapzen elevation.
+Roads are playable both ways. Buildings, junctions and traffic are
+stylized. Do not use this map for navigation.
 
 Kanda M muri Garage ubone imodoka ya GLB ijyanye n'iyo wahisemo.
-Ongera ukande M usubire ku modoka ifite inzugi zifunguka.
+Kanda K cyangwa B ufungure ibipfundikizo. M isubizaho imodoka isanzwe.
 Kanda F3 kuri Home uhitemo umuhanda. F9 ivuga amabwiriza y'inzira.
 Niba imodoka yapfumutse, hagara ukande F10. Tangirira kuri High.
 
 M in Garage toggles an alternate Mint GLB body for each vehicle slot.
-These are generic vehicle designs. The combined meshes have fixed doors,
-glass and wheels. Switch back to use all tuning and moving parts.
+These are generic vehicle designs. Wheels, doors and covers use approximate
+pivots. Panel gaps or overlap can occur. Window animation and complete
+tuning are available on the standard bodies.
 Selecting another slot resets the alternate body. J selects Car Concept.
 F9 toggles spoken GPS cues if your browser has a voice. Stop before F10
 to repair a puncture and cool the engine. ABS and TCS are simplified assists.
@@ -21,10 +41,10 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V14   •   QUICK TOUR
+V15   •   QUICK TOUR
 
 Extract All, then open Play.html in Edge or Chrome. Windows users may
-also use the included WebView2 launcher from V11. It loads the V14 game.
+also use the included WebView2 launcher from V11. It loads the V15 game.
 Home  F3 opens 8 OSM drives with distance and a moving map.
 Home  F4 opens five city drives and three regional highway drives.
 Garage  J toggles the single optional Car Concept GLB body for this car.
@@ -41,7 +61,7 @@ sample banks. Routes use a compact fictional city and procedural highways.
 UKO UTANGIRA
 
 1. Kanda iburyo kuri ZIP, uhitemo Extract All. Fungura ububiko buvuyemo.
-2. Kuri Windows x64 fungura Appo-Kigali-Rush-14-PC.exe. Igomba kugumana
+2. Kuri Windows x64 fungura Appo-Kigali-Rush-15-PC.exe. Igomba kugumana
    na dosiye za DLL hamwe n'ububiko bwa Game. Ikoresha Microsoft Edge WebView2.
 3. Ushobora no gufungura Play.html muri Chrome cyangwa Edge. Nta internet
    ikenewe mu gukina wenyine. Hitamo uburyo bumwe ujye ukoresha kuko aho
@@ -88,11 +108,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V14 starts at High with a 900p rendering target and adaptive resolution.
+V15 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V14 saves are independent of V13.
+for advanced rendering. V15 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -104,9 +124,9 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v14
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v15
 
-V14   /   MAP AND MATERIAL CREDITS
+V15   /   MAP AND MATERIAL CREDITS
 
 Route lines in Game/js/routes13.js © OpenStreetMap contributors.
 https://www.openstreetmap.org/copyright
@@ -122,7 +142,7 @@ https://polyhaven.com/a/asphalt_02
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy
 Car Concept by Eric Chadwick, Darmstadt Graphics Group GmbH.
 See Game/models/CarConcept.CREDITS.txt. Press J again for standard body.
-For a source build run node pc/build.mjs then node pc/test14.cjs.
+For a source build run node pc/build.mjs then node pc/test15.cjs.
 First build needs curl and network for verified assets. Game runs offline.
 
 ADDITIONAL CREDITS

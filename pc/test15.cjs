@@ -1,0 +1,47 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+process.chdir(process.argv[2]||'build/PC/Game');
+global.window=global;
+const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>()=>ctx});
+global.document={getElementById:noop,createElement:()=>({getContext:()=>ctx})};
+global.addEventListener=noop;
+global.localStorage={getItem:()=>null,setItem:noop};
+for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14','js/drive14','js/race','js/models','js/concept','js/street','js/optics','js/landscape','js/view','js/city','js/cityview','js/work','js/coachwork','js/tour12']){
+ vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
+}
+for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
+const N=RW.network15;
+for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
+console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
+const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
+for(const id of [1,2,3]){
+ m.target=id;N.gps(m);m.assist=true;m.arrived=false;
+ for(let i=0;i<36000&&m.assist;i++)g.step(1/60,{steer:0,gas:false,brake:false});
+ assert.ok(m.arrived);console.log(N.names[id],Math.round(m.remaining),'m');
+}
+THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
+for(let i=0;i<12;i++){
+ vm.runInThisContext(fs.readFileSync('models/body'+i+'.js','utf8'));
+ const u=V14.car(i,RW.load()).userData.body.userData;
+ assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
+ console.log(i,u.parts15.join(','));
+ assert.ok(u.parts15.every(n=>n>0));
+}
+for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+global.innerWidth=1200;global.innerHeight=720;global.devicePixelRatio=1;
+document.head={append:noop};document.body={classList:{add:noop,remove:noop}};
+const events={};global.addEventListener=(k,f)=>events[k]=f;
+THREE.WebGLRenderer=class{constructor(){return new Proxy({extensions:{has:noop},capabilities:{isWebGL2:true,getMaxAnisotropy:()=>4},xr:{},shadowMap:{},getSize:v=>v.set(1200,720),getDrawingBufferSize:v=>v.set(1200,720)},{get:(t,k)=>t[k]??noop})}};
+vm.runInThisContext(fs.readFileSync('js/live15.js','utf8'));
+const s=g.s;
+V13.maps.pano13={value:new THREE.Texture()};
+s.mint14=true;
+const view=new RW.View({},s);
+RW.tour12.bind(()=>({page:'play',g,view,s,say:noop,snd:{step:noop}}));
+for(let i=0;i<6;i++){
+ m.cam=i;view.render(g,i+1);
+ assert.ok(view.camera.matrixWorld.elements.every(Number.isFinite));
+}
+for(let i=0;i<14;i++){
+ N.reset(m,i);view.render(g,11+i);
+}
+console.log('All destinations and cameras rendered with test renderer');
