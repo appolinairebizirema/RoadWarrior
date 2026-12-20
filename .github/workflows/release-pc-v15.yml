@@ -1,0 +1,52 @@
+name: Publish RoadWarrior V15 PC
+on:
+  push:
+    branches: [release-pc-v15]
+permissions:
+  contents: read
+env:
+  SOURCE: b20496da59018939950cbd06fb8910b3c3de40ff
+  ZIP: Appo-Kigali-Rush-15-PC.zip
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pc/build.mjs
+      - run: node pc/test15.cjs
+      - name: Package offline PC game
+        run: |
+          cd build/PC
+          test -s Play.html
+          test -s Game/js/maps13.js
+          test -s Game/models/body11.js
+          echo 'Extract All and open Play.html in Chrome or Edge. Press O for Kigali GPS. No installation needed.' > Start.txt
+          zip -q -3 -r "../../$ZIP" Play.html Game Readme.txt Start.txt
+          unzip -tq "../../$ZIP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-v15
+          path: ${{ env.ZIP }}
+          compression-level: 0
+  release:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-v15
+      - name: Publish PC ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create pc-v15 "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --latest=false --title 'Appo Kigali Rush V15 • PC Edition' --notes 'Download Appo-Kigali-Rush-15-PC.zip under Assets. Extract All and open Play.html in Chrome or Edge. Press O for Kigali GPS. No Node.js required. PC only.'
+          gh release view pc-v15 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | .url' | grep -F "/pc-v15/$ZIP"
