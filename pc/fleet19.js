@@ -16,6 +16,7 @@ function instance(index){
  }
  return models[index].clone();
 }
+R.trafficAsset19=instance;
 R.fleet=(id,kind)=>{
  const o=make(id,kind);if(!window.FleetData19||kind==='bike')return o;
  const d=o.userData;

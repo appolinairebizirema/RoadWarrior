@@ -10,13 +10,15 @@ export default function traffic(game,pc){
    const file=path.join(cache,c.slug+'.glb');
    if(!fs.existsSync(file))execFileSync('curl',['-fsSL','--retry','3','--max-time','45',c.glbUrl,'-o',file]);
    const b=fs.readFileSync(file);
-   if(b.length!==c.glbBytes||b.readUInt32LE(0)!==0x46546c67)throw Error('Unexpected GLB '+c.slug);
+   if(createHash('sha256').update(b).digest('hex')!==c.hash||b.length!==c.glbBytes||b.readUInt32LE(0)!==0x46546c67)throw Error('Unexpected GLB '+c.slug);
    const len=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,20+len)),mesh=doc.meshes[0].primitives[0];
    const read=(id,offset=0,size)=>{const v=doc.bufferViews[id],p=28+len+(v.byteOffset||0)+offset;return b.subarray(p,p+(size||v.byteLength))};
    function attr(k,n){
      const a=doc.accessors[k],bytes=a.componentType===5123?2:4;
      if(![5126,5123,5125].includes(a.componentType)||doc.bufferViews[a.bufferView].byteStride)throw Error(c.slug);
-     return [a.componentType,read(a.bufferView,a.byteOffset,a.count*n).toString('base64')];
+     const size=a.count*n*bytes,raw=read(a.bufferView,a.byteOffset,size);
+     if(raw.length!==size||size+(a.byteOffset||0)>doc.bufferViews[a.bufferView].byteLength)throw Error('Truncated '+c.slug);
+     return [a.componentType,raw.toString('base64')];
    }
    const tex=doc.materials[mesh.material||0].pbrMetallicRoughness.baseColorTexture.index;
    const image=read(doc.images[doc.textures[tex].source].bufferView);

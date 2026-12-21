@@ -20,6 +20,17 @@ for(const id of [1,2,3,14,5,6,7,18]){
  assert.ok(m.arrived,JSON.stringify([m.remaining,g.t,g.v,m.fuel,m.path.slice(0,4)]));console.log(N.names[id],Math.round(m.remaining),'m');
 }
 THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
+if(fs.existsSync('models/traffic19.js')){
+ vm.runInThisContext(fs.readFileSync('models/traffic19.js','utf8'));
+ for(let i=0;i<8;i++){
+   const geo=RW.trafficAsset19(i).geometry;
+   const {position,normal,uv}=geo.attributes;
+   assert.equal(position.count,normal.count);assert.equal(position.count,uv.count);
+   assert.ok(geo.index.count>30000&&geo.index.array.every(n=>n<position.count));
+   assert.ok(position.array.every(Number.isFinite));assert.ok(uv.array.every(Number.isFinite));
+ }
+ console.log('All eight indexed traffic models decoded');
+}
 for(let i=0;i<12;i++){
  vm.runInThisContext(fs.readFileSync('models/body'+i+'.js','utf8'));
  const body=V14.car(i,RW.load()).userData.body,u=body.userData;

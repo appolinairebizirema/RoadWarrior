@@ -5,7 +5,8 @@
   "glbBytes": 1769064,
   "name": "City Transit Bus",
   "url": "https://mint.gg/free-3d-models/city-transit-bus",
-  "triangles": 19446
+  "triangles": 19446,
+  "hash": "2498c2f138bc887eabe8faaaef969f859dd99b82ba788be438095f773dac713f"
  },
  {
   "slug": "black-city-taxi",
@@ -13,7 +14,8 @@
   "glbBytes": 1993832,
   "name": "Black City Taxi",
   "url": "https://mint.gg/free-3d-models/black-city-taxi",
-  "triangles": 19958
+  "triangles": 19958,
+  "hash": "a1a2961b792a423e90b851d6f19f3ae57431cc8d0e048d2212f4bbfdce123088"
  },
  {
   "slug": "passenger-minibus",
@@ -21,7 +23,8 @@
   "glbBytes": 1854668,
   "name": "Passenger Minibus",
   "url": "https://mint.gg/free-3d-models/passenger-minibus",
-  "triangles": 19990
+  "triangles": 19990,
+  "hash": "174555eff49b38d7be63762e3495e04db1285c9a7d6745355cf30516327f0b9b"
  },
  {
   "slug": "white-taxi-sedan",
@@ -29,7 +32,8 @@
   "glbBytes": 1615008,
   "name": "White Taxi Sedan",
   "url": "https://mint.gg/free-3d-models/white-taxi-sedan",
-  "triangles": 19416
+  "triangles": 19416,
+  "hash": "8c7e0b97e3e23dfaea5767481f8bbcacbe512c8119f4ce17e169e105e4c7bfaa"
  },
  {
   "slug": "silver-sedan-car",
@@ -37,7 +41,8 @@
   "glbBytes": 2008392,
   "name": "Silver Sedan Car",
   "url": "https://mint.gg/free-3d-models/silver-sedan-car",
-  "triangles": 19736
+  "triangles": 19736,
+  "hash": "2d8ddf500d0c52fba30eb434afc0cf8d1efec6136ce9acc344c4c94a64041e63"
  },
  {
   "slug": "paramedic-response-suv",
@@ -45,7 +50,8 @@
   "glbBytes": 1890224,
   "name": "Paramedic Response SUV",
   "url": "https://mint.gg/free-3d-models/paramedic-response-suv",
-  "triangles": 19582
+  "triangles": 19582,
+  "hash": "95dfbdac8ae467f49d394e3e73c03d6f089850accab352b59e497037d32d237e"
  },
  {
   "slug": "red-crossover-suv",
@@ -53,7 +59,8 @@
   "glbBytes": 1990580,
   "name": "Red Crossover SUV",
   "url": "https://mint.gg/free-3d-models/red-crossover-suv",
-  "triangles": 19028
+  "triangles": 19028,
+  "hash": "9fa055d1839ce21507c4cdb0c2f7a0a71fc359309dd32052a1a56e1cab01e3f2"
  },
  {
   "slug": "coach-tour-bus",
@@ -61,6 +68,7 @@
   "glbBytes": 1554672,
   "name": "Coach Tour Bus",
   "url": "https://mint.gg/free-3d-models/coach-tour-bus",
-  "triangles": 19642
+  "triangles": 19642,
+  "hash": "d8144d100a91e244098f50d270401cabd2f12c64b44ce07df49d85d7c80e92d2"
  }
 ]
