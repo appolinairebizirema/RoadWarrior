@@ -61,7 +61,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        float sky=smoothstep(-.14,.32,ray.y);
        vec3 rgb=mix(vec3(.012,.037,.057),vec3(.20,.39,.51),sky)*sky18;
        rgb+=vec3(.45,.56,.66)*smoothstep(.92,1.,ray.y)*sky18;
-       float alpha=(gl_FrontFacing?tint18:.105)+.45*fresnel;
+       float alpha=(gl_FrontFacing?tint18+.065:.12)+.45*fresnel;
        gl_FragColor=vec4(rgb,alpha);
        #include <tonemapping_fragment>
        #include <encodings_fragment>
@@ -69,6 +69,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    transparent:true,depthWrite:false,side:T.DoubleSide
  });
  glazing.forceSinglePass=true;u.glass18=glazing;
+ mesh.material.side=T.DoubleSide;
  mesh.material.onBeforeCompile=program=>{
    Object.assign(program.uniforms,u.surface17);
    program.uniforms.finish15=u.finish15;
@@ -87,6 +88,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        float f16=pow(1.-clamp(dot(v16,normal),0.,1.),3.);
        outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.046+.39*f16+.21*glass17)*(1.-rubber17)*(1.-roughnessFactor*.65));
      }
+     if(!gl_FrontFacing)outgoingLight=vec3(.014,.018,.025);
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
      ${paneMask}
      if(glass17>.49)discard;

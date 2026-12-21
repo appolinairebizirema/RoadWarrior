@@ -96,7 +96,29 @@ R.cabin18=(body,id,roof,len)=>{
  b.box(ink,0,.341,(rearWall+dashZ)/2,1.55,.11,rearWall-dashZ+.38);
  b.box(edge,0,.69,rearWall,1.46,.76,.1);
  b.box(ink,0,1.075,rearWall-.07,1.45,.07,.21);
- b.box(0x343642,0,1.796,0,1.17,.05,sport?.56:1.02);
+ // Return surfaces close gaps between a one-sided exterior scan and the dashboard.
+ const {x:f0,y:f1,z:r1,w:r0}=u.surface17.profile17.value;
+ const Z=value=>(value-120)*len/234;
+ const start=Z(f1)+.108,end=Z(r1)-.092;
+ const sillZ=Math.max(dashZ-.44,Math.min(dashZ-.13,Z(f0)));
+ const shelfZ=Math.min(rearWall+.41,Math.max(rearWall,Z(r0)-.12));
+ const felt=0x373e49,rail=0x232933;
+ b.box(felt,0,1.743,(start+end)/2,1.22,.064,Math.max(.37,end-start));
+ b.box(rail,0,1.702,start,1.26,.102,.124);
+ b.box(rail,0,1.691,end,1.25,.122,.144);
+ b.box(ink,0,1.052,(dashZ+.14+sillZ)/2,1.55,.174,dashZ+.19-sillZ);
+ b.box(ink,0,1.161,sillZ+.037,1.49,.064,.114);
+ b.box(ink,0,1.119,(shelfZ+rearWall)/2,1.46,.14,.18+shelfZ-rearWall);
+ b.box(rail,0,1.205,shelfZ,1.42,.105,.115);
+ for(const q of [-1,1]){
+   pipe(b,rail,.067,[[q*.744,1.066,sillZ],[q*.689,1.361,(start+sillZ)*.5],[q*.58,1.716,start]]);
+   pipe(b,rail,.093,[[q*.694,1.058,shelfZ],[q*.654,1.352,(end+shelfZ)*.5],[q*.555,1.694,end]]);
+   pipe(b,rail,.061,[[q*.583,1.701,start],[q*.619,1.741,(start+end)/2],[q*.583,1.695,end]]);
+   b.box(rail,.731*q,1.098,(rearWall+dashZ)/2,.113,.087,rearWall-dashZ);
+   b.cyl(0x11161c,.516*q,1.187,shelfZ-.118,.079,.018);
+   b.box(0x11161c,.454*q,1.143,sillZ+.128,.32,.01,.047);
+ }
+ 
  // Scalloped leather seat shells, piping, bolsters, adjustable head restraints.
  function seat(x,z,rear){
    const w=rear?.53:.565;
@@ -176,8 +198,8 @@ R.cabin18=(body,id,roof,len)=>{
  rim.cyl(metal,0,0,.055,.023,.006,pi/2);
  for(const q of [-1,1])for(let i=0;i<3;i++)rim.box(ink,q*(.094+.019*i),-.02,.016,.014,.025,.009);
  rim.add(wheel,R.solid);
- b.box(ink,0,1.668,dashZ+.293,.25,.081,.046);
- b.box(0x8497a9,0,1.668,dashZ+.318,.232,.064,.006);
+ b.box(ink,0,1.638,dashZ+.21,.277,.087,.046);
+ b.box(0x8497a9,0,1.638,dashZ+.235,.253,.064,.006);
  b.box(ink,0,1.737,dashZ+.262,.038,.102,.054);
  b.add(interior,R.solid);lit.add(interior,R.light);
  u.cabin18={root:interior,wheel,needles,style,H,front,back,
