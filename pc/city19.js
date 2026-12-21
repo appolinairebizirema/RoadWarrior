@@ -122,11 +122,12 @@ L.street=(v,g,t)=>{
  street(v,g,t);
  const m=g.world15,root=v.district15.group;
  if(!root.wait19){
-   root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.walker([0xb64e34,0x435c74,0xede7c4,0x4c845b][i%4]));
-   root.add(...root.wait19);
+   root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.person21(root,i+7,false,false,true));
+   
  }
  const station=[5,16,1,2,7,32,43].find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
- root.wait19.forEach((o,i)=>{
+ root.wait19.forEach(({root:o,pose},i)=>{
+   pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
    o.visible=station!=null;if(!o.visible)return;
    const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+1.5+(i%2)*.54;
    o.position.set(p[0]-e.z*d+e.x*(i-3)*.87,p[2]+.1,p[1]+e.x*d+e.z*(i-3)*.87);
@@ -223,7 +224,7 @@ L.street=(v,g,t)=>{
    const m=g.world15;
    if(!force&&g.t<(m.nextVoice||0))return;
    const delta=N.steerTo(m),dir=m.arrived?'Uhageze':Math.abs(delta)>2?'Hindukira':Math.abs(delta)<.32?'Komeza ugororotse':delta<0?'Kata ibumoso':'Kata iburyo';
-   const msg=dir+' '+N.label(m.target);m.nextVoice=g.t+6;
+   const msg=m.shift?.kind==='bus'&&m.remaining<10?'Tugeze '+N.label(m.target)+'. Abagenzi basigara hano mwitegure kumanuka.':dir+' '+N.label(m.target);m.nextVoice=g.t+6;
    if(!force&&msg===m.lastVoice)return;
    m.lastVoice=msg;const u=new SpeechSynthesisUtterance(msg);u.voice=voice;u.lang=voice.lang;speechSynthesis.speak(u);
  };

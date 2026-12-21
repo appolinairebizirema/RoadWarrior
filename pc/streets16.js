@@ -27,8 +27,8 @@ L.street=(v,g,t)=>{
  const m=g.world15,group=v.district15.group;
  if(!group.lamps){
    group.lamps=Array.from({length:16},()=>marker());
-   group.walk=Array.from({length:window.mobile16?5:14},(_,i)=>R.walker([0x226082,0xf7ba45,0xf26a45,0x008d7f][i%4]));
-   group.add(...group.lamps,...group.walk);
+   group.walk=Array.from({length:window.mobile16?5:14},(_,i)=>R.person21(group,i+1,false,false,true));
+   group.add(...group.lamps);
  }
  if(!m.local||g.t>=m.scan16||Math.hypot(m.scanX-m.x,m.scanZ-m.z)>35){
    m.scanX=m.x;m.scanZ=m.z;m.scan16=g.t+.6;
@@ -37,7 +37,7 @@ L.street=(v,g,t)=>{
  let n=0,k=0;m.cross20??=new Map();m.cross20.clear();
  for(const e of m.local){
    if(e.len>10&&k<group.walk.length&&(e.id%3===0||junction(e.a))){
-     const walk=group.walk[k++],cross=junction(e.a)&&e.kind>=2;
+     const person=group.walk[k++],walk=person.root,cross=junction(e.a)&&e.kind>=2;
      const phase=((g.t*.088+e.id*.263)%2),q=phase>1?2-phase:phase;
      const along=cross?Math.min(7.2,e.len*.68):q*e.len;
      const side=cross?(q*2-1)*(e.width+.92):(e.width+1.1)*(e.id%2?1:-1);
@@ -45,7 +45,7 @@ L.street=(v,g,t)=>{
      walk.position.set(e.p[0]+along*e.x-e.z*side,e.p[2]+(e.q[2]-e.p[2])*along/e.len+.092,e.p[1]+along*e.z+e.x*side);
      if(cross&&Math.abs(side)<e.width+.37)m.cross20.set(e.a+','+e.b,walk.position);
      walk.rotation.y=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
-     walk.userData.joints.forEach((p,i)=>p.rotation.x=Math.sin(g.t*7+e.id)*(i===1||i===2?.49:-.49));
+     person.pose(g.t+e.id,0,1);
    }
    for(let dir of [1,-1]){
      const i=dir===1?e.b:e.a;
@@ -60,7 +60,7 @@ L.street=(v,g,t)=>{
    }
  }
  for(;n<group.lamps.length;n++)group.lamps[n].visible=false;
- for(;k<group.walk.length;k++)group.walk[k].visible=false;
+ for(;k<group.walk.length;k++)group.walk[k].root.visible=false;
 };
 L.landmark=(u,i,b,l)=>{
  const concrete=0xddded5,glass=0x23415a,gold=0xffc645;

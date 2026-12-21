@@ -1,7 +1,7 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life20';
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life21';
 const wallet={clean:0,origin:5,cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
@@ -10,9 +10,9 @@ let state,bar,pads,order,dialog,styleIndex=0,gas=0,brake=0,steer=0,mode=0,steeri
 const mobile=!!window.RushWheel||window.mobile16;
 const clamp=R.clamp;
 const routeLength=(i,j)=>N.distances[i][j];
-const tiers=[2500,5000,9000,15000,Infinity],goals=[0,2,4,6,8];
+const tiers=[2500,5000,9000,15000,18000,21000,25000,Infinity,Infinity,Infinity],goals=[0,2,4,6,8,10,12,14,16,18];
 const level=()=>goals.filter(n=>wallet.clean>=n).length-1;
-const limit=i=>i===4?'Kigali yose':tiers[i]/1000+' km';
+const limit=i=>i>=7?['Kigali yose','VIP Express','Company'][i-7]:tiers[i]/1000+' km';
 function dispatch(kind,bike=0){
  const rank=level(),cap=tiers[rank],min=rank?tiers[rank-1]:150;
  function choices(from){
@@ -38,7 +38,7 @@ function scoreTrip(j,loss){
  const qualified=loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
  const prev=level();
  j.feedback=loss>=.1?'Wagonze':j.fines?'Amande':j.wrong?'Sens unique':!qualified?'Twara 75% muri Manual':'Urugendo rwiza';
- if(qualified)wallet.clean++;
+ if(qualified)wallet.clean++;if(level()===9)wallet.company=true;
  wallet.previous=j.from;wallet.origin=j.to;
  if(level()>prev)j.feedback='Urwego '+(level()+1)+' · '+limit(level());
  return qualified;
@@ -53,10 +53,15 @@ function busStop(from,to){
 const P16=i=>N.points[N.stops[i]];
 function offer(kind,from,to,bike=0){
  const via=kind==='bus'?busStop(from,to):null;
- const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?6:1;
- const price=kind==='bus'?count*(350+Math.round(d/500)*30):Math.round((kind==='moto'?400+d*.26:kind==='delivery'?1250+d*.47:900+d*.69)/100)*100;
+ const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?Math.min(20,8+level()*2):1;
+ const leave21=via===null?count:Math.floor(count*.45);
+ const tickets=kind==='bus'?Array.from({length:count},(_,i)=>{
+   const stop=i<leave21?(via??to):to;
+   return {stop,fare:350+Math.round((stop===to?d:routeLength(from,stop))/500)*30};
+ }):[];
+ const price=kind==='bus'?tickets.reduce((v,p)=>v+p.fare,0):Math.round((kind==='moto'?400+d*.26:kind==='delivery'?1250+d*.47:900+d*.69)/100)*100;
  const owned=wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(kind));
- return {kind,from,to,bike,count,via,owned,price:owned?Math.round(price*1.1):price,d,client:people[(from+to+wallet.trips)%people.length],stage:'pickup',timer:0};
+ return {kind,from,to,bike,count,via,tickets,leave21,owned,price:Math.round(price*(owned?1.1:1)*(level()>=8?1.2:1)),d,client:people[(from+to+wallet.trips)%people.length],stage:'pickup',timer:0};
 }
 function aim(m,target){
  m.target=target;m.lastTarget=null;m.arrived=false;m.autoPath=null;N.gps(m);
@@ -92,7 +97,9 @@ function checkpoint(m){
  const stage=j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
  wallet.last={...j,hp:m.hp17??j.hp??j.startHP,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
 }
-function duration(j){return 5.15+((j.stage==='exit'&&(j.via!==null||j.dropped)?3:j.count)-1)*1.65}
+function duration(j){
+ if(j.kind==='bus')return 6.39+((j.stage==='exit'?(j.via!==null?j.leave21:j.count-(j.dropped||0)):j.count)-1)*.87;
+ return 5.15+((j.stage==='exit'&&(j.via!==null||j.dropped)?3:j.count)-1)*1.65}
 function finish(g,j){
  if(j.paid)return;
  j.paid=true;j.stage='done';
@@ -114,7 +121,7 @@ function step(g,dt){
    g.t+=dt;j.timer+=dt;g.v=0;m.assist=false;
    if(j.timer>=duration(j)){
      if(j.stage==='exit'&&j.via!==null){
-       j.via=null;j.dropped=3;j.stage='ride';j.timer=0;aim(m,j.to);m.assist=j.auto;m.cam=j.prevCam;checkpoint(m);
+       j.via=null;j.dropped=j.leave21;j.stage='ride';j.timer=0;aim(m,j.to);m.assist=j.auto;m.cam=j.prevCam;checkpoint(m);
      }else if(j.stage==='exit')finish(g,j);
      else{
        j.stage='ride';j.timer=0;aim(m,j.via??j.to);
@@ -162,14 +169,14 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　20</small><h2>Akazi · ${rank+1}/5</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　21</small><h2>Akazi · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
- <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?'6 passengers':j.client+'　·　'+j.count}</h3></div>
+ <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
- ${j.via!==null?'<small>3 ↓ '+names[j.via]+'　 ·　3 ↓ '+names[j.to]+'</small>':''}
+ ${j.via!==null?'<small>'+j.leave21+' ↓ '+names[j.via]+'　 ·　'+(j.count-j.leave21)+' ↓ '+names[j.to]+'</small>':''}
  <div class="assignment19"><b>${names[from]}</b> → <b>${names[to]}</b>
- <div>Urwego ${rank+1} · ${limit(rank)}　★ ${wallet.lastScore??'–'}/100　 ${rank===4?'✓':wallet.clean+' / '+goals[rank+1]+' → '+limit(rank+1)}</div>
- <progress max="2" value="${rank===4?2:wallet.clean-goals[rank]}"></progress>
+ <div>Urwego ${rank+1} · ${limit(rank)}　★ ${wallet.lastScore??'–'}/100　 ${rank===9?'✓':wallet.clean+' / '+goals[rank+1]+' → '+limit(rank+1)}</div>
+ <progress max="2" value="${rank===9?2:wallet.clean-goals[rank]}"></progress>
  <small>Twara nibura 75% muri Manual. Irinde kugonga, amande na sens unique.</small></div>
  ${kind==='moto'?'<div class="lifeTabs">'+bikes.map((n,i)=>'<button class="'+(bike===i?'active':'')+'" data-bike="'+i+'">'+n+'</button>').join('')+'</div>':''}
  <div class="pair"><button id="reject">Hakana</button><button class="active" id="accept" ${from===to?'disabled':''}>Emera · Accept →</button></div>

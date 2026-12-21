@@ -40,7 +40,7 @@ R.coach20=function(body,j,wheel){
  for(const q of [-1,1]){
    box(ink,.941*q,.251,3.102,.413,.389,.14);
    box(ink,.893*q,.458,2.51,.292,.782,.698);
-   const stripe=label('K I G A L I    •    2 0',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   const stripe=label('K I G A L I    •    2 1',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
    stripe.rotation.y=q*pi/2;
    line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
  }
@@ -70,7 +70,7 @@ R.coach20=function(body,j,wheel){
    panel(ink,0,2.764,q*4.137,2.1,.368,.105,.096);
    label(route,1.89,.27,2.766,q*4.19,'#080d11','#ffb632',112);
    panel(ink,0,.505,q*4.241,.72,.21,.048);
-   label('RW   RAB  520  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
+   label('RW   RAB  521  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
    for(const s of [-1,1]){
      b.box(0x131e27,s*1.14,2.09,q*3.919,.13,1.71,.18);
      b.box(0x131e27,s*1.09,2.08,q*3.987,.087,1.7,.107);
@@ -109,24 +109,56 @@ R.coach20=function(body,j,wheel){
    for(let z of [-2.8,0,3.63])lit.box(0xff9e22,q*1.204,.433,z,.017,.048,.151);
    // Interior
    for(let k=0;k<5;k++){
-     const z=-2.05+k*1.134;
-     b.cyl(0xffb527,q*.38,1.731,z,.019,2.26);
-     b.box(0x147779,q*.622,1.209,z+.9,.49,.56,.16);
-     b.box(0xe5e9de,q*.622,1.525,z+.9,.403,.117,.15);
-     b.box(0xf8af32,q*.38,2.449,z+.38,.026,.222,.028);
-     b.box(0xffbd37,q*.38,2.324,z+.38,.03,.031,.157);
+     const z=-1.62+k*1.16;
+     for(const col of [.464,.918]){
+       const x=q*col;
+       b.box(0x222e3b,x,.714,z,.087,.355,.231);
+       b.box(0x183249,x,.896,z,.431,.139,.462);
+       b.box(0x12334a,x,1.216,z+.238,.431,.726,.099,.086);
+       b.box(0x196575,x,1.224,z+.18,.388,.573,.067,.086);
+       b.box(0xefdfba,x,1.562,z+.249,.358,.127,.163,.074);
+       for(let k=0;k<4;k++)b.box(0x569da4,x,1.09+k*.087,z+.13,.355,.008,.014);
+       b.box(0xf4b93a,x,1.665,z+.268,.22,.02,.027);
+       for(const side of [-1,1])b.box(0xf4b93a,x+side*.107,1.631,z+.268,.021,.07,.027);
+     }
+     b.cyl(0xffb527,q*.263,1.957,z+.267,.017,1.314);
+     b.box(0xf8af32,q*.255,2.449,z-.18,.026,.222,.028);
+     b.box(0xffbd37,q*.255,2.324,z-.18,.03,.031,.157);
    }
-   b.box(0xfabc2f,q*.38,2.56,.35,.046,.048,5.99);
+   b.box(0xfabc2f,q*.26,2.56,.35,.046,.048,6.13);
+   b.box(0x9cabac,q*.894,2.624,.31,.451,.073,6.58);
+   for(let i=0;i<30;i++)b.box(0x2b404a,q*.88,2.581,-2.63+i*.206,.278,.016,.054);
    lit.box(0xfffce2,q*.685,2.944,.23,.084,.022,6.63);
    line(ink,[[q*1.07,2.73,-3.917],[q*1.431,2.7,-4.19],[q*1.42,2.42,-4.23]],.036);
    panel(ink,1.42*q,2.231,-4.236,.235,.512,.096,.174);
    panel(silver,1.42*q,2.231,-4.138,.191,.431,.069);
  }
  d.gate=add(body,new T.Group(),1.18,0,-3.92);
- box(ink,0,.676,.55,.057,.74,1.095,d.gate);
- box(glass,0,1.96,.55,.046,1.898,1.08,d.gate);
- for(const z of [.04,.54,1.052])box(ink,0,1.647,z,.072,2.522,.05,d.gate);
- box(amber,0,.481,.55,.063,.042,1.05,d.gate);
+ d.second21=add(body,new T.Group(),1.18,0,-3.37);
+ for(const door of [d.gate,d.second21]){
+   box(ink,0,.529,.275,.056,.488,.55,door);
+   box(glass,0,1.83,.275,.038,2.143,.55,door);
+   for(const z of [.019,.524])box(ink,0,1.617,z,.072,2.61,.04,door);
+   box(amber,0,.481,.275,.063,.042,.55,door);
+   box(silver,-.064,1.45,.216,.036,.7,.038,door);
+ }
+ panel(trim,.704,1.385,-2.799,.226,.299,.047,.106);
+ b.cyl(0x343835,.704,.952,-2.799,.032,.854);
+ panel(ink,.704,1.429,-2.858,.183,.103,.019);
+ lit.box(0x36ffe2,.704,1.434,-2.88,.128,.028,.01);
+ b.box(0xffba31,1.212,.327,-3.37,.164,.059,1.1);
+ b.box(0x272d30,1.194,.257,-3.37,.211,.084,1.1);
+ b.box(0x1a222c,0,2.51,4.152,.139,.092,.076);
+ b.cyl(0x657584,0,2.51,4.203,.031,.068,pi/2);
+ b.cyl(0x10171c,0,2.51,4.241,.019,.024,pi/2);
+ b.cyl(0x82939b,-.791,.221,4.14,.078,.243,pi/2);
+ b.cyl(0x091118,-.791,.221,4.267,.061,.017,pi/2);
+ for(const q of [-1,1]){
+   line(ivory,[[q*1.205,.516,.44],[q*1.205,.613,1.44],[q*1.205,1.105,2.01],[q*1.205,1.22,3.14]],.051);
+   line(amber,[[q*1.206,.435,.44],[q*1.206,.512,1.44],[q*1.206,1.033,2.01],[q*1.206,1.151,3.14]],.025);
+   line(led,[[q*1.053,1.25,4.195],[q*1.042,1.549,4.189],[q*.883,1.602,4.169],[q*.639,1.553,4.173]],.018);
+   b.box(0x253038,q*.701,1.27,4.17,.174,.046,.04);
+ }
  // Recessed engine grille, polished blade and wraparound running lights.
  panel(ink,0,1.392,4.16,2.015,.352,.137,.058);
  label('K I G A L I    •    T R A N S I T',1.346,.168,1.398,4.196,'#101a23','#e2eef3',72);
@@ -163,6 +195,7 @@ R.coach20=function(body,j,wheel){
  const steer=part(ink,new T.TorusGeometry(.236,.023,10,42),-.405,1.381,-3.613);
  steer.rotation.x=-.89;
  for(let a=0;a<3;a++){const v=a*pi/1.5;box(trim,.104*Math.sin(v),.104*Math.cos(v),0,.045,.244,.047,steer).rotation.z=-v}
+ const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
  const brake=new R.Batch();brake.box(0xff3832,0,2.99,4.098,.88,.053,.035);d.highStop19=brake.add(body,R.light);
  b.add(body,R.solid);lit.add(body,R.light);
@@ -170,6 +203,14 @@ R.coach20=function(body,j,wheel){
    steer.rotation.z=-g.steering*2.7;reverse.color.setHex(g.reverse?0xffffff:0x71858b);
    turn.forEach((m,i)=>m.color.setHex((i?1:-1)*g.steering>.23&&t% .78<.39?0xffbc22:0x964413));
    const speed=Math.round(g.v*3.6),map=dash.material.map;
+   const fuel=Math.round(g.world15.fuel),rpm=Math.round((g.rpm||700)/100)*100;
+   if(meter.material.map.image?.getContext&&d.meterKey!==rpm+':'+fuel){
+     const map=meter.material.map,c=map.image.getContext('2d');
+     c.fillStyle='#061524';c.fillRect(0,0,1024,160);c.font='bold 77px sans-serif';c.fillStyle='#f6bd48';
+     c.textAlign='center';c.fillText(rpm+' RPM    '+fuel+'% FUEL',512,91,985);
+     c.fillStyle='#40cbd1';c.fillRect(21,119,9.8*fuel,18);
+     map.needsUpdate=true;d.meterKey=rpm+':'+fuel;
+   }
    if(speed!==d.speed20&&map.image?.getContext){
      const c=map.image.getContext('2d');c.fillStyle='#07192a';c.fillRect(0,0,1024,160);
      c.font='bold 98px sans-serif';c.fillStyle='#7cffe4';c.textAlign='center';c.fillText(speed+' km/h   D'+Math.min(6,1+Math.floor(speed/15)),512,115);

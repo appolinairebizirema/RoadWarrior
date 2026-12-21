@@ -9,7 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -70,7 +70,7 @@ assert.equal(m.path.at(-1),N.stopNode(pin));
 assert.ok(N.label(pin));
 N.reset(m,pin);assert.equal(m.remaining,0);
 console.log('All destinations and cameras rendered with test renderer');
-const L=RW.life16;L.wallet.clean=8;
+const L=RW.life16;L.wallet.clean=14;
 for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['delivery',6,14]]){
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
  L.start(game,view,L.offer(k,from,to));world.assist=true;
@@ -78,6 +78,11 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  if(k==='bus'){
    const coach=view.hero.userData.body.userData;
    assert.equal(coach.wheels.length,4);assert.ok(coach.coach20);
+   assert.equal(coach.actors.length,20);
+   assert.equal(new Set(coach.actors.map(a=>a.seat.join())).size,20);
+   assert.equal(j.tickets.length,20);
+   for(const a of coach.actors)assert.ok(a.root.children[0].isSkinnedMesh);
+   assert.ok(coach.second21);
    for(const cam of [0,1,2,3,4,5,6]){world.cam=cam;view.render(game,1);assert.ok(view.camera.position.toArray().every(Number.isFinite))}
    world.cam=0;
  }
@@ -93,7 +98,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  }
  console.log(k,game.t,j.stage,world.remaining,j.reward);
  assert.deepEqual([...stages],['pickup','enter','ride','exit','done']);
- if(k==='bus'&&from===5)assert.equal(j.dropped,3);
+ if(k==='bus'&&from===5)assert.equal(j.dropped,j.leave21);
  assert.equal(L.wallet.cash,cash+j.reward);
  assert.ok(j.score>=0&&j.score<=100);
  for(let i=0;i<12;i++)game.step(.016,{});
@@ -112,17 +117,17 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
  const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
  world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
- console.log('V20 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
+ console.log('V21 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
 }
 {
  const w=L.wallet;
  w.clean=0;w.origin=5;w.trips=0;
  for(const k of ['taxi','moto','bus','delivery']){
-   for(let r=0;r<5;r++){
+   for(let r=0;r<10;r++){
      w.clean=r*2;
      for(let i=0;i<53;i++){
        w.origin=i;const offer=L.dispatch(k);
-       assert.ok(offer.d>0&&offer.d<=[2500,5000,9000,15000,Infinity][r]);
+       assert.ok(offer.d>0&&offer.d<=[2500,5000,9000,15000,18000,21000,25000,Infinity,Infinity,Infinity][r]);
        assert.notEqual(offer.from,offer.to);
      }
    }
@@ -132,6 +137,6 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.ok(!L.scoreTrip({...j,autoMetres:j.d},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d,fines:1},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
- for(let k=1;k<=8;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
- console.log('V20 all dispatch tiers and safe driving tested');
+ for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
+ console.log('V21 all dispatch tiers and safe driving tested');
 }

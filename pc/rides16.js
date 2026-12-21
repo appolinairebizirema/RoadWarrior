@@ -19,48 +19,10 @@ function smoothBox(parent,mat,x,y,z,w,h,d,r=.045){
  g.center();return mesh(parent,mat,g,x,y,z);
 }
 const dark=0x12212b,black=0x121518,steel=0xb5c6cc,amber=0xffb928;
-function actor(parent,k,helmet,driver=false){
- const root=joint(parent),hip=joint(root,0,.86,0),spine=joint(hip),neck=joint(spine,0,.57,0);
- const skin=[0x713c2b,0x914e35,0x643a2c,0x9c5c43][k%4],shirt=driver?(helmet?0xe8e634:0x236693):[0xe85934,0x35bfa6,0xffc15a,0xa17bd8][k%4];
- oval(spine,shirt,0,.295,0,.224,.335,.139);oval(hip,0x233447,0,0,0,.18,.11,.126);
- oval(neck,skin,0,.142,-.02,.115,.155,.12);oval(neck,skin,0,0,0,.071,.09,.071);
- oval(neck,0x211a1b,0,.224,.008,.124,.104,.127);
- for(const q of [-1,1]){
-   oval(neck,black,q*.047,.152,-.131,.013,.009,.009);
-   oval(neck,skin,q*.11,.121,0,.023,.038,.025);
- }
- oval(neck,skin,0,.115,-.137,.021,.026,.023);
- oval(neck,0x542729,0,.066,-.122,.036,.006,.006);
- const hat=joint(neck);oval(hat,driver?0xb4202a:0x087590,0,.192,.012,.16,.192,.158);
- oval(hat,0x192c40,0,.166,-.093,.152,.09,.096);
- if(helmet&&driver)box(spine,0xd8edcf,0,.335,.129,.315,.051,.012);
- const limbs=[];
- for(const q of [-1,1]){
-   const leg=joint(hip,q*.103,0,0),knee=joint(leg,0,-.405,0);
-   oval(leg,0x273954,0,-.204,0,.088,.248,.101);oval(knee,0x293a50,0,-.189,0,.066,.219,.072);
-   oval(knee,black,0,-.385,-.042,.081,.058,.146);
-   const arm=joint(spine,q*.205,.472,0),elbow=joint(arm,0,-.286,0);
-   oval(arm,shirt,0,-.13,0,.073,.182,.08);oval(elbow,skin,0,-.137,0,.055,.173,.053);
-   oval(elbow,skin,0,-.289,0,.051,.076,.056);limbs.push({q,leg,knee,arm,elbow});
- }
- const phone=box(limbs[1].elbow,0x131b26,0,-.303,-.038,.084,.157,.014);
- return {root,pose(t,s,walk=0,reach=0,wave=0,putOn=0,turn=0,pedal=0){
-   const stride=Math.sin(8*t)*walk;
-   hip.position.y=.86+Math.abs(stride)*.045;
-   spine.rotation.x=-.19*walk-.32*reach-(helmet?.14:0)*s;
-   neck.rotation.y=.27*Math.sin(t*.8+k)*s;neck.rotation.x=-.09*s;
-   hat.visible=helmet&&(driver||putOn>.5||s>.1);
-   phone.visible=!driver&&!helmet&&s>.98&&k%2===1;
-   for(const {q,leg,knee,arm,elbow} of limbs){
-     leg.rotation.x=q*stride*.47+s*(helmet?1.23:1.52);
-     knee.rotation.x=-.075-Math.max(0,q*stride)*.66-s*(helmet?1.57:1.51);
-     leg.rotation.z=q*(.035+s*(helmet?.36:.04));
-     arm.rotation.x=-q*stride*.4+.08+s*(driver?.82:.17)+reach*.95+(q>0?wave*2.26:0)+putOn*1.7;
-     arm.rotation.z=q*(.09+putOn*.28);
-     if(driver&&s){arm.rotation.x+=q*turn*.31;arm.rotation.z+=turn*.21;if(q===1)knee.rotation.x+=pedal*.21}
-     elbow.rotation.x=.24+s*(driver?.34:phone.visible&&q>0?1.88:1.03)+putOn*1.22+reach*.15;
-   }
- }};
+const actor=(...args)=>R.person21(...args);
+function seat21(i){
+ const row=4-Math.floor(i/4),col=i%4;
+ return [[-.918,.918,-.464,.464][col],.107,-1.62+row*1.16];
 }
 function ride(j){
  const glb=j.kind==='taxi'?1:j.kind==='delivery'?10:-1;
@@ -184,11 +146,11 @@ function ride(j){
  }
  if(!moto&&!shell){seat(-.405,bus?.92:.677,bus?-3.14:-.576);if(!bus)seat(.405,.677,-.576)}
  for(let i=0;i<j.count;i++){
-   const pos=moto?[0,.018,.438]:bus?[i%2?-.622:.622,.06,-1.38+Math.floor(i/2)*1.137]:[i?-.412:.412,-.181,.655];
-   if(!moto&&!cargo&&!shell)seat(pos[0],pos[1]+.86,pos[2]);
+   const pos=moto?[0,.018,.438]:bus?seat21(i):[i?-.412:.412,-.181,.655];
+   if(!bus&&!moto&&!cargo&&!shell)seat(pos[0],pos[1]+.86,pos[2]);
    const a=actor(body,i,moto);if(shell){pos[1]=-.16*d.cabin18.H;pos[2]=d.cabin18.back}a.seat=pos;d.actors.push(a);
  }
- if(bus)for(let i=j.count;i<10;i++)seat(i%2?-.622:.622,.92,-1.38+Math.floor(i/2)*1.137);
+
  if(cargo&&j.count){
    d.parcel=joint(body);box(d.parcel,0xd79b55,0,0,0,.421,.352,.383);box(d.parcel,0xffeab9,0,0,0,.088,.362,.391);
  }
@@ -211,6 +173,7 @@ function animate(v,g,t){
    d.coach20(g,t);
    const coach=v.hero.userData.body;
    coach.rotation.x-=g.braking?Math.min(.017,g.v*.002):0;
+   coach.position.y-=.038*(onboard?(j.count-(j.dropped||0))/20:0);
    coach.position.y+=Math.min(.024,g.v*.0012)*Math.sin(m.dist*1.85);
    for(const w of d.wheels){
      w.rotation.x=-m.dist/.46;
@@ -223,13 +186,17 @@ function animate(v,g,t){
  const duration=L.duration(j),time=exit?duration-j.timer:j.timer;
  let open=0;
  for(const [i,p] of d.actors.entries()){
-   const stays=bus&&exit&&j.via!==null&&i>=3;
-   const u=onboard||stays?6:moving?time-(i-(j.dropped||0))*1.65:0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
+   const stays=bus&&exit&&j.via!==null&&i>=j.leave21;
+   const u=onboard||stays?6:moving?time-(i-(j.dropped||0))*(bus?.87:1.65):0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
    const gateZ=d.glb17?-.22:bike?.46:bus?-3.37:.54,gateX=bike?.56:bus?1.63:1.414;
-   let x=mix(gateX+2.48+i*.48,gateX,walk),z=gateZ+outside*(i*.67+.31),y=-.025;
-   if(bus){x=mix(x,0,enter);z=mix(z,p.seat[2],sit);x=mix(x,p.seat[0],sit)}
+   let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((bus?Math.floor(i/3):i)*.67+.31),y=-.025;
+   if(bus){
+     const step=ease((u-2.22)/.93),aisle=ease((u-3.11)/2.23),take=ease((u-5.24)/.73);
+     x=mix(x,0,step);z=mix(z,p.seat[2],aisle);x=mix(x,p.seat[0],take);
+     y=mix(.002,.532,step)-.425*take+.035*Math.abs(Math.sin(t*7))*(step-take);
+   }
    else if(!delivery){x=mix(x,p.seat[0],enter);z=mix(z,p.seat[2],enter)}
-   if(!delivery)y=mix(y,p.seat[1],sit)+(bike?.22:bus?.33:.095)*Math.sin(enter*pi);
+   if(!bus&&!delivery)y=mix(y,p.seat[1],sit)+(bike?.22:bus?.33:.095)*Math.sin(enter*pi);
    const direction=exit?-1:1;
    if(j.stage==='pickup'){
      const dx=j.wait[0]-m.x,dz=j.wait[1]-m.z;
@@ -238,13 +205,14 @@ function animate(v,g,t){
      y=j.wait[2]-m.h;
      if(m.remaining<16){
        const blend=ease((16-m.remaining)/13);
-       x=mix(x,gateX+2.48+i*.48,blend);z=mix(z,gateZ+.31+i*.67,blend);y=mix(y,0,blend);
+       x=mix(x,gateX+2.48+(bus?i%3:i)*.48,blend);z=mix(z,gateZ+.31+(bus?Math.floor(i/3):i)*.67,blend);y=mix(y,0,blend);
      }
    }
    p.root.visible=i>=(j.dropped||0)&&(!delivery||!onboard)&&j.stage!=='done'&&(j.stage!=='pickup'||m.remaining<100);
    if(d.glb17)p.root.scale.y=mix(1,d.cabin18.H,sit);p.root.position.set(x,y,z);p.root.rotation.y=direction*pi*.5*(1-enter)+(delivery?enter*pi/2:0);
    const reach=ease((u-1.8)/.53)*(1-ease((u-2.94)/.61));
-   p.pose(direction*t,delivery?0:sit,u>0&&u<2.3?1:0,reach,j.stage==='pickup'?.84+.12*Math.sin(t*4):0,bike?reach:0);
+   if(bus)p.root.rotation.y=direction*(pi*.5+pi*.5*ease((u-2.75)/.51))*(1-ease((u-5.16)/.71));
+   p.pose(direction*t,delivery?0:bus?ease((u-5.24)/.73):sit,u>0&&u<(bus?5.24:2.3)?1:0,reach,j.stage==='pickup'?.84+.12*Math.sin(t*4):0,bike?reach:0);
    if(delivery&&exit)p.root.rotation.y=pi*.5;
    if(bike)p.root.rotation.z=Math.sin(enter*pi)*.22;
    if(delivery){
@@ -253,7 +221,11 @@ function animate(v,g,t){
    }
    open=Math.max(open,ease((u-1.68)/.79)*(1-ease((u-3.91)/.78)));
  }
- if(d.gate)d.gate.rotation.y=open*1.26;
+ if(bus){
+   const slide=moving?ease((time-1.16)/.61)*(1-ease((time-duration+1.8)/.68)):0;
+   d.gate.position.z=-3.92-slide*.52;d.second21.position.z=-3.37+slide*.52;
+   d.gate.position.x=d.second21.position.x=1.18+slide*.12;
+ }else if(d.gate)d.gate.rotation.y=open*1.26;
  const passenger=m.cam===6;
  if(d.glb17){
    
@@ -272,8 +244,8 @@ function animate(v,g,t){
      cam.lookAt(pos(1.39,1.01,bus?-1.98:.38));cam.fov=54;
    }else if(passenger){
      v.hero.visible=true;v.cabin.root.visible=false;
-     cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.9:-.21));
-     cam.lookAt(pos(0,bike?1.23:bus?1.351:1.125,bike?.41:bus?.2:.68));cam.fov=88;
+     cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.65:-.21));
+     cam.lookAt(pos(0,bike?1.23:bus?1.49:1.125,bike?.41:bus?.2:.68));cam.fov=bus?76:88;
    }else if(d.glb17&&m.cam===0&&!g.reverse){
      cam.position.copy(pos(.83,2.61,8.15));cam.lookAt(pos(-.58,1.1,-4.55));cam.fov=53;
    }else if(bike&&m.cam===0&&!g.reverse){
