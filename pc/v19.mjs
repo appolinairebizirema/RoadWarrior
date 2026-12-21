@@ -15,5 +15,5 @@ export default function build(game,pc){
  }cam.fov=32;`);
  edit('js/live15.js','if(cab&&!hero.visible&&v.s.mirrors&&v.s.quality>0){','if(cab&&!m.foot&&v.s.mirrors&&v.s.quality>0&&!["enter","exit"].includes(m.shift?.stage)){');
  edit('js/live15.js','v.rear.draw(v,g,t);','const seen=hero.visible;hero.visible=false;try{v.rear.draw(v,g,t)}finally{hero.visible=seen}');
- for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','21');
+ for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','22');
 }

@@ -50,25 +50,65 @@
    oval(spine,0x503329,0,.248,.143,.145,.202,.072);
    for(const q of [-1,1])band(spine,0x392a24,.254,.023,.018,.243,-.108,q*.136);
   }
-  // Chin, jaw, cheekbone, temples and cranium.
-  loft(neck,skin,[[.027,.039,.052,-.047,0,.7],[.045,.065,.082,-.029],[.083,.087,.097,-.013],[.132,.099,.109,-.008],[.17,.098,.11,-.004],[.211,.098,.107],[.254,.079,.087],[.277,.046,.052]],lite?12:20);
-  loft(neck,hair,[[.179,.101,.111,.001],[.219,.105,.116,.007],[.266,.089,.101,.013],[.29,.049,.069,.012],[.297,.015,.019]]);
-  if(female){
-   if(k%4===0)oval(neck,hair,0,.267,.095,.088,.089,.096);
-   else for(let i=-3;i<=3;i++)oval(neck,hair,i*.027,.151,.081-Math.abs(i)*.012,.028,.144,.039,6);
-   for(let i=0;i<9;i++)oval(neck,hair,Math.sin(i*.698)*.09,.249,Math.cos(i*.698)*.089,.038,.049,.04,6);
-  }else if(k%3===1)loft(neck,0x39211d,[[.022,.041,.062,-.045],[.047,.071,.088,-.025],[.062,.079,.098,-.011]]);
-  for(const q of [-1,1]){
-   oval(neck,skin,q*.097,.123,-.002,.016,.029,.019);
-   if(female)oval(neck,0xe6af48,q*.106,.099,-.012,.006,.009,.007,6);
-   oval(neck,0xd0b6a1,q*.039,.139,-.108,.019,.006,.006);
-   oval(neck,0x251716,q*.038,.139,-.114,.007,.007,.004);
-   oval(neck,hair,q*.041,.159,-.108,.026,.005,.006);
-   if(!street)oval(neck,0xf5ebdf,q*.038+.002,.141,-.118,.0018,.0018,.0018,5);
+  // Parametric head with continuous cheek, brow, socket, lip and jaw contours.
+  const eyes=[],tone=new T.Color(skin),lip=tone.clone().lerp(new T.Color(0x843c36),.49);
+  const jaw=female?.93:1.02,wide=.96+rand()*.08;
+  const profile=[[.021,.016,.043,-.055],[.035,.049,.069,-.038],[.06,.073*jaw,.088,-.02],[.105,.087,.101,-.008],[.135,.091,.105,-.003],[.176,.093,.111,0],[.211,.09,.105,.005],[.251,.076,.088,.004],[.275,.05,.062,.004],[.286,.009,.014,.004]];
+  const bell=(x,y,w,h)=>Math.exp(-(x*x/w/w+y*y/h/h));
+  const facePoint=(y,a)=>{
+    const j=Math.max(1,profile.findIndex(p=>p[0]>=y)),lo=profile[j-1],hi=profile[j],f=(y-lo[0])/(hi[0]-lo[0]);
+    const at=n=>lo[n]+(hi[n]-lo[n])*f,x=at(1)*Math.sin(a)*wide,X=Math.abs(x),front=Math.max(0,-Math.cos(a));
+    const socket=bell(X-.036,y-.137,.025,.015),brow=bell(X-.038,y-.157,.036,.011);
+    const cheek=bell(X-.051,y-.111,.026,.024),mouth=bell(x,y-.077,.043,.024);
+    const z=at(3)+at(2)*Math.cos(a)+front*(.006*socket-.006*brow-.008*cheek-.006*mouth-.006*bell(x,y-.053,.026,.013));
+    return [x,y,z,1+front*(.095*cheek-.22*socket-.16*bell(x,y-.096,.02,.006))];
+  };
+  const ny=street?10:lite?28:44,nx=street?12:lite?32:52,off=pos.length/3;
+  for(let j=0;j<=ny;j++)for(let i=0;i<nx;i++){
+    const [x,y,z,v]=facePoint(.021+.265*j/ny,2*pi*i/nx),base=neck.userData.base;
+    pos.push(x+base.x,y+base.y,z+base.z);
+    const gain=v*(.96+.075*rand());
+    rgb.push(tone.r*gain,tone.g*gain,tone.b*gain);ids.push(neck.userData.index,0,0,0);weights.push(1,0,0,0);
+    if(j){const u=off+(j-1)*nx+i,w=off+(j-1)*nx+(i+1)%nx;idx.push(u,w,u+nx,w,w+nx,u+nx)}
   }
-  loft(neck,skin,[[.096,.016,.009,-.116],[.104,.02,.014,-.12],[.113,.013,.017,-.12],[.15,.008,.007,-.11]]);
-  oval(neck,0x642f28,0,.075,-.112,.03,.007,.006);
-  oval(neck,0x331b1b,0,.077,-.119,.028,.0018,.002);
+  const style=k%6;
+  loft(neck,hair,[[.192,.094*wide,.111,.003],[.215,.098*wide,.113,.004],[.253,.085,.101,.007],[.282,.06,.075,.006],[.297,.017,.024]]);
+  oval(neck,hair,0,.177,.063,.09,.094,.059);
+  if(female&&style===0)oval(neck,hair,0,.275,.092,.078,.078,.078);
+  if(female&&style===2)for(let i=-6;i<=6;i++){
+    const x=i*.015;oval(neck,hair,x,.122,.066-Math.abs(x)*.54,.014,.156+.015*rand(),.031,6);
+  }
+  if(!street&&!helmet&&(style===4||style===1||style===2)){
+    for(let n=0;n<(lite?56:105);n++){
+      const a=n*2.39996,h=rand()*.93,r=Math.sqrt(1-h*h),f=style===4?1.15:1;
+      oval(neck,n%3?hair:0x2b201d,Math.sin(a)*r*.094*f,.207+h*.093*f,.006+Math.cos(a)*r*.108*f,.018,.023,.017,5);
+    }
+  }
+  if(!female&&style===3)loft(neck,0x251917,[[.018,.025,.045,-.054],[.032,.056,.075,-.033],[.054,.073,.09,-.019],[.065,.078,.094,-.017]]);
+  for(const q of [-1,1]){
+   oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
+   oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);
+   if(female)oval(neck,0xe6af48,q*.096,.094,-.012,.005,.008,.006,6);
+   const eye=bone(neck,q*.035,.136,-.097);eyes.push(eye);
+   oval(eye,0xc7b9a3,0,0,0,.017,.0057,.004);
+   oval(eye,0x34211b,0,0,-.003,.0059,.0059,.003);
+   oval(eye,0x130e0c,0,0,-.005,.0031,.0031,.0018);
+   if(!street)oval(eye,0xfff4dd,.002,.002,-.007,.0014,.0014,.001,5);
+   for(let i=-4;i<=4;i++){
+     const dx=i*.0041,z=-.103+.006*i/4;
+     oval(neck,hair,q*(.035+dx*1.32),.155+.003*Math.cos(i*.61),z-.003,.0048,.0029,.0026,5);
+     if(!street)oval(neck,0x49261f,q*(.035+dx),.137+.005*(1-i*i/16),z+.004,.0034,.0016,.002,5);
+   }
+   oval(neck,skin,q*.012,.101,-.113,.009,.006,.008);
+   oval(neck,0x321914,q*.009,.099,-.12,.004,.002,.002,6);
+  }
+  loft(neck,skin,[[.098,.01,.01,-.112],[.105,.015,.016,-.115],[.111,.012,.014,-.115],[.14,.008,.011,-.105],[.158,.009,.009,-.101]]);
+  for(let i=-5;i<=5;i++){
+    const x=i*.005,y=.077+.002*Math.abs(i)/5,z=-.115+.005*i*i/25;
+    oval(neck,lip,x,y+.002+Math.sin(Math.abs(i)*.85)*.001,z,.0047,.0038,.0039,6);
+    oval(neck,lip,x,y-.003,z,.0043,.004,.0038,6);
+    oval(neck,0x421f19,x,y,z-.0035,.004,.0008,.001,5);
+  }
   const hat=bone(neck,0,.16,0);
   if(helmet){
    oval(hat,driver?0xba3321:0x14747a,0,.032,.018,.143,.16,.156);
@@ -86,7 +126,8 @@
    loft(arm,skin,[[-.31,.044,.047],[-.225,.054,.057],[-.146,.052,.063],[-.06,.051,.058]]);
    loft(arm,shirt,[[-.199,.063,.066],[-.18,.064,.07],[-.056,.071,.077],[.01,.057,.064],[.038,.029,.035,0,-q*.021,1,.38]]);
    loft(elbow,skin,[[-.254,.032,.03],[-.16,.042,.041],[-.076,.052,.051],[.023,.041,.044,0,0,1,.22]]);
-   oval(elbow,skin,0,-.3,-.008,.033,.073,.044);
+   oval(elbow,skin,0,-.286,-.008,.03,.048,.04);
+   for(let digit=0;digit<4;digit++)oval(elbow,skin,.004,-.333,-.035+digit*.018,.014,.032+.007*Math.sin(digit),.009,6);
    oval(elbow,skin,-q*.022,-.286,-.046,.015,.037,.016,6);
    if(q<0)band(elbow,0x242831,-.232,.038,.037,.022);
    limbs.push({leg,knee,arm,elbow,q});
@@ -97,15 +138,27 @@
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));geo.computeVertexNormals();
-  const mesh=new T.SkinnedMesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.76}));
+  const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.74});
+  if(!street)cloth.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 suit22;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n suit22=position;');
+    shader.fragmentShader='varying vec3 suit22;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      if(suit22.y>.92&&suit22.y<1.38){
+        float crease=sin(128.*suit22.y+sin(24.*suit22.x)*2.+suit22.z*5.);
+        float weave=sin(suit22.x*650.)*sin(suit22.y*540.);
+        diffuseColor.rgb*=.96+.042*weave+.064*crease;
+      }`);
+  };
+  const mesh=new T.SkinnedMesh(geo,cloth);
   mesh.add(hip);const skeleton=new T.Skeleton(bones);mesh.bind(skeleton);mesh.frustumCulled=false;
   geo.addEventListener('dispose',()=>skeleton.dispose());mesh.castShadow=true;
   root.add(mesh);parent.add(root);mesh.scale.set(build,scale,1);
   const a={root,pose(t,s,walk=0,reach=0,wave=0,put=0,turn=0,pedal=0){
+   const blink=Math.max(.028,Math.min(1,Math.abs(Math.sin((t+k*1.33)*(.7+.03*(k%5))))*13));
+   eyes.forEach(e=>e.scale.y=blink);
    const stride=Math.sin(7.3*t)*walk,read=!driver&&!helmet&&s>.97&&k%2;
    hip.position.y=.855+.035*Math.abs(stride)+s*(.86/scale-.855);
    spine.rotation.set(-.09*walk-.22*reach-.14*s*Number(helmet)+.014*Math.sin(t*2+k),.084*stride,.03*stride);
-   neck.rotation.set(read?-.31:-.043*s,.23*Math.sin(.86*t+k)+turn*.25,.028*Math.cos(1.14*t+k));
+   neck.rotation.set(read?-.24:-.043*s,.23*Math.sin(.86*t+k)+turn*.25,.028*Math.cos(1.14*t+k));
    hat.scale.setScalar(driver||put>.5||s>.1?1:.001);phone.scale.setScalar(read?1:.001);
    for(const {q,leg,knee,arm,elbow} of limbs){
     leg.rotation.x=q*stride*.49+s*(helmet?1.23:1.52);leg.rotation.z=q*(.012+s*(helmet?.36:.034));

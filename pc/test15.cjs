@@ -72,6 +72,7 @@ assert.equal(m.path.at(-1),N.stopNode(pin));
 assert.ok(N.label(pin));
 N.reset(m,pin);assert.equal(m.remaining,0);
 console.log('All destinations and cameras rendered with test renderer');
+const mobile16Value=()=>window.mobile16?22:30;
 const L=RW.life16;L.wallet.clean=14;
 for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['delivery',6,14]]){
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
@@ -80,9 +81,9 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  if(k==='bus'){
    const coach=view.hero.userData.body.userData;
    assert.equal(coach.wheels.length,4);assert.ok(coach.coach20);
-   assert.equal(coach.actors.length,20);
-   assert.equal(new Set(coach.actors.map(a=>a.seat.join())).size,20);
-   assert.equal(j.tickets.length,20);
+   assert.equal(coach.actors.length,mobile16Value());
+   assert.equal(new Set(coach.actors.map(a=>a.seat.join())).size,mobile16Value());
+   assert.equal(j.tickets.length,mobile16Value());
    for(const a of coach.actors)assert.ok(a.root.children[0].isSkinnedMesh);
    assert.ok(coach.second21);
    for(const cam of [0,1,2,3,4,5,6]){world.cam=cam;view.render(game,1);assert.ok(view.camera.position.toArray().every(Number.isFinite))}
@@ -100,7 +101,10 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  }
  console.log(k,game.t,j.stage,world.remaining,j.reward);
  assert.deepEqual([...stages],['pickup','enter','ride','exit','done']);
- if(k==='bus'&&from===5)assert.equal(j.dropped,j.leave21);
+ if(k==='bus'&&from===5){
+   assert.equal(j.refilled,true);assert.ok(j.refill>0);
+   assert.ok(j.tickets.every(t=>t.stop===j.to));assert.equal(j.dropped,0);
+ }
  assert.equal(L.wallet.cash,cash+j.reward);
  assert.ok(j.score>=0&&j.score<=100);
  for(let i=0;i<12;i++)game.step(.016,{});
@@ -119,7 +123,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
  const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
  world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
- console.log('V21 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
+ console.log('V22 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
 }
 {
  const w=L.wallet;
@@ -140,5 +144,5 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d,fines:1},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
  for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
- console.log('V21 all dispatch tiers and safe driving tested');
+ console.log('V22 all dispatch tiers and safe driving tested');
 }

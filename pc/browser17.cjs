@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
    p.on('console',e=>{if(e.type()==='error'){console.log(e.text().slice(0,1400));if(/shader error|VALIDATE_STATUS|not compiled/i.test(e.text()))errors.push(e.text())}});
    p.setDefaultTimeout(180000);
-   await p.addInitScript(key=>localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)})),mobile?'appo_mobile_21':'appo_pc_15');
+   await p.addInitScript(key=>localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)})),mobile?'appo_mobile_22':'appo_pc_15');
    await p.goto(pathToFileURL(mobile?'build/mobile16/index.html':'build/PC/Play.html').href);
    const click=q=>p.locator(q).first().evaluate(el=>el.click());
    await click('[data-act=jobs]');await click(mobile?'[data-type=bus]':'[data-type=taxi]');assert.equal(await p.locator('#from16,#to16').count(),0);
@@ -27,7 +27,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        g.world15.cam=index;g.world15.assist=false},[cam,label]);
        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
        const capture=await p.screenshot({type:'jpeg',quality:90});
-       for(const part of capture.toString('base64').match(/.{1,1500}/g))console.log('VIEW21'+label+' '+part);
+       for(const part of capture.toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+label+' '+part);
      }
    }
    assert.deepEqual(errors,[]);await p.close();

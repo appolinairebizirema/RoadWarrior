@@ -40,7 +40,7 @@ R.coach20=function(body,j,wheel){
  for(const q of [-1,1]){
    box(ink,.941*q,.251,3.102,.413,.389,.14);
    box(ink,.893*q,.458,2.51,.292,.782,.698);
-   const stripe=label('K I G A L I    •    2 1',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   const stripe=label('K I G A L I    •    2 2',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
    stripe.rotation.y=q*pi/2;
    line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
  }
@@ -70,7 +70,7 @@ R.coach20=function(body,j,wheel){
    panel(ink,0,2.764,q*4.137,2.1,.368,.105,.096);
    label(route,1.89,.27,2.766,q*4.19,'#080d11','#ffb632',112);
    panel(ink,0,.505,q*4.241,.72,.21,.048);
-   label('RW   RAB  521  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
+   label('RW   RAB  522  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
    for(const s of [-1,1]){
      b.box(0x131e27,s*1.14,2.09,q*3.919,.13,1.71,.18);
      b.box(0x131e27,s*1.09,2.08,q*3.987,.087,1.7,.107);
@@ -85,6 +85,11 @@ R.coach20=function(body,j,wheel){
      s.lineTo(z-.527,.32);s.lineTo(z-.527,.465);s.absarc(z,.465,.527,pi,0,true);s.lineTo(z+.527,.32);
      wheel(q*1.059,.465,z,.46);
      const hub=d.wheels.at(-1),hubBatch=new R.Batch();
+     for(let i=0;i<44;i++){
+       const angle=i*pi/22;
+       hubBatch.box(0x1a1c20,0,.454*Math.cos(angle),.454*Math.sin(angle),.193,.013,.032,angle);
+     }
+     hubBatch.cyl(0x5b6066,q*.123,0,0,.268,.023,0,0,pi/2);
      hubBatch.cyl(0xb1bbc3,q*.143,0,0,.245,.061,0,0,pi/2);
      for(let k=0;k<10;k++){
        const a=k*pi/5;
@@ -108,8 +113,8 @@ R.coach20=function(body,j,wheel){
    for(let k=0;k<8;k++)b.box(0x17272f,q*1.196,.55+k*.066,3.485,.018,.035,.702);
    for(let z of [-2.8,0,3.63])lit.box(0xff9e22,q*1.204,.433,z,.017,.048,.151);
    // Interior
-   for(let k=0;k<5;k++){
-     const z=-1.62+k*1.16;
+   for(let k=0;k<(window.mobile16?5:7);k++){
+     const z=-1.62+k*(window.mobile16?1.16:.827);
      for(const col of [.464,.918]){
        const x=q*col;
        b.box(0x222e3b,x,.714,z,.087,.355,.231);
@@ -169,6 +174,11 @@ R.coach20=function(body,j,wheel){
  panel(led,0,2.982,4.075,.782,.047,.022);
  for(const q of [-1,1]){
    const x=q*.952;
+   for(let bolt=0;bolt<6;bolt++)b.cyl(0x9da9ab,q*.77,.735+bolt*.077,4.203,.012,.026,pi/2);
+   line(silver,[[0,1.259,4.2],[q*.72,1.259,4.19],[q*.86,1.174,4.17]],.014);
+   for(let i=0;i<8;i++)lit.box(0xf92e22,q*(.805-i*.082),1.211,4.211,.063,.021,.02);
+   for(let i=0;i<20;i++)b.box(0x0c2028,1.203*q,.691+i*.017,-.716,.013,.006,.552);
+   for(let i=0;i<6;i++)b.box(0x22373f,q*1.202,.942,-1.473+i*.428,.016,.052,.135);
    panel(ink,x,1.062,4.121,.307,1.268,.138,.124);
    panel(d.red,x,1.097,4.19,.235,.999,.115);
    panel(trim,x,1.116,4.208,.159,.825,.075);
@@ -197,9 +207,12 @@ R.coach20=function(body,j,wheel){
  for(let a=0;a<3;a++){const v=a*pi/1.5;box(trim,.104*Math.sin(v),.104*Math.cos(v),0,.045,.244,.047,steer).rotation.z=-v}
  const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
+ const cabinLamp=new T.PointLight(0xffe0b3,0,5.6,1.4);
+ body.add(cabinLamp);cabinLamp.position.set(0,2.6,-.86);
  const brake=new R.Batch();brake.box(0xff3832,0,2.99,4.098,.88,.053,.035);d.highStop19=brake.add(body,R.light);
  b.add(body,R.solid);lit.add(body,R.light);
  d.coach20=(g,t)=>{
+   cabinLamp.intensity=.68+1.92*(g.dark||0);
    steer.rotation.z=-g.steering*2.7;reverse.color.setHex(g.reverse?0xffffff:0x71858b);
    turn.forEach((m,i)=>m.color.setHex((i?1:-1)*g.steering>.23&&t% .78<.39?0xffbc22:0x964413));
    const speed=Math.round(g.v*3.6),map=dash.material.map;
