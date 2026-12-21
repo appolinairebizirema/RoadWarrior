@@ -1,8 +1,8 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life16';
-const wallet={cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0};
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life17';
+const wallet={cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
 let state,bar,pads,order,dialog,styleIndex=0,gas=0,brake=0,steer=0,mode=0,steeringButton;
@@ -41,7 +41,8 @@ function approach(j){
 }
 function start(g,v,j,resume=false){
  const m=g.world15;
- m.fuel=wallet.fuel;m.shift={...j};j=m.shift;
+ m.fuel=wallet.fuel;g.model=({taxi:1,bus:4,delivery:10,moto:[3,5,7,8][j.bike]})[j.kind];m.shift={...j};j=m.shift;
+ j.savedAt=0;j.nextFine=0;j.speeding=false;
  j.wait=N.points[N.stops[j.from]];m.target=j.from;
  N.reset(m,approach(j));
  if(resume&&j.saved){
@@ -50,13 +51,13 @@ function start(g,v,j,resume=false){
  }
  g.hp=g.maxHp*(1-wallet.wear/130);
  if(v)v.setCar(g.s.car,{life16:j});
- j.startHP=g.hp;checkpoint(m);
+ if(resume&&Number.isFinite(j.hp))g.hp=Math.min(g.hp,j.hp);else j.startHP=g.hp;checkpoint(m);
 }
 function checkpoint(m){
  const j=m.shift;
  if(!j||j.stage==='done')return;
  const stage=j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
- wallet.last={...j,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
+ wallet.last={...j,hp:m.hp17??j.hp??j.startHP,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
 }
 function duration(j){return 5.15+((j.stage==='exit'&&(j.via!==null||j.dropped)?3:j.count)-1)*1.65}
 function finish(g,j){
@@ -66,11 +67,14 @@ function finish(g,j){
  j.stars=Math.max(1,5-Math.floor(loss/12)-(j.fines||0));
  j.reward=Math.round(j.price*(.75+.05*j.stars));
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
+ const busy=['taxi','moto','bus','delivery'].indexOf(j.kind);
+ j.dividend=wallet.staff.filter(id=>id!==busy).length*450;wallet.profit+=j.dividend;wallet.cash+=j.dividend;
  wallet.trips++;wallet.cash+=j.reward;wallet.wear=clamp(wallet.wear+loss,0,95);
  wallet.fuel=g.world15.fuel;wallet.last=null;save();g.emit('perfect');
 }
 function step(g,dt){
  const m=g.world15,j=m.shift;
+ m.hp17=g.hp;
  if(!j||m.atlas||m.replay)return false;
  if(j.stage==='done')return true;
  if(j.stage==='enter'||j.stage==='exit'){
@@ -113,7 +117,7 @@ function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 const options=i=>names.map((n,k)=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+n+'</option>').join('');
 function offers(kind='taxi',from=5,to=15,bike=0){
  const box=modal(),j=offer(kind,from,to,bike);
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　16</small><h2>Akazi</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　17</small><h2>Akazi</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?'6 passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
@@ -121,7 +125,7 @@ function offers(kind='taxi',from=5,to=15,bike=0){
  <div class="pair"><label>Aho ufatira<select id="from16">${options(from)}</select></label><label>Aho ujya<select id="to16">${options(to)}</select></label></div>
  ${kind==='moto'?'<div class="lifeTabs">'+bikes.map((n,i)=>'<button class="'+(bike===i?'active':'')+'" data-bike="'+i+'">'+n+'</button>').join('')+'</div>':''}
  <div class="pair"><button id="reject">Hakana · Next</button><button class="active" id="accept" ${from===to?'disabled':''}>Emera · Accept →</button></div>
- <div class="lifeTabs"><button id="wallet">★ ${wallet.stars.toFixed(1)} · ${fmt(wallet.cash)}</button>
+ <div class="lifeTabs"><button id="wallet">Fleet · ${fmt(wallet.cash)}</button>
  ${wallet.last?'<button id="continue16">Komeza · Resume</button>':''}<button id="legacy">Indi mirimo</button></div>`;
  const $=s=>box.querySelector(s);
  $('#dismiss').onclick=close;
@@ -139,6 +143,7 @@ function launch(j){
  order=j;close();state().action('open15');
 }
 function take(g,v){
+ if(!order){if(!g.s.mint14&&!g.s.hd13)L.free(g,v);return}
  if(!order)return;
  const j=order;order=null;start(g,v,j,j.resume);
 }
@@ -161,9 +166,16 @@ function account(back){
  pay('Repair',Math.ceil(wallet.wear)*15,()=>wallet.wear=0);
  pay('Wash',wallet.dirt>0?300:0,()=>wallet.dirt=0);
  pay('Renew licence',wallet.licence?1200:0,()=>wallet.licence=12);
+ if(!wallet.company)pay('Start company',5000,()=>wallet.company=true);
+ else box.querySelector('p').textContent='Drivers '+wallet.staff.length+' · Fleet income '+fmt(wallet.profit)+' · Each other staffed vehicle earns 450 per completed job.';
  for(const [i,n] of ['Taxi · Blue','Moto · Crimson','Bus · Gold','Delivery · White'].entries()){
    const cost=[24500,18500,36000,22000][i],owned=wallet.owned.includes(i);
-   pay(n+(owned?' ✓ +10%':' · Buy'),owned?0:cost,()=>{if(!owned)wallet.owned.push(i)});
+   if(!owned)pay(n+' · Buy',cost,()=>wallet.owned.push(i));
+   else{
+     const price=Math.round(cost*.75);
+     pay(n+' · Sell +'+fmt(price),0,()=>{wallet.cash+=price;wallet.staff=wallet.staff.filter(k=>k!==i);wallet.owned=wallet.owned.filter(k=>k!==i)});
+     if(wallet.company&&!wallet.staff.includes(i))pay('Hire driver · '+n,3500,()=>wallet.staff.push(i));
+   }
  }
 }
 function controls(){
@@ -184,7 +196,7 @@ function controls(){
  };
 }
 function bind(get){
- state=get;bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
+ state=get;L.state=get;bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
  if(mobile)controls();
  window.addEventListener('keydown',e=>{
    if(e.key!=='8'||get().page!=='play'||!get().g?.world15?.shift||document.querySelector('dialog[open]'))return;
@@ -201,24 +213,31 @@ function hud(page,g){
  }
  document.body.classList.toggle('work16',!!j&&!!show);
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
- bar.hidden=!show;if(!show)return;
- const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+'　★ '+j.stars})[j.stage]:'';
+ bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
+ L.ui(g);
+ const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars})[j.stage]:'';
  const status=j?title+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
- const content=(status?'<strong>'+status+'</strong>':'')+
+ const station=L.station(m);
+ const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
- '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button>':''));
+ (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
+ '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
  if(content===previous)return;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
    switch(e.target.id){
+     case 'pump17':L.fill(g);break;
+     case 'walk17':L.walk(g);break;
+     case 'fleet17':L.fleet(g,state().view);break;
+     case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
      case 'route16':R.live15.openMap(g);break;
      case 'auto16':m.assist=!m.assist&&!m.arrived;break;
-     case 'cam16':m.cam=(m.cam+1)%(m.shift?7:6);break;
+     case 'cam16':if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
      case 'seat16':m.cam=m.cam===6?0:6;break;
      case 'again16':action('quit');offers(j.kind,j.to,(j.to+1)%names.length,j.bike);break;
    }
  };
 }
-Object.assign(L,{bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+Object.assign(L,{modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
  input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
 })(RW,THREE);

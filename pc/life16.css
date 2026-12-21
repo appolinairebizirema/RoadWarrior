@@ -37,3 +37,13 @@ dialog.lifeCard{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:m
 .work16 #drive :is(#guide,#count,#mission,#progress,#extra,#score,#money,.coin){display:none!important}
 .inside16 canvas.map16{visibility:hidden}
 .steer16 svg{width:100%;height:100%;display:block;pointer-events:none}
+#wipers17{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.rain17 #wipers17{display:block}
+#wipers17 i{position:absolute;bottom:9%;left:37%;width:36vw;height:.65vh;background:linear-gradient(90deg,#15202a 36%,#060d13 36%);transform-origin:left;border-radius:8px;box-shadow:0 -1px #aabcc690;animation:sweep17 1.55s ease-in-out infinite alternate}
+#wipers17 i+i{left:69%}
+@keyframes sweep17{from{transform:rotate(-174deg)}to{transform:rotate(-78deg)}}
+.lifeCard{box-shadow:0 30px 80px #02091599}
+.lifeCard .trip{background:linear-gradient(104deg,#103e42,#062332 78%);border:1px solid #27505d}
+.lifeCard header small{color:#6fe4c0}
+.lifeHUD button{pointer-events:auto;min-width:68px}
+.mobile16 .lifeHUD button{min-width:0}

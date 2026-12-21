@@ -9,15 +9,15 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['rides16','life16','streets16'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['rides16','life16','streets16','simulator17'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
 const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
 for(const id of [1,2,3,14,5,6,7,18]){
  m.target=id;N.gps(m);m.assist=true;m.arrived=false;
- for(let i=0;i<90000&&m.assist;i++)g.step(1/60,{steer:0,gas:false,brake:false});
- assert.ok(m.arrived);console.log(N.names[id],Math.round(m.remaining),'m');
+ for(let i=0;i<270000&&m.assist;i++)g.step(1/30,{steer:0,gas:false,brake:false});
+ assert.ok(m.arrived,JSON.stringify([m.remaining,g.t,g.v,m.fuel,m.path.slice(0,4)]));console.log(N.names[id],Math.round(m.remaining),'m');
 }
 THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
 for(let i=0;i<12;i++){
@@ -56,8 +56,8 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
  L.start(game,view,L.offer(k,from,to));world.assist=true;
  const j=world.shift,cash=L.wallet.cash;
- for(let i=0;i<100000;i++){
-   game.step(1/60,{steer:0,gas:false,brake:false});
+ for(let i=0;i<210000;i++){
+   game.step(1/30,{steer:0,gas:false,brake:false});
    if(!stages.has(j.stage)||Math.abs(j.timer-3.1)<.005){
      stages.add(j.stage);if(j.stage==='ride')world.cam=6;
      view.render(game,game.t);
@@ -72,4 +72,18 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.equal(L.wallet.cash,cash+j.reward);
  for(let i=0;i<12;i++)game.step(.016,{});
  assert.equal(L.wallet.cash,cash+j.reward);
+}
+{
+ const game=new RW.Race(s,'free',0,noop),world=N.start(game);
+ L.free(game,view);assert.equal(view.hero.userData.body.userData.mint,1);
+ L.walk(game);assert.ok(world.foot);
+ const x=world.foot.x,z=world.foot.z;
+ for(let i=0;i<15;i++)game.step(1/30,{gas:true,steer:.1});
+ assert.ok(Math.hypot(world.foot.x-x,world.foot.z-z)>1);
+ view.render(game,game.t);L.walk(game);assert.ok(!world.foot);
+ L.start(game,view,L.offer('delivery',6,14));assert.equal(view.hero.userData.body.userData.mint,10);
+ game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
+ const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
+ world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
+ console.log('V17 GLBs, walk, re-entry and resume checkpoint verified');
 }

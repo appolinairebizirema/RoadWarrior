@@ -93,3 +93,66 @@ L.landmark=(u,i,b,l)=>{
  }
 };
 })(RW,THREE);
+
+(function(R,T){
+ const L=R.life16,N=R.network15,old=L.landmark;
+ L.landmark=(u,i,b,l)=>{
+   old(u,i,b,l);
+   const white=0xe1e6e4,glass=0x185171,steel=0x374b59;
+   if(i===0){
+     for(let k=-6;k<=6;k++){
+       b.box(white,2.36*k,4.6,10,.18,9.2,.21);
+       b.box(glass,2.36*k,5.5,9,2.29,6,.15);
+       b.box(white,2.36*k,9.3,11,2.4,.41,6,-.11);
+       l.box(0x9cddff,2.36*k,8.94,13.7,2.2,.12,.17);
+     }
+   }
+   if(i===11||i===18){
+     for(let k=0;k<48;k++){
+       const a=k*Math.PI/24;
+       b.box(white,20.5*Math.sin(a),7,16.6*Math.cos(a),.25,14,.37,.19,a);
+       l.box([0x39baff,0xffcd27,0x00daa4][Math.floor(k/16)],20.75*Math.sin(a),10.8,16.82*Math.cos(a),1.78,.47,.22,0,a);
+     }
+   }
+   if(i===3){
+     for(let k=0;k<36;k++){
+       const a=k*Math.PI/18;
+       b.box(white,14.91*Math.sin(a),2.16,14.91*Math.cos(a),.16,4.72,.25,0,a);
+     }
+   }
+   if([1,5,7,14,17,32,37,43].includes(i)){
+     b.box(0x50565c,0,.02,13,25,.2,8);
+     for(let k=-4;k<=4;k++)b.box(white,k*2.63,.15,13,.088,.02,5.1);
+     b.box(0x038767,0,3.82,13,20,.4,6);
+     b.box(0xffc925,0,3.84,16.05,20,.22,.09);
+     for(let k of [-7,0,7]){
+       b.cyl(steel,k,1.8,12,.15,3.58);
+       b.box(white,k,.93,13,.94,1.6,.71);
+       b.box(glass,k,1.32,13.38,.78,.5,.07);
+     }
+     for(let k=0;k<3;k++){
+       const x=-5+k*1.35;
+       for(const z of [13,14.27])b.cyl(0x20252c,x,.46,z,.31,.14,0,0,Math.PI/2);
+       b.box(k%2?0xd24b32:0x3081d1,x,.76,13.6,.36,.47,1.08);
+       b.box(steel,x,.99,13.49,.36,.11,.72);
+       b.box(steel,x,1.2,14.15,.68,.07,.08);
+     }
+   }
+ };
+ L.cameraPost=(e,b,l,x,y,z)=>{
+   if(!L.speedCamera(e))return;
+   const a=-e.angle;
+   b.cyl(0x45505a,x,y+1.9,z,.073,4);
+   b.box(0xffda32,x,y+3.67,z,.56,.69,.48,0,a);
+   for(const side of [-1,1])b.cyl(0x091422,x+side*e.x*.26,y+3.75,z+side*e.z*.26,.137,.1,Math.PI/2,a);
+   if(e.id%24===0){
+     x+=e.x*1.4;z+=e.z*1.4;
+     b.box(0x17324a,x,y+.54,z,.37,.98,.28,0,a);
+     b.box(0xbded37,x,y+1.21,z,.49,.58,.34,0,a);
+     l.box(0xf9ffde,x,y+1.23,z,.51,.064,.35,0,a);
+     b.leaf(0x854432,x,y+1.64,z,.145,.193,.143);
+     b.cyl(0xf7fbff,x,y+1.82,z,.186,.12);
+     b.box(0xc1f242,x+.27,y+1.32,z,.11,.52,.13,0,0,-.56);
+   }
+ };
+})(RW,THREE);

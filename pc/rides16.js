@@ -62,9 +62,13 @@ function actor(parent,k,helmet,driver=false){
  }};
 }
 function ride(j){
- const hero=new T.Group(),body=joint(hero),moto=j.kind==='moto',bus=j.kind==='bus',cargo=j.kind==='delivery';
+ const glb=j.kind==='taxi'?1:j.kind==='delivery'?10:-1;
+ const shell=glb>=0&&V14.car(glb,{paint:-1,rims:2});
+ const hero=shell||new T.Group(),body=shell?shell.userData.body:joint(hero),moto=j.kind==='moto',bus=j.kind==='bus',cargo=j.kind==='delivery';
  hero.userData={body,realistic:true};
- const d=body.userData={wheels:[],jets:[],brakes:[],inside:[],actors:[],doors:[]};
+ const d=body.userData;
+ Object.assign(d,{wheels:[],jets:[],brakes:[],inside:[],actors:[],doors:[],...d});
+ if(shell){d.glb17=true;d.gate=d.doors[1];d.shell=body.children.slice()}
  const paint=new T.MeshPhysicalMaterial({color:moto?[0xb71828,0x185abe,0xefb922,0x33be98][j.bike]:bus?0x008787:cargo?0xec8727:0xe5ecec,metalness:.36,roughness:.3,clearcoat:.72,envMap:V13.maps.pano13?.value??null});
  d.paint=paint;
  const glass=new T.MeshPhysicalMaterial({color:0x76a8bc,transparent:true,opacity:.23,roughness:.16,metalness:.08,depthWrite:false,side:T.DoubleSide});
@@ -103,6 +107,23 @@ function ride(j){
    box(body,red,0,.746,.922,.21,.075,.04);
    box(body,steel,.212,.337,.59,.11,.103,.605).rotation.x=.19;
    box(body,0xf4c449,0,.587,.929,.285,.14,.014);
+ }else if(shell){
+   box(body,black,0,.377,0,1.7,.13,3.25);
+   d.cabin17=joint(body);d.cabin17.visible=false;
+   const inner=d.cabin17;
+   box(inner,0x393a41,0,1.728,.47,1.91,.071,2.55);
+   box(inner,0x242b36,0,.78,1.47,1.88,.78,.14);
+   for(const q of [-1,1]){
+     box(inner,0x212832,.903*q,.69,.49,.1,.75,2.43);
+     box(inner,0x444448,.885*q,1.36,1.26,.136,.76,.273);
+     box(inner,steel,.837*q,.9,.57,.061,.047,.43);
+     box(inner,glass,.917*q,1.35,.45,.026,.616,1.69);
+   }
+   box(inner,glass,0,1.42,1.51,1.8,.66,.04);
+   const roof=V14.models[glb].geo.boundingBox.max.y;
+   box(body,cargo?0x00a39c:0xffbf24,0,roof+.066,0,.62,.162,.21);
+   const label=R.paintTexture(256,64,c=>{c.fillStyle=cargo?'#08716f':'#ffbd21';c.fillRect(0,0,256,64);c.fillStyle=cargo?'white':'#121b27';c.font='900 50px sans-serif';c.textAlign='center';c.fillText(cargo?'EXPRESS':'TAXI',128,51,242)});
+   label.userData.plate=true;mesh(body,new T.MeshBasicMaterial({map:label}),new T.PlaneGeometry(.612,.152),0,roof+.066,.108);
  }else{
    const lower=bus?1.31:1.07,doorZ=bus?-2.72:.54;
    for(const q of [-1,1])for(const a of [-1,1])wheel(q*(w-.073),bus?.445:.355,a*(bus?2.63:1.48),bus?.44:.35);
@@ -160,6 +181,11 @@ function ride(j){
      sign.userData.plate=true;mesh(body,new T.MeshBasicMaterial({map:sign}),new T.PlaneGeometry(2,.35),0,2.704,z+.052);
    }
  }
+ if(moto)for(const q of [-1,1]){
+   box(body,0xff922c,q*.235,.808,.82,.079,.048,.072);
+   box(body,black,q*.197,.395,.177,.153,.052,.075);
+   for(let i=0;i<7;i++)mesh(body,steel,new T.TorusGeometry(.046,.009,5,12),q*.143,.435+i*.037,.605).rotation.x=pi/2;
+ }
  const driver=actor(body,4,moto,true);d.driver=driver;
  driver.root.position.set(moto?0:-.405,moto?.004:bus?.061:-.183,moto?-.053:bus?-3.14:-.576);
  function seat(x,y,a){
@@ -173,17 +199,17 @@ function ride(j){
    const a=actor(body,i,moto);a.seat=pos;d.actors.push(a);
  }
  if(bus)for(let i=j.count;i<10;i++)seat(i%2?-.622:.622,.92,-1.38+Math.floor(i/2)*1.137);
- if(cargo){
+ if(cargo&&j.count){
    d.parcel=joint(body);box(d.parcel,0xd79b55,0,0,0,.421,.352,.383);box(d.parcel,0xffeab9,0,0,0,.088,.362,.391);
  }
  R.glow(hero,0,.042,0,moto?1.4:w*4,moto?3.4:z*3,.76,true).material.blending=T.NormalBlending;
  return hero;
 }
 function animate(v,g,t){
- const m=g.world15,j=m.shift,d=v.hero.userData.body.userData;
+ const m=g.world15,j=m.shift||m.fleet,d=v.hero.userData.body.userData;
  const bike=j.kind==='moto',bus=j.kind==='bus',delivery=j.kind==='delivery',moving=j.stage==='enter'||j.stage==='exit',exit=j.stage==='exit';
  const onboard=j.stage==='ride',cam=v.camera;
- d.driver.pose(t,1);d.red.color.setHex(g.braking?0xff8164:0xbc2114);
+ d.driver.pose(t,1);d.driver.root.visible=!m.foot;d.red.color.setHex(g.braking?0xff8164:0xbc2114);
  d.paint.roughness=g.wet?.18:.34;d.paint.color.setHex((L.wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(j.kind))?({taxi:0x2868bd,moto:0xda132d,bus:0xffbb35,delivery:0xf9fbff})[j.kind]:0)|| (bike?[0xb71828,0x185abe,0xefb922,0x33be98][j.bike]:bus?0x008787:delivery?0xec8727:0xe5ecec));
  d.paint.color.lerp(new T.Color(0x745333),L.wallet.dirt*.31);v.hero.userData.body.rotation.z+=bike?-m.roll*3.3:0;
  const duration=L.duration(j),time=exit?duration-j.timer:j.timer;
@@ -191,7 +217,7 @@ function animate(v,g,t){
  for(const [i,p] of d.actors.entries()){
    const stays=bus&&exit&&j.via!==null&&i>=3;
    const u=onboard||stays?6:moving?time-(i-(j.dropped||0))*1.65:0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
-   const gateZ=bike?.46:bus?-2.72:.54,gateX=bike?.56:bus?1.63:1.414;
+   const gateZ=d.glb17?-.22:bike?.46:bus?-2.72:.54,gateX=bike?.56:bus?1.63:1.414;
    let x=mix(gateX+2.48+i*.48,gateX,walk),z=gateZ+outside*(i*.67+.31),y=-.025;
    if(bus){x=mix(x,0,enter);z=mix(z,p.seat[2],sit);x=mix(x,p.seat[0],sit)}
    else if(!delivery){x=mix(x,p.seat[0],enter);z=mix(z,p.seat[2],enter)}
@@ -221,6 +247,15 @@ function animate(v,g,t){
  }
  if(d.gate)d.gate.rotation.y=open*1.26;
  const passenger=m.cam===6;
+ if(d.glb17){
+   d.cabin17.visible=passenger&&!moving;for(const part of d.shell)part.visible=!passenger||moving;
+   d.gate.rotation.y=open*1.19;
+   d.lamps14.color.setHex(g.braking?0xff6041:0xc21a12);
+   d.finish15.value.set(1-g.hp/g.maxHp,m.side||1,L.wallet.dirt);
+   d.paint14.roughness=g.wet?.29:.51;
+   d.paint14.envMapIntensity=g.wet?1.45:1.12;
+   if(!d.paint14.envMap&&V13.maps.pano13.value){d.paint14.envMap=V13.maps.pano13.value;d.paint14.needsUpdate=true}
+ }
  if(moving||passenger||bus||bike){
    const pos=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(v.hero.quaternion).add(v.hero.position);
    if(moving){
@@ -241,5 +276,5 @@ function animate(v,g,t){
    cam.updateProjectionMatrix();
  }
 }
-L.ride=ride;L.animate=animate;
+L.actor=actor;L.ride=ride;L.animate=animate;
 })(RW,THREE);

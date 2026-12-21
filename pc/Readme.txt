@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V16   /   REAL LIFE EDITION
+APPO KIGALI RUSH V17   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -24,7 +24,16 @@ Y or Auto follows the street path. Manual controls disengage Auto.
 GPS destination changes are disabled during jobs. Finish or quit first.
 Wallet funds, mobile money, penalties, purchases and ratings are fictional.
 Owned vehicles earn a 10 percent bonus. One active trip can be resumed.
-Special job vehicles have separate cabins. Garage GLBs are for free drive.
+Taxi and Delivery use Mint SUV bodies with custom interiors.
+In Kigali GPS, stop and press Walk. Steer and use gas or brake to walk.
+Cam switches first/third person. Return within 3.7 m and press Enter.
+Fleet while walking in free drive lets you swap to an owned vehicle.
+Akazi > Fleet manages purchases, resale, company and hired drivers.
+Voice needs a speech synthesis voice installed in your browser.
+Speed cameras on marked roads trigger above 60 km/h.
+The 53 destinations use the V16 road network. Buildings, stations,
+traffic and pedestrians are artistic approximations. The map does not
+simulate every real traffic rule, one-way street or building.
 Graphics use Three.js WebGL. Android uses smaller textures for memory.
 Kuri Home kanda O cyangwa KIGALI GPS. Utangirira ku Kibuga cy'Indege.
 Kanda M uri muri Kigali GPS, ushake aho ujya. Kurikira GPS ishyiraho inzira.
@@ -71,7 +80,7 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V16   •   QUICK TOUR
+V17   •   QUICK TOUR
 
 Extract All, then open Play.html in Edge or Chrome. No Node.js needed.
 Home  F3 opens 8 OSM drives with distance and a moving map.
@@ -133,11 +142,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V16 starts at High with a 900p rendering target and adaptive resolution.
+V17 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V16 saves are independent of V14.
+for advanced rendering. V17 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -149,9 +158,9 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v16
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v17
 
-V16   /   MAP AND MATERIAL CREDITS
+V17   /   MAP AND MATERIAL CREDITS
 
 Kigali street data in pc/kigali151.zlib (zlib JSON) and Game/js/kigali15.js
 and route lines in Game/js/routes13.js © OpenStreetMap contributors.

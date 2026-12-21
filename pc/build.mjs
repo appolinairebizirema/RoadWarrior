@@ -43,3 +43,4 @@ if(fs.existsSync(path.join(pc,'Readme.txt')))fs.copyFileSync(path.join(pc,'Readm
 console.log('PC game ready at '+dest);
 
 
+(await import('./v17.mjs')).default(game,pc);
