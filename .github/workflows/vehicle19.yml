@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE: 679916871fe6170a7112ff08e1de185a5dc71d95
+  SOURCE: d57336e8209df88dd66b4e85d59992ff21dd4151
   PC: Appo-Kigali-Rush-19-PC.zip
   APK: Appo-Kigali-Rush-19.apk
 jobs:
