@@ -1,13 +1,13 @@
-name: Build and publish Kigali Rush 17.1
+name: Build and publish Kigali Rush 17.1.1
 on:
   push:
     branches: [release-kigali-17-1]
 permissions:
   contents: read
 env:
-  SOURCE: fad0699760b3b0e35e5b5918377d2056be1c9db2
-  PC: Appo-Kigali-Rush-17.1-PC.zip
-  APK: Appo-Kigali-Rush-17.1.apk
+  SOURCE: b588b86d2b4b6597ef7102a37d3d011c781c12f1
+  PC: Appo-Kigali-Rush-17.1.1-PC.zip
+  APK: Appo-Kigali-Rush-17.1.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -64,8 +64,8 @@ jobs:
           name: kigali17
           compression-level: 0
           path: |
-            Appo-Kigali-Rush-17.1-PC.zip
-            Appo-Kigali-Rush-17.1.apk
+            Appo-Kigali-Rush-17.1.1-PC.zip
+            Appo-Kigali-Rush-17.1.1.apk
             SHA256SUMS.txt
   android:
     runs-on: ubuntu-24.04
@@ -97,7 +97,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create kigali-v17.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V17.1 · Vehicle detail update" --notes "Garage now loads the GLB bodies automatically. Improved paint, glass, tires and vehicle lights. PC: extract the whole ZIP and open Play.html in Edge or Chrome. No Node.js required. Android: separate landscape debug APK for testing, installed alongside the old game. Choose Akazi, select a trip and press Emera. Auto follows GPS, Seat shows riders. Stop and press Walk to explore. Use Fleet on foot in Kigali GPS to switch to an owned vehicle. Akazi > Fleet manages the company. In-game currency only. Uses OpenStreetMap data under ODbL. See Readme.txt for credits."
-          gh release view kigali-v17.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v17.1/$PC" listed.txt
-          grep -F "/kigali-v17.1/$APK" listed.txt
+          gh release create kigali-v17.1.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V17.1.1 · Vehicle lighting and detail update" --notes "Garage now loads the GLB bodies automatically. Improved paint, glass, tires and vehicle lights. PC: extract the whole ZIP and open Play.html in Edge or Chrome. No Node.js required. Android: separate landscape debug APK for testing, installed alongside the old game. Choose Akazi, select a trip and press Emera. Auto follows GPS, Seat shows riders. Stop and press Walk to explore. Use Fleet on foot in Kigali GPS to switch to an owned vehicle. Akazi > Fleet manages the company. In-game currency only. Uses OpenStreetMap data under ODbL. See Readme.txt for credits."
+          gh release view kigali-v17.1.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v17.1.1/$PC" listed.txt
+          grep -F "/kigali-v17.1.1/$APK" listed.txt
