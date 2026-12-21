@@ -69,7 +69,7 @@ R.rear19=(body,j)=>{
        b.box(0x3b1920,x*q,y,z,.051,.078,.038,0,.51*x*q,.159*q);
        lamp.box(0xff2c2c,x*q,y,z+.022,.046,.033,.023,0,.51*x*q,.159*q);
      }
-     b.box(0x242c32,.519*q,1.84,.14,.045,.051,1.47);
+     b.box(0x242c32,.458*q,1.824,.14,.044,.041,1.29);
    }
    // Roof lip, defroster lines and wiper, trim following the convex tailgate.
    b.box(metal,0,1.822,2.103,1.415,.044,.177);

@@ -250,12 +250,17 @@ function controls(){
    const {s,motion}=state();mode=1-mode;s.tilt=mode===1;motion(true);steeringButton.textContent=mode?'Tilt':'Wheel';
  };
 }
+function seatView(m){
+ if(m.cam!==6){m.close21=false;m.cam=6}
+ else if(m.shift?.kind==='bus'&&!m.close21)m.close21=true;
+ else{m.close21=false;m.cam=0}
+}
 function bind(get){
  state=get;L.state=get;bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
  if(mobile)controls();
  window.addEventListener('keydown',e=>{
    if(e.key!=='8'||get().page!=='play'||!get().g?.world15?.shift||document.querySelector('dialog[open]'))return;
-   e.preventDefault();e.stopImmediatePropagation();get().g.world15.cam=6;
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)seatView(get().g.world15);
  },true);
  window.addEventListener('pagehide',()=>{const m=state().g?.world15;if(m)checkpoint(m)});
 }
@@ -288,7 +293,7 @@ function hud(page,g){
      case 'route16':R.live15.openMap(g);break;
      case 'auto16':m.assist=!m.assist&&!m.arrived;break;
      case 'cam16':if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
-     case 'seat16':m.cam=m.cam===6?0:6;break;
+     case 'seat16':seatView(m);break;
      case 'again16':action('quit');offers(j.kind,j.bike);break;
    }
  };

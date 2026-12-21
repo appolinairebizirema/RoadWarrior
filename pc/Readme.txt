@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V21   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V21.0.1   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -47,7 +47,7 @@ retain their moving doors and passenger interiors with new rear details.
 Stop when GPS reads 3 m or less. The doors and boarding sequence run
 automatically. The next destination appears when everyone is seated.
 On longer routes, some passengers leave at an intermediate stop.
-8 or Seat selects a passenger view. C cycles cameras. Use 1 for chase.
+8 or Seat shows passengers. Press again during a bus trip for a closer view. C cycles cameras. Use 1 for chase.
 Y or Auto follows the street path. Manual controls disengage Auto.
 GPS destination changes are disabled during jobs. Finish or quit first.
 Wallet funds, mobile money, penalties, purchases and ratings are fictional.

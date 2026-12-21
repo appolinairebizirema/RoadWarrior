@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-21-PC.zip
-  APK: Appo-Kigali-Rush-21.apk
+  PC: Appo-Kigali-Rush-21.0.1-PC.zip
+  APK: Appo-Kigali-Rush-21.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -68,8 +68,8 @@ jobs:
           name: kigali21
           compression-level: 0
           path: |
-            Appo-Kigali-Rush-21-PC.zip
-            Appo-Kigali-Rush-21.apk
+            Appo-Kigali-Rush-21.0.1-PC.zip
+            Appo-Kigali-Rush-21.0.1.apk
             SHA256SUMS.txt
   android:
     runs-on: ubuntu-24.04
@@ -101,7 +101,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create kigali-v21 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V21 · Kigali passengers" --notes "New passenger characters, coach interior, taxi details, stops and streets. Akazi assigns your route. Complete two safe trips per tier to unlock longer routes. Drive at least 75% manually without fines or collisions. Auto still earns fares. Free drive remains open. PC: extract the ZIP and open Play.html. Android: separate landscape test APK. Uses OpenStreetMap data under ODbL and CC0 Mint traffic models. See Readme.txt for details."
-          gh release view kigali-v21 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v21/$PC" listed.txt
-          grep -F "/kigali-v21/$APK" listed.txt
+          gh release create kigali-v21.0.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V21.0.1 · Kigali passengers" --notes "Press Seat twice on a bus journey for a close view. New passenger characters, coach interior, taxi details, stops and streets. Akazi assigns your route. Complete two safe trips per tier to unlock longer routes. Drive at least 75% manually without fines or collisions. Auto still earns fares. Free drive remains open. PC: extract the ZIP and open Play.html. Android: separate landscape test APK. Uses OpenStreetMap data under ODbL and CC0 Mint traffic models. See Readme.txt for details."
+          gh release view kigali-v21.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v21.0.1/$PC" listed.txt
+          grep -F "/kigali-v21.0.1/$APK" listed.txt

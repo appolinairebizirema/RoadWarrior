@@ -21,7 +21,7 @@ function smoothBox(parent,mat,x,y,z,w,h,d,r=.045){
 const dark=0x12212b,black=0x121518,steel=0xb5c6cc,amber=0xffb928;
 const actor=(...args)=>R.person21(...args);
 function seat21(i){
- const row=4-Math.floor(i/4),col=i%4;
+ const row=[0,4,2,1,3][Math.floor(i/4)],col=i%4;
  return [[-.918,.918,-.464,.464][col],.107,-1.62+row*1.16];
 }
 function ride(j){
@@ -249,7 +249,15 @@ function animate(v,g,t){
    }else if(passenger){
      v.hero.visible=true;v.cabin.root.visible=false;
      cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.65:-.21));
-     cam.lookAt(pos(0,bike?1.23:bus?1.49:1.125,bike?.41:bus?.2:.68));cam.fov=bus?76:88;
+     cam.lookAt(pos(0,bike?1.23:bus?1.49:1.125,bike?.41:bus?.2:.68));cam.fov=bus?68:88;
+     if(bus&&onboard){
+       const nearest=d.actors.filter(a=>a.root.visible).sort((a,b)=>a.seat[2]-b.seat[2])[0];
+       if(nearest){
+         const row=nearest.seat[2],offset=m.close21?.38:0;
+         cam.position.copy(pos(0,1.754,row-(m.close21?.76:1.08)));
+         cam.lookAt(pos(offset,1.54,row+.1));cam.fov=m.close21?52:68;
+       }
+     }
    }else if(d.glb17&&m.cam===0&&!g.reverse){
      cam.position.copy(pos(1.39,2.43,7.96));cam.lookAt(pos(-.58,1.1,-4.55));cam.fov=53;
    }else if(bike&&m.cam===0&&!g.reverse){
@@ -258,7 +266,7 @@ function animate(v,g,t){
      cam.position.copy(pos(2.04,3.94,12.04));cam.lookAt(pos(-1.21,1.03,-3.9));cam.fov=50;
    }else if(bus&&m.cam===1&&!g.reverse){
      v.hero.visible=true;v.cabin.root.visible=false;d.driver.root.visible=false;
-     cam.position.copy(pos(-.405,1.96,-3.283));cam.lookAt(pos(-.405,.47,-12));cam.fov=79;
+     cam.position.copy(pos(-.405,1.826,-3.13));cam.lookAt(pos(-.405,-.35,-12));cam.fov=79;
    }else if(bus&&m.cam===4&&!g.reverse){
      cam.position.copy(pos(7.71,2.05,-7.84));cam.lookAt(pos(0,1.39,-.35));cam.fov=54;
    }else if(bus&&[2,3].includes(m.cam)&&!g.reverse){
