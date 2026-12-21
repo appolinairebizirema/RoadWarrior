@@ -1,7 +1,7 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life19';
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life20';
 const wallet={clean:0,origin:5,cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
@@ -156,7 +156,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　19</small><h2>Akazi · ${rank+1}/5</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　20</small><h2>Akazi · ${rank+1}/5</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?'6 passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>

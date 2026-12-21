@@ -71,39 +71,6 @@ R.rear19=(body,j)=>{
    textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 019 T','#ffbd26','#121e27',84);
    textPanel(body,.54,.089,0,1.123,2.375,'K I G A L I    T A X I','#12232c','#ffd14e',62);
    d.highStop19=lamp.add(body,R.light);
- }else if(j.kind==='bus'){
-   // Glazed destination box, service hatch, vent slats, marker and tail lamp stacks.
-   const z=4.1;
-   b.box(black,0,2.16,z+.026,2.37,1.73,.097);
-   b.box(0x233542,0,2.028,z+.081,2.075,.924,.026);
-   b.box(0x0a1119,0,2.016,z+.102,.038,.924,.02);
-   for(let i=0;i<8;i++)b.box(0x3b5158,0,1.64+i*.104,z+.101,2.023,.008,.014);
-   b.box(black,0,1.002,z+.083,1.68,.405,.068);
-   for(let i=0;i<6;i++)b.box(0x44545d,0,.845+i*.058,z+.127,1.58,.022,.027);
-   b.box(black,0,.396,z+.062,2.35,.23,.12);
-   b.box(chrome,0,.437,z+.13,2.17,.028,.034);
-   b.box(0xfaca39,0,1.306,z+.105,2.34,.052,.033);
-   b.box(0xddddda,0,3.137,.25,1.71,.18,2.66);
-   for(let i=0;i<10;i++)b.box(black,0,3.228,.6+i*.082,1.236,.015,.034);
-   for(const q of [-1,1]){
-     b.box(black,q*1.018,.89,z+.11,.261,.769,.102);
-     b.box(0x24303b,q*1.1,2.06,z+.106,.105,1.507,.04);
-     lamp.box(0xffb53a,q*1.034,2.96,z+.112,.165,.045,.038);
-     for(let i=0;i<4;i++)lamp.box([0xe9edf0,0xf12c1c,0xd92116,0xff990e][i],q*1.018,.63+i*.17,z+.172,.164,.102,.039);
-     b.box(0x151e27,q*.82,.245,z-.91,.477,.35,.06);
-     for(let k=0;k<5;k++)b.cyl(0xdfb338,q*.717,1.872,-2.31+k*1.12,.019,2.22);
-     b.box(chrome,q*.716,2.658,-.16,.051,.048,5.77);
-     b.box(0x25333d,q*1.294,2.094,-3.92,.226,.434,.16);
-     b.box(0x6b8991,q*1.294,2.094,-3.823,.185,.356,.039);
-   }
-   lamp.add(body,R.light);
-   const route=N.names[j.to].split(' - ')[0].toUpperCase();
-   textPanel(body,2.09,.333,0,2.712,z+.132,String(j.to+101)+'   '+route,'#090f10','#ffb32b',78);
-   textPanel(body,1.32,.179,0,1.452,z+.133,'K I G A L I   •   T R A N S I T','#10232c','#eff9f5',49);
-   textPanel(body,.675,.154,0,.652,z+.142,'RW   RAB 419 B','#ffba22','#101e29',84);
-   const stop=new R.Batch();stop.box(0xff4934,0,2.964,z+.14,.87,.044,.015);
-   for(const q of [-1,1])stop.box(0xff5240,1.018*q,.885,z+.203,.173,.256,.036);
-   d.highStop19=stop.add(body,R.light);
  }
  b.add(body,R.solid);
 };

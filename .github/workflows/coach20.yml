@@ -1,0 +1,45 @@
+name: Build and publish Kigali Rush 20
+on:
+  push:
+    branches: [kigali-rush-pc-v20]
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.sha }}
+  PC: Appo-Kigali-Rush-20-PC.zip
+  APK: Appo-Kigali-Rush-20.apk
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Prepare both editions
+        run: |
+          if ! command -v convert >/dev/null; then sudo apt-get update && sudo apt-get install -y imagemagick; fi
+          node pc/build.mjs
+          node pc/android16.mjs
+          test -s build/mobile16/index.html
+          test -s build/PC/Play.html
+          test -s build/PC/Game/models/body11.js
+      - name: Verify trips, cameras, boarding, earnings and destinations
+        run: |
+          node pc/test15.cjs
+          node pc/test15.cjs build/mobile16
+      - name: Drive taxi and bus in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs

@@ -9,7 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -75,6 +75,12 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
  L.start(game,view,L.offer(k,from,to));world.assist=true;
  const j=world.shift,cash=L.wallet.cash;
+ if(k==='bus'){
+   const coach=view.hero.userData.body.userData;
+   assert.equal(coach.wheels.length,4);assert.ok(coach.coach20);
+   for(const cam of [0,1,2,3,4,5,6]){world.cam=cam;view.render(game,1);assert.ok(view.camera.position.toArray().every(Number.isFinite))}
+   world.cam=0;
+ }
  for(let i=0;i<210000;i++){
    game.step(1/30,{steer:0,gas:false,brake:false});
    if(!stages.has(j.stage)||Math.abs(j.timer-3.1)<.005){
@@ -104,7 +110,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
  const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
  world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
- console.log('V19 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
+ console.log('V20 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
 }
 {
  const w=L.wallet;
@@ -125,5 +131,5 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d,fines:1},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
  for(let k=1;k<=8;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
- console.log('V19 all dispatch tiers and safe driving tested');
+ console.log('V20 all dispatch tiers and safe driving tested');
 }
