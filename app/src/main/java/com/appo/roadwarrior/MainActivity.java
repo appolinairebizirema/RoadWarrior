@@ -163,6 +163,7 @@ public class MainActivity extends Activity {
 
     public final class Intro {
         @JavascriptInterface public void menuReady() {
+            android.util.Log.i("Appo16", "Menu ready");
             runOnUiThread(() -> {
                 if (cover == null || isDestroyed()) return;
                 cover.setOnClickListener(v -> dismissCover());

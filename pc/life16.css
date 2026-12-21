@@ -1,0 +1,39 @@
+dialog.lifeCard{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(540px,94vw);height:fit-content;max-height:94dvh;overflow:auto;background:linear-gradient(160deg,#122e40,#07121e);border:1px solid #537485;border-radius:20px;color:white;padding:20px;font:600 15px system-ui;text-align:left;touch-action:pan-y}
+.lifeCard::backdrop{background:#0009}
+.lifeCard header,.lifeCard .trip,.lifeCard .lifeTabs,.lifeCard .pair,.lifeCard #shop{display:flex;position:static;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;width:100%;height:auto;flex-wrap:wrap}
+.lifeCard .pair>*{flex:1;min-width:0}
+.lifeCard .trip{padding:12px;background:#02111ca8;border-radius:12px;box-sizing:border-box}
+.lifeCard small,.lifeCard label{color:#9fc4d0;letter-spacing:.06em;font:600 12px system-ui}
+.lifeCard h2,.lifeCard h3{margin:3px 0;color:#f9c767}
+.lifeCard select,.lifeCard button,.lifeHUD button,.touch16 button{display:block;border:1px solid #7493a34d;background:#15334a;color:white;padding:9px 12px;min-height:35px;border-radius:9px;font:700 13px system-ui;white-space:normal;pointer-events:auto}
+.lifeCard button{flex:auto}
+.lifeCard header button{flex:none}
+.lifeCard select{width:100%;margin-top:4px}
+.lifeCard .active,.lifeCard button:hover{background:#66e7c6;color:#082123}
+.lifeCard button:disabled{opacity:.4}
+.lifeHUD:not([hidden]){position:fixed;display:flex;gap:5px;top:18%;right:2%;align-items:end;flex-direction:column;z-index:25;pointer-events:none}
+.lifeHUD strong{font:700 14px system-ui;max-width:37vw;background:#071726ed;border-left:3px solid #61ffcf;padding:7px;color:#fff}
+.lifeHUD button{background:#061927d9;color:#86f9d6}
+.touch16{position:fixed;inset:0;pointer-events:none;z-index:24}
+.touch16>*{position:absolute;bottom:4%;touch-action:none;pointer-events:auto;user-select:none}
+.touch16 .steer16{left:3%;width:28vh;height:28vh;box-sizing:border-box;border-radius:50%;border:2.2vh solid #162634;box-shadow:0 0 0 2px #8fa7b5,inset 0 0 0 2px #50647b;background:#10203188;text-align:center;font:900 20vh/23vh system-ui;color:#abc1c7}
+.touch16 #steerMode{left:3%;bottom:34%}
+.touch16 #gas16,.touch16 #brake16{bottom:5%;right:3%;width:10vw;height:24vh;border:3px solid #b4cbd5;border-radius:10px;background:repeating-linear-gradient(90deg,#25443f 0 6px,#132324 6px 10px);border-bottom:6px solid #52f0ba;padding:3px}
+.touch16 #brake16{right:15%;height:17vh;width:13vw;border-bottom-color:#ff774d}
+.touch16 button:active{filter:brightness(2);transform:translateY(4px)}
+.mobile16 #drive .deskHUD,.mobile16 #drive .statePC,.mobile16 #tools10,.mobile16 #drive #arrows,.mobile16 .pcFoot,.mobile16 #drive #balance{display:none!important}
+.mobile16 #drive #steering{right:36%!important;width:18vh!important;bottom:2%!important;--well:15vh}
+.mobile16 .lifeHUD:not([hidden]){top:17%;flex-direction:row;flex-wrap:wrap;justify-content:end;width:42vw}
+.mobile16 .lifeHUD strong{font-size:11px;max-width:100%}
+.mobile16 .lifeHUD button{font-size:11px;padding:5px 9px}
+.mobile16 .garageTools{flex-wrap:wrap;max-width:47%;left:1%}
+.mobile16 .garageTools button{padding:6px;font-size:10px}
+.mobile16 .lifeCard{padding:10px}
+.mobile16 .lifeCard header,.mobile16 .lifeCard .pair,.mobile16 .lifeCard .trip,.mobile16 .lifeCard .lifeTabs{margin-bottom:6px}
+.mobile16 .lifeCard .trip{padding:5px 10px}
+.mobile16 .lifeCard h2{font-size:18px}
+.mobile16 .lifeCard button,.mobile16 .lifeCard select{padding:6px;min-height:30px;font-size:12px}
+.mobile16 #kigaliAtlas button{min-height:30px!important;padding:4px!important;font-size:12px!important}
+.work16 #drive :is(#guide,#count,#mission,#progress,#extra,#score,#money,.coin){display:none!important}
+.inside16 canvas.map16{visibility:hidden}
+.steer16 svg{width:100%;height:100%;display:block;pointer-events:none}

@@ -5,11 +5,14 @@ android {
     namespace 'com.appo.roadwarrior'
     compileSdk 34
     androidResources { noCompress += ["mp3"] }
+    sourceSets {
+        main.assets.srcDirs = [rootProject.file("build/mobile16")]
+    }
     defaultConfig {
-        applicationId "com.appo.roadwarrior.kigalirush.appo10"
+        applicationId "com.appo.roadwarrior.kigalirush.appo16"
         minSdk 21
         targetSdk 34
-        versionCode 10
-        versionName "10.0"
+        versionCode 16
+        versionName "16.0"
     }
 }

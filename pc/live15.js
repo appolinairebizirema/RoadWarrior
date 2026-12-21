@@ -127,7 +127,7 @@ function guide(v,m){
  }
 }
 function bind(get){
- state=get;board=document.createElement('canvas');board.width=480;board.height=358;
+ state=get;board=document.createElement('canvas');board.className='map16';board.width=480;board.height=358;
  board.style.cssText='position:fixed;left:2%;top:30%;width:min(238px,26vw,36vh);z-index:18;pointer-events:none;border-radius:12px';
  board.hidden=true;document.body.append(board);
  window.addEventListener('keydown',e=>{

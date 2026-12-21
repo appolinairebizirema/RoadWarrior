@@ -9,6 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
+for(const name of ['rides16','life16','streets16'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -50,3 +51,25 @@ assert.equal(m.path.at(-1),N.stopNode(pin));
 assert.ok(N.label(pin));
 N.reset(m,pin);assert.equal(m.remaining,0);
 console.log('All destinations and cameras rendered with test renderer');
+const L=RW.life16;
+for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['delivery',6,14]]){
+ const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
+ L.start(game,view,L.offer(k,from,to));world.assist=true;
+ const j=world.shift,cash=L.wallet.cash;
+ for(let i=0;i<100000;i++){
+   game.step(1/60,{steer:0,gas:false,brake:false});
+   if(!stages.has(j.stage)||Math.abs(j.timer-3.1)<.005){
+     stages.add(j.stage);if(j.stage==='ride')world.cam=6;
+     view.render(game,game.t);
+     view.hero.updateMatrixWorld();
+     view.hero.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+   }
+   if(j.stage==='done')break;
+ }
+ console.log(k,game.t,j.stage,world.remaining,j.reward);
+ assert.deepEqual([...stages],['pickup','enter','ride','exit','done']);
+ if(k==='bus'&&from===5)assert.equal(j.dropped,3);
+ assert.equal(L.wallet.cash,cash+j.reward);
+ for(let i=0;i<12;i++)game.step(.016,{});
+ assert.equal(L.wallet.cash,cash+j.reward);
+}

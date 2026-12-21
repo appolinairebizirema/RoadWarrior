@@ -6,13 +6,22 @@ R.split15=function(body,id,len,mesh,rims=0){
  u.finish15={value:new T.Vector3(0,1,0)};
  mesh.material.onBeforeCompile=program=>{
    program.uniforms.finish15=u.finish15;
+   program.uniforms.liveCube16=R.rig.probeMap;
+   program.uniforms.liveMix16=R.rig.probeMix;
    const header='uniform vec3 finish15; varying vec3 shell15;\n';
    program.vertexShader=header+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      shell15=position;
      float impact15=smoothstep(.62,.88,position.x*finish15.y)*exp(-pow(abs(position.z+.38),2.)*2.);
      transformed.x-=finish15.y*finish15.x*impact15*.16;
    `);
-   program.fragmentShader=header+program.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   program.fragmentShader='uniform samplerCube liveCube16; uniform float liveMix16;\n'+header+program.fragmentShader.replace('#include <output_fragment>',`
+     if(liveMix16>.001){
+       vec3 v16=normalize(vViewPosition);
+       vec3 ray16=reflect(-v16,normal)*mat3(viewMatrix);
+       float f16=pow(1.-clamp(dot(v16,normal),0.,1.),3.);
+       outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.085+.51*f16)*(1.-roughnessFactor*.65));
+     }
+     #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
      float dust15=.5+.24*sin(shell15.y*72.+sin(shell15.z*18.))+.26*cos(145.*shell15.z+87.*shell15.y);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.085,.042),dust15*finish15.z*(1.-smoothstep(.13,.68,shell15.y))*.62);
      float scuff15=smoothstep(.62,.88,shell15.x*finish15.y)*exp(-pow(abs(shell15.z+.38),2.)*1.4);

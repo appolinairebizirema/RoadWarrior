@@ -1,0 +1,224 @@
+(function(R,T){
+'use strict';
+const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life16';
+const wallet={cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0};
+try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
+let state,bar,pads,order,dialog,styleIndex=0,gas=0,brake=0,steer=0,mode=0,steeringButton;
+
+const mobile=!!window.RushWheel||window.mobile16;
+const clamp=R.clamp;
+const routeLength=(i,j)=>N.route(j).cost[N.stops[i]];
+function busStop(from,to){
+ const a=P16(from),b=P16(to),direct=N.dist(a,b);
+ if(direct<1700)return null;
+ const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const stops=N.stops.map((n,i)=>i).filter(i=>i!==from&&i!==to&&N.dist(P16(i),a)>250&&N.dist(P16(i),b)>250);
+ return stops.sort((x,y)=>N.dist(P16(x),mid)-N.dist(P16(y),mid))[0]??null;
+}
+const P16=i=>N.points[N.stops[i]];
+function offer(kind,from,to,bike=0){
+ const via=kind==='bus'?busStop(from,to):null;
+ const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?6:1;
+ const price=kind==='bus'?count*500:Math.round((kind==='moto'?400+d*.26:kind==='delivery'?1250+d*.47:900+d*.69)/100)*100;
+ const owned=wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(kind));
+ return {kind,from,to,bike,count,via,owned,price:owned?Math.round(price*1.1):price,d,client:people[(from+to+wallet.trips)%people.length],stage:'pickup',timer:0};
+}
+function aim(m,target){
+ m.target=target;m.lastTarget=null;m.arrived=false;m.autoPath=null;N.gps(m);
+}
+function approach(j){
+ // Find an approach street distinct from the first outbound leg when possible.
+ let node=N.stops[j.from],prev=N.route(j.to).next[node],moved=0;
+ const seen=new Set([node]);
+ for(let i=0;i<32&&moved<85;i++){
+   const options=N.adj[node].filter(e=>!seen.has(e.to)).sort((a,b)=>Number(a.to===prev)-Number(b.to===prev)||b.width-a.width);
+   if(!options.length)break;
+   const e=options[0];prev=node;node=e.to;seen.add(node);moved+=e.len;
+ }
+ return -1-node;
+}
+function start(g,v,j,resume=false){
+ const m=g.world15;
+ m.fuel=wallet.fuel;m.shift={...j};j=m.shift;
+ j.wait=N.points[N.stops[j.from]];m.target=j.from;
+ N.reset(m,approach(j));
+ if(resume&&j.saved){
+   const [x,z,a]=j.saved;m.x=x;m.z=z;m.a=a;m.road=N.nearest(x,z);m.h=m.road.h;
+   aim(m,j.stage==='ride'?(j.via??j.to):j.from);
+ }
+ g.hp=g.maxHp*(1-wallet.wear/130);
+ if(v)v.setCar(g.s.car,{life16:j});
+ j.startHP=g.hp;checkpoint(m);
+}
+function checkpoint(m){
+ const j=m.shift;
+ if(!j||j.stage==='done')return;
+ const stage=j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
+ wallet.last={...j,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
+}
+function duration(j){return 5.15+((j.stage==='exit'&&(j.via!==null||j.dropped)?3:j.count)-1)*1.65}
+function finish(g,j){
+ if(j.paid)return;
+ j.paid=true;j.stage='done';
+ const loss=Math.max(0,j.startHP-g.hp);
+ j.stars=Math.max(1,5-Math.floor(loss/12)-(j.fines||0));
+ j.reward=Math.round(j.price*(.75+.05*j.stars));
+ wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
+ wallet.trips++;wallet.cash+=j.reward;wallet.wear=clamp(wallet.wear+loss,0,95);
+ wallet.fuel=g.world15.fuel;wallet.last=null;save();g.emit('perfect');
+}
+function step(g,dt){
+ const m=g.world15,j=m.shift;
+ if(!j||m.atlas||m.replay)return false;
+ if(j.stage==='done')return true;
+ if(j.stage==='enter'||j.stage==='exit'){
+   g.t+=dt;j.timer+=dt;g.v=0;m.assist=false;
+   if(j.timer>=duration(j)){
+     if(j.stage==='exit'&&j.via!==null){
+       j.via=null;j.dropped=3;j.stage='ride';j.timer=0;aim(m,j.to);m.assist=j.auto;m.cam=j.prevCam;checkpoint(m);
+     }else if(j.stage==='exit')finish(g,j);
+     else{
+       j.stage='ride';j.timer=0;aim(m,j.via??j.to);
+       m.assist=j.auto;m.cam=j.prevCam;checkpoint(m);
+     }
+   }
+   return true;
+ }
+ if(m.remaining<=3.6&&g.v<.65){
+   j.auto=!!(j.autoApproach||m.assist);j.prevCam=m.cam;
+   j.stage=j.stage==='ride'?'exit':'enter';j.timer=0;
+   g.v=g.vx=g.steering=m.roll=m.slide=0;g.reverse=false;m.assist=false;
+   return true;
+ }
+ if(m.remaining>4)j.autoApproach=m.assist;
+ if(!j.savedAt||g.t-j.savedAt>4){checkpoint(m);j.savedAt=g.t}
+ const bike=j.kind==='moto',bus=j.kind==='bus';
+ g.v=Math.min(g.v,bike?[25,29,35,24][j.bike]:bus?22:42);
+ wallet.dirt=Math.min(1,wallet.dirt+dt*g.v*.000077);
+ if(g.v>22.23&&!j.speeding&&g.t>(j.nextFine||0)){
+   j.speeding=true;j.nextFine=g.t+45;j.fines=(j.fines||0)+1;
+   wallet.licence=Math.max(0,wallet.licence-1);wallet.cash=Math.max(0,wallet.cash-500);save();
+   state?.().say('80 km/h · −500 RWF');
+ }
+ if(g.v<18)j.speeding=false;
+ return false;
+}
+function modal(){
+ close();dialog=document.createElement('dialog');dialog.className='lifeCard';document.body.append(dialog);
+ dialog.addEventListener('keydown',e=>e.stopPropagation());dialog.oncancel=()=>close();dialog.showModal();return dialog;
+}
+function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
+const options=i=>names.map((n,k)=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+n+'</option>').join('');
+function offers(kind='taxi',from=5,to=15,bike=0){
+ const box=modal(),j=offer(kind,from,to,bike);
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　16</small><h2>Akazi</h2></div><button id="dismiss">✕</button></header>
+ <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
+ <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?'6 passengers':j.client+'　·　'+j.count}</h3></div>
+ <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
+ ${j.via!==null?'<small>3 ↓ '+names[j.via]+'　 ·　3 ↓ '+names[j.to]+'</small>':''}
+ <div class="pair"><label>Aho ufatira<select id="from16">${options(from)}</select></label><label>Aho ujya<select id="to16">${options(to)}</select></label></div>
+ ${kind==='moto'?'<div class="lifeTabs">'+bikes.map((n,i)=>'<button class="'+(bike===i?'active':'')+'" data-bike="'+i+'">'+n+'</button>').join('')+'</div>':''}
+ <div class="pair"><button id="reject">Hakana · Next</button><button class="active" id="accept" ${from===to?'disabled':''}>Emera · Accept →</button></div>
+ <div class="lifeTabs"><button id="wallet">★ ${wallet.stars.toFixed(1)} · ${fmt(wallet.cash)}</button>
+ ${wallet.last?'<button id="continue16">Komeza · Resume</button>':''}<button id="legacy">Indi mirimo</button></div>`;
+ const $=s=>box.querySelector(s);
+ $('#dismiss').onclick=close;
+ box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>offers(b.dataset.type,from,to,bike));
+ box.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>offers(kind,from,to,+b.dataset.bike));
+ $('#from16').onchange=$('#to16').onchange=()=>offers(kind,+$('#from16').value,+$('#to16').value,bike);
+ $('#reject').onclick=()=>offers(kind,to,(to+7+wallet.trips%13)%names.length,bike);
+ $('#wallet').onclick=()=>account(()=>offers(kind,from,to,bike));
+ $('#legacy').onclick=()=>{close();state().action('classicjobs')};
+ $('#accept').onclick=()=>launch(j);
+ if($('#continue16'))$('#continue16').onclick=()=>launch({...wallet.last,resume:true});
+}
+function launch(j){
+ if(!wallet.licence||wallet.fuel<1)return account(()=>offers(j.kind,j.from,j.to,j.bike));
+ order=j;close();state().action('open15');
+}
+function take(g,v){
+ if(!order)return;
+ const j=order;order=null;start(g,v,j,j.resume);
+}
+function account(back){
+ const box=modal();
+ const refresh=()=>account(back);
+ box.innerHTML=`<header><h2>Wallet · RWF</h2><button id="return16">←</button></header>
+ <div class="trip"><h3>${fmt(wallet.cash)}</h3><h3>MoMo · ${fmt(wallet.bank)}</h3></div>
+ <small>SIMULATION　 /　★ ${wallet.stars.toFixed(1)}　 /　${wallet.trips} TRIPS　 /　LICENCE ${wallet.licence}/12</small>
+ <div class="pair"><button id="deposit">MoMo + 1,000</button><button id="withdraw">Cash + 1,000</button></div><div id="shop"></div><p></p>`;
+ box.querySelector('#return16').onclick=back;
+ function pay(name,amount,fn){
+   const b=document.createElement('button');box.querySelector('#shop').append(b);
+   b.textContent=name+'　·　'+fmt(amount);b.onclick=()=>{if(wallet.cash<amount){box.querySelector('p').textContent='Amafaranga ntahagije';return}
+     wallet.cash-=amount;fn();save();refresh()};
+ }
+ box.querySelector('#deposit').onclick=()=>{if(wallet.cash>=1000){wallet.cash-=1000;wallet.bank+=1000;save();refresh()}};
+ box.querySelector('#withdraw').onclick=()=>{if(wallet.bank>=1000){wallet.cash+=1000;wallet.bank-=1000;save();refresh()}};
+ pay('Fuel '+Math.floor(wallet.fuel)+'%',wallet.fuel<1?0:Math.ceil(100-wallet.fuel)*18,()=>wallet.fuel=100);
+ pay('Repair',Math.ceil(wallet.wear)*15,()=>wallet.wear=0);
+ pay('Wash',wallet.dirt>0?300:0,()=>wallet.dirt=0);
+ pay('Renew licence',wallet.licence?1200:0,()=>wallet.licence=12);
+ for(const [i,n] of ['Taxi · Blue','Moto · Crimson','Bus · Gold','Delivery · White'].entries()){
+   const cost=[24500,18500,36000,22000][i],owned=wallet.owned.includes(i);
+   pay(n+(owned?' ✓ +10%':' · Buy'),owned?0:cost,()=>{if(!owned)wallet.owned.push(i)});
+ }
+}
+function controls(){
+ pads=document.createElement('div');pads.className='touch16';pads.hidden=true;
+ pads.innerHTML='<div class="steer16"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#08132488"/><path fill="#afbaca" d="M0 29L40 43H60L100 29V43L65 59L55 100H45L35 59L0 43Z"/><circle cx="50" cy="50" r="21" fill="#172434"/><path fill="#ffc144" d="M37 58L47 41H54L63 58H56L50 47L44 58Z"/></svg></div><button id="steerMode">Wheel</button><button id="brake16">FERI</button><button id="gas16">GAZI</button>';
+ document.body.append(pads);
+ const q=s=>pads.querySelector(s),rim=q('.steer16');
+ function hold(el,fn){
+   el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(e)};
+   el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))fn(e)};
+   el.onlostpointercapture=el.onpointercancel=()=>fn(null);
+ }
+ hold(q('#gas16'),e=>gas=e?1:0);hold(q('#brake16'),e=>brake=e?1:0);
+ hold(rim,e=>{const b=rim.getBoundingClientRect();steer=e?clamp((e.clientX-b.left-b.width/2)/(b.width*.39),-1,1):0;rim.style.transform='rotate('+steer*100+'deg)'});
+ steeringButton=q('#steerMode');
+ steeringButton.onclick=()=>{
+   const {s,motion}=state();mode=1-mode;s.tilt=mode===1;motion(true);steeringButton.textContent=mode?'Tilt':'Wheel';
+ };
+}
+function bind(get){
+ state=get;bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
+ if(mobile)controls();
+ window.addEventListener('keydown',e=>{
+   if(e.key!=='8'||get().page!=='play'||!get().g?.world15?.shift||document.querySelector('dialog[open]'))return;
+   e.preventDefault();e.stopImmediatePropagation();get().g.world15.cam=6;
+ },true);
+ window.addEventListener('pagehide',()=>{const m=state().g?.world15;if(m)checkpoint(m)});
+}
+let previous='';
+function hud(page,g){
+ const m=g?.world15,j=m?.shift,show=page==='play'&&m&&!m.atlas&&!document.body.classList.contains('still');
+ if(pads){
+   pads.hidden=page!=='play'||!!m?.atlas||document.body.classList.contains('still');
+   if(pads.hidden)gas=brake=steer=0;
+ }
+ document.body.classList.toggle('work16',!!j&&!!show);
+ document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
+ bar.hidden=!show;if(!show)return;
+ const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+'　★ '+j.stars})[j.stage]:'';
+ const status=j?title+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
+ const content=(status?'<strong>'+status+'</strong>':'')+
+ (j?.stage==='done'?'<button id="again16">Akazi →</button>':
+ '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button>':''));
+ if(content===previous)return;previous=content;bar.innerHTML=content;
+ bar.onclick=e=>{
+   const {g,action}=state(),m=g.world15;
+   switch(e.target.id){
+     case 'route16':R.live15.openMap(g);break;
+     case 'auto16':m.assist=!m.assist&&!m.arrived;break;
+     case 'cam16':m.cam=(m.cam+1)%(m.shift?7:6);break;
+     case 'seat16':m.cam=m.cam===6?0:6;break;
+     case 'again16':action('quit');offers(j.kind,j.to,(j.to+1)%names.length,j.bike);break;
+   }
+ };
+}
+Object.assign(L,{bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+ input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
+})(RW,THREE);
