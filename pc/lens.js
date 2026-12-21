@@ -82,7 +82,7 @@ void main(){
      glow+=max(vec3(0.),light-.68);
      if(blur>0.)soft+=scene(p+o*(2.+float(i)*.56)*blur);
    }
-   c*=1.-min(.41,1.12*ao/samples);
+   c*=1.-min(.41,.95*ao/samples);
    c=mix(c,soft/samples,blur*.82);
    c+=glow/samples*(.28+.86*night);
    if(level>=3.&&rain>.2&&nw.y>.88&&dist<42.&&dist>2.){
