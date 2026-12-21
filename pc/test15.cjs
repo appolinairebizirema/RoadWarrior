@@ -95,8 +95,10 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.deepEqual([...stages],['pickup','enter','ride','exit','done']);
  if(k==='bus'&&from===5)assert.equal(j.dropped,3);
  assert.equal(L.wallet.cash,cash+j.reward);
+ assert.ok(j.score>=0&&j.score<=100);
  for(let i=0;i<12;i++)game.step(.016,{});
  assert.equal(L.wallet.cash,cash+j.reward);
+ assert.ok(j.score>=0&&j.score<=100);
 }
 {
  const game=new RW.Race(s,'free',0,noop),world=N.start(game);

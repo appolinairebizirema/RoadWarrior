@@ -5,7 +5,7 @@ R.coach20=function(body,j,wheel){
  const d=body.userData,paint=d.paint,envMap=V13.maps.pano13?.value??null;
  const metal=(color,roughness=.34,metalness=.29)=>new T.MeshStandardMaterial({color,roughness,metalness,envMap,side:T.DoubleSide});
  const ink=metal(0x101923),trim=metal(0x303c48),ivory=metal(0xe8f1ee),silver=metal(0xc1ccd2,.21,.76);
- const glass=new T.MeshPhysicalMaterial({color:0x40728a,transparent:true,opacity:.51,depthWrite:false,side:T.DoubleSide,metalness:.38,roughness:.11,clearcoat:1,envMap,envMapIntensity:1.3});
+ const glass=new T.MeshPhysicalMaterial({color:0x224255,transparent:true,opacity:.59,depthWrite:false,side:T.DoubleSide,metalness:.38,roughness:.11,clearcoat:1,envMap,envMapIntensity:1.3});
  paint.side=T.DoubleSide;paint.clearcoat=1;paint.clearcoatRoughness=.12;
  const light=c=>new T.MeshBasicMaterial({color:c,toneMapped:false});
  const led=light(0xff2220),white=light(0xfff8dc),amber=light(0xffa126),turn=[light(0xff890a),light(0xff890a)],reverse=light(0xebffff);
@@ -33,8 +33,17 @@ R.coach20=function(body,j,wheel){
    const mat=light(0xffffff);mat.map=tex;
    const o=part(mat,new T.PlaneGeometry(w,h),x,y,z);if(z<0)o.rotation.y=pi;return o;
  }
- const route=(101+j.to)+'   '+R.network15.names[j.to].split(' - ')[0].toUpperCase();
+ const route=(j.to>=0?101+j.to:'GPS')+'   '+(R.network15.names[j.to]||'KIGALI').split(' - ')[0].toUpperCase();
  box(ink,0,.35,0,2.02,.25,7.85);
+ box(ink,0,.265,3.49,2.114,.223,1.083);
+ box(trim,0,.226,4.045,2.07,.129,.102);
+ for(const q of [-1,1]){
+   box(ink,.941*q,.251,3.102,.413,.389,.14);
+   box(ink,.893*q,.458,2.51,.292,.782,.698);
+   const stripe=label('K I G A L I    •    2 0',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   stripe.rotation.y=q*pi/2;
+   line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
+ }
  box(trim,0,.498,0,2.36,.084,7.82);
  box(ivory,0,3.025,0,2.13,.119,7.89);
  // Curvature continues around both end caps into the side pillars.

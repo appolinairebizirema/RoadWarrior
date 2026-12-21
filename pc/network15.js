@@ -175,8 +175,13 @@ function traffic(g,dt){
    const urgent=!e.rescue&&m.traffic.some(o=>o?.rescue&&Math.hypot(o.x-e.x,o.z-e.z)<25&&Math.cos(o.yaw-e.yaw)>.7&&(o.x-e.x)*x+(o.z-e.z)*z<0);
    e.pull=(e.pull||0)+clamp((urgent?1:0)-(e.pull||0),-dt,dt);
    e.x-=z*e.pull;e.z+=x*e.pull;
+   const crossing=m.cross20?.get(e.a+','+e.b)??m.cross20?.get(e.b+','+e.a);
+   const yieldToWalker=crossing&&((crossing.x-e.x)*x+(crossing.z-e.z)*z)>1&&Math.hypot(crossing.x-e.x,crossing.z-e.z)<Math.max(9,e.v*1.28);
+   if(e.kind==='bus'&&l-e.d<15&&e.visited20!==e.b&&stops.includes(e.b)){
+     e.stop=g.t+5;e.visited20=e.b;
+   }
    const wait=(gap<13&&ahead>0&&Math.abs((m.x-e.x)*z-(m.z-e.z)*x)<2.4)||m.traffic.some(o=>o&&o!==e&&Math.hypot(e.x-o.x,e.z-o.z)<8&&(o.x-e.x)*x+(o.z-e.z)*z>0&&Math.cos(e.yaw-o.yaw)>.7);
-   e.braking=wait||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
+   e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
    if(!m.assist&&gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
    if(l-e.d<18){
      const options=adj[e.b].filter(k=>k.to!==e.a),list=options.length?options:adj[e.b],q=points[list[(j+e.turns)%list.length].to];

@@ -50,6 +50,20 @@ R.rear19=(body,j)=>{
  const d=body.userData,b=new R.Batch(),lamp=new R.Batch(),black=0x111920,chrome=0xbdc7cb;
  if(j.kind==='taxi'){
    const metal=0x394657;
+   const satin=new T.MeshStandardMaterial({metalness:.69,roughness:.24,color:0xb1bdc9,envMap:V13.maps.pano13?.value??null});
+   const bezel=new T.Mesh(new T.TorusGeometry(.063,.012,8,36),satin);
+   bezel.scale.x=1.37;bezel.position.set(0,1.113,2.416);body.add(bezel);
+   b.box(chrome,0,1.123,2.42,.077,.016,.009,0,0,.69);
+   b.box(chrome,.036,1.103,2.42,.054,.014,.009,0,0,-.82);
+   for(let i=-3;i<4;i++)b.box(0x263239,i*.081,.33,2.397,.017,.077,.065);
+   for(const q of [-1,1]){
+     for(let i=0;i<10;i++){
+       const x=.28+i*.048,z=2.405-.274*x*x,y=.943+.169*(x-.28);
+       b.box(0x3b1920,x*q,y,z,.051,.078,.038,0,.51*x*q,.159*q);
+       lamp.box(0xff2c2c,x*q,y,z+.022,.046,.033,.023,0,.51*x*q,.159*q);
+     }
+     b.box(0x242c32,.519*q,1.84,.14,.045,.051,1.47);
+   }
    // Roof lip, defroster lines and wiper, trim following the convex tailgate.
    b.box(metal,0,1.822,2.103,1.415,.044,.177);
    b.box(black,0,1.804,2.157,.62,.056,.074);
@@ -68,8 +82,8 @@ R.rear19=(body,j)=>{
      lamp.box(0xc51d24,q*.655,.542,2.329,.163,.047,.04,0,q*.32);
    }
    b.box(black,0,.758,2.352,.626,.174,.029);
-   textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 019 T','#ffbd26','#121e27',84);
-   textPanel(body,.54,.089,0,1.123,2.375,'K I G A L I    T A X I','#12232c','#ffd14e',62);
+   textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 020 T','#ffbd26','#121e27',84);
+   textPanel(body,.347,.07,-.456,1.103,2.35,'KIGALI   TAXI','#172632','#ffdc73',74).rotation.y=-.23;
    d.highStop19=lamp.add(body,R.light);
  }
  b.add(body,R.solid);

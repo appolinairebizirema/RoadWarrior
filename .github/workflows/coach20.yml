@@ -43,3 +43,61 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs
+      - name: Package PC
+        run: |
+          cd build/PC
+          zip -q -3 -r "$GITHUB_WORKSPACE/$PC" Play.html Game Readme.txt
+          unzip -tq "$GITHUB_WORKSPACE/$PC"
+      - name: Assemble and verify Android test build
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose "$APK"
+          unzip -tq "$APK"
+          unzip -p "$APK" assets/js/coach20.js | cmp - pc/coach20.js
+          unzip -p "$APK" assets/index.html | grep -F mobile16
+          sha256sum "$PC" "$APK" > SHA256SUMS.txt
+          ls -l "$PC" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kigali20
+          compression-level: 0
+          path: |
+            Appo-Kigali-Rush-20-PC.zip
+            Appo-Kigali-Rush-20.apk
+            SHA256SUMS.txt
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    needs: package
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali20
+      - name: Install on Android 14 and check WebView startup
+        run: |
+          cp "$APK" app-debug.apk
+          bash tests/device16.sh
+  publish:
+    needs: [package, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali20
+      - name: Publish PC and Android for testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create kigali-v20 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V20 · City coach" --notes "Rebuilt transit coach with a curved body, working dashboard and new cameras. Akazi assigns your route. Complete two safe trips per tier to unlock longer routes. Drive at least 75% manually without fines or collisions. Auto still earns fares. Free drive remains open. PC: extract the ZIP and open Play.html. Android: separate landscape test APK. Uses OpenStreetMap data under ODbL and CC0 Mint traffic models. See Readme.txt for details."
+          gh release view kigali-v20 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v20/$PC" listed.txt
+          grep -F "/kigali-v20/$APK" listed.txt

@@ -34,7 +34,7 @@ L.street=(v,g,t)=>{
    m.scanX=m.x;m.scanZ=m.z;m.scan16=g.t+.6;
    m.local=N.near(m.x,m.z,2).filter(e=>Math.hypot(e.p[0]-m.x,e.p[1]-m.z)<116).sort((a,b)=>Math.hypot(a.p[0]-m.x,a.p[1]-m.z)-Math.hypot(b.p[0]-m.x,b.p[1]-m.z));
  }
- let n=0,k=0;
+ let n=0,k=0;m.cross20??=new Map();m.cross20.clear();
  for(const e of m.local){
    if(e.len>10&&k<group.walk.length&&(e.id%3===0||junction(e.a))){
      const walk=group.walk[k++],cross=junction(e.a)&&e.kind>=2;
@@ -43,6 +43,7 @@ L.street=(v,g,t)=>{
      const side=cross?(q*2-1)*(e.width+.92):(e.width+1.1)*(e.id%2?1:-1);
      walk.visible=true;
      walk.position.set(e.p[0]+along*e.x-e.z*side,e.p[2]+(e.q[2]-e.p[2])*along/e.len+.092,e.p[1]+along*e.z+e.x*side);
+     if(cross&&Math.abs(side)<e.width+.37)m.cross20.set(e.a+','+e.b,walk.position);
      walk.rotation.y=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
      walk.userData.joints.forEach((p,i)=>p.rotation.x=Math.sin(g.t*7+e.id)*(i===1||i===2?.49:-.49));
    }

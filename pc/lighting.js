@@ -91,7 +91,8 @@ class LightRig{
    v.sun.position.copy(origin).addScaledVector(toSun,76);v.sun.target.position.copy(origin);
    v.sun.color.set(0xffe6c6).lerp(sunset,night*(1.-night)*3);
    U.beamAxis.value.set(0,0,-1).applyQuaternion(hero.quaternion).normalize();
-   U.beamOrigin.value.copy(origin).addScaledVector(up,g?.job==='bus'?1.17:.68);
+   const coach=(g?.world15?.shift||g?.world15?.fleet)?.kind==='bus';
+   U.beamOrigin.value.copy(origin).addScaledVector(up,coach?.94:.68).addScaledVector(U.beamAxis.value,coach?2.06:0);
    U.beamPower.value=g&&g.lights!==false?(.076+.92*night)*(g.high?2.2:1):0;
    U.brakeLevel.value=g?.braking?.42+.58*night:0;
    U.surfaceWater.value=g?.wet?(g.sky===3?1:.72):0;

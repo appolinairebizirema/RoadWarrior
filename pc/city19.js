@@ -41,6 +41,20 @@ L.build19=(k,group,b,l,sign)=>{
      const rect=(batch,color,s,e,y,Y,offset)=>batch.quad(color,v(s,y,offset),v(e,y,offset),v(e,Y,offset),v(s,Y,offset));
      rect(b,facade,0,len,base-5,top,0);
      rect(b,roof,-.16,len+.16,top-.28,top+.05,.135);
+     if(len>4){
+       // Recessed plinth and eaves, with a brighter upper lip.
+       rect(b,0x4a4742,0,len,base-.1,base+.4,.045);
+       rect(b,0x514949,0,len,top-.51,top-.28,.05);
+       rect(b,0xefe1ca,-.16,len+.16,top,top+.105,.16);
+       if(floors>2){
+         for(let k=0;k<=len;k+=tower?3.15:6.3)rect(b,tower?0x9ab7c4:0xd5cab7,k,k+.127,base+.12,top-.35,.15);
+       }else if(len>=7&&id!==0){
+         const awning=[0x006a69,0xb55235,0x306687,0xc9903e][Math.abs(Math.floor(x+z))%4];
+         b.quad(awning,v(.18,base+2.84,.12),v(len-.18,base+2.84,.12),v(len-.18,base+2.6,.88),v(.18,base+2.6,.88));
+         rect(b,awning,.18,len-.18,base+2.39,base+2.6,.88);
+         rect(b,0xf1e9d5,.18,len-.18,base+2.395,base+2.45,.89);
+       }
+     }
      if(len>longest){longest=len;best=[...v(len*.5,base+Math.min(5,floors*2),.46),Math.atan2(Z*side,-X*side)]}
      if(arena){
        for(let j=0;j<len;j+=2.8)rect(b,0xdce7e5,j,j+.36,base,top,.18);
@@ -55,9 +69,23 @@ L.build19=(k,group,b,l,sign)=>{
            const start=(j+offset)*unit,end=(j+1-offset)*unit;
            const bright=!door&&rnd()<.12;
            rect(bright?l:b,bright?0xffd795:door?0x3b3631:tower?(j%2?0x598497:0x365d76):0x254054,start,end,y+(door?.1:tower?.34:.98),y+2.59,.066);
-           if(!window.mobile16||id>=0)rect(b,0xdaceb6,start-.09,end+.09,y+.88,y+.97,.1);
+           if(!window.mobile16||id>=0||f===0){
+             const mid=(start+end)/2;
+             if(!door)rect(b,0xdaceb6,start-.09,end+.09,y+.88,y+.97,.1);
+             rect(b,0x172d3a,mid-.038,mid+.038,y+(door?.1:tower?.34:.98),y+2.59,.105);
+             if(!bright)rect(b,tower?0x7e9cab:0x507584,start,end,y+2.16,y+2.53,.08);
+             if(door)rect(b,0xc8c9b6,mid+.08,mid+.146,y+1.05,y+1.48,.12);
+           }
          }
        }
+     }
+   }
+   if(longest>7&&floors>1){
+     b.box(0x828c8d,x,top+.44,z,2.65,.88,2.07);
+     for(let n=-1;n<=1;n++)b.box(0x333c44,x+.78*n,top+.58,z+1.047,.592,.457,.038);
+     if(tower){
+       b.box(0x34556b,x,top+1.799,z,5.7,3.6,4.4);
+       for(let k=0;k<4;k++)l.box(0x65cdec,x,top+.72*k+.32,z+2.22,5.78,.09,.14);
      }
    }
    if(best&&id>=0)sign(group,N.names[id],...best,Math.min(17,longest*.92));
@@ -73,6 +101,12 @@ L.road19=(e,b,strip,at)=>{
  }
  if(e.kind<2||len<11||e.dirt)return;
  for(const q of [-1,1]){
+   if(len>21){
+     for(let d=6;d<len-5;d+=5.6){
+       strip(d,d+.109,q*.32,.123*q,.073,0xe5c572);
+       strip(d,d+.109,(w-.61)*q,.116*q,.075,0xf3eee3);
+     }
+   }
    const [x,,z]=at(len*.5,(w+.16)*q,0);
    if(N.nearest(x,z).gap<w-.2)continue;
    strip(3,len-3,q*(w-.081),q*.201,.076,0xbfb7a4);
@@ -116,10 +150,34 @@ L.street=(v,g,t)=>{
      const road=c.createGain(),siren=c.createOscillator(),gain=c.createGain();
      gain.gain.value=road.gain.value=0;
      noise.connect(filter).connect(road).connect(mix);siren.connect(gain).connect(mix);mix.connect(snd.gain);
-     noise.start();siren.start();audio={mix,filter,road,siren,gain};
+     noise.start();siren.start();audio={mix,filter,road,siren,gain,noise};
    }
    const m=g.world15,t=c.currentTime,a=audio,stage=m.shift?.stage;
    a.mix.gain.value=1;
+   const kind=(m.shift||m.fleet)?.kind,bus=kind==='bus';
+   if(!a.motor){
+     const motor=c.createOscillator(),volume=c.createGain(),air=c.createGain(),hiss=c.createBufferSource(),filter=c.createBiquadFilter();
+     motor.type='triangle';volume.gain.value=air.gain.value=0;
+     motor.connect(volume).connect(a.mix);motor.start();
+     hiss.buffer=a.noise.buffer;hiss.loop=true;filter.type='bandpass';filter.frequency.value=3700;
+     hiss.connect(filter).connect(air).connect(a.mix);hiss.start();
+     Object.assign(a,{motor,volume,air});
+   }
+   const gear=Math.min(6,1+Math.floor(g.v*.24));
+   const rpm=660+Math.max(0,g.v-(gear-1)*3.2)*(bus?197:332);
+   a.motor.frequency.setTargetAtTime(rpm*(bus?3:2)/60,t,.09);
+   a.volume.gain.setTargetAtTime(m.foot||!['taxi','bus'].includes(kind)?0:(bus?.077:.043)*(g.gas?1:.6),t,.075);
+   if(bus&&a.brake&&!g.braking&&t>(a.nextAir||0)){
+     a.air.gain.cancelScheduledValues(t);a.air.gain.setValueAtTime(.22,t);
+     a.air.gain.exponentialRampToValueAtTime(.0001,t+.68);a.nextAir=t+1;
+   }
+   if(a.gear&&a.gear!==gear&&kind&&g.v>2)snd.note(133,39,.118,.042,'triangle');
+   a.brake=bus&&g.braking;a.gear=gear;
+   if(g.wet&&g.sky===3&&t>(a.storm??(a.storm=t+11))){
+     a.storm=t+16+Math.random()*22;
+     document.body.animate?.([{filter:'brightness(1.58)'},{filter:'brightness(1)'},{filter:'brightness(1.24)'},{filter:'brightness(1)'}],360);
+     snd.note(87,26,1.38,.133,'triangle',.78);
+   }
    if(stage!==a.stage&&a.stage&&[stage,a.stage].some(k=>k==='enter'||k==='exit')){
      snd.note(158,43,.17,.135,'triangle');snd.note(345,70,.063,.042,'sawtooth',.082);
    }

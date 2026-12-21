@@ -82,15 +82,15 @@ void main(){
      glow+=max(vec3(0.),light-.68);
      if(blur>0.)soft+=scene(p+o*(2.+float(i)*.56)*blur);
    }
-   c*=1.-min(.41,.95*ao/samples);
+   c*=1.-min(.41,1.12*ao/samples);
    c=mix(c,soft/samples,blur*.82);
    c+=glow/samples*(.28+.86*night);
-   if(level>=4.&&rain>.2&&nw.y>.88&&dist<42.&&dist>2.){
+   if(level>=3.&&rain>.2&&nw.y>.88&&dist<42.&&dist>2.){
       vec4 hit=traceWet(v,n);
-      c=mix(c,hit.rgb,hit.a*.23*rain*smoothstep(2.,12.,dist));
+      c=mix(c,hit.rgb,hit.a*.32*rain*smoothstep(2.,12.,dist));
    }
    if(motion>.01){
-     vec2 shift=axis*motion*.028;
+     vec2 shift=axis*motion*.024*smoothstep(4.,13.,dist);
      c=c*.56+.11*(scene(p+shift)+scene(p-shift)+scene(p+shift*.47)+scene(p-shift*.47));
    }
  }
@@ -101,13 +101,13 @@ void main(){
    for(int i=0;i<6;i++){
      vec3 pos=eye[3].xyz+ray*min(110.,dist)*(float(i)+.5)/6.;
      float flow=sin(pos.x*.18+clock*.24)*cos(pos.z*.104+.2*clock);
-     air+=exp(-max(0.,pos.y+1.5)*.18)*(.78+.22*flow);
+     air+=exp(-max(0.,pos.y-eye[3].y+2.3)*.18)*(.78+.22*flow);
    }
    float opacity=1.-exp(-air*.0013*min(dist,104.)*mist);
    c=mix(c,mix(vec3(.58,.68,.75),vec3(.09,.12,.17),night),opacity);
  }
  float lum=dot(c,vec3(.2126,.7152,.0722));
- c=mix(vec3(lum),c,1.055);
+ c=mix(vec3(lum),c,1.022);
  c*=mix(vec3(1.05,1.013,.982),vec3(.959,1.025,1.12),night);
  c=shoulder(c*(1.08+.14*night));
  c*=1.-.24*smoothstep(.105,.53,vignette);

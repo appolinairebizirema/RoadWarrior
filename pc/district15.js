@@ -81,7 +81,12 @@ function build(key,items,asphalt){
        strip(start,end,(W-.28)*side,.135*side,.034,0xece9d5);
        for(let t=start;t<end;t+=2){
          const stop=Math.min(t+2,end),[px,,pz]=at((t+stop)/2,(W+1)*side,0);
-         if(N.nearest(px,pz).gap>W+.25)strip(t,stop,W*side,1.85*side,.07,0x948e82);
+         if(N.nearest(px,pz).gap>W+.25){
+           strip(t,stop,W*side,1.85*side,.085,0xb09e89);
+           strip(t,stop,W*side,.177*side,.109,Math.floor(t/2)%2?0x686861:0xd5ceb6);
+           strip(t,Math.min(stop,t+.037),(W+.18)*side,1.62*side,.09,0x625a54);
+           b.quad(0x655f59,at(t,W*side,.109),at(stop,W*side,.109),at(stop,W*side,-.12),at(t,W*side,-.12));
+         }
        }
        if(e.kind===3)for(let t=start;t<end;t+=6)strip(t,Math.min(end,t+2.6),side*3.24,.105*side,.035,0xfaf5df);
        if(start&&end-start>4&&e.kind>=2)for(let k=0;k<(W-.95)/.79;k++)strip(start,start+2.6,side*(.47+k*.79),side*.4,.06,0xeceeed);
@@ -107,12 +112,22 @@ function build(key,items,asphalt){
      }
      const [u,y,v]=at(1,side*(W+2.2),0);
      if(N.nearest(u,v).gap<Math.min(W+1.9,7.6))continue;
+     if(side===1&&e.kind>=2&&len>21&&e.name&&e.id%4===0){
+       b.cyl(0x52606a,u,y+1.53,v,.055,3.1);
+       sign(group,e.name,u,y+2.81,v,Math.atan2(-x,-z),3.46);
+     }
      if(e.id%3===0&&e.kind>0){
        b.cyl(0x424954,u,y+3.3,v,.09,7.4);b.box(0x414953,u+side*z,y+7,v-side*x,2.1,.14,.18,0,-angle);
        l.box(0xffefb4,u+side*z*1.83,y+6.91,v-side*x*1.83,.8,.09,.44,0,-angle);
      }else{
        b.cyl(0x584031,u,y+2,v,.18,5.6);
-       for(let j=0;j<6;j++)b.leaf(e.id%8===0?0x9166ab:j%2?0x2a6032:0x517835,u+r()*2-1,y+4+r()*2,v+r()*2-1,1.48,1.55,1.42);
+       const purple=e.id%8===0;
+       for(let j=0;j<10;j++){
+         const a=j*2.4,rad=1.61-.141*j,X=u+rad*Math.cos(a),Z=v+rad*Math.sin(a),Y=y+3.59+.276*j+r()*.68;
+         b.leaf(purple?(j<5?0x534b72:0x9f80b8):[0x254930,0x396339,0x557848,0x74904c][Math.floor(j*.4)],X,Y,Z,1.19,1.026,1.21);
+         for(let k=0;k<(window.mobile16?2:5);k++)b.leaf(purple?0xb597cd:k%2?0x8d9e52:0x49662e,X+r()*2-1,Y+.46+r()*.41,Z+r()*2-1,.48,.36,.49);
+       }
+       for(let j=-2;j<=2;j++)b.leaf(0x446232,u+x*j*.58,y+.21,v+z*j*.58,.53,.45,.51);
      }
    }
  }
@@ -123,7 +138,7 @@ function build(key,items,asphalt){
    for(let j=0;j<=10;j++){
      const x=bx+8*i,z=bz+8*j,road=N.nearest(x,z);
      grid[i][j]=[x,(road?.h??items[0]?.p[2]??0)-1.4,z];
-     if(i&&j)b.quad(0x486238,grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
+     if(i&&j)b.quad([0x50673b,0x546b3d,0x52693c][(i*j)%3],grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
    }
  }
  const geo=new T.BufferGeometry();
@@ -168,7 +183,11 @@ function district(v,g){
          vec3 sight15=normalize(vViewPosition)*mat3(viewMatrix);
          float depth15=texture2D(roughnessMap,vMapUv).g-.5;
          vec2 shift15=depth15*.007*sight15.xz/max(.27,abs(sight15.y));
-         diffuseColor*=texture2D(map,vMapUv+shift15);
+         vec3 fine20=texture2D(map,vMapUv+shift15).rgb;
+         vec3 macro20=texture2D(map,vMapUv.yx*.172+.42).rgb;
+         float grit20=texture2D(roughnessMap,vMapUv*3.1).r;
+         diffuseColor.rgb*=mix(fine20,macro20,.21)*(.78+.35*grit20);
+         diffuseColor.rgb*=1.-.13*smoothstep(.43,.63,texture2D(roughnessMap,vMapUv*.103).r);
          float puddle15=smoothstep(.28,.69,texture2D(roughnessMap,vMapUv*.29).g)*roadRain;
          diffuseColor.rgb*=1.-.39*puddle15;
        #endif

@@ -32,6 +32,8 @@ function dispatch(kind,bike=0){
  return j;
 }
 function scoreTrip(j,loss){
+ j.score=clamp(Math.round(100-loss*1.5-12*(j.fines||0)-Math.min(24,(j.harsh||0)*4)),0,100);
+ wallet.lastScore=j.score;
  const auto=j.autoMetres||0,manual=j.manualMetres||0;
  const qualified=loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
  const prev=level();
@@ -52,7 +54,7 @@ const P16=i=>N.points[N.stops[i]];
 function offer(kind,from,to,bike=0){
  const via=kind==='bus'?busStop(from,to):null;
  const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?6:1;
- const price=kind==='bus'?count*500:Math.round((kind==='moto'?400+d*.26:kind==='delivery'?1250+d*.47:900+d*.69)/100)*100;
+ const price=kind==='bus'?count*(350+Math.round(d/500)*30):Math.round((kind==='moto'?400+d*.26:kind==='delivery'?1250+d*.47:900+d*.69)/100)*100;
  const owned=wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(kind));
  return {kind,from,to,bike,count,via,owned,price:owned?Math.round(price*1.1):price,d,client:people[(from+to+wallet.trips)%people.length],stage:'pickup',timer:0};
 }
@@ -95,7 +97,7 @@ function finish(g,j){
  if(j.paid)return;
  j.paid=true;j.stage='done';
  const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);
- j.stars=Math.max(1,5-Math.floor(loss/12)-(j.fines||0));
+ j.stars=Math.max(1,Math.ceil(j.score/20));
  j.reward=Math.round(j.price*(.75+.05*j.stars));
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
  const busy=['taxi','moto','bus','delivery'].indexOf(j.kind);
@@ -129,6 +131,10 @@ function step(g,dt){
  }
  if(m.remaining>4)j.autoApproach=m.assist;
  if(j.stage==='ride'){
+   if(!m.assist&&g.v>13&&g.braking&&!j.stopping&&g.t>(j.cooldown||0)){
+     j.harsh=(j.harsh||0)+1;j.cooldown=g.t+4;
+   }
+   j.stopping=!!g.braking;
    const key=m.assist?'autoMetres':'manualMetres';
    j[key]=(j[key]||0)+g.v*dt;
  }
@@ -162,7 +168,7 @@ function offers(kind='taxi',bike=0){
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
  ${j.via!==null?'<small>3 ↓ '+names[j.via]+'　 ·　3 ↓ '+names[j.to]+'</small>':''}
  <div class="assignment19"><b>${names[from]}</b> → <b>${names[to]}</b>
- <div>Urwego ${rank+1} · ${limit(rank)}　 ${rank===4?'✓':wallet.clean+' / '+goals[rank+1]+' → '+limit(rank+1)}</div>
+ <div>Urwego ${rank+1} · ${limit(rank)}　★ ${wallet.lastScore??'–'}/100　 ${rank===4?'✓':wallet.clean+' / '+goals[rank+1]+' → '+limit(rank+1)}</div>
  <progress max="2" value="${rank===4?2:wallet.clean-goals[rank]}"></progress>
  <small>Twara nibura 75% muri Manual. Irinde kugonga, amande na sens unique.</small></div>
  ${kind==='moto'?'<div class="lifeTabs">'+bikes.map((n,i)=>'<button class="'+(bike===i?'active':'')+'" data-bike="'+i+'">'+n+'</button>').join('')+'</div>':''}
@@ -256,7 +262,7 @@ function hud(page,g){
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
  L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
  L.ui(g);
- const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.feedback})[j.stage]:'';
+ const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.score+'/100 · '+j.feedback})[j.stage]:'';
  const status=j?title+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
  const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+

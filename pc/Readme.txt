@@ -5,6 +5,15 @@ PC  ·  Extract All, then open Play.html with Chrome or Edge.
 Android  ·  Use the separate test APK in landscape. It has its own saves.
 Both can play offline. The test APK has a debug signature.
 
+V20   /   CITY COACH
+Choose Akazi, Bus and Emera. Press C or tap Cam for the driving position.
+Use 5 for the front three-quarter bus view, 8 to see the passengers.
+The new coach is an original design. It does not depict a particular make.
+When you finish a job the score starts at 100 and reflects damage, fines
+and hard braking at speed. Bus ticket revenue now varies with distance.
+Driving score affects passenger stars. Distance tiers still reward safe
+manual journeys. The city is a simulation with approximate elevations.
+
 V20   /   INTERIORS
 Open Garage and wait for the GLB. Try different tint settings and open the doors.
 In Kigali GPS, press 2 for driver view, 1 to return outside. On mobile tap Cam.
