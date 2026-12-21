@@ -24,6 +24,51 @@ R.split15=function(body,id,len,mesh,rims=0){
    axle17:{value:new T.Vector3(...wheelZ,[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id])},
    color17:{value:dye},coat17:{value:new T.Vector3(mesh.material.userData.customPaint?1:0,0,0)}
  };
+ const paneMask=`
+     vec3 coord17=shell15/size17;
+     float sx17=120.+234.*coord17.z;
+     float sy17=117.-112.*coord17.y;
+     float side17=smoothstep(.295,.365,abs(coord17.x));
+     float ht17=clamp((trim17.x-sy17)/(trim17.x-trim17.y),0.,1.);
+     float front17=mix(profile17.x,profile17.y,ht17);
+     float rear17=mix(profile17.w,profile17.z,ht17);
+     float border17=min(min(sx17-front17,rear17-sx17),min(sy17-trim17.y,trim17.x-sy17));
+     float divider17=min(abs(sx17-trim17.z),abs(sx17-trim17.w));
+     float sidePane17=smoothstep(-.4,.7,border17)*smoothstep(1.,2.1,divider17);
+     float wind17=smoothstep(trim17.y-1.,trim17.y+.4,sy17)*(1.-smoothstep(trim17.x-1.,trim17.x+1.,sy17));
+     wind17*=1.-smoothstep(.30,.38,abs(coord17.x));
+     wind17*=1.-smoothstep(13.,23.,min(abs(front17-sx17),abs(rear17-sx17)));
+     float glass17=max(sidePane17*side17,wind17);
+ `;
+ // Paint writes depth first. Transparent panes render in a separate pass after the seats.
+ const glazing=new T.ShaderMaterial({
+   uniforms:{...u.surface17,tint18:{value:.23},sky18:{value:1}},
+   vertexShader:`varying vec3 shell15,eye18,n18;
+     void main(){
+       shell15=position;
+       vec4 mv=modelViewMatrix*vec4(position,1.);
+       eye18=-mv.xyz;n18=normalMatrix*normal;
+       gl_Position=projectionMatrix*mv;
+     }`,
+   fragmentShader:`varying vec3 shell15,eye18,n18;
+     uniform vec3 size17;uniform vec4 profile17,trim17;uniform float tint18,sky18;
+     void main(){
+       ${paneMask}
+       if(glass17<=.49)discard;
+       vec3 N=normalize(n18),V=normalize(eye18);
+       float fresnel=pow(1.-clamp(abs(dot(V,N)),0.,1.),4.);
+       vec3 ray=reflect(-V,N)*mat3(viewMatrix);
+       float sky=smoothstep(-.14,.32,ray.y);
+       vec3 rgb=mix(vec3(.012,.037,.057),vec3(.20,.39,.51),sky)*sky18;
+       rgb+=vec3(.45,.56,.66)*smoothstep(.92,1.,ray.y)*sky18;
+       float alpha=(gl_FrontFacing?tint18:.105)+.45*fresnel;
+       gl_FragColor=vec4(rgb,alpha);
+       #include <tonemapping_fragment>
+       #include <encodings_fragment>
+     }`,
+   transparent:true,depthWrite:false,side:T.DoubleSide
+ });
+ glazing.forceSinglePass=true;u.glass18=glazing;
  mesh.material.onBeforeCompile=program=>{
    Object.assign(program.uniforms,u.surface17);
    program.uniforms.finish15=u.finish15;
@@ -43,20 +88,8 @@ R.split15=function(body,id,len,mesh,rims=0){
        outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.046+.39*f16+.21*glass17)*(1.-rubber17)*(1.-roughnessFactor*.65));
      }
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
-     vec3 coord17=shell15/size17;
-     float sx17=120.+234.*coord17.z;
-     float sy17=117.-112.*coord17.y;
-     float side17=smoothstep(.295,.365,abs(coord17.x));
-     float ht17=clamp((trim17.x-sy17)/(trim17.x-trim17.y),0.,1.);
-     float front17=mix(profile17.x,profile17.y,ht17);
-     float rear17=mix(profile17.w,profile17.z,ht17);
-     float border17=min(min(sx17-front17,rear17-sx17),min(sy17-trim17.y,trim17.x-sy17));
-     float divider17=min(abs(sx17-trim17.z),abs(sx17-trim17.w));
-     float sidePane17=smoothstep(-.4,.7,border17)*smoothstep(1.,2.1,divider17);
-     float wind17=smoothstep(trim17.y-1.,trim17.y+.4,sy17)*(1.-smoothstep(trim17.x-1.,trim17.x+1.,sy17));
-     wind17*=1.-smoothstep(.30,.38,abs(coord17.x));
-     wind17*=1.-smoothstep(13.,23.,min(abs(front17-sx17),abs(rear17-sx17)));
-     float glass17=max(sidePane17*side17,wind17);
+     ${paneMask}
+     if(glass17>.49)discard;
      float radius17=length(vec2(min(abs(shell15.z-axle17.x),abs(shell15.z-axle17.y)),shell15.y-axle17.z))/axle17.z;
      float rubber17=(1.-smoothstep(.94,1.055,radius17))*smoothstep(.59,.72,radius17)*side17;
      float luma17=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
@@ -101,7 +134,10 @@ R.split15=function(body,id,len,mesh,rims=0){
    const g=new T.BufferGeometry();
    for(const key of ['position','uv','normal'])g.setAttribute(key,geo.attributes[key]);
    g.setIndex(bins[i]);const pivot=new T.Group(),piece=new T.Mesh(g,mesh.material);
-   piece.position.set(-x,-y,-z);pivot.position.set(x,y,z);pivot.add(piece);body.add(pivot);return pivot;
+   piece.position.set(-x,-y,-z);
+   const windowMesh=new T.Mesh(g,glazing);
+   windowMesh.position.copy(piece.position);windowMesh.name='Panoramic glass';windowMesh.renderOrder=3;
+   pivot.add(windowMesh);pivot.position.set(x,y,z);pivot.add(piece);body.add(pivot);return pivot;
  };
  part(0,0,0,0);u.doors=[];u.windows=[];u.rear=back;
  for(const q of [-1,1]){
@@ -140,14 +176,12 @@ R.split15=function(body,id,len,mesh,rims=0){
      u.wheels.push(wheel);
    }
    const door=part(q<0?5:6,q*.86,waist,f+.455);u.doors.push(door);
-   dark.box(0x111827,q*.674,waist*.75,-.21,.048,waist*.93,1.24);
-   dark.box(0x38272a,q*.415,waist*.78,.14,.55,.65,.18,-.18);
-   dark.box(0x2a2226,q*.415,waist*.51,-.14,.55,.16,.56);
  }
  const front=part(7,0,waist,-.292*len),deck=part(8,0,waist,.327*len);
  u.lid=back?deck:front;u.boot=back?front:deck;
  for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.36*q,1.23,.12,len*.17);
  dark.add(body,R.solid);
+ R.cabin18(body,id,roof,len);
  const bay=new T.Group();body.add(bay);u.bay=bay;bay.visible=false;
  RW.tour12.engine(bay,id,waist*.86,back?.33*len:-.48*len,back?.46*len:-.32*len);
  const lamp=c=>new T.MeshBasicMaterial({color:c});

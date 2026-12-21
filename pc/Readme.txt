@@ -1,9 +1,16 @@
-APPO KIGALI RUSH V17.1.1   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V18   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
 Android  ·  Use the separate test APK in landscape. It has its own saves.
 Both can play offline. The test APK has a debug signature.
+
+V18   /   INTERIORS
+Open Garage and wait for the GLB. Try different tint settings and open the doors.
+In Kigali GPS, press 2 for driver view, 1 to return outside. On mobile tap Cam.
+Taxi and Delivery use the same cabin as the matching Garage SUV.
+PC refines the original GLB surfaces. Mobile uses native geometry with the
+same cabins and glass. Dash navigation art is decorative. Use GPS to navigate.
 
 AKAZI
 Kanda Akazi uhitemo Taxi, Moto, Delivery cyangwa Bus. Hitamo aho ufatira
@@ -80,7 +87,7 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V17   •   QUICK TOUR
+V18   •   QUICK TOUR
 
 Extract All, then open Play.html in Edge or Chrome. No Node.js needed.
 Home  F3 opens 8 OSM drives with distance and a moving map.
@@ -142,11 +149,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V17 starts at High with a 900p rendering target and adaptive resolution.
+V18 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V17 saves are independent of V14.
+for advanced rendering. V18 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -158,9 +165,9 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v17.1
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v18
 
-V17   /   MAP AND MATERIAL CREDITS
+V18   /   MAP AND MATERIAL CREDITS
 
 Kigali street data in pc/kigali151.zlib (zlib JSON) and Game/js/kigali15.js
 and route lines in Game/js/routes13.js © OpenStreetMap contributors.

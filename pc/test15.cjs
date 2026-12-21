@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 process.chdir(process.argv[2]||'build/PC/Game');
-global.window=global;
+global.window=global;if(fs.existsSync('js/mobile16.js'))global.mobile16=true;
 const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>()=>ctx});
 global.document={getElementById:noop,createElement:()=>({getContext:()=>ctx})};
 global.addEventListener=noop;
@@ -9,7 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['lamps17','rides16','life16','streets16','simulator17'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -27,6 +27,10 @@ for(let i=0;i<12;i++){
    const sides=new Set(body.children.filter(c=>c.material===lamp&&c.name==='Lens17').map(c=>Math.sign(c.geometry.attributes.position.getX(0))));
    assert.equal(sides.size,2,'Missing left or right lamp on car '+i);
  }
+ assert.ok(u.cabin18.root.children.length>=5);
+ assert.ok(u.glass18.transparent&&!u.glass18.depthWrite);
+ assert.equal(u.cabin18.needles.length,2);
+ u.cabin18.update({steering:.5,v:11,rpm:2000});assert.ok(u.cabin18.wheel.rotation.z<0);
  assert.ok(u.optics17);u.setLights17({reverse:true,braking:true,steering:1},.1);assert.equal(u.optics17.reverse.color.getHex(),0xf5ffff);assert.equal(u.optics17.right.color.getHex(),0xffa315);assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
  console.log(i,u.parts15.join(','));
  assert.ok(u.parts15.every(n=>n>0));
@@ -89,5 +93,5 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
  const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
  world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
- console.log('V17 GLBs, walk, re-entry and resume checkpoint verified');
+ console.log('V18 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
 }

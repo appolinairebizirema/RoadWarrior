@@ -8,9 +8,10 @@ export default function build(game,pc){
   }
   fs.writeFileSync(p,s);
  }
+ fs.copyFileSync(path.join(pc,'cabin18.js'),path.join(game,'js/cabin18.js'));
  fs.copyFileSync(path.join(pc,'lamps17.js'),path.join(game,'js/lamps17.js'));
  fs.copyFileSync(path.join(pc,'simulator17.js'),path.join(game,'js/simulator17.js'));
- patch('index.html',['16 • Real Life','17.1.1 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="js/lamps17.js"></script><script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
+ patch('index.html',['16 • Real Life','18 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="js/cabin18.js"></script><script defer src="js/lamps17.js"></script><script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
  patch('js/district15.js',
  ['if(e.id%3===0&&e.kind>0){','if(side===1&&R.life16.speedCamera(e))R.life16.cameraPost(e,b,l,u,y,v);else if(e.id%3===0&&e.kind>0){'],
  ['if(floors>=3){',`if(w>6&&e.id%5===1){
@@ -27,8 +28,8 @@ export default function build(game,pc){
      if(page!=='garage'||selected!==current||s.hd13||s.glbGarage===false)return;
      s.mint14=true;view.setCar(current);
    }).catch(()=>say('Using standard body'));
- }`],['V16','V17.1.1'],['Rush 16.0','Rush 17.1.1']);
- patch('js/desktop.js',['V16','V17.1.1']);
+ }`],['V16','V18'],['Rush 16.0','Rush 18.0']);
+ patch('js/desktop.js',['V16','V18']);
  patch('js/drive14.js',['u.paint14.roughness=g?.wet?.58:.76;', 'u.paint14.roughness=g?.wet?.34:.58;u.paint14.clearcoat=.62;u.paint14.clearcoatRoughness=g?.wet?.11:.19;'],['if(s.mint14){s.mint14=false;', 'if(s.mint14){s.glbGarage=false;s.mint14=false;'],['s.mint14=true;view.setCar(id);','s.glbGarage=true;s.mint14=true;view.setCar(id);'],['if(!pending.has(id))','if(models[id])return Promise.resolve(models[id]);if(!pending.has(id))']);
  const drive=fs.readFileSync(path.join(game,'js/drive14.js'),'utf8');
  const old=drive.slice(drive.indexOf(' for(const q of [-1,1]){',drive.indexOf('u.lamps14=new')),drive.indexOf(' RW.split15('));
@@ -37,8 +38,27 @@ export default function build(game,pc){
  ['u.paint14.normalScale.set(.48,.48);','u.paint14.normalScale.set(.29,.29);u.setLights17?.(g,t);'],
  ['u.paint14.envMapIntensity=(1-.76*(g?.dark||0))*(g?.wet?.63:.76);','u.paint14.envMapIntensity=(1-.59*(g?.dark||0))*(g?.wet?1.22:1.04);'],
  ['if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.16);','mat.userData.customPaint=s.paint>=0;if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]);']);
+ patch('js/drive14.js',
+ ['geo.userData.shared=true;', 'geo.userData.shared=true;RW.refine18(geo);'],
+ ['u.setLights17?.(g,t);',`u.setLights17?.(g,t);
+   if(u.cabin18){
+     u.cabin18.update(g);
+     u.glass18.uniforms.tint18.value=.17+.055*(v.s.tint||0);
+     u.glass18.uniforms.sky18.value=1-.86*(g?.dark||0);
+   }`]);
  patch('js/live15.js',
  ['if(m.shift)R.life16.animate(v,g,t);','if(m.shift||m.fleet)R.life16.animate(v,g,t);R.life16.pedestrian(v,g,t);'],
+ ['R.life16.pedestrian(v,g,t);',`R.life16.pedestrian(v,g,t);
+ if(cab&&u.cabin18&&!m.foot&&!['enter','exit'].includes(m.shift?.stage)){
+   hero.visible=true;v.cabin.root.visible=false;
+   if(u.driver)u.driver.root.visible=false;
+   const seat=u.cabin18;
+   const world=(x,y,z)=>new T.Vector3(x,y*seat.H,z).applyQuaternion(hero.quaternion).add(hero.position);
+   cam.position.copy(world(-.405,1.45,seat.front+.127));
+   cam.lookAt(world(-.405,1.45-2.28,-12));
+   cam.fov=76;cam.updateProjectionMatrix();
+ }`],
+
  ['if(m.shift&&[','if(m.foot){if(k==="c")m.foot.first=!m.foot.first;return}if(m.shift&&['],
  ['v.scene.fog.near=68;v.scene.fog.far=202;', 'v.scene.fog.near=g.sky===4?10:g.wet?32:68;v.scene.fog.far=g.sky===4?97:g.wet?155:202;']);
  patch('js/network15.js',
