@@ -30,7 +30,9 @@ jobs:
       - name: Prepare both editions
         run: |
           if ! command -v convert >/dev/null; then sudo apt-get update && sudo apt-get install -y imagemagick; fi
-          node pc/build.mjs
+          curl --fail --location --retry 2 --max-time 100 -O "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/Appo-Kigali-Rush-20-PC.zip"
+          curl --fail --location --retry 2 --max-time 30 -o sums20.txt "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/SHA256SUMS.txt"
+          grep 'Appo-Kigali-Rush-20-PC.zip
           node pc/android16.mjs
           test -s build/mobile16/index.html
           test -s build/PC/Play.html
@@ -43,3 +45,134 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs
+      - name: Package PC
+        run: |
+          cd build/PC
+          zip -q -3 -r "$GITHUB_WORKSPACE/$PC" Play.html Game Readme.txt
+          unzip -tq "$GITHUB_WORKSPACE/$PC"
+      - name: Assemble and verify Android test build
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose "$APK"
+          unzip -tq "$APK"
+          unzip -p "$APK" assets/js/people21.js | cmp - pc/people21.js
+          unzip -p "$APK" assets/index.html | grep -F mobile16
+          sha256sum "$PC" "$APK" > SHA256SUMS.txt
+          ls -l "$PC" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kigali21
+          compression-level: 0
+          path: |
+            Appo-Kigali-Rush-21-PC.zip
+            Appo-Kigali-Rush-21.apk
+            SHA256SUMS.txt
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    needs: package
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali21
+      - name: Install on Android 14 and check WebView startup
+        run: |
+          cp "$APK" app-debug.apk
+          bash tests/device16.sh
+  publish:
+    needs: [package, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali21
+      - name: Publish PC and Android for testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create kigali-v21 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V21 · Kigali passengers" --notes "New passenger characters, coach interior, taxi details, stops and streets. Akazi assigns your route. Complete two safe trips per tier to unlock longer routes. Drive at least 75% manually without fines or collisions. Auto still earns fares. Free drive remains open. PC: extract the ZIP and open Play.html. Android: separate landscape test APK. Uses OpenStreetMap data under ODbL and CC0 Mint traffic models. See Readme.txt for details."
+          gh release view kigali-v21 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v21/$PC" listed.txt
+          grep -F "/kigali-v21/$APK" listed.txt
+ sums20.txt | sha256sum -c -
+          node pc/cache21.mjs
+          APPO_CACHED21=1 node pc/build.mjs
+          node pc/android16.mjs
+          test -s build/mobile16/index.html
+          test -s build/PC/Play.html
+          test -s build/PC/Game/models/body11.js
+      - name: Verify trips, cameras, boarding, earnings and destinations
+        run: |
+          node pc/test15.cjs
+          node pc/test15.cjs build/mobile16
+      - name: Drive taxi and bus in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs
+      - name: Package PC
+        run: |
+          cd build/PC
+          zip -q -3 -r "$GITHUB_WORKSPACE/$PC" Play.html Game Readme.txt
+          unzip -tq "$GITHUB_WORKSPACE/$PC"
+      - name: Assemble and verify Android test build
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose "$APK"
+          unzip -tq "$APK"
+          unzip -p "$APK" assets/js/people21.js | cmp - pc/people21.js
+          unzip -p "$APK" assets/index.html | grep -F mobile16
+          sha256sum "$PC" "$APK" > SHA256SUMS.txt
+          ls -l "$PC" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kigali21
+          compression-level: 0
+          path: |
+            Appo-Kigali-Rush-21-PC.zip
+            Appo-Kigali-Rush-21.apk
+            SHA256SUMS.txt
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    needs: package
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali21
+      - name: Install on Android 14 and check WebView startup
+        run: |
+          cp "$APK" app-debug.apk
+          bash tests/device16.sh
+  publish:
+    needs: [package, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kigali21
+      - name: Publish PC and Android for testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create kigali-v21 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V21 · Kigali passengers" --notes "New passenger characters, coach interior, taxi details, stops and streets. Akazi assigns your route. Complete two safe trips per tier to unlock longer routes. Drive at least 75% manually without fines or collisions. Auto still earns fares. Free drive remains open. PC: extract the ZIP and open Play.html. Android: separate landscape test APK. Uses OpenStreetMap data under ODbL and CC0 Mint traffic models. See Readme.txt for details."
+          gh release view kigali-v21 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v21/$PC" listed.txt
+          grep -F "/kigali-v21/$APK" listed.txt

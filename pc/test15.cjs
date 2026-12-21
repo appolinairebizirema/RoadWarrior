@@ -9,7 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -64,6 +64,8 @@ for(let i=0;i<6;i++){
 for(let i=0;i<N.stops.length;i++){
  N.reset(m,i);view.render(g,11+i);
 }
+const vip=RW.life16.ride({...RW.life16.offer('taxi',5,6),vip:true});
+assert.equal(vip.userData.body.userData.mint,2);
 const pin=-1-N.edges[123].b;
 N.reset(m,0);m.target=pin;N.gps(m);
 assert.equal(m.path.at(-1),N.stopNode(pin));

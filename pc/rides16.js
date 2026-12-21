@@ -25,13 +25,13 @@ function seat21(i){
  return [[-.918,.918,-.464,.464][col],.107,-1.62+row*1.16];
 }
 function ride(j){
- const glb=j.kind==='taxi'?1:j.kind==='delivery'?10:-1;
+ const glb=j.kind==='taxi'?(j.vip?2:1):j.kind==='delivery'?10:-1;
  const shell=glb>=0&&V14.car(glb,{paint:-1,rims:2});
  const hero=shell||new T.Group(),body=shell?shell.userData.body:joint(hero),moto=j.kind==='moto',bus=j.kind==='bus',cargo=j.kind==='delivery';
  hero.userData={body,realistic:true};
  const d=body.userData;
  Object.assign(d,{wheels:[],jets:[],brakes:[],inside:[],actors:[],doors:[],...d});
- if(shell){d.glb17=true;d.gate=d.doors[1];d.cabin18.root.visible=true}
+ if(shell){if(j.kind==='taxi'){d.surface17.coat17.value.y=1;d.surface17.coat17.value.z=j.vip?1:0}d.glb17=true;d.gate=d.doors[1];d.cabin18.root.visible=true}
  const paint=new T.MeshPhysicalMaterial({color:moto?[0xb71828,0x185abe,0xefb922,0x33be98][j.bike]:bus?0x007576:cargo?0xec8727:0xe5ecec,metalness:.36,roughness:.3,clearcoat:.72,envMap:V13.maps.pano13?.value??null});
  d.paint=paint;
  const glass=new T.MeshPhysicalMaterial({color:0x76a8bc,transparent:true,opacity:.23,roughness:.16,metalness:.08,depthWrite:false,side:T.DoubleSide});
@@ -230,6 +230,10 @@ function animate(v,g,t){
  if(d.glb17){
    
    d.gate.rotation.y=open*1.19;
+   d.setLights17?.(g,t);
+   d.cabin18.update(g);
+   d.glass18.uniforms.tint18.value=.24+.044*(v.s.tint||0);
+   d.glass18.uniforms.sky18.value=1-.86*(g.dark||0);
    d.lamps14.color.setHex(g.braking?0xff6041:0xc21a12);
    d.finish15.value.set(1-g.hp/g.maxHp,m.side||1,L.wallet.dirt);
    d.paint14.clearcoat=.92;d.paint14.clearcoatRoughness=.12;d.paint14.roughness=g.wet?.22:.37;
@@ -247,7 +251,7 @@ function animate(v,g,t){
      cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.65:-.21));
      cam.lookAt(pos(0,bike?1.23:bus?1.49:1.125,bike?.41:bus?.2:.68));cam.fov=bus?76:88;
    }else if(d.glb17&&m.cam===0&&!g.reverse){
-     cam.position.copy(pos(.83,2.61,8.15));cam.lookAt(pos(-.58,1.1,-4.55));cam.fov=53;
+     cam.position.copy(pos(1.39,2.43,7.96));cam.lookAt(pos(-.58,1.1,-4.55));cam.fov=53;
    }else if(bike&&m.cam===0&&!g.reverse){
      cam.position.copy(pos(0,2.26,5.6));cam.lookAt(pos(0,.93,-4));cam.fov=53;
    }else if(bus&&m.cam===0&&!g.reverse){

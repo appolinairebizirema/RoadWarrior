@@ -1,11 +1,14 @@
-APPO KIGALI RUSH V20   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V21   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
 Android  ·  Use the separate test APK in landscape. It has its own saves.
 Both can play offline. The test APK has a debug signature.
 
-V20   /   CITY COACH
+V21   /   CITY COACH
+Bus seats 20. Passenger count starts at 8 and rises with your rank.
+Taxis alternate between the SUV and the black sedan based on completed trips.
+Kinyarwanda voice guidance requires a compatible voice on your device.
 Choose Akazi, Bus and Emera. Press C or tap Cam for the driving position.
 Use 5 for the front three-quarter bus view, 8 to see the passengers.
 The new coach is an original design. It does not depict a particular make.
@@ -14,7 +17,7 @@ and hard braking at speed. Bus ticket revenue now varies with distance.
 Driving score affects passenger stars. Distance tiers still reward safe
 manual journeys. The city is a simulation with approximate elevations.
 
-V20   /   INTERIORS
+V21   /   INTERIORS
 Open Garage and wait for the GLB. Try different tint settings and open the doors.
 In Kigali GPS, press 2 for driver view, 1 to return outside. On mobile tap Cam.
 Taxi and Delivery use the same cabin as the matching Garage SUV.
@@ -32,9 +35,9 @@ Kanda Akazi hanyuma Resume kugira ngo ukomeze aho wari ugeze.
 JOBS
 Choose the job type. Dispatch assigns the pickup and destination.
 Start within 2.5 km. Every two qualifying trips unlock 5, 9, 15 km,
-then all routes. Drive at least 75 percent yourself, avoid damage,
+then 18, 21 and 25 km. Tier 8 unlocks all routes. Tier 9 pays a VIP bonus and Tier 10 starts a company. Drive at least 75 percent yourself, avoid damage,
 fines and wrong-way driving. Auto still earns fares. Free GPS is open.
-V20 loads 4,683 simplified OpenStreetMap building outlines and direction
+V21 loads 4,683 simplified OpenStreetMap building outlines and direction
 data on 5,274 road segments. Only direction rules compatible with the
 connected simulation are included. This is a game map, not navigation.
 City19 data is derived from OpenStreetMap contributors under ODbL 1.0.
@@ -43,7 +46,7 @@ New city models can be seen in nearby traffic. The player Taxi and Bus
 retain their moving doors and passenger interiors with new rear details.
 Stop when GPS reads 3 m or less. The doors and boarding sequence run
 automatically. The next destination appears when everyone is seated.
-On longer bus routes, three passengers leave at an intermediate stop.
+On longer routes, some passengers leave at an intermediate stop.
 8 or Seat selects a passenger view. C cycles cameras. Use 1 for chase.
 Y or Auto follows the street path. Manual controls disengage Auto.
 GPS destination changes are disabled during jobs. Finish or quit first.
@@ -105,7 +108,7 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V20   •   QUICK TOUR
+V21   •   QUICK TOUR
 
 Extract All, then open Play.html in Edge or Chrome. No Node.js needed.
 Home  F3 opens 8 OSM drives with distance and a moving map.
@@ -167,11 +170,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V20 starts at High with a 900p rendering target and adaptive resolution.
+V21 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V20 saves are independent of V14.
+for advanced rendering. V21 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -183,9 +186,9 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v20
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v21
 
-V20   /   MAP AND MATERIAL CREDITS
+V21   /   MAP AND MATERIAL CREDITS
 
 Kigali street data in pc/kigali151.zlib (zlib JSON) and Game/js/kigali15.js
 and route lines in Game/js/routes13.js © OpenStreetMap contributors.

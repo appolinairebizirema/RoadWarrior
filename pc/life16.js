@@ -29,6 +29,7 @@ function dispatch(kind,bike=0){
  const far=list.filter(j=>j.d>min&&j.to!==wallet.previous);
  if(far.length)list=far;
  const j=list[(wallet.trips*7+rank)%list.length];j.rank=rank;
+ if(kind==='taxi')j.vip=rank>=8||wallet.trips%2===1;
  return j;
 }
 function scoreTrip(j,loss){
@@ -79,7 +80,7 @@ function approach(j){
 }
 function start(g,v,j,resume=false){
  const m=g.world15;
- m.fuel=wallet.fuel;g.model=({taxi:1,bus:4,delivery:10,moto:[3,5,7,8][j.bike]})[j.kind];m.shift={...j};j=m.shift;
+ m.fuel=wallet.fuel;g.model=({taxi:1,bus:4,delivery:10,moto:[3,5,7,8][j.bike]})[j.kind];m.shift={...j};j=m.shift;if(j.vip)g.model=2;
  j.savedAt=0;j.nextFine=0;j.speeding=false;
  j.wait=N.points[N.stops[j.from]];m.target=j.from;
  N.reset(m,approach(j));
@@ -171,7 +172,7 @@ function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
  box.innerHTML=`<header><div><small>APPO　/　KIGALI　21</small><h2>Akazi · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
- <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
+ <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
  ${j.via!==null?'<small>'+j.leave21+' ↓ '+names[j.via]+'　 ·　'+(j.count-j.leave21)+' ↓ '+names[j.to]+'</small>':''}
  <div class="assignment19"><b>${names[from]}</b> → <b>${names[to]}</b>

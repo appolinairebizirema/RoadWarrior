@@ -98,6 +98,18 @@ R.split15=function(body,id,len,mesh,rims=0){
      float panel17=smoothstep(.014,.065,luma17)*(1.-glass17)*(1.-rubber17)*smoothstep(.09,.24,coord17.y);
      vec3 enamel17=color17*(.32+.78*sqrt(luma17));
      diffuseColor.rgb=mix(diffuseColor.rgb,enamel17,panel17*coat17.x);
+     // Apply the livery in rest coordinates so the stripe follows the opening door.
+     if(coat17.y>.5){
+       float side21=side17*panel17*(1.-smoothstep(.39,.45,abs(coord17.z)));
+       float belt21=shell15.y-.856-.032*shell15.z;
+       float band21=1.-smoothstep(.065,.073,abs(belt21));
+       float checker21=mod(floor(shell15.z*15.)+step(0.,belt21),2.);
+       vec3 stripe21=mix(vec3(.009,.023,.034),vec3(.94,.51,.032),checker21);
+       if(coat17.z>.5)stripe21=mix(vec3(.078,.047,.018),vec3(.93,.62,.14),smoothstep(.03,.044,abs(belt21)));
+       diffuseColor.rgb=mix(diffuseColor.rgb,stripe21,band21*side21);
+       float bead21=1.-smoothstep(.006,.013,abs(shell15.y-.488));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.53,.57),bead21*side21);
+     }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.021,.032)*(1.+.44*luma17),glass17);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012+.034*luma17),rubber17);
      float dust15=.5+.24*sin(shell15.y*72.+sin(shell15.z*18.))+.26*cos(145.*shell15.z+87.*shell15.y);

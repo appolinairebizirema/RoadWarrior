@@ -57,6 +57,7 @@ function landmark(group,point,i){
 }
 function build(key,items,asphalt){
  const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[];
+ const art=R.life16.scenery21(group,b,l,sign);
  const vertex=p=>{positions.push(...p);uv.push(p[0]/5,p[2]/5)};
  const tri=(a,b,c)=>{vertex(a);vertex(b);vertex(c)};
  for(const e of items){
@@ -77,6 +78,13 @@ function build(key,items,asphalt){
    const slope=Math.atan2(q[2]-p[2],len);
    for(const side of [-1,1]){
      if(end>start&&!e.dirt){
+       if(e.kind>=2&&len>22){
+         for(let u=start;u<end;u+=7.83){
+           const d=side*(W-.97),v=Math.min(end,u+7.83);
+           strip(u,v,d,.056*side,.044,0x514e49);
+           if(v-u>3)strip(u+.18,u+.84,d-.33*side,.32*side,.041,0x454643);
+         }
+       }
        if(!e.one&&e.kind>=2)strip(start,end,.11*side,.105*side,.032,0xffca5f);
        strip(start,end,(W-.28)*side,.135*side,.034,0xece9d5);
        for(let t=start;t<end;t+=2){
@@ -96,6 +104,7 @@ function build(key,items,asphalt){
      const open=!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
      if(!open){
        const floors=1+Math.floor(r()**2*7),w=Math.min(12,len*.78),height=floors*3.28;
+       art.facade(a,h,c,x,z,side,w,floors,e.id);
        b.box([0x9c7b62,0xc9bdae,0x895748,0xc7b598,0x567182][e.id%5],a,h+height/2-4,c,w,height+9,10,0,-angle+pi/2);
        b.box(floors<3?0xa24632:0x374350,a,h+height+.65,c,w+.8,.49,10.8,0,-angle+pi/2);
        for(let f=0;f<floors;f++){
@@ -121,12 +130,7 @@ function build(key,items,asphalt){
        l.box(0xffefb4,u+side*z*1.83,y+6.91,v-side*x*1.83,.8,.09,.44,0,-angle);
      }else{
        b.cyl(0x584031,u,y+2,v,.18,5.6);
-       const purple=e.id%8===0;
-       for(let j=0;j<10;j++){
-         const a=j*2.4,rad=1.61-.141*j,X=u+rad*Math.cos(a),Z=v+rad*Math.sin(a),Y=y+3.59+.276*j+r()*.68;
-         b.leaf(purple?(j<5?0x534b72:0x9f80b8):[0x254930,0x396339,0x557848,0x74904c][Math.floor(j*.4)],X,Y,Z,1.19,1.026,1.21);
-         for(let k=0;k<(window.mobile16?2:5);k++)b.leaf(purple?0xb597cd:k%2?0x8d9e52:0x49662e,X+r()*2-1,Y+.46+r()*.41,Z+r()*2-1,.48,.36,.49);
-       }
+       art.tree(u,y,v,e.id,r);
        for(let j=-2;j<=2;j++)b.leaf(0x446232,u+x*j*.58,y+.21,v+z*j*.58,.53,.45,.51);
      }
    }
@@ -146,6 +150,8 @@ function build(key,items,asphalt){
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
  R.life16.build19(key,group,b,l,sign);
+ for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key)art.shelter(i);
+ art.finish();
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
  for(let i=0;i<N.stops.length;i++){
@@ -200,6 +206,7 @@ function district(v,g){
    group.belt=hills();group.add(group.belt);v.scene.add(group);
    v.district15={group,road,tiles:new Map(),fleet:[]};
  }
+ R.life16.time21.value=g.t;
  const d=v.district15,m=g.world15;
  d.group.visible=true;d.group.belt.position.set(m.x,m.h,m.z);
  const a=Math.floor(m.x/80),b=Math.floor(m.z/80),keys=new Set(),span=v.s.quality<2?2:3;
@@ -215,7 +222,7 @@ function district(v,g){
  const maps=V13.maps;
  if(maps.ready13.value&&d.road.map!==maps.rock13.value){
    Object.assign(d.road,{map:maps.rock13.value,normalMap:maps.normal13.value,roughnessMap:maps.rough13.value,needsUpdate:true});
-   d.road.normalScale.set(.37,.37);
+   d.road.normalScale.set(.49,.49);for(const tex of [d.road.map,d.road.normalMap,d.road.roughnessMap])if(tex){tex.anisotropy=window.mobile16?2:8;tex.needsUpdate=true}
  }
  d.road.userData.rain.value=g.water14||0;d.road.roughness=.95-.69*(g.water14||0);
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*(g.water14||0);

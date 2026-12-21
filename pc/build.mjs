@@ -45,4 +45,5 @@ console.log('PC game ready at '+dest);
 
 (await import('./v17.mjs')).default(game,pc);
 (await import('./v19.mjs')).default(game,pc);
-(await import('./traffic19.mjs')).default(game,pc);
+if(!process.env.APPO_CACHED21)(await import('./traffic19.mjs')).default(game,pc);
+else for(const file of ['traffic19.js','Mint-Credits.txt'])fs.copyFileSync(path.join(root,'build/cache14',file),path.join(game,'models',file));
