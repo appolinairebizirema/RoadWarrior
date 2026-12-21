@@ -221,6 +221,10 @@ function animate(v,g,t){
    const reach=ease((u-1.8)/.53)*(1-ease((u-2.94)/.61));
    if(bus)p.root.rotation.y=direction*(pi*.5+pi*.5*ease((u-2.75)/.51))*(1-ease((u-5.16)/.71));
    p.pose(direction*t,delivery||standing?0:bus?ease((u-5.24)/.73):sit,u>0&&u<(bus?5.24:2.3)?1:0,reach,standing&&onboard?1.12:j.stage==='pickup'?.84+.12*Math.sin(t*4):0,bike?reach:0);
+   if(onboard&&bus){
+     p.root.rotation.z=-.31*m.roll;
+     p.root.rotation.x=g.braking?-.059:0;
+   }else if(bus){p.root.rotation.z=p.root.rotation.x=0}
    if(delivery&&exit)p.root.rotation.y=pi*.5;
    if(bike)p.root.rotation.z=Math.sin(enter*pi)*.22;
    if(delivery){
@@ -253,7 +257,7 @@ function animate(v,g,t){
    if(g.reverse&&!moving&&!m.foot){
      v.hero.visible=true;v.cabin.root.visible=false;
      cam.position.copy(pos(0,bus?2.49:1.09,bus?4.31:2.61));cam.lookAt(pos(0,-.75,10));cam.fov=94;
-   }else if(m.cam===5&&!moving&&!m.foot){
+   }else if(m.orbit22&&m.cam===5&&!moving&&!m.foot){
      const radius=bus?10.8:7.2;
      cam.position.copy(pos(Math.sin(t*.29)*radius,2.46+Math.sin(t*.38)*.57,Math.cos(t*.29)*radius));
      cam.lookAt(pos(0,bus?1.57:.94,0));cam.fov=53;

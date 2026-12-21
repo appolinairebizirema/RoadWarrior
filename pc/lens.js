@@ -144,7 +144,7 @@ class Lens{
    u.motion.value=R.clamp(((g?.v||0)-17)/48,0,1);
    u.clock.value=time;u.garage.value=garage?1:0;
    u.focus.value=c.position.distanceTo(v.hero.position);
-   u.rain.value=g?(g.wet?1:0):.8;
+   u.rain.value=g?Math.max(g.world15?.water22||0,g.wet?1:0):.8;
    u.mist.value=g?.sky===4?1:g?.wet?.34:.085;
    r.setRenderTarget(this.target);
    try{r.render(v.scene,c)}finally{r.setRenderTarget(null)}

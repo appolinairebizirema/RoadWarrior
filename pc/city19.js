@@ -55,6 +55,24 @@ L.build19=(k,group,b,l,sign)=>{
          rect(b,0xf1e9d5,.18,len-.18,base+2.395,base+2.45,.89);
        }
      }
+     if(len>6&&floors>1&&!arena){
+       const deck=tower?.47:.81;
+       for(let t=1;t<floors;t+=tower?1:2){
+         const y=base+3.22*t,start=.28,end=len-.28;
+         b.quad(tower?0xb3c9d5:0xc7b6a4,v(start,y,0),v(end,y,0),v(end,y,deck),v(start,y,deck));
+         rect(b,0x675c52,start,end,y-.15,y,deck);
+         rect(b,tower?0x9bb6c6:0x302f2c,start,end,y+.92,y+1,deck);
+         for(let a=start;a<end;a+=1.56)rect(b,0x425563,a,a+.055,y,y+.96,deck);
+       }
+     }
+     if(market&&len>6){
+       for(let a=0;a<len-2.7;a+=2.72){
+         const col=Math.floor(a/2.72)%2?0xbc622d:0x0f826f;
+         b.quad(col,v(a,base+2.89,.1),v(a+2.7,base+2.89,.1),v(a+2.7,base+2.15,1.47),v(a,base+2.15,1.47));
+         rect(b,0x744c33,a+.12,a+2.59,base,base+.86,1.22);
+         for(let f=0;f<8;f++)b.leaf([0xc74d24,0xd8ac41,0x8bb047][f%3],...v(a+.26+f*.297,base+.941,1.14),.19,.15,.14);
+       }
+     }
      if(len>longest){longest=len;best=[...v(len*.5,base+Math.min(5,floors*2),.46),Math.atan2(Z*side,-X*side)]}
      if(arena){
        for(let j=0;j<len;j+=2.8)rect(b,0xdce7e5,j,j+.36,base,top,.18);
@@ -89,6 +107,13 @@ L.build19=(k,group,b,l,sign)=>{
      }
    }
    if(best&&id>=0)sign(group,N.names[id],...best,Math.min(17,longest*.92));
+   if(arena){
+     for(let a=0;a<32;a++){
+       const t=a*pi/16;
+       b.box(0xd0e4e9,x+Math.cos(t)*8,top+1,z+Math.sin(t)*8,2,.245,.53,0,-t+pi/2);
+       l.box([0x51c7f6,0xf6c24d,0x58a56d][a%3],x+Math.cos(t)*8,top+.66,z+Math.sin(t)*8,1.59,.21,.34,0,-t+pi/2);
+     }
+   }
    if(tower){b.cyl(0x919ca4,x,top+4,z,.13,8);l.cyl(0xf53525,x,top+8,z,.205,.53)}
  }
 };
@@ -100,6 +125,24 @@ L.road19=(e,b,strip,at)=>{
    for(const q of [-1,1])b.quad(0xf5f4dd,atArrow(1.64,0),atArrow(.32,q*.8),atArrow(.32,q*.47),atArrow(1.06,0));
  }
  if(e.kind<2||len<11||e.dirt)return;
+ if(len>19&&Math.abs(e.q[2]-e.p[2])/len>.056){
+   for(const side of [-1,1])for(let t=3;t<len-6;t+=3){
+     const [x,y,z]=at(t,(w+.36)*side,0);
+     if(N.nearest(x,z).gap<w+.17)continue;
+     b.cyl(0x646e76,x,y+.484,z,.044,.96);
+     const p=(u,h)=>at(u,(w+.36)*side,h);
+     b.quad(0xb7bdc2,p(t,.634),p(t+3,.634),p(t+3,.862),p(t,.862));
+     b.quad(0xe6b843,p(t,.866),p(t+.23,.866),p(t+.23,.944),p(t,.944));
+   }
+ }
+ if(e.roundabout){
+   for(let t=1;t<len-1;t+=1.3){
+     const point=at(t,w+1.42,.15);
+     if(N.nearest(point[0],point[2]).gap<w+.45)continue;
+     b.leaf(0x406c32,...point,.82,.47,.74);
+     for(const v of [-.28,.26])b.leaf(v>0?0xf49b31:0xe85d61,...at(t+v,w+1.42,.54),.21,.18,.17);
+   }
+ }
  for(const q of [-1,1]){
    if(len>21){
      for(let d=6;d<len-5;d+=5.6){
@@ -164,6 +207,12 @@ L.street=(v,g,t)=>{
      hiss.connect(filter).connect(air).connect(a.mix);hiss.start();
      Object.assign(a,{motor,volume,air});
    }
+   if(bus&&g.reverse&&t>(a.reverse22||0)){snd.note(916,916,.21,.061,'sine');a.reverse22=t+.89}
+   const people22=m.shift?.stage==='enter'&&bus?Math.floor((m.shift.timer-2.8)/.87):-1;
+   if(people22>=0&&people22!==a.paid22&&people22<(m.shift.exchange?m.shift.refill:m.shift.count)){
+     snd.note(1220,1500,.091,.043,'sine');snd.note(1580,1770,.064,.032,'sine',.095);
+   }
+   a.paid22=people22;
    const gear=Math.min(6,1+Math.floor(g.v*.24));
    const rpm=660+Math.max(0,g.v-(gear-1)*3.2)*(bus?197:332);
    a.motor.frequency.setTargetAtTime(rpm*(bus?3:2)/60,t,.09);

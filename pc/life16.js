@@ -258,6 +258,7 @@ function controls(){
  };
 }
 function seatView(m){
+ m.orbit22=false;
  if(m.cam!==6){m.close21=false;m.cam=6}
  else if(m.shift?.kind==='bus'&&!m.close21)m.close21=true;
  else{m.close21=false;m.cam=0}
@@ -283,12 +284,14 @@ function hud(page,g){
  L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
  L.ui(g);
  const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':j.exchange?'Abandi barinjira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.score+'/100 · '+j.feedback})[j.stage]:'';
- const status=j?title+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
+ const scan22=j?.kind==='bus'&&j.stage==='enter'?Math.max(0,Math.min(j.exchange?j.refill:j.count,1+Math.floor((j.timer-2.76)/.87))):0;
+ const ticket22=scan22?' · '+scan22+' / '+(j.exchange?j.refill:j.count)+' · '+(j.exchange?j.onward:j.tickets[scan22-1].fare)+' RWF':'';
+ const status=j?title+ticket22+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
  const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
+ '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
  if(content===previous)return;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
@@ -299,7 +302,8 @@ function hud(page,g){
      case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
      case 'route16':R.live15.openMap(g);break;
      case 'auto16':m.assist=!m.assist&&!m.arrived;break;
-     case 'cam16':if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
+     case 'orbit22':m.orbit22=!m.orbit22;m.cam=m.orbit22?5:0;break;
+     case 'cam16':m.orbit22=false;if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
      case 'seat16':seatView(m);break;
      case 'again16':action('quit');offers(j.kind,j.bike);break;
    }

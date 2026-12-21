@@ -48,6 +48,16 @@ function textPanel(parent,w,h,x,y,z,text,bg,fg,size=51){
 }
 R.rear19=(body,j)=>{
  const d=body.userData,b=new R.Batch(),lamp=new R.Batch(),black=0x111920,chrome=0xbdc7cb;
+ if(j.kind==='taxi'){
+   const tag=textPanel(body,.585,.142,0,V14.models[d.mint].geo.boundingBox.max.y+.065,-.11,'T A X I','#ffc131','#142329',88);
+   tag.rotation.y=Math.PI;
+   for(const q of [-1,1]){
+     const seatbelt=new T.Mesh(new T.BoxGeometry(.053,.716,.018),new T.MeshStandardMaterial({color:0x25282a}));
+     seatbelt.position.set(.45*q,1.039*d.cabin18.H,.514);seatbelt.rotation.z=-q*.473;body.add(seatbelt);
+   }
+   const fare=textPanel(body,.372,.103,0,1.154*d.cabin18.H,d.cabin18.front-.331,'KIGALI • '+(j.price||0)+' RWF','#081e23','#59ffcf',74);
+   fare.rotation.x=-.25;
+ }
  if(j.kind==='taxi'&&j.vip){
    textPanel(body,.536,.119,0,.731,2.546,'RW   RAE 121 V','#ffc240','#0c1922',81);
    for(const q of [-1,1]){
@@ -89,7 +99,7 @@ R.rear19=(body,j)=>{
      lamp.box(0xc51d24,q*.655,.542,2.329,.163,.047,.04,0,q*.32);
    }
    b.box(black,0,.758,2.352,.626,.174,.029);
-   textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 021 T','#ffbd26','#121e27',84);
+   textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 022 T','#ffbd26','#121e27',84);
    textPanel(body,.347,.07,-.456,1.103,2.35,'KIGALI   TAXI','#172632','#ffdc73',74).rotation.y=-.23;
    d.highStop19=lamp.add(body,R.light);
  }

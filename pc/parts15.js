@@ -42,7 +42,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  `;
  // Paint writes depth first. Transparent panes render in a separate pass after the seats.
  const glazing=new T.ShaderMaterial({
-   uniforms:{...u.surface17,tint18:{value:.23},sky18:{value:1}},
+   uniforms:{...u.surface17,probe22:R.rig.probeMap,shine22:R.rig.probeMix,tint18:{value:.23},sky18:{value:1}},
    vertexShader:`varying vec3 shell15,eye18,n18;
      void main(){
        shell15=position;
@@ -51,7 +51,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        gl_Position=projectionMatrix*mv;
      }`,
    fragmentShader:`varying vec3 shell15,eye18,n18;
-     uniform vec3 size17;uniform vec4 profile17,trim17;uniform float tint18,sky18;
+     uniform vec3 size17;uniform vec4 profile17,trim17;uniform float tint18,sky18,shine22;uniform samplerCube probe22;
      void main(){
        ${paneMask}
        if(glass17<=.49)discard;
@@ -61,6 +61,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        float sky=smoothstep(-.14,.32,ray.y);
        vec3 rgb=mix(vec3(.012,.037,.057),vec3(.20,.39,.51),sky)*sky18;
        rgb+=vec3(.45,.56,.66)*smoothstep(.92,1.,ray.y)*sky18;
+       if(shine22>.01)rgb=mix(rgb,textureCube(probe22,ray).rgb,shine22*(.58+.4*fresnel));
        float alpha=(gl_FrontFacing?tint18+.065:.12)+.45*fresnel;
        gl_FragColor=vec4(rgb,alpha);
        #include <tonemapping_fragment>
@@ -103,6 +104,8 @@ R.split15=function(body,id,len,mesh,rims=0){
        float side21=side17*panel17*(1.-smoothstep(.39,.45,abs(coord17.z)));
        float belt21=shell15.y-.856-.032*shell15.z;
        float band21=1.-smoothstep(.065,.073,abs(belt21));
+       float trim22=1.-smoothstep(.004,.008,abs(abs(belt21)-.101));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.039,.043),trim22*side21);
        float checker21=mod(floor(shell15.z*15.)+step(0.,belt21),2.);
        vec3 stripe21=mix(vec3(.009,.023,.034),vec3(.94,.51,.032),checker21);
        if(coat17.z>.5)stripe21=mix(vec3(.078,.047,.018),vec3(.93,.62,.14),smoothstep(.03,.044,abs(belt21)));
@@ -117,7 +120,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      float scuff15=smoothstep(.62,.88,shell15.x*finish15.y)*exp(-pow(abs(shell15.z+.38),2.)*1.4);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25),scuff15*finish15.x*smoothstep(.76,.99,sin(shell15.y*210.+shell15.z*8.)));
    `).replace('#include <lights_physical_fragment>',`
-     roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor,.18,.36),panel17);
+     roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor,.14,.295),panel17);
      roughnessFactor=mix(mix(roughnessFactor,.09,glass17),.84,rubber17);
      metalnessFactor=mix(metalnessFactor,.34,panel17)*(1.-glass17)*(1.-rubber17);
      #include <lights_physical_fragment>

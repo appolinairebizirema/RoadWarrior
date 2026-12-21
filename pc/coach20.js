@@ -6,6 +6,21 @@ R.coach20=function(body,j,wheel){
  const metal=(color,roughness=.34,metalness=.29)=>new T.MeshStandardMaterial({color,roughness,metalness,envMap,side:T.DoubleSide});
  const ink=metal(0x101923),trim=metal(0x303c48),ivory=metal(0xe8f1ee),silver=metal(0xc1ccd2,.21,.76);
  const glass=new T.MeshPhysicalMaterial({color:0x224255,transparent:true,opacity:.59,depthWrite:false,side:T.DoubleSide,metalness:.38,roughness:.11,clearcoat:1,envMap,envMapIntensity:1.3});
+ for(const mat of [glass,paint]){
+   mat.onBeforeCompile=program=>{
+     program.uniforms.scene22=R.rig.probeMap;
+     program.uniforms.mix22=R.rig.probeMix;
+     program.uniforms.water22=R.rig.surfaceWater;
+     program.fragmentShader='uniform samplerCube scene22; uniform float mix22,water22;\n'+program.fragmentShader.replace('#include <output_fragment>',`
+       vec3 sight22=normalize(vViewPosition);
+       float glint22=pow(1.-abs(clamp(dot(normal,sight22),-1.,1.)),3.);
+       if(mix22>.01){
+         vec3 reflected22=reflect(-sight22,normal)*mat3(viewMatrix);
+         outgoingLight=mix(outgoingLight,textureCube(scene22,reflected22).rgb,mix22*(.13+.62*glint22+.085*water22));
+       }
+       #include <output_fragment>`);
+   };
+ }
  paint.side=T.DoubleSide;paint.clearcoat=1;paint.clearcoatRoughness=.12;
  const light=c=>new T.MeshBasicMaterial({color:c,toneMapped:false});
  const led=light(0xff2220),white=light(0xfff8dc),amber=light(0xffa126),turn=[light(0xff890a),light(0xff890a)],reverse=light(0xebffff);
@@ -207,11 +222,21 @@ R.coach20=function(body,j,wheel){
  for(let a=0;a<3;a++){const v=a*pi/1.5;box(trim,.104*Math.sin(v),.104*Math.cos(v),0,.045,.244,.047,steer).rotation.z=-v}
  const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
+ const reader=label('TAP   •   KIGALI',.214,.068,1.418,-2.716,'#092023','#e0ff73',83,.704);
  const cabinLamp=new T.PointLight(0xffe0b3,0,5.6,1.4);
  body.add(cabinLamp);cabinLamp.position.set(0,2.6,-.86);
  const brake=new R.Batch();brake.box(0xff3832,0,2.99,4.098,.88,.053,.035);d.highStop19=brake.add(body,R.light);
  b.add(body,R.solid);lit.add(body,R.light);
  d.coach20=(g,t)=>{
+   const ride=g.world15.shift;
+   const scanned=ride?.stage==='enter'&&ride.timer>2.76?Math.min(ride.exchange?ride.refill:ride.count,1+Math.floor((ride.timer-2.76)/.87)):0;
+   const fareMap=reader.material.map;
+   if(scanned!==d.scan22&&fareMap.image?.getContext){
+     const c=fareMap.image.getContext('2d');c.fillStyle=scanned?'#135543':'#092023';c.fillRect(0,0,1024,160);
+     c.font='bold 99px sans-serif';c.fillStyle='#e0ff73';c.textAlign='center';
+     c.fillText(scanned?scanned+'   '+(ride.exchange?ride.onward:ride.tickets[scanned-1].fare)+' RWF':'TAP  •  KIGALI',512,115,960);
+     fareMap.needsUpdate=true;d.scan22=scanned;
+   }
    cabinLamp.intensity=.68+1.92*(g.dark||0);
    steer.rotation.z=-g.steering*2.7;reverse.color.setHex(g.reverse?0xffffff:0x71858b);
    turn.forEach((m,i)=>m.color.setHex((i?1:-1)*g.steering>.23&&t% .78<.39?0xffbc22:0x964413));

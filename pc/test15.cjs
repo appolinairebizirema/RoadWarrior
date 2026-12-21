@@ -86,6 +86,11 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
    assert.equal(j.tickets.length,mobile16Value());
    for(const a of coach.actors)assert.ok(a.root.children[0].isSkinnedMesh);
    assert.ok(coach.second21);
+   world.orbit22=true;
+   game.reverse=true;view.render(game,1);
+   assert.ok(view.camera.position.toArray().every(Number.isFinite));game.reverse=false;
+   game.wet=true;view.render(game,2);game.wet=false;
+   assert.ok(world.water22>0);
    for(const cam of [0,1,2,3,4,5,6]){world.cam=cam;view.render(game,1);assert.ok(view.camera.position.toArray().every(Number.isFinite))}
    world.cam=0;
  }

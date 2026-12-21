@@ -21,6 +21,9 @@ function marker(){
    const o=new T.Mesh(new T.SphereGeometry(.131,10,6),new T.MeshBasicMaterial());
    group.add(o);o.position.set(0,3.87-.312*i,.13);
  }
+ const map=R.paintTexture(96,64,c=>c.clearRect(0,0,96,64));
+ const counter=new T.Mesh(new T.PlaneGeometry(.68,.45),new T.MeshBasicMaterial({map,toneMapped:false}));
+ counter.position.set(0,4.365,.12);group.add(counter);group.timer22=map;
  return group;
 }
 L.street=(v,g,t)=>{
@@ -45,7 +48,15 @@ L.street=(v,g,t)=>{
      walk.position.set(e.p[0]+along*e.x-e.z*side,e.p[2]+(e.q[2]-e.p[2])*along/e.len+.092,e.p[1]+along*e.z+e.x*side);
      if(cross&&Math.abs(side)<e.width+.37)m.cross20.set(e.a+','+e.b,walk.position);
      walk.rotation.y=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
-     person.pose(g.t+e.id,0,1);
+     person.pose(g.t+e.id,0,1,g.wet?.7:0);
+     if(g.wet&&!person.umbrella){
+       const canopy=new T.Group(),fabric=new T.MeshStandardMaterial({color:[0x195475,0xc4533b,0xf5ad32,0x496958][k%4],side:T.DoubleSide});
+       const cap=new T.Mesh(new T.SphereGeometry(.541,12,5,0,Math.PI*2,0,1.14),fabric);
+       cap.scale.y=.61;cap.position.y=1.753;
+       const pole=new T.Mesh(new T.CylinderGeometry(.009,.009,.91,6),new T.MeshStandardMaterial({color:0x39373a}));pole.position.y=1.59;
+       canopy.add(cap,pole);canopy.position.set(.14,0,-.184);walk.add(canopy);person.umbrella=canopy;
+     }
+     if(person.umbrella)person.umbrella.visible=!!g.wet;
    }
    for(let dir of [1,-1]){
      const i=dir===1?e.b:e.a;
@@ -54,6 +65,14 @@ L.street=(v,g,t)=>{
      const lamp=group.lamps[n++];lamp.visible=true;
      lamp.position.set(p[0]-x*7-z*r,p[2],p[1]-z*7+x*r);lamp.rotation.y=Math.atan2(-x,-z);
      const red=stop(i,x,z,g.t),soon=stop(i,x,z,g.t+1.5);
+     const phase=(g.t+i%12)%22,axis=Math.abs(x)>Math.abs(z);
+     const left=Math.ceil(axis?(red?22:9.3)-phase:(phase<11?11:phase<20.3?20.3:33)-phase);
+     const key=left+(red?100:0);
+     if(lamp.last22!==key){
+       const c=lamp.timer22.image.getContext('2d');c.fillStyle='#162126';c.fillRect(0,0,96,64);
+       c.font='bold 57px monospace';c.textAlign='center';c.fillStyle=red?'#fe6157':'#4cfed3';
+       c.fillText(String(left).padStart(2,'0'),48,52);lamp.timer22.needsUpdate=true;lamp.last22=key;
+     }
      lamp.children[1].material.color.setHex(red?0xff2010:0x421717);
      lamp.children[2].material.color.setHex(!red&&soon?0xffbb00:0x3e3315);
      lamp.children[3].material.color.setHex(!red&&!soon?0x32ff91:0x123829);
