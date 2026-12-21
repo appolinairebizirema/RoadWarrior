@@ -8,8 +8,9 @@ export default function build(game,pc){
   }
   fs.writeFileSync(p,s);
  }
+ fs.copyFileSync(path.join(pc,'lamps17.js'),path.join(game,'js/lamps17.js'));
  fs.copyFileSync(path.join(pc,'simulator17.js'),path.join(game,'js/simulator17.js'));
- patch('index.html',['16 • Real Life','17 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
+ patch('index.html',['16 • Real Life','17.1 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="js/lamps17.js"></script><script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
  patch('js/district15.js',
  ['if(e.id%3===0&&e.kind>0){','if(side===1&&R.life16.speedCamera(e))R.life16.cameraPost(e,b,l,u,y,v);else if(e.id%3===0&&e.kind>0){'],
  ['if(floors>=3){',`if(w>6&&e.id%5===1){
@@ -19,9 +20,23 @@ export default function build(game,pc){
          for(let k=-2;k<3;k++)l.box(0xffeeaa,a+side*z*5.42+x*k*.86,h+2.3,c-side*x*5.42+z*k*.86,.52,.17,.12,0,face);
        }
        if(floors>=3){`]);
- patch('js/app.js',['V16','V17'],['Rush 16.0','Rush 17.0']);
- patch('js/desktop.js',['V16','V17']);
- patch('js/drive14.js',['u.paint14.roughness=g?.wet?.58:.76;', 'u.paint14.roughness=g?.wet?.34:.58;u.paint14.clearcoat=.62;u.paint14.clearcoatRoughness=g?.wet?.11:.19;'],['if(!pending.has(id))','if(models[id])return Promise.resolve(models[id]);if(!pending.has(id))']);
+ patch('js/app.js',['view.orbit=true;view.setCar(selected);',`view.orbit=true;view.setCar(selected);
+ if(!s.hd13&&s.glbGarage!==false&&!view.hero.userData.body.userData.paint14){
+   const current=selected;
+   V14.request(current).then(()=>{
+     if(page!=='garage'||selected!==current||s.hd13||s.glbGarage===false)return;
+     s.mint14=true;view.setCar(current);
+   }).catch(()=>say('Using standard body'));
+ }`],['V16','V17.1'],['Rush 16.0','Rush 17.1']);
+ patch('js/desktop.js',['V16','V17.1']);
+ patch('js/drive14.js',['u.paint14.roughness=g?.wet?.58:.76;', 'u.paint14.roughness=g?.wet?.34:.58;u.paint14.clearcoat=.62;u.paint14.clearcoatRoughness=g?.wet?.11:.19;'],['if(s.mint14){s.mint14=false;', 'if(s.mint14){s.glbGarage=false;s.mint14=false;'],['s.mint14=true;view.setCar(id);','s.glbGarage=true;s.mint14=true;view.setCar(id);'],['if(!pending.has(id))','if(models[id])return Promise.resolve(models[id]);if(!pending.has(id))']);
+ const drive=fs.readFileSync(path.join(game,'js/drive14.js'),'utf8');
+ const old=drive.slice(drive.indexOf(' for(const q of [-1,1]){',drive.indexOf('u.lamps14=new')),drive.indexOf(' RW.split15('));
+ if(!old.includes('TubeGeometry')||old.length>900)throw Error('Unexpected lamp source');
+ patch('js/drive14.js',[old,' RW.lamps17(body,mesh,id,lengths[id],y);\n'],
+ ['u.paint14.normalScale.set(.48,.48);','u.paint14.normalScale.set(.29,.29);u.setLights17?.(g,t);'],
+ ['u.paint14.envMapIntensity=(1-.76*(g?.dark||0))*(g?.wet?.63:.76);','u.paint14.envMapIntensity=(1-.59*(g?.dark||0))*(g?.wet?1.22:1.04);'],
+ ['if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.16);','mat.userData.customPaint=s.paint>=0;if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]);']);
  patch('js/live15.js',
  ['if(m.shift)R.life16.animate(v,g,t);','if(m.shift||m.fleet)R.life16.animate(v,g,t);R.life16.pedestrian(v,g,t);'],
  ['if(m.shift&&[','if(m.foot){if(k==="c")m.foot.first=!m.foot.first;return}if(m.shift&&['],

@@ -1,0 +1,43 @@
+(function(R,T){
+ // Fit strips to the actual bumper curvature. Skip bad intersections at vents.
+ R.lamps17=(body,mesh,id,len,y)=>{
+  const u=body.userData,ray=new T.Raycaster(),mat=(color)=>new T.MeshBasicMaterial({color,toneMapped:false});
+  const lamps=u.optics17={head:mat(0xe3e9ed),tail:u.lamps14,reverse:mat(0x685e57),left:mat(0x763612),right:mat(0x763612)};
+  const frame=new T.MeshStandardMaterial({color:0x171e27,roughness:.26,metalness:.44});
+  const front=[.59,.86,.69,.55,.85,.49,.63,.51,.5,.79,.84,.82][id];
+  for(const side of [-1,1])for(const dir of [-1,1]){
+    const rear=dir===1,h=rear?y+.195:front;
+    const surface=(x,height,offset)=>{
+      ray.set(new T.Vector3(side*x,height,dir*4),new T.Vector3(0,0,-dir));
+      const hit=ray.intersectObject(mesh,false)[0];
+      if(!hit||Math.abs(hit.point.z)<len*.34)return null;
+      return hit.point.addScaledVector(ray.ray.direction,-offset);
+    };
+    function line(a,b,base,rise,radius,material,depth){
+      const pts=[];
+      for(let i=0;i<=6;i++){
+        const p=surface(a+(b-a)*i/6,base+rise*(i/6)**1.6,depth);
+        if(!p||i&&Math.abs(p.z-pts[i-1].z)>.12)return;
+        pts.push(p);
+      }
+      const part=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,radius,6,false),material);
+      part.name='Lens17';body.add(part);
+    }
+    const start=rear?.49:.53,rise=rear?.028:.064;
+    line(start,.83,h,rise,.031,frame,.014);
+    line(start+.01,.82,h,rise,.013,rear?lamps.tail:lamps.head,.042);
+    line(.70,.829,h-.051,rise*.56,.01,side>0?lamps.right:lamps.left,.033);
+    if(rear)line(.50,.611,h-.05,.003,.012,lamps.reverse,.029);
+    else line(.555,.674,h-.06,.01,.021,lamps.head,.028);
+  }
+  u.setLights17=(g,t)=>{
+    const dark=g?.dark||0;
+    lamps.head.color.setHex(dark>.32||g?.wet?0xe4f8ff:0xb7c9d6);
+    lamps.tail.color.setHex(g?.braking?0xff4123:dark>.3?0xf30c19:0xa80d19);
+    lamps.reverse.color.setHex(g?.reverse?0xf5ffff:0x54494b);
+    const flash=(t%1)<.48,steer=g?.steering||0;
+    lamps.left.color.setHex(flash&&steer<-.42?0xffa315:0x653620);
+    lamps.right.color.setHex(flash&&steer>.42?0xffa315:0x653620);
+  };
+ };
+})(RW,THREE);

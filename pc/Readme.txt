@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V17   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V17.1   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -158,7 +158,7 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v17
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v17.1
 
 V17   /   MAP AND MATERIAL CREDITS
 

@@ -9,7 +9,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
-for(const name of ['rides16','life16','streets16','simulator17'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['lamps17','rides16','life16','streets16','simulator17'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
@@ -23,7 +23,7 @@ THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
 for(let i=0;i<12;i++){
  vm.runInThisContext(fs.readFileSync('models/body'+i+'.js','utf8'));
  const u=V14.car(i,RW.load()).userData.body.userData;
- assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
+ assert.ok(u.optics17);u.setLights17({reverse:true,braking:true,steering:1},.1);assert.equal(u.optics17.reverse.color.getHex(),0xf5ffff);assert.equal(u.optics17.right.color.getHex(),0xffa315);assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
  console.log(i,u.parts15.join(','));
  assert.ok(u.parts15.every(n=>n>0));
 }

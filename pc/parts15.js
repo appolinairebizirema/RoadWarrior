@@ -4,7 +4,28 @@ const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.
 R.split15=function(body,id,len,mesh,rims=0){
  const u=body.userData,geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array;
  u.finish15={value:new T.Vector3(0,1,0)};
+ // Side profiles measured on each centered Mint body, in a 234 x 112 reference frame.
+ // bottom front, top front, top rear, bottom rear, belt line, header, B pillar, C pillar
+ const [lo,hi,end,tail,belt,top,pillar,post]=[
+   [91,118,148,175,40,11,136,-20],[77,104,210,222,38,12,169,215],
+   [79,107,158,177,39,11,136,-20],[82,109,140,167,43,12,161,-20],
+   [48,64,207,211,46,16,123,-20],[95,120,146,164,36,11,161,-20],
+   [76,106,157,187,40,11,137,-20],[84,111,136,166,38,11,153,-20],
+   [62,105,132,161,38,10,151,-20],[78,106,160,193,36,12,135,169],
+   [75,100,203,219,40,12,172,215],[78,99,199,207,43,11,166,213]
+ ][id];
+ geo.computeBoundingBox();
+ const size=geo.boundingBox.getSize(new T.Vector3());
+ const dye=mesh.material.color.clone();mesh.material.color.setHex(0xffffff);
+ const wheelZ=axles[id].map(k=>k*len);
+ u.surface17={
+   size17:{value:size}, profile17:{value:new T.Vector4(lo,hi,end,tail)},
+   trim17:{value:new T.Vector4(belt,top,pillar,post)},
+   axle17:{value:new T.Vector3(...wheelZ,[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id])},
+   color17:{value:dye},coat17:{value:new T.Vector3(mesh.material.userData.customPaint?1:0,0,0)}
+ };
  mesh.material.onBeforeCompile=program=>{
+   Object.assign(program.uniforms,u.surface17);
    program.uniforms.finish15=u.finish15;
    program.uniforms.liveCube16=R.rig.probeMap;
    program.uniforms.liveMix16=R.rig.probeMix;
@@ -14,21 +35,51 @@ R.split15=function(body,id,len,mesh,rims=0){
      float impact15=smoothstep(.62,.88,position.x*finish15.y)*exp(-pow(abs(position.z+.38),2.)*2.);
      transformed.x-=finish15.y*finish15.x*impact15*.16;
    `);
-   program.fragmentShader='uniform samplerCube liveCube16; uniform float liveMix16;\n'+header+program.fragmentShader.replace('#include <output_fragment>',`
+   program.fragmentShader='uniform vec3 size17, axle17, color17, coat17; uniform vec4 profile17, trim17; uniform samplerCube liveCube16; uniform float liveMix16;\n'+header+program.fragmentShader.replace('#include <output_fragment>',`
      if(liveMix16>.001){
        vec3 v16=normalize(vViewPosition);
        vec3 ray16=reflect(-v16,normal)*mat3(viewMatrix);
        float f16=pow(1.-clamp(dot(v16,normal),0.,1.),3.);
-       outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.085+.51*f16)*(1.-roughnessFactor*.65));
+       outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.046+.39*f16+.21*glass17)*(1.-rubber17)*(1.-roughnessFactor*.65));
      }
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
+     vec3 coord17=shell15/size17;
+     float sx17=120.+234.*coord17.z;
+     float sy17=117.-112.*coord17.y;
+     float side17=smoothstep(.295,.365,abs(coord17.x));
+     float ht17=clamp((trim17.x-sy17)/(trim17.x-trim17.y),0.,1.);
+     float front17=mix(profile17.x,profile17.y,ht17);
+     float rear17=mix(profile17.w,profile17.z,ht17);
+     float border17=min(min(sx17-front17,rear17-sx17),min(sy17-trim17.y,trim17.x-sy17));
+     float divider17=min(abs(sx17-trim17.z),abs(sx17-trim17.w));
+     float sidePane17=smoothstep(-.4,.7,border17)*smoothstep(1.,2.1,divider17);
+     float wind17=smoothstep(trim17.y-1.,trim17.y+.4,sy17)*(1.-smoothstep(trim17.x-1.,trim17.x+1.,sy17));
+     wind17*=1.-smoothstep(.30,.38,abs(coord17.x));
+     wind17*=1.-smoothstep(13.,23.,min(abs(front17-sx17),abs(rear17-sx17)));
+     float glass17=max(sidePane17*side17,wind17);
+     float radius17=length(vec2(min(abs(shell15.z-axle17.x),abs(shell15.z-axle17.y)),shell15.y-axle17.z))/axle17.z;
+     float rubber17=(1.-smoothstep(.94,1.055,radius17))*smoothstep(.59,.72,radius17)*side17;
+     float luma17=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+     float panel17=smoothstep(.014,.065,luma17)*(1.-glass17)*(1.-rubber17)*smoothstep(.09,.24,coord17.y);
+     vec3 enamel17=color17*(.32+.78*sqrt(luma17));
+     diffuseColor.rgb=mix(diffuseColor.rgb,enamel17,panel17*coat17.x);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.021,.032)*(1.+.44*luma17),glass17);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012+.034*luma17),rubber17);
      float dust15=.5+.24*sin(shell15.y*72.+sin(shell15.z*18.))+.26*cos(145.*shell15.z+87.*shell15.y);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.085,.042),dust15*finish15.z*(1.-smoothstep(.13,.68,shell15.y))*.62);
      float scuff15=smoothstep(.62,.88,shell15.x*finish15.y)*exp(-pow(abs(shell15.z+.38),2.)*1.4);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25),scuff15*finish15.x*smoothstep(.76,.99,sin(shell15.y*210.+shell15.z*8.)));
+   `).replace('#include <lights_physical_fragment>',`
+     roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor,.18,.36),panel17);
+     roughnessFactor=mix(mix(roughnessFactor,.09,glass17),.84,rubber17);
+     metalnessFactor=mix(metalnessFactor,.34,panel17)*(1.-glass17)*(1.-rubber17);
+     #include <lights_physical_fragment>
+     #ifdef USE_CLEARCOAT
+       material.clearcoat=mix(material.clearcoat,.87,glass17)*(1.-rubber17);
+       material.clearcoatRoughness=mix(material.clearcoatRoughness,.065,glass17);
+     #endif
    `);
  };
- geo.computeBoundingBox();
  const roof=geo.boundingBox.max.y,rad=[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id];
  const [f,r]=axles[id].map(k=>k*len),bins=Array.from({length:9},()=>[]);
  const back=[3,5,7,8].includes(id),waist=roof*.62;
@@ -64,7 +115,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      const wheel=new T.Group(),face=new T.Group();
      wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=true;
      face.rotation.y=q*Math.PI/2;wheel.add(face);body.add(wheel);
-     const radius=rad*(id===4?.52:.636);
+     const radius=rad*(id===4?.55:.644);
      const disk=(geometry,mat,depth)=>{
        const o=new T.Mesh(geometry,mat);o.position.z=depth;face.add(o);
      };
@@ -73,6 +124,12 @@ R.split15=function(body,id,len,mesh,rims=0){
      disk(new T.TorusGeometry(radius*.94,.011,6,40),silver,.006);
      disk(new T.CircleGeometry(radius*.22,24),silver,.016);
      disk(new T.CircleGeometry(radius*.125,24),liner,.017);
+     const bolts=new R.Batch();
+     for(let k=0;k<5;k++){
+       const a=k*Math.PI*.4;
+       bolts.cyl(0xa9acb5,.032*Math.sin(a),.032*Math.cos(a),.021,.0065,.01,Math.PI/2);
+     }
+     bolts.add(face,R.solid);
      const count=[5,6,8,10][rims%4];
      for(let k=0;k<count;k++)for(const side of [-1,1]){
        const spoke=new T.Mesh(new T.BoxGeometry(radius*.092,radius*.84,.016),silver);
