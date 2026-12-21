@@ -1,0 +1,66 @@
+[
+ {
+  "slug": "city-transit-bus",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/61cc50d5a53f04b70873b4048280e19dcd3c07806ef19a7b7fe96adb1ad4b49a",
+  "glbBytes": 1769064,
+  "name": "City Transit Bus",
+  "url": "https://mint.gg/free-3d-models/city-transit-bus",
+  "triangles": 19446
+ },
+ {
+  "slug": "black-city-taxi",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/aa0b6952637b07e03fccd815fd7ca57d2e1f9f8e5ad1c8b5bb499fccf03d0ca3",
+  "glbBytes": 1993832,
+  "name": "Black City Taxi",
+  "url": "https://mint.gg/free-3d-models/black-city-taxi",
+  "triangles": 19958
+ },
+ {
+  "slug": "passenger-minibus",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/d5ed252d5266c47c8040d65b7b82014cf98abe9dc535b2e647331df6b4ce11fa",
+  "glbBytes": 1854668,
+  "name": "Passenger Minibus",
+  "url": "https://mint.gg/free-3d-models/passenger-minibus",
+  "triangles": 19990
+ },
+ {
+  "slug": "white-taxi-sedan",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/9dcd51cfe5e885605faf5c3903454359aa2ab33c771b12c433a623e10eec1862",
+  "glbBytes": 1615008,
+  "name": "White Taxi Sedan",
+  "url": "https://mint.gg/free-3d-models/white-taxi-sedan",
+  "triangles": 19416
+ },
+ {
+  "slug": "silver-sedan-car",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/f25096fa940b1ece067017b70fff6d9dff65aa610aabb08c3015b545d4a9c379",
+  "glbBytes": 2008392,
+  "name": "Silver Sedan Car",
+  "url": "https://mint.gg/free-3d-models/silver-sedan-car",
+  "triangles": 19736
+ },
+ {
+  "slug": "paramedic-response-suv",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/7c0caeefb30d49009bc4ea984b1e3283734458d69adf1b1d26cb78d906fee180",
+  "glbBytes": 1890224,
+  "name": "Paramedic Response SUV",
+  "url": "https://mint.gg/free-3d-models/paramedic-response-suv",
+  "triangles": 19582
+ },
+ {
+  "slug": "red-crossover-suv",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/750c2b8793e5a573a4c010a5b1a75f47f219d9508f60d930a81d988e791b3bc6",
+  "glbBytes": 1990580,
+  "name": "Red Crossover SUV",
+  "url": "https://mint.gg/free-3d-models/red-crossover-suv",
+  "triangles": 19028
+ },
+ {
+  "slug": "coach-tour-bus",
+  "glbUrl": "https://cdn.mint.gg/owned-artifacts/cb30c12a64bee62d2b3ae7763b1aff64142e26140fd932b47b27c2c5741ef3ea",
+  "glbBytes": 1554672,
+  "name": "Coach Tour Bus",
+  "url": "https://mint.gg/free-3d-models/coach-tour-bus",
+  "triangles": 19642
+ }
+]

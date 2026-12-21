@@ -44,3 +44,5 @@ console.log('PC game ready at '+dest);
 
 
 (await import('./v17.mjs')).default(game,pc);
+(await import('./v19.mjs')).default(game,pc);
+(await import('./traffic19.mjs')).default(game,pc);

@@ -17,7 +17,7 @@ export default function build(game,pc){
  ["if(k==='open15'||", "if(k==='retry'&&g?.world15?.shift)R.life16.restart(g.world15.shift);if(k==='open15'||"],
  ["R.network15.start(g);return","R.network15.start(g);R.life16.take(g,view);return"],
  ["if(k==='quit'){\n   R.settle", "if(k==='quit'){\n   if(g.world15)R.life16.checkpoint(g.world15);R.settle"],
- ['R.live15.bind(', 'R.life16.bind(()=>({s,g,page,view,say,action,motion}));R.live15.bind('],
+ ['R.live15.bind(', 'R.life16.bind(()=>({s,g,page,view,say,action,motion,snd}));R.live15.bind('],
  ['R.live15.hud(page,g);','R.live15.hud(page,g);R.life16.hud(page,g);'],
  ['const h=Object.values(pressed),p=pc.pad;', 'const h=Object.values(pressed),p=pc.pad,touch=R.life16.input();'],
  ["const throttle=keys.w","const throttle=touch.gas||keys.w"],["const pressure=keys.s","const pressure=touch.brake||keys.s"],
@@ -59,7 +59,7 @@ export default function build(game,pc){
    if(e.kind===1&&len>16&&e.id%7===0){
      for(let k=0;k<8;k++)strip(len*.48-.45,len*.48+.45,-W+k*W/4,W/4,.089,k%2?0xffcd4d:0x2b2a2a);
    }
-   if(e.kind===0)strip(0,len,-W,W*2,.017,0x996a4d);`],
+   if(e.dirt)strip(0,len,-W,W*2,.017,0x996a4d);`],
  ['for(let f=0;f<floors;f++){',`if(floors>=3){
          for(let f=1;f<floors;f+=2){
            b.box(0xc6b8a5,a+side*z*5.52,h+f*3.28+1,c-side*x*5.52,w*.82,.14,1.28,0,-angle+pi/2);

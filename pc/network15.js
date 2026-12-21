@@ -2,11 +2,16 @@
 (function(R){
 const [points,links,stops,names,streets]=Kigali15,adj=points.map(()=>[]),buckets=new Map(),clamp=R.clamp;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const [direction,unpaved,roundabouts,buildings,distances]=window.City19;
+const reverse=points.map(()=>[]),dirt=new Set(unpaved),rings=new Set(roundabouts);
 const edges=links.map(([a,b,kind,street],id)=>{
  const p=points[a],q=points[b],len=dist(p,q),x=(q[0]-p[0])/len,z=(q[1]-p[1])/len;
  const width=[3.1,3.8,5.1,6.4][kind];
  const edge={width,kind,name:streets[street],a,b,p,q,len,x,z,id,angle:Math.atan2(x,-z)};
- adj[a].push({to:b,len,width});adj[b].push({to:a,len,width});
+ edge.one=direction[id]||0;edge.dirt=dirt.has(id);edge.roundabout=rings.has(id);
+ function link(u,v){adj[u].push({to:v,len,width});reverse[v].push({to:u,len,width})}
+ if(edge.one>=0)link(a,b);
+ if(edge.one<=0)link(b,a);
  const key=Math.floor((p[0]+q[0])/160)+','+Math.floor((p[1]+q[1])/160);
  edge.tile=key;if(!buckets.has(key))buckets.set(key,[]);
  buckets.get(key).push(edge);return edge;
@@ -51,7 +56,7 @@ function route(id){
      heap[i]=last;prio[i]=tail;
    }
    if(value!==cost[u])continue;
-   for(const {to,len} of adj[u]){
+   for(const {to,len} of reverse[u]){
      const v=value+len;if(cost[to]<=v)continue;
      cost[to]=v;next[to]=u;
      let i=heap.length;
@@ -67,7 +72,7 @@ function route(id){
 }
 function gps(m){
  const {e,d}=m.road,{cost,next}=route(m.target);
- const a=cost[e.a]+d,b=cost[e.b]+e.len-d;
+ const a=e.one===1&&d>.1?Infinity:cost[e.a]+d,b=e.one===-1&&e.len-d>.1?Infinity:cost[e.b]+e.len-d;
  m.remaining=Math.min(a,b);m.path=[];
  for(let n=a<b?e.a:e.b;n!==-1&&m.path.length<points.length;n=next[n])m.path.push(n);
 }
@@ -162,14 +167,22 @@ function traffic(g,dt){
    if(!e||Math.hypot(e.x-m.x,e.z-m.z)>210){
      const edge=m.pool[(j*29+Math.floor(g.t*2))%m.pool.length];
      if(!edge||Math.hypot(edge.p[0]-m.x,edge.p[1]-m.z)<36)continue;
-     e=m.traffic[j]={a:edge.a,b:edge.b,width:edge.width,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
+     e=m.traffic[j]={variant:Math.floor(j/6)%2,rescue:j===8,a:edge.one===-1?edge.b:edge.a,b:edge.one===-1?edge.a:edge.b,width:edge.width,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
    }
    const a=points[e.a],b=points[e.b],l=dist(a,b),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;
    e.x=a[0]+e.d*x-e.width*.48*z;e.z=a[1]+e.d*z+e.width*.48*x;e.y=a[2]+(b[2]-a[2])*e.d/l;e.yaw=Math.atan2(x,-z);
    const gap=Math.hypot(m.x-e.x,m.z-e.z),ahead=(m.x-e.x)*x+(m.z-e.z)*z;
+   const urgent=!e.rescue&&m.traffic.some(o=>o?.rescue&&Math.hypot(o.x-e.x,o.z-e.z)<25&&Math.cos(o.yaw-e.yaw)>.7&&(o.x-e.x)*x+(o.z-e.z)*z<0);
+   e.pull=(e.pull||0)+clamp((urgent?1:0)-(e.pull||0),-dt,dt);
+   e.x-=z*e.pull;e.z+=x*e.pull;
    const wait=(gap<13&&ahead>0&&Math.abs((m.x-e.x)*z-(m.z-e.z)*x)<2.4)||m.traffic.some(o=>o&&o!==e&&Math.hypot(e.x-o.x,e.z-o.z)<8&&(o.x-e.x)*x+(o.z-e.z)*z>0&&Math.cos(e.yaw-o.yaw)>.7);
    e.braking=wait||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
    if(!m.assist&&gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
+   if(l-e.d<18){
+     const options=adj[e.b].filter(k=>k.to!==e.a),list=options.length?options:adj[e.b],q=points[list[(j+e.turns)%list.length].to];
+     const angle=turn(Math.atan2(q[0]-b[0],b[1]-q[1])-e.yaw);
+     e.indicator=Math.abs(angle)>.37?Math.sign(angle):0;
+   }else e.indicator=0;
    if(e.d>=l){
      let options=adj[e.b].filter(k=>k.to!==e.a);if(!options.length)options=adj[e.b];
      e.a=e.b;const option=options[(j+e.turns++)%options.length];e.b=option.to;e.width=option.width;e.d-=l;
@@ -177,5 +190,5 @@ function traffic(g,dt){
    }
  }
 }
-R.network15={stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
+R.network15={buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
 })(RW);

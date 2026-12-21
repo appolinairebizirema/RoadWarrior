@@ -1,21 +1,52 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life17';
-const wallet={cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life19';
+const wallet={clean:0,origin:5,cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
 let state,bar,pads,order,dialog,styleIndex=0,gas=0,brake=0,steer=0,mode=0,steeringButton;
 
 const mobile=!!window.RushWheel||window.mobile16;
 const clamp=R.clamp;
-const routeLength=(i,j)=>N.route(j).cost[N.stops[i]];
+const routeLength=(i,j)=>N.distances[i][j];
+const tiers=[2500,5000,9000,15000,Infinity],goals=[0,2,4,6,8];
+const level=()=>goals.filter(n=>wallet.clean>=n).length-1;
+const limit=i=>i===4?'Kigali yose':tiers[i]/1000+' km';
+function dispatch(kind,bike=0){
+ const rank=level(),cap=tiers[rank],min=rank?tiers[rank-1]:150;
+ function choices(from){
+   const list=[];
+   for(let to=0;to<names.length;to++){
+     if(to===from||routeLength(from,to)>cap)continue;
+     const j=offer(kind,from,to,bike);
+     if(j.d<=cap)list.push(j);
+   }
+   return list;
+ }
+ let list=choices(wallet.origin);
+ if(!list.length)list=choices(5);
+ const far=list.filter(j=>j.d>min&&j.to!==wallet.previous);
+ if(far.length)list=far;
+ const j=list[(wallet.trips*7+rank)%list.length];j.rank=rank;
+ return j;
+}
+function scoreTrip(j,loss){
+ const auto=j.autoMetres||0,manual=j.manualMetres||0;
+ const qualified=loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
+ const prev=level();
+ j.feedback=loss>=.1?'Wagonze':j.fines?'Amande':j.wrong?'Sens unique':!qualified?'Twara 75% muri Manual':'Urugendo rwiza';
+ if(qualified)wallet.clean++;
+ wallet.previous=j.from;wallet.origin=j.to;
+ if(level()>prev)j.feedback='Urwego '+(level()+1)+' · '+limit(level());
+ return qualified;
+}
 function busStop(from,to){
  const a=P16(from),b=P16(to),direct=N.dist(a,b);
  if(direct<1700)return null;
  const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const stops=N.stops.map((n,i)=>i).filter(i=>i!==from&&i!==to&&N.dist(P16(i),a)>250&&N.dist(P16(i),b)>250);
- return stops.sort((x,y)=>N.dist(P16(x),mid)-N.dist(P16(y),mid))[0]??null;
+ return stops.filter(i=>routeLength(from,i)+routeLength(i,to)<Math.min(tiers[level()],direct*1.4+600)).sort((x,y)=>N.dist(P16(x),mid)-N.dist(P16(y),mid))[0]??null;
 }
 const P16=i=>N.points[N.stops[i]];
 function offer(kind,from,to,bike=0){
@@ -33,7 +64,7 @@ function approach(j){
  let node=N.stops[j.from],prev=N.route(j.to).next[node],moved=0;
  const seen=new Set([node]);
  for(let i=0;i<32&&moved<85;i++){
-   const options=N.adj[node].filter(e=>!seen.has(e.to)).sort((a,b)=>Number(a.to===prev)-Number(b.to===prev)||b.width-a.width);
+   const options=N.reverse[node].filter(e=>!seen.has(e.to)).sort((a,b)=>Number(a.to===prev)-Number(b.to===prev)||b.width-a.width);
    if(!options.length)break;
    const e=options[0];prev=node;node=e.to;seen.add(node);moved+=e.len;
  }
@@ -63,7 +94,7 @@ function duration(j){return 5.15+((j.stage==='exit'&&(j.via!==null||j.dropped)?3
 function finish(g,j){
  if(j.paid)return;
  j.paid=true;j.stage='done';
- const loss=Math.max(0,j.startHP-g.hp);
+ const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);
  j.stars=Math.max(1,5-Math.floor(loss/12)-(j.fines||0));
  j.reward=Math.round(j.price*(.75+.05*j.stars));
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
@@ -97,6 +128,15 @@ function step(g,dt){
    return true;
  }
  if(m.remaining>4)j.autoApproach=m.assist;
+ if(j.stage==='ride'){
+   const key=m.assist?'autoMetres':'manualMetres';
+   j[key]=(j[key]||0)+g.v*dt;
+ }
+ const edge=m.road.e;
+ if(!m.assist&&g.v>3&&edge.one*(Math.sin(m.a)*edge.x-Math.cos(m.a)*edge.z)*(g.reverse?-1:1)<-.65){
+   j.against=(j.against||0)+g.v*dt;
+   if(j.against>12&&!j.wrong){j.wrong=true;j.fines=(j.fines||0)+1;state?.().say('Sens unique · Hindukira')}
+ }else j.against=0;
  if(!j.savedAt||g.t-j.savedAt>4){checkpoint(m);j.savedAt=g.t}
  const bike=j.kind==='moto',bus=j.kind==='bus';
  g.v=Math.min(g.v,bike?[25,29,35,24][j.bike]:bus?22:42);
@@ -114,32 +154,33 @@ function modal(){
  dialog.addEventListener('keydown',e=>e.stopPropagation());dialog.oncancel=()=>close();dialog.showModal();return dialog;
 }
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
-const options=i=>names.map((n,k)=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+n+'</option>').join('');
-function offers(kind='taxi',from=5,to=15,bike=0){
- const box=modal(),j=offer(kind,from,to,bike);
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　17</small><h2>Akazi</h2></div><button id="dismiss">✕</button></header>
+function offers(kind='taxi',bike=0){
+ const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　19</small><h2>Akazi · ${rank+1}/5</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':'PASSENGER'}</small><h3>${kind==='bus'?'6 passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
  ${j.via!==null?'<small>3 ↓ '+names[j.via]+'　 ·　3 ↓ '+names[j.to]+'</small>':''}
- <div class="pair"><label>Aho ufatira<select id="from16">${options(from)}</select></label><label>Aho ujya<select id="to16">${options(to)}</select></label></div>
+ <div class="assignment19"><b>${names[from]}</b> → <b>${names[to]}</b>
+ <div>Urwego ${rank+1} · ${limit(rank)}　 ${rank===4?'✓':wallet.clean+' / '+goals[rank+1]+' → '+limit(rank+1)}</div>
+ <progress max="2" value="${rank===4?2:wallet.clean-goals[rank]}"></progress>
+ <small>Twara nibura 75% muri Manual. Irinde kugonga, amande na sens unique.</small></div>
  ${kind==='moto'?'<div class="lifeTabs">'+bikes.map((n,i)=>'<button class="'+(bike===i?'active':'')+'" data-bike="'+i+'">'+n+'</button>').join('')+'</div>':''}
- <div class="pair"><button id="reject">Hakana · Next</button><button class="active" id="accept" ${from===to?'disabled':''}>Emera · Accept →</button></div>
+ <div class="pair"><button id="reject">Hakana</button><button class="active" id="accept" ${from===to?'disabled':''}>Emera · Accept →</button></div>
  <div class="lifeTabs"><button id="wallet">Fleet · ${fmt(wallet.cash)}</button>
  ${wallet.last?'<button id="continue16">Komeza · Resume</button>':''}<button id="legacy">Indi mirimo</button></div>`;
  const $=s=>box.querySelector(s);
  $('#dismiss').onclick=close;
- box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>offers(b.dataset.type,from,to,bike));
- box.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>offers(kind,from,to,+b.dataset.bike));
- $('#from16').onchange=$('#to16').onchange=()=>offers(kind,+$('#from16').value,+$('#to16').value,bike);
- $('#reject').onclick=()=>offers(kind,to,(to+7+wallet.trips%13)%names.length,bike);
- $('#wallet').onclick=()=>account(()=>offers(kind,from,to,bike));
+ box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>offers(b.dataset.type,bike));
+ box.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>offers(kind,+b.dataset.bike));
+ $('#reject').onclick=close;
+ $('#wallet').onclick=()=>account(()=>offers(kind,bike));
  $('#legacy').onclick=()=>{close();state().action('classicjobs')};
  $('#accept').onclick=()=>launch(j);
  if($('#continue16'))$('#continue16').onclick=()=>launch({...wallet.last,resume:true});
 }
 function launch(j){
- if(!wallet.licence||wallet.fuel<1)return account(()=>offers(j.kind,j.from,j.to,j.bike));
+ if(!wallet.licence||wallet.fuel<1)return account(()=>offers(j.kind,j.bike));
  order=j;close();state().action('open15');
 }
 function take(g,v){
@@ -213,9 +254,9 @@ function hud(page,g){
  }
  document.body.classList.toggle('work16',!!j&&!!show);
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
- bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
+ L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
  L.ui(g);
- const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars})[j.stage]:'';
+ const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.feedback})[j.stage]:'';
  const status=j?title+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
  const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
@@ -234,10 +275,10 @@ function hud(page,g){
      case 'auto16':m.assist=!m.assist&&!m.arrived;break;
      case 'cam16':if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
      case 'seat16':m.cam=m.cam===6?0:6;break;
-     case 'again16':action('quit');offers(j.kind,j.to,(j.to+1)%names.length,j.bike);break;
+     case 'again16':action('quit');offers(j.kind,j.bike);break;
    }
  };
 }
-Object.assign(L,{modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+Object.assign(L,{dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
  input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
 })(RW,THREE);

@@ -64,7 +64,7 @@ adb shell wm density 300
 sleep 6
 adb shell input keyevent 82
 adb install -r app-debug.apk
-pkg=com.appo.roadwarrior.kigalirush.appo1801
+pkg=com.appo.roadwarrior.kigalirush.appo19
 for attempt in 1 2; do
   if timeout 50 adb shell am start -W -n "$pkg/com.appo.roadwarrior.MainActivity"; then break; fi
   if [[ "$attempt" == 2 ]]; then exit 1; fi
@@ -81,7 +81,7 @@ for i in $(seq 1 24); do
   fi
   if adb logcat -d -s Appo16:I | grep -q 'Menu ready'; then
     adb exec-out screencap -p > device/start.png
-    echo "V18.0.1 loaded the WebView menu"
+    echo "V19 loaded the WebView menu"
     exit 0
   fi
 done

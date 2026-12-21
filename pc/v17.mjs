@@ -68,5 +68,5 @@ export default function build(game,pc){
  ['traffic(g,dt);R.life16?.drive','traffic(g,dt);R.life16.enforce(g);R.life16?.drive'],
  ['j<8+g.s.density*5','j<8+g.s.density*5+(R.life16.rush(g)?(window.mobile16?4:10):0)'],
  ['e.braking=wait||','const pass=R.life16.pass(m,e,x,z,dt,wait);e.braking=(wait&&!pass)||'],
- ['e.braking?0:9+j%5','e.braking?0:pass?14:R.life16.rush(g)?6+j%4:9+j%5']);
+ ['e.braking?0:9+j%5','e.braking?0:e.rescue?15:urgent?3:pass?14:R.life16.rush(g)?6+j%4:9+j%5']);
 }

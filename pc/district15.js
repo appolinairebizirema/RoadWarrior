@@ -65,6 +65,7 @@ function build(key,items,asphalt){
    function strip(u,v,d,w,h,col){
      b.quad(col,at(u,d,h),at(u,d+w,h),at(v,d+w,h),at(v,d,h));
    }
+   R.life16.road19(e,b,strip,at);
    const A=at(0,-W,0),B=at(0,W,0),C=at(len,W,0),D=at(len,-W,0);
    tri(A,B,C);tri(A,C,D);
    for(const t of [0,len]){
@@ -75,8 +76,8 @@ function build(key,items,asphalt){
    const start=adj[e.a].length>2?W:0,end=len-(adj[e.b].length>2?W:0);
    const slope=Math.atan2(q[2]-p[2],len);
    for(const side of [-1,1]){
-     if(end>start){
-       if(e.kind>=2)strip(start,end,.11*side,.105*side,.032,0xffca5f);
+     if(end>start&&!e.dirt){
+       if(!e.one&&e.kind>=2)strip(start,end,.11*side,.105*side,.032,0xffca5f);
        strip(start,end,(W-.28)*side,.135*side,.034,0xece9d5);
        for(let t=start;t<end;t+=2){
          const stop=Math.min(t+2,end),[px,,pz]=at((t+stop)/2,(W+1)*side,0);
@@ -87,7 +88,7 @@ function build(key,items,asphalt){
      }
      if(len<6)continue;
      const [a,h,c]=at(len*.5,side*(19+r()*6),0);
-     const open=N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
+     const open=!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
      if(!open){
        const floors=1+Math.floor(r()**2*7),w=Math.min(12,len*.78),height=floors*3.28;
        b.box([0x9c7b62,0xc9bdae,0x895748,0xc7b598,0x567182][e.id%5],a,h+height/2-4,c,w,height+9,10,0,-angle+pi/2);
@@ -121,7 +122,7 @@ function build(key,items,asphalt){
    grid[i]=[];
    for(let j=0;j<=10;j++){
      const x=bx+8*i,z=bz+8*j,road=N.nearest(x,z);
-     grid[i][j]=[x,(road?.h??items[0].p[2])-1.4,z];
+     grid[i][j]=[x,(road?.h??items[0]?.p[2]??0)-1.4,z];
      if(i&&j)b.quad(0x486238,grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
    }
  }
@@ -129,10 +130,11 @@ function build(key,items,asphalt){
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
+ R.life16.build19(key,group,b,l,sign);
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
  for(let i=0;i<N.stops.length;i++){
-   if(tilesByStop[i]===key)landmark(group,N.stops[i],i);
+   if(!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
  }
  return group;
 }
@@ -183,9 +185,9 @@ function district(v,g){
  d.group.visible=true;d.group.belt.position.set(m.x,m.h,m.z);
  const a=Math.floor(m.x/80),b=Math.floor(m.z/80),keys=new Set(),span=v.s.quality<2?2:3;
  for(let i=a-span;i<=a+span;i++)for(let j=b-span;j<=b+span;j++){
-   const key=i+','+j,items=N.buckets.get(key);if(!items)continue;
+   const key=i+','+j,items=N.buckets.get(key);if(!items&&!R.life16.tiles19.has(key))continue;
    keys.add(key);
-   if(!d.tiles.has(key)){const tile=build(key,items,d.road);d.tiles.set(key,tile);d.group.add(tile)}
+   if(!d.tiles.has(key)){const tile=build(key,items||[],d.road);d.tiles.set(key,tile);d.group.add(tile)}
  }
  for(const [key,tile] of d.tiles)if(!keys.has(key)){
    tile.removeFromParent();d.tiles.delete(key);
@@ -203,7 +205,7 @@ function district(v,g){
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
    let o=d.fleet[j];if(!o){o=d.fleet[j]=R.fleet(j%6,e.kind);d.group.add(o)}
    o.position.set(e.x,e.y+.065,e.z);o.rotation.y=-e.yaw;o.visible=true;
-   e.dir=Math.cos(e.yaw-m.a)<0?-1:1;R.driver(o,e,g.t);
+   e.near19=Math.hypot(m.x-e.x,m.z-e.z)<(window.mobile16?55:105);e.dir=Math.cos(e.yaw-m.a)<0?-1:1;R.driver(o,e,g.t);
  });
 }
 R.district15=district;

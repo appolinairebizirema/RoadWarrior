@@ -11,7 +11,7 @@ L.red=(car,g,len)=>{
 };
 L.drive=(g,dt)=>{
  const m=g.world15,{e,d}=m.road;
- if(e.kind===0)g.v*=Math.exp(-dt*.095);
+ if(e.dirt)g.v*=Math.exp(-dt*.095);
  if(e.kind===1&&e.id%7===0&&e.len>16)g.ride.heave+=Math.max(0,1-Math.abs(d-e.len*.48))*.044;
 };
 function marker(){
