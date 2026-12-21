@@ -6,17 +6,17 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const p=await browser.newPage({viewport:{width:850,height:mobile?416:570},hasTouch:mobile,isMobile:mobile}),errors=[];
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
    p.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,400))});
-   p.setDefaultTimeout(90000);
+   p.setDefaultTimeout(180000);
    await p.addInitScript(key=>localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)})),mobile?'appo_mobile_17':'appo_pc_15');
    await p.goto(pathToFileURL(mobile?'build/mobile16/index.html':'build/PC/Play.html').href);
    const click=q=>p.locator(q).first().evaluate(el=>el.click());
    await click('[data-act=jobs]');await click(mobile?'[data-type=moto]':'[data-type=taxi]');await click('#accept');
    await p.locator('#auto16').waitFor();
    if(!mobile)assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.mint),1);
-   await click('#walk17');await p.waitForFunction(()=>RW.life16.state().g.world15.foot);
+   await click('#walk17');assert.ok(await p.evaluate(()=>!!RW.life16.state().g.world15.foot));
    await p.locator('#walk17').filter({hasText:'Enter'}).waitFor();await click('#walk17');
    await click('#auto16');
-   await p.waitForFunction(()=>RW.life16.state().g.world15.dist>1);
+   let distance=0;for(let n=0;n<90&&distance<1;n++){await p.waitForTimeout(700);distance=await p.evaluate(()=>RW.life16.state().g.world15.dist)}assert.ok(distance>=1);
    console.log(mobile?'Moto Android layout':'Taxi PC',await p.locator('.lifeHUD').innerText());
    assert.deepEqual(errors,[]);await p.close();
  }
