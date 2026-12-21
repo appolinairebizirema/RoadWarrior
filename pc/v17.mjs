@@ -10,7 +10,7 @@ export default function build(game,pc){
  }
  fs.copyFileSync(path.join(pc,'lamps17.js'),path.join(game,'js/lamps17.js'));
  fs.copyFileSync(path.join(pc,'simulator17.js'),path.join(game,'js/simulator17.js'));
- patch('index.html',['16 • Real Life','17.1 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="js/lamps17.js"></script><script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
+ patch('index.html',['16 • Real Life','17.1.1 • Kigali Simulator'],['<script defer src="js/app.js">','<script defer src="js/lamps17.js"></script><script defer src="models/body1.js"></script><script defer src="models/body10.js"></script><script defer src="js/simulator17.js"></script><script defer src="js/app.js">']);
  patch('js/district15.js',
  ['if(e.id%3===0&&e.kind>0){','if(side===1&&R.life16.speedCamera(e))R.life16.cameraPost(e,b,l,u,y,v);else if(e.id%3===0&&e.kind>0){'],
  ['if(floors>=3){',`if(w>6&&e.id%5===1){
@@ -27,8 +27,8 @@ export default function build(game,pc){
      if(page!=='garage'||selected!==current||s.hd13||s.glbGarage===false)return;
      s.mint14=true;view.setCar(current);
    }).catch(()=>say('Using standard body'));
- }`],['V16','V17.1'],['Rush 16.0','Rush 17.1']);
- patch('js/desktop.js',['V16','V17.1']);
+ }`],['V16','V17.1.1'],['Rush 16.0','Rush 17.1.1']);
+ patch('js/desktop.js',['V16','V17.1.1']);
  patch('js/drive14.js',['u.paint14.roughness=g?.wet?.58:.76;', 'u.paint14.roughness=g?.wet?.34:.58;u.paint14.clearcoat=.62;u.paint14.clearcoatRoughness=g?.wet?.11:.19;'],['if(s.mint14){s.mint14=false;', 'if(s.mint14){s.glbGarage=false;s.mint14=false;'],['s.mint14=true;view.setCar(id);','s.glbGarage=true;s.mint14=true;view.setCar(id);'],['if(!pending.has(id))','if(models[id])return Promise.resolve(models[id]);if(!pending.has(id))']);
  const drive=fs.readFileSync(path.join(game,'js/drive14.js'),'utf8');
  const old=drive.slice(drive.indexOf(' for(const q of [-1,1]){',drive.indexOf('u.lamps14=new')),drive.indexOf(' RW.split15('));

@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V17.1   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V17.1.1   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.

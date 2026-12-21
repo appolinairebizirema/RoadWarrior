@@ -17,23 +17,33 @@
       const pts=[];
       for(let i=0;i<=6;i++){
         const p=surface(a+(b-a)*i/6,base+rise*(i/6)**1.6,depth);
-        if(!p||i&&Math.abs(p.z-pts[i-1].z)>.12)return;
+        if(!p||i&&Math.abs(p.z-pts[i-1].z)>.12)break;
         pts.push(p);
       }
+      if(pts.length<3)return;
       const part=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,radius,6,false),material);
       part.name='Lens17';body.add(part);
     }
-    const start=rear?.49:.53,rise=rear?.028:.064;
-    line(start,.83,h,rise,.031,frame,.014);
-    line(start+.01,.82,h,rise,.013,rear?lamps.tail:lamps.head,.042);
-    line(.70,.829,h-.051,rise*.56,.01,side>0?lamps.right:lamps.left,.033);
-    if(rear)line(.50,.611,h-.05,.003,.012,lamps.reverse,.029);
+    const primary=rear?lamps.tail:lamps.head;
+    const count=body.children.length;
+    const start=rear?.445:.49,rise=rear?.035:.064;
+    line(start,.79,h,rise,.057,frame,.019);
+    line(start+.01,.78,h,rise,.027,rear?lamps.tail:lamps.head,.073);
+    if(rear)line(start+.014,.765,h+.044,rise,.013,lamps.tail,.064);
+    if(!body.children.slice(count).some(c=>c.material===primary)){
+      for(const alt of [h-.08,h+.08,h-.14]){
+        line(.35,.66,alt,.01,.024,primary,.04);
+        if(body.children.slice(count).some(c=>c.material===primary))break;
+      }
+    }
+    line(.634,.766,h-.064,rise*.56,.018,side>0?lamps.right:lamps.left,.033);
+    if(rear)line(.474,.604,h-.066,.003,.018,lamps.reverse,.029);
     else line(.555,.674,h-.06,.01,.021,lamps.head,.028);
   }
   u.setLights17=(g,t)=>{
     const dark=g?.dark||0;
     lamps.head.color.setHex(dark>.32||g?.wet?0xe4f8ff:0xb7c9d6);
-    lamps.tail.color.setHex(g?.braking?0xff4123:dark>.3?0xf30c19:0xa80d19);
+    lamps.tail.color.setHex(g?.braking?0xff4123:dark>.3?0xf30c19:0xbe0013);
     lamps.reverse.color.setHex(g?.reverse?0xf5ffff:0x54494b);
     const flash=(t%1)<.48,steer=g?.steering||0;
     lamps.left.color.setHex(flash&&steer<-.42?0xffa315:0x653620);

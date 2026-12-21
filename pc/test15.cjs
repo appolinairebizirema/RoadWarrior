@@ -22,7 +22,11 @@ for(const id of [1,2,3,14,5,6,7,18]){
 THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
 for(let i=0;i<12;i++){
  vm.runInThisContext(fs.readFileSync('models/body'+i+'.js','utf8'));
- const u=V14.car(i,RW.load()).userData.body.userData;
+ const body=V14.car(i,RW.load()).userData.body,u=body.userData;
+ for(const lamp of [u.optics17.head,u.optics17.tail]){
+   const sides=new Set(body.children.filter(c=>c.material===lamp&&c.name==='Lens17').map(c=>Math.sign(c.geometry.attributes.position.getX(0))));
+   assert.equal(sides.size,2,'Missing left or right lamp on car '+i);
+ }
  assert.ok(u.optics17);u.setLights17({reverse:true,braking:true,steering:1},.1);assert.equal(u.optics17.reverse.color.getHex(),0xf5ffff);assert.equal(u.optics17.right.color.getHex(),0xffa315);assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
  console.log(i,u.parts15.join(','));
  assert.ok(u.parts15.every(n=>n>0));
