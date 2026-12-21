@@ -10,6 +10,20 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
 for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+// Last sampled latitude can round past the last control point on every detail setting.
+for(const street of [false,true])for(let variant=0;variant<10;variant++){
+ const person=RW.person21(new THREE.Group(),variant,false,false,street);
+ const geo=person.root.children[0].geometry;
+ const pos=geo.attributes.position,skin=geo.attributes.skinIndex;
+ for(let i=0;i<pos.count;i++){
+   assert.ok(Number.isFinite(pos.getY(i)));
+   if(skin.getX(i)===2){
+     assert.ok(Math.abs(pos.getX(i))<.17,'Head width outside rig limits');
+     assert.ok(Math.abs(pos.getZ(i))<.24,'Head depth outside rig limits');
+   }
+ }
+}
+console.log('V22 passenger and street head profiles within bounds');
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');

@@ -56,6 +56,7 @@
   const profile=[[.021,.016,.043,-.055],[.035,.049,.069,-.038],[.06,.073*jaw,.088,-.02],[.105,.087,.101,-.008],[.135,.091,.105,-.003],[.176,.093,.111,0],[.211,.09,.105,.005],[.251,.076,.088,.004],[.275,.05,.062,.004],[.286,.009,.014,.004]];
   const bell=(x,y,w,h)=>Math.exp(-(x*x/w/w+y*y/h/h));
   const facePoint=(y,a)=>{
+    y=Math.max(profile[0][0],Math.min(profile[profile.length-1][0],y));
     const j=Math.max(1,profile.findIndex(p=>p[0]>=y)),lo=profile[j-1],hi=profile[j],f=(y-lo[0])/(hi[0]-lo[0]);
     const at=n=>lo[n]+(hi[n]-lo[n])*f,x=at(1)*Math.sin(a)*wide,X=Math.abs(x),front=Math.max(0,-Math.cos(a));
     const socket=bell(X-.036,y-.137,.025,.015),brow=bell(X-.038,y-.157,.036,.011);
@@ -89,22 +90,22 @@
    oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
    oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);
    if(female)oval(neck,0xe6af48,q*.096,.094,-.012,.005,.008,.006,6);
-   const eye=bone(neck,q*.035,.136,-.097);eyes.push(eye);
-   oval(eye,0xc7b9a3,0,0,0,.017,.0057,.004);
+   const eye=bone(neck,q*.035,.136,-.096);eyes.push(eye);
+   oval(eye,0xd4c4b4,0,0,0,.016,.0053,.004);
    oval(eye,0x34211b,0,0,-.003,.0059,.0059,.003);
    oval(eye,0x130e0c,0,0,-.005,.0031,.0031,.0018);
    if(!street)oval(eye,0xfff4dd,.002,.002,-.007,.0014,.0014,.001,5);
    for(let i=-4;i<=4;i++){
-     const dx=i*.0041,z=-.103+.006*i/4;
-     oval(neck,hair,q*(.035+dx*1.32),.155+.003*Math.cos(i*.61),z-.003,.0048,.0029,.0026,5);
+     const dx=i*.0041,z=-.101+.008*i/4;
+     oval(neck,hair,q*(.035+dx*1.32),.155+.003*Math.cos(i*.61),z-.001,.0048,.0029,.0026,5);
      if(!street)oval(neck,0x49261f,q*(.035+dx),.137+.005*(1-i*i/16),z+.004,.0034,.0016,.002,5);
    }
    oval(neck,skin,q*.012,.101,-.113,.009,.006,.008);
-   oval(neck,0x321914,q*.009,.099,-.12,.004,.002,.002,6);
+   oval(neck,0x321914,q*.009,.099,-.121,.004,.002,.002,6);
   }
   loft(neck,skin,[[.098,.01,.01,-.112],[.105,.015,.016,-.115],[.111,.012,.014,-.115],[.14,.008,.011,-.105],[.158,.009,.009,-.101]]);
   for(let i=-5;i<=5;i++){
-    const x=i*.005,y=.077+.002*Math.abs(i)/5,z=-.115+.005*i*i/25;
+    const x=i*.0046,y=.077+.003*Math.abs(i)/5,z=-.113+.005*i*i/25;
     oval(neck,lip,x,y+.002+Math.sin(Math.abs(i)*.85)*.001,z,.0047,.0038,.0039,6);
     oval(neck,lip,x,y-.003,z,.0043,.004,.0038,6);
     oval(neck,0x421f19,x,y,z-.0035,.004,.0008,.001,5);
