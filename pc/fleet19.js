@@ -11,7 +11,7 @@ function instance(index){
    geo.center();geo.computeBoundingBox();const size=geo.boundingBox.getSize(new T.Vector3());
    geo.scale(w/size.x,h/size.y,len/size.z);geo.rotateY(Math.PI);geo.translate(0,h/2,0);
    const map=new T.TextureLoader().load('data:image/jpeg;base64,'+image);map.flipY=false;map.colorSpace=T.SRGBColorSpace;
-   models[index]=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.39,metalness:.25,envMap:V13.maps.pano13.value,envMapIntensity:.69}));
+   models[index]=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.39,metalness:.25,envMap:V13.maps.pano13?.value??null,envMapIntensity:.69}));
    models[index].name='Transit19-'+index;window.FleetData19[index]=null;
  }
  return models[index].clone();
