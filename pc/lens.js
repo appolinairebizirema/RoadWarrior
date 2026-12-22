@@ -106,6 +106,17 @@ void main(){
    float opacity=1.-exp(-air*.0013*min(dist,104.)*mist);
    c=mix(c,mix(vec3(.58,.68,.75),vec3(.09,.12,.17),night),opacity);
  }
+ // Distant night sky, anchored to world direction, attenuated by rain.
+ if(night>.32&&dist>185.&&garage<.01){
+   vec3 d=normalize(mat3(eye)*v);
+   vec2 sphere24=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.,1.)));
+   vec2 cell24=sphere24*94.;
+   float seed24=fract(sin(dot(floor(cell24),vec2(17.13,73.49)))*39213.17);
+   float stars24=step(.974,seed24)*(1.-smoothstep(.0,.19,length(fract(cell24)-.5)));
+   float moon24=length(d-normalize(vec3(.44,.279,-.84)));
+   float light24=.58*stars24+.86*(1.-smoothstep(.016,.019,moon24))+.16*exp(-moon24*21.);
+   c+=vec3(.76,.85,1.)*light24*night*night*smoothstep(.012,.16,d.y)*(1.-.92*rain);
+ }
  float lum=dot(c,vec3(.2126,.7152,.0722));
  c=mix(vec3(lum),c,1.022);
  c*=mix(vec3(1.05,1.013,.982),vec3(.959,1.025,1.12),night);

@@ -56,3 +56,11 @@ dialog.lifeCard{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:m
 .rain17 #glass19{display:block}
 .lifeCard h2,.lifeCard h3{line-height:1.2}
 @media(max-height:520px){.lifeCard .assignment19{line-height:1.2}.lifeCard .lifeTabs{gap:4px}.lifeCard .trip{padding:4px 8px}.lifeCard .assignment19 small{font-size:10px}}
+
+/* Compact controls beside, rather than on top of, the desktop speedometer. */
+body:not(.mobile16) .lifeHUD:not([hidden]){display:grid;grid-template-columns:repeat(2,max-content);align-items:stretch;max-width:38vw;justify-content:end}
+body:not(.mobile16) .lifeHUD strong{grid-column:1/-1;max-width:min(37vw,255px);justify-self:end}
+body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
+.mobile16 #photo24{display:none}
+@media(max-height:600px){body:not(.mobile16) .lifeHUD button{min-height:29px;font-size:12px}}
+@media(max-height:450px){body:not(.mobile16) .lifeHUD:not([hidden]){grid-template-columns:repeat(3,max-content)}}

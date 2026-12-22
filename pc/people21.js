@@ -92,7 +92,7 @@
       const z=-(w-.6)*.114-(nose-1)*.088*noseMask;
       pos.push(base.x+x,base.y+y,base.z+z);
       const lipMask=w>1.455?bell(u,v-6.603,.236,.081):0;
-      const gain=(.984+rand()*.032)*(1-.28*bell(X-.31,v-7.29,.23,.118)-.34*bell(X-.078,v-6.851,.066,.049)-.26*bell(u,v-6.59,.214,.018));
+      const gain=(.967+rand()*.066)*(1-.28*bell(X-.31,v-7.29,.23,.118)-.34*bell(X-.078,v-6.851,.066,.049)-.26*bell(u,v-6.59,.214,.018));
       const shade=tone.clone().lerp(lip,lipMask);
       if(w>1.24&&bell(X-.321,v-7.47,.212,.044)>.41)shade.multiplyScalar(.29);
       rgb.push(shade.r*gain,shade.g*gain,shade.b*gain);
@@ -126,11 +126,11 @@
    if(!detailed){oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
    oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);}
    if(female)oval(neck,0xe6af48,q*.096,.094,-.012,.005,.008,.006,6);
-   const eye=bone(neck,q*.0334*wide,.136,detailed?-.075:-.101);
+   const eye=bone(neck,q*.0334*wide,.136,detailed?-.074:-.101);
    eye.rotation.y=-q*.29;eyes.push(eye);
    if(detailed){
-     oval(eye,0xdcc9b8,0,0,0,.019,.016,.018);
-     oval(eye,0x381b10,0,0,-.017,.0067,.0067,.0023);
+     oval(eye,0xbda292,0,0,0,.018,.0136,.0174);
+     oval(eye,0x381b10,0,0,-.017,.0073,.0073,.0023);
      oval(eye,0x140d08,0,0,-.019,.0038,.0038,.0014);
      oval(eye,0xfff3e4,.0028,.0026,-.0204,.0011,.001,.0006,6);
    }else{
@@ -204,7 +204,11 @@
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));geo.computeVertexNormals();
-  const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.74});
+  const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.76});
+  if(detailed){
+    cloth.emissive.setHex(0x190d09);
+    cloth.emissiveIntensity=.29;
+  }
   if(!street)cloth.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 suit22;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n suit22=position;');
     shader.fragmentShader='varying vec3 suit22;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -223,8 +227,8 @@
    voice.position.y=.066-(reach>.2||wave>.1?.0036*Math.abs(Math.sin(t*11+k)):0);
    eyes.forEach(e=>{
      e.scale.y=blink;
-     e.rotation.x=s>.97&&!driver&&k%2?-.22:.045*Math.sin(t*1.3+k);
-     e.rotation.y=-Math.sign(e.position.x)*.29+.12*Math.sin(t*1.77+k);
+     e.rotation.x=s>.97&&!driver&&k%2?-.12:.045*Math.sin(t*1.3+k);
+     e.rotation.y=-Math.sign(e.position.x)*(detailed?.13:.29)+.083*Math.sin(t*1.77+k);
    });
    if(root.userData.case24)bones[root.userData.case24].scale.setScalar(walk&&s<.05&&!reach?1:.001);
    const stride=Math.sin(7.3*t)*walk,read=!driver&&!helmet&&s>.97&&k%2;

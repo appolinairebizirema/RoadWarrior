@@ -50,7 +50,11 @@ function coach(extra){
    cap('ivory',[[2.93,1.17,4.06,.16],[3.008,1.154,4.043,.142],[3.071,1.107,3.995,.113],[3.092,1.055,3.96,.065]]);
    const start=side<0?-3.94:-2.82,end=(side<0?3.94:3.07)+extra;
    const path=[start];
-   for(const axis of [-2.16,2.51+extra])for(let k=0;k<=48;k++)path.push(axis-.536*Math.cos(Math.PI*k/48));
+   for(const axis of [-2.16,2.51+extra]){
+     path.push(axis-.543);
+     for(let k=0;k<=48;k++)path.push(axis-.536*Math.cos(Math.PI*k/48));
+     path.push(axis+.543);
+   }
    path.push(end);
    surface('paint',4,path.length,(j,k)=>{
      const z=path[k],r=Math.min(Math.abs(z+2.16),Math.abs(z-2.51-extra));

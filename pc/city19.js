@@ -179,6 +179,7 @@ L.road19=(e,b,strip,at)=>{
    }
  }
 };
+const stationIDs=N.names.map((_,i)=>i);
 const street=L.street;
 L.street=(v,g,t)=>{
  street(v,g,t);
@@ -187,11 +188,11 @@ L.street=(v,g,t)=>{
    root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
- const station=N.names.map((_,i)=>i).find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
+ const station=stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
    o.visible=station!=null;if(!o.visible)return;
-   const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+1.5+(i%2)*.54;
+   const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+(g.wet?2.13:1.5)+(i%2)*.54;
    o.position.set(p[0]-e.z*d+e.x*(i-3)*.87,p[2]+.1,p[1]+e.x*d+e.z*(i-3)*.87);
    o.rotation.y=-e.angle-pi/2+.18*Math.sin(i+t*.7);
  });
@@ -224,7 +225,12 @@ L.street=(v,g,t)=>{
      motor.connect(volume).connect(a.mix);motor.start();
      hiss.buffer=a.noise.buffer;hiss.loop=true;filter.type='bandpass';filter.frequency.value=3700;
      hiss.connect(filter).connect(air).connect(a.mix);hiss.start();
-     Object.assign(a,{motor,volume,air});
+     const engineOvertones=[2,3,5].map(n=>{
+       const osc=c.createOscillator(),gain=c.createGain();
+       osc.type='sine';gain.gain.value=0;osc.connect(gain).connect(volume);osc.start();
+       return {osc,gain,n};
+     });
+     Object.assign(a,{motor,volume,air,engineOvertones});
    }
    if(bus&&g.reverse&&t>(a.reverse22||0)){snd.note(916,916,.21,.061,'sine');a.reverse22=t+.89}
    const people22=m.shift?.stage==='enter'&&bus?Math.floor((m.shift.timer-2.8)/.87):-1;
@@ -234,7 +240,12 @@ L.street=(v,g,t)=>{
    a.paid22=people22;
    const gear=Math.min(6,1+Math.floor(g.v*.24));
    const rpm=660+Math.max(0,g.v-(gear-1)*3.2)*(bus?197:332);
-   a.motor.frequency.setTargetAtTime(rpm*(bus?3:2)/60,t,.09);
+   const firing=rpm*(bus?3:2)/60;
+   a.motor.frequency.setTargetAtTime(firing,t,.09);
+   for(const {osc,gain,n} of a.engineOvertones){
+     osc.frequency.setTargetAtTime(firing*n+(bus?1.6:.35)*Math.sin(t*8+n),t,.063);
+     gain.gain.setTargetAtTime((bus?.67:.31)*(g.gas?1:.46)/n,t,.091);
+   }
    a.volume.gain.setTargetAtTime(m.foot||!['taxi','bus'].includes(kind)?0:(bus?.077:.043)*(g.gas?1:.6),t,.075);
    if(bus&&a.brake&&!g.braking&&t>(a.nextAir||0)){
      a.air.gain.cancelScheduledValues(t);a.air.gain.setValueAtTime(.22,t);

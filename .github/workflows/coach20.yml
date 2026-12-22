@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-24.0.0-PC.zip
-  APK: Appo-Kigali-Rush-24.0.0.apk
+  PC: Appo-Kigali-Rush-24.0.1-PC.zip
+  APK: Appo-Kigali-Rush-24.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -56,7 +56,7 @@ jobs:
         with:
           name: pc24
           path: |
-            Appo-Kigali-Rush-24.0.0-PC.zip
+            Appo-Kigali-Rush-24.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
   publish-pc:
@@ -73,9 +73,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c PC-SHA256.txt
-          gh release create kigali-v24.0.0 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V24.0.0 · Next Generation Graphics" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Android test build uses a separate package."
-          gh release view kigali-v24.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v24.0.0/$PC" listed.txt
+          gh release create kigali-v24.0.1 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V24.0.1 · Next Generation Graphics" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Android test build uses a separate package."
+          gh release view kigali-v24.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v24.0.1/$PC" listed.txt
   apk:
     runs-on: ubuntu-24.04
     needs: package
@@ -101,7 +101,7 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$aapt" dump badging "$APK" > apk-badging.txt
           grep -Fm1 'Appo Kigali Rush 24' apk-badging.txt
-          grep -F "versionName='24.0.0'" apk-badging.txt
+          grep -F "versionName='24.0.1'" apk-badging.txt
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
@@ -112,7 +112,7 @@ jobs:
         with:
           name: apk24
           path: |
-            Appo-Kigali-Rush-24.0.0.apk
+            Appo-Kigali-Rush-24.0.1.apk
             APK-SHA256.txt
           compression-level: 0
   publish-android:
@@ -129,6 +129,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c APK-SHA256.txt
-          gh release upload kigali-v24.0.0 "$APK" APK-SHA256.txt --repo "$GITHUB_REPOSITORY"
-          gh release view kigali-v24.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v24.0.0/$APK" listed.txt
+          gh release upload kigali-v24.0.1 "$APK" APK-SHA256.txt --repo "$GITHUB_REPOSITORY"
+          gh release view kigali-v24.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v24.0.1/$APK" listed.txt

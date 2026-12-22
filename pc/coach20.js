@@ -110,7 +110,7 @@ R.coach20=function(body,j,wheel){
      const a=begin+len*(i+.5)/panes;
      b.box(0x304456,q*1.189,2.555,a,.017,.034,len/panes-.065);
      b.box(0x899499,q*1.196,2.515,a,.014,.021,.159);
-     lit.box(0xffbc4c,q*1.201,.344,a,.032,.029,.101);
+     if(Math.min(Math.abs(a+2.16),Math.abs(a-2.51-ext))>.6)lit.box(0xffbc4c,q*1.201,.535,a,.032,.029,.101);
    }
    for(let t=begin+.124;t<end-.1;t+=.33)b.box(0x9bb9b8,1.204*q,1.31,t,.014,.017,.018);
    // Interior
