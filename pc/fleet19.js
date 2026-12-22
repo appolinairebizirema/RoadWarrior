@@ -57,6 +57,25 @@ R.rear19=(body,j)=>{
    }
    const fare=textPanel(body,.372,.103,0,1.154*d.cabin18.H,d.cabin18.front-.331,'KIGALI • '+(j.price||0)+' RWF','#081e23','#59ffcf',74);
    fare.rotation.x=-.25;
+   d.meter23=(trip,m,g)=>{
+     const map=fare.material.map,c=map.image?.getContext?.('2d');
+     if(!c)return;
+     const f=trip.stage==='exit'?1:trip.stage==='ride'?Math.max(trip.fraction23||0,Math.min(1,1-m.remaining/trip.d)):0;
+     trip.fraction23=f;
+     const amount=Math.round(trip.price*f/10)*10;
+     if(amount===d.lastFare23)return;
+     d.lastFare23=amount;c.fillStyle='#091924';c.fillRect(0,0,768,128);
+     c.font='bold 78px monospace';c.textAlign='center';c.fillStyle='#56ffce';
+     c.fillText(amount+' RWF',384,91,730);map.needsUpdate=true;
+   };
+   const roof=V14.models[d.mint].geo.boundingBox.max.y;
+   b.box(black,0,roof+.086,-.091,.607,.167,.227);
+   lamp.box(0xffc23e,0,roof+.167,-.091,.59,.025,.208);
+   tag.position.z=-.212;tag.position.y=roof+.088;
+   textPanel(body,.584,.14,0,roof+.088,.027,'T A X I','#ffcb4b','#151b1e',95);
+   for(const q of [-1,1]){
+     b.box(chrome,q*.255,roof+.017,-.093,.061,.039,.286);
+   }
  }
  if(j.kind==='taxi'&&j.vip){
    textPanel(body,.536,.119,0,.731,2.546,'RW   RAE 121 V','#ffc240','#0c1922',81);

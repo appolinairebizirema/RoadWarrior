@@ -1,7 +1,7 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life22';
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life23';
 const wallet={clean:0,origin:5,cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
@@ -36,9 +36,9 @@ function scoreTrip(j,loss){
  j.score=clamp(Math.round(100-loss*1.5-12*(j.fines||0)-Math.min(24,(j.harsh||0)*4)),0,100);
  wallet.lastScore=j.score;
  const auto=j.autoMetres||0,manual=j.manualMetres||0;
- const qualified=loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
+ const qualified=j.score>=80&&loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
  const prev=level();
- j.feedback=loss>=.1?'Wagonze':j.fines?'Amande':j.wrong?'Sens unique':!qualified?'Twara 75% muri Manual':'Urugendo rwiza';
+ j.feedback=loss>=.1?'Wagonze':j.fines?'Amande':j.wrong?'Sens unique':j.score<80?'Fata feri buhoro':!qualified?'Twara 75% muri Manual':'Urugendo rwiza';
  if(qualified)wallet.clean++;if(level()===9)wallet.company=true;
  wallet.previous=j.from;wallet.origin=j.to;
  if(level()>prev)j.feedback='Urwego '+(level()+1)+' · '+limit(level());
@@ -177,7 +177,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　22</small><h2>Akazi · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　23</small><h2>Akazi · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>

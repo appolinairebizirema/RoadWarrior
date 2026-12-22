@@ -24,7 +24,7 @@ function seat21(i){
  const rows=window.mobile16?5:7;
  if(i>=rows*4)return [0,.533,1.43+(i-rows*4)*1.11];
  const row=(rows===5?[0,4,2,1,3]:[0,6,3,1,5,2,4])[Math.floor(i/4)],col=i%4;
- return [[-.918,.918,-.464,.464][col],.107,-1.62+row*(rows===5?1.16:.827)];
+ return [[-.918,.918,-.464,.464][col],.107,-1.62+row*(rows===5?1.052:.702)];
 }
 function ride(j){
  const glb=j.kind==='taxi'?(j.vip?2:1):j.kind==='delivery'?10:-1;
@@ -196,7 +196,7 @@ function animate(v,g,t){
      d.actors[i]={...next,replaced:true,seat:p.seat};continue;
    }
    const u=onboard||stays?6:moving?time-(i-(j.exchange?0:(j.dropped||0)))*(bus?.87:1.65):0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
-   const gateZ=d.glb17?-.22:bike?.46:bus?-3.37:.54,gateX=bike?.56:bus?1.63:1.414;
+   const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
    let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((bus?Math.floor(i/3):i)*.67+.31),y=-.025;
    if(bus){
      const step=ease((u-2.22)/.93),aisle=ease((u-3.11)/2.23),take=ease((u-5.24)/.73);
@@ -219,7 +219,7 @@ function animate(v,g,t){
    p.root.visible=j.exchange||i>=(j.dropped||0)&&(!delivery||!onboard)&&j.stage!=='done'&&(j.stage!=='pickup'||m.remaining<100);
    if(d.glb17)p.root.scale.y=mix(1,d.cabin18.H,sit);p.root.position.set(x,y,z);p.root.rotation.y=direction*pi*.5*(1-enter)+(delivery?enter*pi/2:0);
    const reach=ease((u-1.8)/.53)*(1-ease((u-2.94)/.61));
-   if(bus)p.root.rotation.y=direction*(pi*.5+pi*.5*ease((u-2.75)/.51))*(1-ease((u-5.16)/.71));
+   if(bus)p.root.rotation.y=exit?-pi*.5*(1-ease((u-2.75)/.51))+pi*(ease((u-2.75)/.51)-ease((u-5.16)/.71)):direction*(pi*.5+pi*.5*ease((u-2.75)/.51))*(1-ease((u-5.16)/.71));
    p.pose(direction*t,delivery||standing?0:bus?ease((u-5.24)/.73):sit,u>0&&u<(bus?5.24:2.3)?1:0,reach,standing&&onboard?1.12:j.stage==='pickup'?.84+.12*Math.sin(t*4):0,bike?reach:0);
    if(onboard&&bus){
      p.root.rotation.z=-.31*m.roll;
@@ -235,14 +235,16 @@ function animate(v,g,t){
  }
  if(bus){
    const slide=moving?ease((time-1.16)/.61)*(1-ease((time-duration+1.8)/.68)):0;
-   d.gate.position.z=-3.92-slide*.52;d.second21.position.z=-3.37+slide*.52;
-   d.gate.position.x=d.second21.position.x=1.18+slide*.12;
+   d.exit23.position.set(1.18+(exit?.14*slide:0),0,3.5-(exit?.894*slide:0));
+   const front=exit?0:slide;
+   d.gate.position.z=-3.92-front*.52;d.second21.position.z=-3.37+front*.52;
+   d.gate.position.x=d.second21.position.x=1.18+front*.12;
  }else if(d.gate)d.gate.rotation.y=open*1.26;
  const passenger=m.cam===6;
  if(d.glb17){
    
    d.gate.rotation.y=open*1.19;
-   d.setLights17?.(g,t);
+   d.setLights17?.(g,t);d.meter23?.(j,m,g);
    d.cabin18.update(g);
    d.glass18.uniforms.tint18.value=.24+.044*(v.s.tint||0);
    d.glass18.uniforms.sky18.value=1-.86*(g.dark||0);

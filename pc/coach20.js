@@ -53,9 +53,9 @@ R.coach20=function(body,j,wheel){
  box(ink,0,.265,3.49,2.114,.223,1.083);
  box(trim,0,.226,4.045,2.07,.129,.102);
  for(const q of [-1,1]){
-   box(ink,.941*q,.251,3.102,.413,.389,.14);
+   if(q<0)box(ink,.941*q,.251,3.102,.413,.389,.14);
    box(ink,.893*q,.458,2.51,.292,.782,.698);
-   const stripe=label('K I G A L I    •    2 2',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   const stripe=label('K I G A L I    •    2 3',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
    stripe.rotation.y=q*pi/2;
    line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
  }
@@ -85,7 +85,7 @@ R.coach20=function(body,j,wheel){
    panel(ink,0,2.764,q*4.137,2.1,.368,.105,.096);
    label(route,1.89,.27,2.766,q*4.19,'#080d11','#ffb632',112);
    panel(ink,0,.505,q*4.241,.72,.21,.048);
-   label('RW   RAB  522  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
+   label('RW   RAB  523  B',.636,.144,.505,q*4.26,q>0?'#ffbe27':'#eaf1f4','#06131e',108);
    for(const s of [-1,1]){
      b.box(0x131e27,s*1.14,2.09,q*3.919,.13,1.71,.18);
      b.box(0x131e27,s*1.09,2.08,q*3.987,.087,1.7,.107);
@@ -94,7 +94,7 @@ R.coach20=function(body,j,wheel){
  }
  // The front entrance sits ahead of the axle. Skirt panels include real arch cut-outs.
  for(const q of [-1,1]){
-   const begin=q<0?-3.94:-2.82;
+   const begin=q<0?-3.94:-2.82,end=q<0?3.94:3.07;
    const s=new T.Shape();s.moveTo(begin,.32);
    for(const z of [-2.16,2.51]){
      s.lineTo(z-.527,.32);s.lineTo(z-.527,.465);s.absarc(z,.465,.527,pi,0,true);s.lineTo(z+.527,.32);
@@ -114,10 +114,10 @@ R.coach20=function(body,j,wheel){
      line(ink,Array.from({length:17},(_,i)=>[1.191*q,.463+.536*Math.sin(i*pi/16),z+.536*Math.cos(i*pi/16)]),.033);
      b.box(0x141a20,q*.991,.273,z+.56,.352,.38,.047);
    }
-   s.lineTo(3.94,.32);s.lineTo(3.94,1.39);s.lineTo(begin,1.39);s.closePath();
+   s.lineTo(end,.32);s.lineTo(end,1.39);s.lineTo(begin,1.39);s.closePath();
    const geo=new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false,curveSegments:18});geo.rotateY(-pi/2);
    part(paint,geo,1.19*q+(q<0?.05:0),0,0);
-   const mid=(begin+3.94)/2,len=3.94-begin;
+   const mid=(begin+end)/2,len=end-begin;
    box(glass,1.174*q,2.075,mid,.029,1.43,len);
    for(const [y,h,col] of [[1.4,.124,0x0a1520],[1.244,.155,0xe8f3ea],[1.127,.044,0xf9ba2b],[2.773,.26,0x101b24],[2.998,.185,0xeaf1f1],[2.444,.039,0x121924]])b.box(col,q*1.19,y,mid,.034,h,len);
    for(let i=0;i<=6;i++)b.box(0x101a21,1.181*q,2.05,begin+i*len/6,.069,1.48,.072);
@@ -125,11 +125,11 @@ R.coach20=function(body,j,wheel){
      b.box(0x153039,q*1.195,.692,i*1.14,.012,.708,.017);
      b.box(0x172733,q*1.198,.943,i*1.14+.24,.016,.042,.147);
    }
-   for(let k=0;k<8;k++)b.box(0x17272f,q*1.196,.55+k*.066,3.485,.018,.035,.702);
+   if(q<0)for(let k=0;k<8;k++)b.box(0x17272f,q*1.196,.55+k*.066,3.485,.018,.035,.702);
    for(let z of [-2.8,0,3.63])lit.box(0xff9e22,q*1.204,.433,z,.017,.048,.151);
    // Interior
    for(let k=0;k<(window.mobile16?5:7);k++){
-     const z=-1.62+k*(window.mobile16?1.16:.827);
+     const z=-1.62+k*(window.mobile16?1.052:.702);
      for(const col of [.464,.918]){
        const x=q*col;
        b.box(0x222e3b,x,.714,z,.087,.355,.231);
@@ -153,6 +153,18 @@ R.coach20=function(body,j,wheel){
    panel(ink,1.42*q,2.231,-4.236,.235,.512,.096,.174);
    panel(silver,1.42*q,2.231,-4.138,.191,.431,.069);
  }
+ // Sliding rear exit in its own opening behind the rear axle.
+ d.exit23=add(body,new T.Group(),1.18,0,3.5);
+ box(ink,0,.571,0,.052,.61,.854,d.exit23);
+ box(glass,0,1.857,0,.041,1.979,.84,d.exit23);
+ for(const q of [-1,1]){
+   box(ink,0,1.609,q*.403,.064,2.66,.043,d.exit23);
+   box(amber,-.079,1.36,q*.307,.036,.936,.04,d.exit23);
+ }
+ box(amber,0,.442,0,.07,.056,.849,d.exit23);
+ box(trim,1.19,.258,3.5,.246,.086,.87);
+ const exitSign=label('EXIT',.73,.151,2.926,3.5,'#053b31','#f0fff7',103,1.227);
+ exitSign.rotation.y=pi/2;
  d.gate=add(body,new T.Group(),1.18,0,-3.92);
  d.second21=add(body,new T.Group(),1.18,0,-3.37);
  for(const door of [d.gate,d.second21]){
@@ -206,7 +218,10 @@ R.coach20=function(body,j,wheel){
    panel(ink,q*.817,.894,-4.168,.566,.321,.13,.109);
    panel(white,q*.817,.934,-4.23,.415,.067,.029);
    panel(turn[+(q>0)],q*.956,.822,-4.23,.134,.06,.027);
-   line(ink,[[q*.288,1.426,-4.16],[q*.692,1.681,-4.157],[q*.91,2.31,-4.081]],.016);
+   const wiper=add(body,new T.Group(),q*.288,1.426,-4.195);
+   box(ink,.19*q,.196,0,.018,.565,.021,wiper).rotation.z=-q*.77;
+   box(ink,q*.366,.625,0,.028,.815,.032,wiper).rotation.z=-q*.14;
+   (d.wipers23??=[]).push(wiper);
  }
  panel(ink,0,.906,-4.172,.968,.341,.106);
  for(let i=0;i<4;i++)b.box(0x91a1aa,0,.809+i*.063,-4.199,.884,.017,.023);
@@ -220,6 +235,7 @@ R.coach20=function(body,j,wheel){
  const steer=part(ink,new T.TorusGeometry(.236,.023,10,42),-.405,1.381,-3.613);
  steer.rotation.x=-.89;
  for(let a=0;a<3;a++){const v=a*pi/1.5;box(trim,.104*Math.sin(v),.104*Math.cos(v),0,.045,.244,.047,steer).rotation.z=-v}
+ const insideSign=label('KIGALI',1.68,.19,2.656,-3.801,'#061419','#ffbf3b',106);
  const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
  const reader=label('TAP   •   KIGALI',.214,.068,1.418,-2.716,'#092023','#e0ff73',83,.704);
@@ -229,6 +245,16 @@ R.coach20=function(body,j,wheel){
  b.add(body,R.solid);lit.add(body,R.light);
  d.coach20=(g,t)=>{
    const ride=g.world15.shift;
+   const dest=ride?.via??ride?.to;
+   if(dest!=null&&dest!==d.dest23){
+     const tex=insideSign.material.map,c=tex.image?.getContext?.('2d');
+     if(c){
+       c.fillStyle='#061419';c.fillRect(0,0,1024,160);c.fillStyle='#ffcd57';
+       c.textAlign='center';c.font='bold 96px monospace';
+       c.fillText('NEXT  •  '+R.network15.label(dest).toUpperCase(),512,114,995);
+       tex.needsUpdate=true;d.dest23=dest;
+     }
+   }
    const scanned=ride?.stage==='enter'&&ride.timer>2.76?Math.min(ride.exchange?ride.refill:ride.count,1+Math.floor((ride.timer-2.76)/.87)):0;
    const fareMap=reader.material.map;
    if(scanned!==d.scan22&&fareMap.image?.getContext){
@@ -238,6 +264,7 @@ R.coach20=function(body,j,wheel){
      fareMap.needsUpdate=true;d.scan22=scanned;
    }
    cabinLamp.intensity=.68+1.92*(g.dark||0);
+   for(const arm of d.wipers23)arm.rotation.z=g.wet?.55*(1-Math.cos(5*t))*Math.sign(arm.position.x):0;
    steer.rotation.z=-g.steering*2.7;reverse.color.setHex(g.reverse?0xffffff:0x71858b);
    turn.forEach((m,i)=>m.color.setHex((i?1:-1)*g.steering>.23&&t% .78<.39?0xffbc22:0x964413));
    const speed=Math.round(g.v*3.6),map=dash.material.map;

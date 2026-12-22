@@ -92,13 +92,24 @@ L.build19=(k,group,b,l,sign)=>{
              if(!door)rect(b,0xdaceb6,start-.09,end+.09,y+.88,y+.97,.1);
              rect(b,0x172d3a,mid-.038,mid+.038,y+(door?.1:tower?.34:.98),y+2.59,.105);
              if(!bright)rect(b,tower?0x7e9cab:0x507584,start,end,y+2.16,y+2.53,.08);
+             if(!door&&end-start>1.12&&(tower||f===0||id>=0)){
+               rect(b,0x182c37,start,end,y+1.98,y+2.056,.108);
+               rect(b,0xb2b6a9,start-.062,start,y+.918,y+2.69,.11);
+               rect(b,0xb2b6a9,end,end+.062,y+.918,y+2.69,.11);
+               const tint=tower?0x6995ab:bright?0xe1b574:0x486579;
+               b.quad(tint,v(start,y+1,.089),v(start+.25,y+1,.089),v(mid,y+1.96,.089),v(mid-.25,y+1.96,.089));
+             }
              if(door)rect(b,0xc8c9b6,mid+.08,mid+.146,y+1.05,y+1.48,.12);
            }
          }
        }
      }
    }
-   if(longest>7&&floors>1){
+   if(longest>9&&floors>1&&!tower&&!arena&&Math.round(x)%3===0){
+     b.cyl(0x253339,x,top+1.25,z,1.08,2.5);
+     for(const h of [.21,.61,1.01,1.41,1.81,2.21])b.cyl(0x414e52,x,top+h,z,1.109,.08);
+     b.cyl(0x283134,x,top+2.58,z,.48,.2);
+   }else if(longest>7&&floors>1){
      b.box(0x828c8d,x,top+.44,z,2.65,.88,2.07);
      for(let n=-1;n<=1;n++)b.box(0x333c44,x+.78*n,top+.58,z+1.047,.592,.457,.038);
      if(tower){
@@ -168,7 +179,7 @@ L.street=(v,g,t)=>{
    root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
- const station=[5,16,1,2,7,32,43].find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
+ const station=[5,16,1,2,7,32,43,53,54,55,56,57,58,59,60].find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
    o.visible=station!=null;if(!o.visible)return;

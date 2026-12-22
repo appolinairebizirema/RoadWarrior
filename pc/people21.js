@@ -13,7 +13,7 @@
   const hip=bone(null,0,.86,0),spine=bone(hip,0,0,0),neck=bone(spine,0,.566,-.015);
   const skin=[0x804834,0x603224,0x9d5a40,0x673628,0x8e5034,0x582f23,0x995739][k%7];
   const shirt=driver?(helmet?0xf7e235:0x4288b4):[0xb34a2e,0x177c74,0xe7b44d,0x705277,0x3b6f99,0x9b3443,0xe8dfc9,0x287464,0xc97442][k%9];
-  const pants=[0x283646,0x20242c,0x39536d,0x443836][k%4],hair=0x191314,shoe=k%3?0x201f24:0xc9c4bc;
+  const pants=[0x283646,0x20242c,0x39536d,0x443836][k%4],hair=k%9===7?0x59514e:k%4===1?0x2c1b17:0x191314,shoe=k%3?0x201f24:0xc9c4bc;
   const female=!driver&&k%2===0,build=driver?1:.87+rand()*.19;
   const scale=driver?1:.94+rand()*.1;
   function loft(b,c,rows,n=seg){
@@ -46,13 +46,22 @@
   if(k%3===1||driver){
    for(let i=0;i<3;i++)band(spine,driver?0xe7f1ed:0xf8dbb3,.282+i*.037,W+.007,.139,.009,-.006);
   }
+  if(!helmet&&(driver||k%3===0)){
+    for(const q of [-1,1])for(let i=0;i<9;i++){
+      oval(spine,driver?0xe9ebdc:0xeac296,q*(.031+.008*i),.457+.009*i,-.118+.005*i,.012,.012,.007,6);
+    }
+    for(let i=0;i<4;i++)oval(spine,0xf4debf,0,.211+.069*i,-.146,.006,.006,.004,5);
+    band(spine,driver?0x172d44:0xd59854,.36,.048,.007,.055,-.139,.103);
+    band(spine,0xf3f2e0,.382,.039,.008,.009,-.145,.103);
+  }
   if(!driver&&k%4===2){
    oval(spine,0x503329,0,.248,.143,.145,.202,.072);
    for(const q of [-1,1])band(spine,0x392a24,.254,.023,.018,.243,-.108,q*.136);
   }
   // Parametric head with continuous cheek, brow, socket, lip and jaw contours.
   const eyes=[],tone=new T.Color(skin),lip=tone.clone().lerp(new T.Color(0x843c36),.49);
-  const jaw=female?.93:1.02,wide=.96+rand()*.08;
+  const jaw=(female?.93:1.02)*(.93+rand()*.14),wide=.91+rand()*.16;
+  const smile=k%3===1?.004:k%3===2?-.001:0;
   const profile=[[.021,.016,.043,-.055],[.035,.049,.069,-.038],[.06,.073*jaw,.088,-.02],[.105,.087,.101,-.008],[.135,.091,.105,-.003],[.176,.093,.111,0],[.211,.09,.105,.005],[.251,.076,.088,.004],[.275,.05,.062,.004],[.286,.009,.014,.004]];
   const bell=(x,y,w,h)=>Math.exp(-(x*x/w/w+y*y/h/h));
   const facePoint=(y,a)=>{
@@ -90,22 +99,31 @@
    oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
    oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);
    if(female)oval(neck,0xe6af48,q*.096,.094,-.012,.005,.008,.006,6);
-   const eye=bone(neck,q*.035,.136,-.096);eyes.push(eye);
-   oval(eye,0xd4c4b4,0,0,0,.016,.0053,.004);
+   const eye=bone(neck,q*.035*wide,.136,-.101);
+   eye.rotation.y=-q*.29;eyes.push(eye);
+   oval(eye,0xe5d6c7,0,0,0,.017,.0062,.0047);
    oval(eye,0x34211b,0,0,-.003,.0059,.0059,.003);
    oval(eye,0x130e0c,0,0,-.005,.0031,.0031,.0018);
    if(!street)oval(eye,0xfff4dd,.002,.002,-.007,.0014,.0014,.001,5);
    for(let i=-4;i<=4;i++){
-     const dx=i*.0041,z=-.101+.008*i/4;
-     oval(neck,hair,q*(.035+dx*1.32),.155+.003*Math.cos(i*.61),z-.001,.0048,.0029,.0026,5);
-     if(!street)oval(neck,0x49261f,q*(.035+dx),.137+.005*(1-i*i/16),z+.004,.0034,.0016,.002,5);
+     const dx=i*.0041,z=-.105+.007*i/4;
+     oval(neck,hair,q*(.035*wide+dx*1.32),.156+.003*Math.cos(i*.61),z-.001,.0048,.0029,.0026,5);
+     if(!street)oval(neck,0x49261f,q*(.035*wide+dx),.137+.005*(1-i*i/16),z-.001,.0034,.0016,.002,5);
+   }
+   if(!street&&k%5===3&&!helmet){
+     for(let a=0;a<24;a++){
+       const t=pi*a/12;
+       oval(neck,0x201e21,q*(.036+.03*Math.cos(t)),.136+.019*Math.sin(t),-.115+.007*Math.cos(t),.0044,.003,.0025,5);
+     }
+     oval(neck,0x352f30,q*.005,.14,-.123,.007,.002,.002);
+     oval(neck,0x241d1d,q*.076,.14,-.055,.003,.003,.061);
    }
    oval(neck,skin,q*.012,.101,-.113,.009,.006,.008);
    oval(neck,0x321914,q*.009,.099,-.121,.004,.002,.002,6);
   }
   loft(neck,skin,[[.098,.01,.01,-.112],[.105,.015,.016,-.115],[.111,.012,.014,-.115],[.14,.008,.011,-.105],[.158,.009,.009,-.101]]);
   for(let i=-5;i<=5;i++){
-    const x=i*.0046,y=.077+.003*Math.abs(i)/5,z=-.113+.005*i*i/25;
+    const x=i*.0046,y=.077+(.003+smile)*Math.abs(i)/5,z=-.113+.005*i*i/25;
     oval(neck,lip,x,y+.002+Math.sin(Math.abs(i)*.85)*.001,z,.0047,.0038,.0039,6);
     oval(neck,lip,x,y-.003,z,.0043,.004,.0038,6);
     oval(neck,0x421f19,x,y,z-.0035,.004,.0008,.001,5);
@@ -155,7 +173,11 @@
   root.add(mesh);parent.add(root);mesh.scale.set(build,scale,1);
   const a={root,pose(t,s,walk=0,reach=0,wave=0,put=0,turn=0,pedal=0){
    const blink=Math.max(.028,Math.min(1,Math.abs(Math.sin((t+k*1.33)*(.7+.03*(k%5))))*13));
-   eyes.forEach(e=>e.scale.y=blink);
+   eyes.forEach(e=>{
+     e.scale.y=blink;
+     e.rotation.x=s>.97&&!driver&&k%2?-.22:.045*Math.sin(t*1.3+k);
+     e.rotation.y=-Math.sign(e.position.x)*.29+.12*Math.sin(t*1.77+k);
+   });
    const stride=Math.sin(7.3*t)*walk,read=!driver&&!helmet&&s>.97&&k%2;
    hip.position.y=.855+.035*Math.abs(stride)+s*(.86/scale-.855);
    spine.rotation.set(-.09*walk-.22*reach-.14*s*Number(helmet)+.014*Math.sin(t*2+k),.084*stride,.03*stride);

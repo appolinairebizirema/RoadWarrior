@@ -1,13 +1,13 @@
-name: Build and publish Kigali Rush 22
+name: Build and publish Kigali Rush 23
 on:
   push:
-    branches: [kigali-rush-pc-v22]
+    branches: [kigali-rush-pc-v23]
 permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-22.0.1-PC.zip
-  APK: Appo-Kigali-Rush-22.0.1.apk
+  PC: Appo-Kigali-Rush-23.0.0-PC.zip
+  APK: Appo-Kigali-Rush-23.0.0.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -38,7 +38,7 @@ jobs:
           node pc/test15.cjs build/mobile16
       - uses: actions/upload-artifact@v4
         with:
-          name: web22
+          name: web23
           path: build/mobile16
           compression-level: 1
       - name: Drive taxi and bus in Chrome
@@ -54,9 +54,9 @@ jobs:
           sha256sum "$PC" > PC-SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: pc22
+          name: pc23
           path: |
-            Appo-Kigali-Rush-22.0.1-PC.zip
+            Appo-Kigali-Rush-23.0.0-PC.zip
             PC-SHA256.txt
           compression-level: 0
   publish-pc:
@@ -67,15 +67,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pc22
+          name: pc23
       - name: Publish Windows browser edition
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c PC-SHA256.txt
-          gh release create kigali-v22.0.1 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V22.0.1 · City Routes" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Android test build uses a separate package."
-          gh release view kigali-v22.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v22.0.1/$PC" listed.txt
+          gh release create kigali-v23.0.0 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V23.0.0 · Realistic Kigali" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Android test build uses a separate package."
+          gh release view kigali-v23.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v23.0.0/$PC" listed.txt
   apk:
     runs-on: ubuntu-24.04
     needs: package
@@ -85,7 +85,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: web22
+          name: web23
           path: build/mobile16
       - uses: actions/setup-java@v4
         with:
@@ -106,9 +106,9 @@ jobs:
           sha256sum "$APK" > APK-SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: apk22
+          name: apk23
           path: |
-            Appo-Kigali-Rush-22.0.1.apk
+            Appo-Kigali-Rush-23.0.0.apk
             APK-SHA256.txt
           compression-level: 0
   publish-android:
@@ -119,12 +119,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: apk22
+          name: apk23
       - name: Attach verified test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c APK-SHA256.txt
-          gh release upload kigali-v22.0.1 "$APK" APK-SHA256.txt --repo "$GITHUB_REPOSITORY"
-          gh release view kigali-v22.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v22.0.1/$APK" listed.txt
+          gh release upload kigali-v23.0.0 "$APK" APK-SHA256.txt --repo "$GITHUB_REPOSITORY"
+          gh release view kigali-v23.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v23.0.0/$APK" listed.txt

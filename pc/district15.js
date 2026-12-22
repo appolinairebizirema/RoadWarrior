@@ -89,7 +89,8 @@ function build(key,items,asphalt){
        strip(start,end,(W-.28)*side,.135*side,.034,0xece9d5);
        for(let t=start;t<end;t+=2){
          const stop=Math.min(t+2,end),[px,,pz]=at((t+stop)/2,(W+1)*side,0);
-         if(N.nearest(px,pz).gap>W+.25){
+         const other=N.nearest(px,pz,N.near(px,pz).filter(a=>a!==e));
+         if(!other||other.gap>other.e.width+1.12){
            strip(t,stop,W*side,1.85*side,.085,0xb09e89);
            strip(t,stop,W*side,.177*side,.109,Math.floor(t/2)%2?0x686861:0xd5ceb6);
            strip(t,Math.min(stop,t+.037),(W+.18)*side,1.62*side,.09,0x625a54);
@@ -141,7 +142,14 @@ function build(key,items,asphalt){
    grid[i]=[];
    for(let j=0;j<=10;j++){
      const x=bx+8*i,z=bz+8*j,road=N.nearest(x,z);
-     grid[i][j]=[x,(road?.h??items[0]?.p[2]??0)-1.4,z];
+     let ground=(road?.h??items[0]?.p[2]??0)-1.4;
+     // A steep side road must not pull a terrain triangle over a lower lane.
+     for(const e of N.near(x,z)){
+       const dx=x-e.p[0],dz=z-e.p[1],t=R.clamp(dx*e.x+dz*e.z,0,e.len);
+       if((dx-t*e.x)**2+(dz-t*e.z)**2<(e.width+11.4)**2)
+         ground=Math.min(ground,e.p[2]+(e.q[2]-e.p[2])*t/e.len-1.4);
+     }
+     grid[i][j]=[x,ground,z];
      if(i&&j)b.quad([0x50673b,0x546b3d,0x52693c][(i*j)%3],grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
    }
  }
@@ -155,7 +163,7 @@ function build(key,items,asphalt){
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
  for(let i=0;i<N.stops.length;i++){
-   if(!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
+   if(i<53&&!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
  }
  return group;
 }

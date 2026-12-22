@@ -1,0 +1,57 @@
+// Offline build only. Keep OSM identifiers stable for signals and saved routes.
+import fs from 'node:fs';
+import path from 'node:path';
+export default function extend(game,network){
+ const file=path.join(game,'js/kigali15.js');
+ const raw=fs.readFileSync(file,'utf8'),split=raw.indexOf('window.Kigali15=');
+ const map=JSON.parse(raw.slice(split+16).split(';\n')[0]),city=JSON.parse(raw.split('window.City19=')[1].trim().slice(0,-1));
+ const [points,links,stops,names,streets]=map;
+ if(stops[0]!==14060||points[106049][0]!==4865)throw Error('Airport map revision');
+ // A fictional graded forecourt ramp down to KN 5. Keep segments short on the slope.
+ const ramp=streets.push('Airport • Terminal link')-1;
+ const mid=points.push([4860,841,32.4])-1;
+ links.push([14060,mid,2,ramp],[mid,106049,2,ramp]);
+ for(const [node,name] of [[106051,'Airport - Terminal'],[826,'Nyabugogo - KN 1'],[3855,'Nyamirambo - KN 20'],[21,'Muhima - KN 1'],[1538,'Kicukiro - KK 42'],[480,'Downtown - KN 3'],[14918,'Kimironko - KG 37'],[27662,'Kanombe - KK 22']]){
+   if(stops.includes(node))throw Error('Duplicate '+name);
+   names.push(name);stops.push(node);
+ }
+ const R={clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
+ new Function('RW','Kigali15','window',network)(R,map,{City19:city});
+ const N=R.network15;
+ city[4]=stops.map(()=>[]);
+ for(let i=0;i<stops.length;i++){
+   const tree=N.route(i);
+   stops.forEach((s,j)=>{
+     if(!Number.isFinite(tree.cost[s]))throw Error('Disconnected '+names[j]);
+     city[4][j].push(Math.ceil(tree.cost[s]));
+   });
+ }
+ // Exclude outlines that overlap a drivable lane. Also catch a road contained in a polygon.
+ function obstructs([x,z,,id,...coords]){
+   const radius=Math.max(...coords.map(Math.abs));
+   const edges=N.near(x,z,Math.ceil((radius+30)/80));
+   for(const e of edges){
+     const limit=e.width+1,dx=e.p[0]-x,dz=e.p[1]-z;
+     if(Math.max(Math.abs(dx),Math.abs(dz))>radius+e.len+limit)continue;
+     let inside=false;
+     for(let i=0,j=coords.length-2;i<coords.length;j=i,i+=2){
+       const a=coords[i]-dx,b=coords[i+1]-dz,c=coords[j]-dx,d=coords[j+1]-dz;
+       if((b>0)!==(d>0)&&a+(c-a)*b/(b-d)>0)inside=!inside;
+       // Clip the wall segment against the road's oriented rectangle.
+       let lo=0,hi=1;
+       for(const [u,v,min,max] of [[e.x,e.z,-1,e.len+1],[-e.z,e.x,-limit,limit]]){
+         const t=a*u+b*v,s=(c-a)*u+(d-b)*v;
+         if(Math.abs(s)<1e-8){if(t<min||t>max)hi=-1;continue}
+         const l=(min-t)/s,h=(max-t)/s;
+         lo=Math.max(lo,Math.min(l,h));hi=Math.min(hi,Math.max(l,h));
+       }
+       if(lo<=hi)return true;
+     }
+     if(inside)return true;
+   }
+   return false;
+ }
+ city[3]=city[3].filter(row=>!obstructs(row));
+ console.log('V23',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
+ fs.writeFileSync(file,raw.slice(0,split)+'window.Kigali15='+JSON.stringify(map)+';\n// City footprints and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+JSON.stringify(city)+';\n');
+}
