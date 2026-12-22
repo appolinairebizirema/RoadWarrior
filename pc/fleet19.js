@@ -62,7 +62,8 @@ R.rear19=(body,j)=>{
      if(!c)return;
      const f=trip.stage==='exit'?1:trip.stage==='ride'?Math.max(trip.fraction23||0,Math.min(1,1-m.remaining/trip.d)):0;
      trip.fraction23=f;
-     const amount=Math.round(trip.price*f/10)*10;
+     if(trip.price==null)return;
+     const amount=f===1?trip.price:Math.floor(trip.price*f/10)*10;
      if(amount===d.lastFare23)return;
      d.lastFare23=amount;c.fillStyle='#091924';c.fillRect(0,0,768,128);
      c.font='bold 78px monospace';c.textAlign='center';c.fillStyle='#56ffce';

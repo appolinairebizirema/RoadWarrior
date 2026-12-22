@@ -158,7 +158,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  for(const k of ['taxi','moto','bus','delivery']){
    for(let r=0;r<10;r++){
      w.clean=r*2;
-     for(let i=0;i<53;i++){
+     for(let i=0;i<N.stops.length;i++){
        w.origin=i;const offer=L.dispatch(k);
        assert.ok(offer.d>0&&offer.d<=[2500,5000,9000,15000,18000,21000,25000,Infinity,Infinity,Infinity][r]);
        assert.notEqual(offer.from,offer.to);
@@ -168,6 +168,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  w.clean=0;w.origin=5;
  const j=L.dispatch('taxi');
  assert.ok(!L.scoreTrip({...j,autoMetres:j.d},0));
+ assert.ok(!L.scoreTrip({...j,manualMetres:j.d,harsh:6},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d,fines:1},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
  for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}

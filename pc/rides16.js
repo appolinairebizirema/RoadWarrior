@@ -265,8 +265,8 @@ function animate(v,g,t){
      cam.lookAt(pos(0,bus?1.57:.94,0));cam.fov=53;
    }else if(moving){
      v.hero.visible=true;v.cabin.root.visible=false;
-     cam.position.copy(pos(bus?6.45:5.98,bus?2.38:1.88,bus?-5.75:3.55));
-     cam.lookAt(pos(1.39,1.01,bus?-1.98:.38));cam.fov=54;
+     cam.position.copy(pos(bus?6.45:5.98,bus?2.38:1.88,bus?(exit?5.9:-5.75):3.55));
+     cam.lookAt(pos(1.39,1.01,bus?(exit?3.25:-1.98):.38));cam.fov=54;
    }else if(passenger){
      v.hero.visible=true;v.cabin.root.visible=false;
      cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.65:-.21));

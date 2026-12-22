@@ -41,14 +41,18 @@ L.street=(v,g,t)=>{
  for(const e of m.local){
    if(e.len>10&&k<group.walk.length&&(e.id%3===0||junction(e.a))){
      const person=group.walk[k++],walk=person.root,cross=junction(e.a)&&e.kind>=2;
-     const phase=((g.t*.088+e.id*.263)%2),q=phase>1?2-phase:phase;
+     // Cross once during the red interval for vehicles on this axis.
+     // Alternate sides each cycle, leaving a margin before traffic resumes.
+     const clock=g.t+e.a%12-(Math.abs(e.x)>Math.abs(e.z)?9.3:20.3)+44;
+     const progress=R.clamp((clock%22-1.25)/9.3,0,1);
+     const phase=cross?Math.floor(clock/22)%2+progress:(g.t*.088+e.id*.263)%2,q=phase>1?2-phase:phase;
      const along=cross?Math.min(7.2,e.len*.68):q*e.len;
      const side=cross?(q*2-1)*(e.width+.92):(e.width+1.1)*(e.id%2?1:-1);
      walk.visible=true;
      walk.position.set(e.p[0]+along*e.x-e.z*side,e.p[2]+(e.q[2]-e.p[2])*along/e.len+.092,e.p[1]+along*e.z+e.x*side);
      if(cross&&Math.abs(side)<e.width+.37)m.cross20.set(e.a+','+e.b,walk.position);
      walk.rotation.y=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
-     person.pose(g.t+e.id,0,1,g.wet?.7:0);
+     person.pose(g.t+e.id,0,cross&&(progress===0||progress===1)?0:1,g.wet?.7:0);
      if(g.wet&&!person.umbrella){
        const canopy=new T.Group(),fabric=new T.MeshStandardMaterial({color:[0x195475,0xc4533b,0xf5ad32,0x496958][k%4],side:T.DoubleSide});
        const cap=new T.Mesh(new T.SphereGeometry(.541,12,5,0,Math.PI*2,0,1.14),fabric);

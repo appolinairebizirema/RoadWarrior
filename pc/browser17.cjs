@@ -22,8 +22,9 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    console.log(mobile?'Bus Android layout':'Taxi PC',await p.locator('.lifeHUD').innerText());
    assert.equal(await p.evaluate(()=>window.FleetData19.length),8);
    {
-     for(const [label,cam] of (mobile?[['BUS',0],['SIDE',4],['SEATS',6],['CLOSE',6],['CAB',1]]:[['TAXI',0]])){
+     for(const [label,cam] of (mobile?[['BUS',0],['SIDE',4],['SEATS',6],['CLOSE',6],['CAB',1],['EXIT',0]]:[['TAXI',0]])){
        await p.evaluate(([index,name])=>{const {g}=RW.life16.state();g.world15.close21=name==='CLOSE';if(index===6){g.world15.shift.stage='ride';g.world15.remaining=500;g.world15.arrived=false}
+       if(name==='EXIT'){g.world15.shift.stage='exit';g.world15.shift.timer=3.1;g.v=0}
        g.world15.cam=index;g.world15.assist=false},[cam,label]);
        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
        const capture=await p.screenshot({type:'jpeg',quality:90});

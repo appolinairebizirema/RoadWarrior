@@ -138,13 +138,14 @@ function build(key,items,asphalt){
  }
  // Follow the local surface below the asphalt. Broad flat strips can cut through sloping streets.
  const [bx,bz]=key.split(',').map(n=>n*80),grid=[];
+ const vicinity=N.near(bx+40,bz+40,2);
  for(let i=0;i<=10;i++){
    grid[i]=[];
    for(let j=0;j<=10;j++){
      const x=bx+8*i,z=bz+8*j,road=N.nearest(x,z);
      let ground=(road?.h??items[0]?.p[2]??0)-1.4;
      // A steep side road must not pull a terrain triangle over a lower lane.
-     for(const e of N.near(x,z)){
+     for(const e of vicinity){
        const dx=x-e.p[0],dz=z-e.p[1],t=R.clamp(dx*e.x+dz*e.z,0,e.len);
        if((dx-t*e.x)**2+(dz-t*e.z)**2<(e.width+11.4)**2)
          ground=Math.min(ground,e.p[2]+(e.q[2]-e.p[2])*t/e.len-1.4);
