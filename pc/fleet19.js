@@ -69,6 +69,16 @@ R.rear19=(body,j)=>{
      c.font='bold 78px monospace';c.textAlign='center';c.fillStyle='#56ffce';
      c.fillText(amount+' RWF',384,91,730);map.needsUpdate=true;
    };
+   const back=d.cabin18.back,H=d.cabin18.H;
+   for(const q of [-1,1]){
+     // Stitched headrests, buckles and piping. Mounted to the cabin, clear of doors.
+     for(let i=-5;i<=5;i++){
+       b.box(0xdfbe88,q*.412+i*.019,1.28*H,back+.137,.012,.003,.008);
+     }
+     b.box(0x23262d,q*.238,.745*H,back-.06,.056,.104,.059);
+     b.box(0xbd372f,q*.238,.798*H,back-.06,.042,.015,.039);
+   }
+   b.box(0x12191f,0,1.154*H,d.cabin18.front-.36,.405,.14,.05);
    const roof=V14.models[d.mint].geo.boundingBox.max.y;
    b.box(black,0,roof+.086,-.091,.607,.167,.227);
    lamp.box(0xffc23e,0,roof+.167,-.091,.59,.025,.208);
@@ -87,6 +97,12 @@ R.rear19=(body,j)=>{
    }
  }else if(j.kind==='taxi'){
    const metal=0x394657;
+   for(let n=-7;n<=7;n++){
+     const x=n*.039;
+     b.box(0x304049,x,.923,2.398-x*x*.27,.042,.034,.022,0,x*.5);
+     lamp.box(0xc22f20,x,.931,2.412-x*x*.27,.039,.012,.009,0,x*.5);
+   }
+   for(const q of [-1,1])for(let i=0;i<3;i++)b.box(0xa7b2b6,q*(.41+i*.16),.58,2.36-.05*i,.027,.027,.013);
    const satin=new T.MeshStandardMaterial({metalness:.69,roughness:.24,color:0xb1bdc9,envMap:V13.maps.pano13?.value??null});
    const bezel=new T.Mesh(new T.TorusGeometry(.063,.012,8,36),satin);
    bezel.scale.x=1.37;bezel.position.set(0,1.113,2.416);body.add(bezel);

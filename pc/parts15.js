@@ -101,6 +101,10 @@ R.split15=function(body,id,len,mesh,rims=0){
      diffuseColor.rgb=mix(diffuseColor.rgb,enamel17,panel17*coat17.x);
      // Apply the livery in rest coordinates so the stripe follows the opening door.
      if(coat17.y>.5){
+       // Pearl clearcoat and a thin contrasting sill along the taxi doors.
+       vec3 pearl24=mix(vec3(.68,.78,.83),vec3(.011,.033,.046),step(.5,coat17.z));
+       float edge24=1.-abs(normalize(vViewPosition).z);
+       diffuseColor.rgb=mix(diffuseColor.rgb,pearl24*(.31+.81*sqrt(luma17))+.071*edge24*edge24,.76*panel17);
        float side21=side17*panel17*(1.-smoothstep(.39,.45,abs(coord17.z)));
        float belt21=shell15.y-.856-.032*shell15.z;
        float band21=1.-smoothstep(.065,.073,abs(belt21));
@@ -111,7 +115,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        if(coat17.z>.5)stripe21=mix(vec3(.078,.047,.018),vec3(.93,.62,.14),smoothstep(.03,.044,abs(belt21)));
        diffuseColor.rgb=mix(diffuseColor.rgb,stripe21,band21*side21);
        float bead21=1.-smoothstep(.006,.013,abs(shell15.y-.488));
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.53,.57),bead21*side21);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.61,.24),bead21*side21);
      }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.021,.032)*(1.+.44*luma17),glass17);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012+.034*luma17),rubber17);

@@ -1,20 +1,26 @@
-APPO KIGALI RUSH V23.0.1   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V24.0.0   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
 Android  ·  Use the separate test APK in landscape. It has its own saves.
 Both can play offline. The test APK has a debug signature.
 
-V23   /   REALISTIC KIGALI
-New in this test build: eight additional stops and a fictional terminal ramp
-from KN 5. In Map choose Airport - Terminal to try the link. The bus boards
-at the front and unloads at the back. Watch the next stop panel inside.
-A taxi meter tracks route progress. Score at least 80 and meet the existing
-safe driving rules for a clean trip. New career slot, previous saves kept.
-Vehicles and characters are artistic models, not replicas.
+V24   /   NEXT GENERATION GRAPHICS
+The Metro 24 GLB shell has long (PC) and compact (Android) variants.
+Try Akazi > Bus, Seat twice for close-up, 360 for orbit, Drone for aerial.
+Photo saves the rendered view in desktop browsers supporting downloads.
+40 extra game stops are automatically spaced on named OpenStreetMap roads.
+These are simulated locations, not official boarding stops or new streets.
+Use Map > Airport - Terminal for the fictional V23 ramp.
+Career starts fresh. Earn 80/100 and meet the safe driving requirements.
+The PC coach carries up to 50 people from rank 8, the compact bus up to 22.
+Characters use a scaled, reshaped, rigged head from the MakeHuman base mesh.
+MakeHuman community, base.obj, CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+The GLB bodies, simulated light effects and characters have no brand affiliation.
 
-V23   /   CITY COACH
-PC has 28 seats and room for two standing. Android has 20 seats plus two standing.
+V24   /   CITY COACH
+PC has 48 seats and room for two standing. Android has 20 seats plus two standing.
 Passenger count starts at 9. At intermediate stops, others fill the vacated places.
 Tap 360° to orbit the vehicle. Reverse switches to a rear camera.
 The fare display shows simulated payments only. No actual payment is made.
@@ -28,7 +34,7 @@ and hard braking at speed. Bus ticket revenue now varies with distance.
 Driving score affects passenger stars. Distance tiers still reward safe
 manual journeys. The city is a simulation with approximate elevations.
 
-V23   /   INTERIORS
+V24   /   INTERIORS
 Open Garage and wait for the GLB. Try different tint settings and open the doors.
 In Kigali GPS, press 2 for driver view, 1 to return outside. On mobile tap Cam.
 Taxi and Delivery use the same cabin as the matching Garage SUV.
@@ -48,7 +54,7 @@ Choose the job type. Dispatch assigns the pickup and destination.
 Start within 2.5 km. Every two qualifying trips unlock 5, 9, 15 km,
 then 18, 21 and 25 km. Tier 8 unlocks all routes. Tier 9 pays a VIP bonus and Tier 10 starts a company. Drive at least 75 percent yourself, avoid damage,
 fines and wrong-way driving. Auto still earns fares. Free GPS is open.
-V23 loads 4,682 simplified OpenStreetMap building outlines and direction
+V24 loads 4,682 simplified OpenStreetMap building outlines and direction
 data on 5,274 road segments. Only direction rules compatible with the
 connected simulation are included. This is a game map, not navigation.
 City19 data is derived from OpenStreetMap contributors under ODbL 1.0.
@@ -70,7 +76,7 @@ Fleet while walking in free drive lets you swap to an owned vehicle.
 Akazi > Fleet manages purchases, resale, company and hired drivers.
 Voice needs a speech synthesis voice installed in your browser.
 Speed cameras on marked roads trigger above 60 km/h.
-The 61 destinations use the extended road network. Buildings, stations,
+The 101 destinations use the extended road network. Buildings, stations,
 traffic and pedestrians are artistic approximations. The map does not
 simulate every real traffic rule, one-way street or building.
 Graphics use Three.js WebGL. Android uses smaller textures for memory.
@@ -89,7 +95,7 @@ About 3,284 km of connected road segments, counting parallel carriageways.
 M opens the map. Scroll to zoom. Click a stop or search by name.
 Kurikira GPS sets a route. Tangira hano starts at the selected stop.
 Right-click the map to select a nearby street node as a custom stop.
-Tab cycles through 61 stops. The airport start is on KN 5 Road.
+Tab cycles through 101 stops. The airport start is on KN 5 Road.
 Y toggles route assist. Intervene at junctions if necessary.
 1 Chase   2 Cockpit   3 Bonnet   4 Bumper   5 Wheel   6 Drone
 7 replays the player's recent path. Other vehicles pause in place.
@@ -119,7 +125,7 @@ Ultra can use more than 1 GB of graphics memory for road maps alone.
 The renderer uses Three.js WebGL2. Frame rates vary by GPU.
 
 
-V23   •   QUICK TOUR
+V24   •   QUICK TOUR
 
 Extract All, then open Play.html in Edge or Chrome. No Node.js needed.
 Home  F3 opens 8 OSM drives with distance and a moving map.
@@ -181,11 +187,11 @@ Manual transmission uses Q with minus or plus. H honks, L cycles lights,
 Z and B indicate, V flashes hazards and J runs the police siren.
 T toggles music, N skips tracks. Appo FM accepts multiple local files for
 this session. F2 shows FPS. In Settings try Medium or 30 FPS if needed.
-V23 starts at High with a 900p rendering target and adaptive resolution.
+V24 starts at High with a 900p rendering target and adaptive resolution.
 Try Medium / 720p on slower devices. Cinematic and Extreme include
 screen-space wet reflections. 4K and 120 FPS are selectable targets.
 Actual performance depends on your hardware. The game uses WebGL2
-for advanced rendering. V23 saves are independent of V14.
+for advanced rendering. V24 saves are independent of V14.
 Kigali landmarks are stylized and distances are fictional.
 
 STANDARD GAMEPAD
@@ -197,9 +203,9 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v23
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v24
 
-V23   /   MAP AND MATERIAL CREDITS
+V24   /   MAP AND MATERIAL CREDITS
 
 Kigali street data in pc/kigali151.zlib (zlib JSON) and Game/js/kigali15.js
 and route lines in Game/js/routes13.js © OpenStreetMap contributors.

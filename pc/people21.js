@@ -54,6 +54,10 @@
     band(spine,driver?0x172d44:0xd59854,.36,.048,.007,.055,-.139,.103);
     band(spine,0xf3f2e0,.382,.039,.008,.009,-.145,.103);
   }
+  if(!driver&&!helmet&&k%4===0){
+    loft(spine,0x2b4359,[[.117,.173,.122],[.257,.18,.124],[.433,.222,.134],[.473,.206,.131],[.496,.163,.109]]);
+    for(const q of [-1,1])for(let i=0;i<6;i++)oval(spine,0xe8d7ac,q*(.052+i*.006),.34+i*.026,-.129,.005,.005,.005,6);
+  }
   if(!driver&&k%4===2){
    oval(spine,0x503329,0,.248,.143,.145,.202,.072);
    for(const q of [-1,1])band(spine,0x392a24,.254,.023,.018,.243,-.108,q*.136);
@@ -74,7 +78,30 @@
     return [x,y,z,1+front*(.095*cheek-.22*socket-.16*bell(x,y-.096,.02,.006))];
   };
   const ny=street?10:lite?28:44,nx=street?12:lite?32:52,off=pos.length/3;
-  for(let j=0;j<=ny;j++)for(let i=0;i<nx;i++){
+  const detailed=!street&&!helmet;
+  const voice=bone(neck,0,.066,-.106);
+  if(detailed){
+    // The sculpt and its eyelid/mouth topology come from MakeHuman (CC0).
+    const {p,i}=R.parts24('head').face,base=neck.userData.base;
+    const cheek=.94+rand()*.12,nose=.93+rand()*.18;
+    for(let j=0;j<p.length;j+=3){
+      const u=-p[j],v=p[j+1],w=p[j+2],X=Math.abs(u);
+      const noseMask=bell(u,v-6.93,.175,.205);
+      const x=u*.108*wide*(1+(jaw-1)*bell(u,v-6.5,.89,.38)+(cheek-1)*bell(X-.49,v-6.95,.25,.3));
+      const y=.136+(v-7.284)*.107+smile*bell(X-.19,v-6.61,.13,.13);
+      const z=-(w-.6)*.114-(nose-1)*.088*noseMask;
+      pos.push(base.x+x,base.y+y,base.z+z);
+      const lipMask=w>1.455?bell(u,v-6.603,.236,.081):0;
+      const gain=(.984+rand()*.032)*(1-.28*bell(X-.31,v-7.29,.23,.118)-.34*bell(X-.078,v-6.851,.066,.049)-.26*bell(u,v-6.59,.214,.018));
+      const shade=tone.clone().lerp(lip,lipMask);
+      if(w>1.24&&bell(X-.321,v-7.47,.212,.044)>.41)shade.multiplyScalar(.29);
+      rgb.push(shade.r*gain,shade.g*gain,shade.b*gain);
+      const bend=w>1.27&&v<6.594?bell(u,v-6.53,.32,.23):0;
+      ids.push(neck.userData.index,voice.userData.index,0,0);weights.push(1-bend,bend,0,0);
+    }
+    for(const index of i)idx.push(index+off);
+    root.userData.face24=true;
+  }else for(let j=0;j<=ny;j++)for(let i=0;i<nx;i++){
     const [x,y,z,v]=facePoint(.021+.265*j/ny,2*pi*i/nx),base=neck.userData.base;
     pos.push(x+base.x,y+base.y,z+base.z);
     const gain=v*(.96+.075*rand());
@@ -96,11 +123,17 @@
   }
   if(!female&&style===3)loft(neck,0x251917,[[.018,.025,.045,-.054],[.032,.056,.075,-.033],[.054,.073,.09,-.019],[.065,.078,.094,-.017]]);
   for(const q of [-1,1]){
-   oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
-   oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);
+   if(!detailed){oval(neck,skin,q*.09*wide,.122,0,.016,.029,.017);
+   oval(neck,0x52291e,q*.101*wide,.124,-.007,.005,.017,.009);}
    if(female)oval(neck,0xe6af48,q*.096,.094,-.012,.005,.008,.006,6);
-   const eye=bone(neck,q*.035*wide,.136,-.101);
+   const eye=bone(neck,q*.0334*wide,.136,detailed?-.075:-.101);
    eye.rotation.y=-q*.29;eyes.push(eye);
+   if(detailed){
+     oval(eye,0xdcc9b8,0,0,0,.019,.016,.018);
+     oval(eye,0x381b10,0,0,-.017,.0067,.0067,.0023);
+     oval(eye,0x140d08,0,0,-.019,.0038,.0038,.0014);
+     oval(eye,0xfff3e4,.0028,.0026,-.0204,.0011,.001,.0006,6);
+   }else{
    oval(eye,0xe5d6c7,0,0,0,.017,.0062,.0047);
    oval(eye,0x34211b,0,0,-.003,.0059,.0059,.003);
    oval(eye,0x130e0c,0,0,-.005,.0031,.0031,.0018);
@@ -110,6 +143,7 @@
      oval(neck,hair,q*(.035*wide+dx*1.32),.156+.003*Math.cos(i*.61),z-.001,.0048,.0029,.0026,5);
      if(!street)oval(neck,0x49261f,q*(.035*wide+dx),.137+.005*(1-i*i/16),z-.001,.0034,.0016,.002,5);
    }
+   }
    if(!street&&k%5===3&&!helmet){
      for(let a=0;a<24;a++){
        const t=pi*a/12;
@@ -118,15 +152,17 @@
      oval(neck,0x352f30,q*.005,.14,-.123,.007,.002,.002);
      oval(neck,0x241d1d,q*.076,.14,-.055,.003,.003,.061);
    }
+   if(detailed)continue;
    oval(neck,skin,q*.012,.101,-.113,.009,.006,.008);
    oval(neck,0x321914,q*.009,.099,-.121,.004,.002,.002,6);
   }
-  loft(neck,skin,[[.098,.01,.01,-.112],[.105,.015,.016,-.115],[.111,.012,.014,-.115],[.14,.008,.011,-.105],[.158,.009,.009,-.101]]);
+  if(!detailed){loft(neck,skin,[[.098,.01,.01,-.112],[.105,.015,.016,-.115],[.111,.012,.014,-.115],[.14,.008,.011,-.105],[.158,.009,.009,-.101]]);
   for(let i=-5;i<=5;i++){
     const x=i*.0046,y=.077+(.003+smile)*Math.abs(i)/5,z=-.113+.005*i*i/25;
     oval(neck,lip,x,y+.002+Math.sin(Math.abs(i)*.85)*.001,z,.0047,.0038,.0039,6);
     oval(neck,lip,x,y-.003,z,.0043,.004,.0038,6);
     oval(neck,0x421f19,x,y,z-.0035,.004,.0008,.001,5);
+  }
   }
   const hat=bone(neck,0,.16,0);
   if(helmet){
@@ -152,7 +188,18 @@
    limbs.push({leg,knee,arm,elbow,q});
   }
   const phone=bone(limbs[1].elbow,0,-.311,-.05);
-  if(!driver&&!helmet&&k%2)band(phone,0x162029,-.071,.052,.012,.142);
+  if(!driver&&!helmet&&k%2){
+    band(phone,0x162029,-.071,.052,.012,.142);
+    band(phone,0x83acc1,-.061,.045,.006,.119,.008);
+  }
+  if(!driver&&!helmet&&k%6===4){
+    const bag=bone(hip,-.307,-.591,.095);
+    band(bag,0x613822,-.188,.139,.118,.373);
+    for(const q of [-1,1])band(bag,0x233241,.161,.008,.009,.279,0,q*.064);
+    band(bag,0x191e24,.416,.083,.014,.028);
+    for(const q of [-1,1])oval(bag,0x141719,.073*q,-.202,.05,.026,.027,.023);
+    root.userData.case24=bag.userData.index;
+  }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
@@ -173,11 +220,13 @@
   root.add(mesh);parent.add(root);mesh.scale.set(build,scale,1);
   const a={root,pose(t,s,walk=0,reach=0,wave=0,put=0,turn=0,pedal=0){
    const blink=Math.max(.028,Math.min(1,Math.abs(Math.sin((t+k*1.33)*(.7+.03*(k%5))))*13));
+   voice.position.y=.066-(reach>.2||wave>.1?.0036*Math.abs(Math.sin(t*11+k)):0);
    eyes.forEach(e=>{
      e.scale.y=blink;
      e.rotation.x=s>.97&&!driver&&k%2?-.22:.045*Math.sin(t*1.3+k);
      e.rotation.y=-Math.sign(e.position.x)*.29+.12*Math.sin(t*1.77+k);
    });
+   if(root.userData.case24)bones[root.userData.case24].scale.setScalar(walk&&s<.05&&!reach?1:.001);
    const stride=Math.sin(7.3*t)*walk,read=!driver&&!helmet&&s>.97&&k%2;
    hip.position.y=.855+.035*Math.abs(stride)+s*(.86/scale-.855);
    spine.rotation.set(-.09*walk-.22*reach-.14*s*Number(helmet)+.014*Math.sin(t*2+k),.084*stride,.03*stride);

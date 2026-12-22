@@ -9,10 +9,12 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
  vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
+for(const src of ['models/head24',window.mobile16?'models/compact24':'models/long24','js/mesh24'])vm.runInThisContext(fs.readFileSync(src+'.js','utf8'));
 for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 // Last sampled latitude can round past the last control point on every detail setting.
 for(const street of [false,true])for(let variant=0;variant<10;variant++){
  const person=RW.person21(new THREE.Group(),variant,false,false,street);
+ if(!street)assert.ok(person.root.userData.face24);
  const geo=person.root.children[0].geometry;
  const pos=geo.attributes.position,skin=geo.attributes.skinIndex;
  for(let i=0;i<pos.count;i++){
@@ -23,12 +25,12 @@ for(const street of [false,true])for(let variant=0;variant<10;variant++){
    }
  }
 }
-console.log('V23 passenger and street head profiles within bounds');
+console.log('V24 passenger and street head profiles within bounds');
 const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
 const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
-assert.equal(N.names.length,61);
+assert.equal(N.names.length,101);
 assert.ok(N.route(53).cost[N.stops[0]]<110);
 for(const id of [53,0,1,2,3,14,5,6,7,18]){
  m.target=id;N.gps(m);m.assist=true;m.arrived=false;
@@ -88,7 +90,7 @@ assert.equal(m.path.at(-1),N.stopNode(pin));
 assert.ok(N.label(pin));
 N.reset(m,pin);assert.equal(m.remaining,0);
 console.log('All destinations and cameras rendered with test renderer');
-const mobile16Value=()=>window.mobile16?22:30;
+const mobile16Value=()=>window.mobile16?22:50;
 const L=RW.life16;L.wallet.clean=14;
 for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['delivery',6,14]]){
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
@@ -97,6 +99,10 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  if(k==='bus'){
    const coach=view.hero.userData.body.userData;
    assert.equal(coach.wheels.length,4);assert.ok(coach.coach20);
+   assert.equal(coach.ext24,window.mobile16?0:3.51);
+   const shell=view.hero.getObjectByName('Metro24-paint').geometry;
+   shell.computeBoundingBox();assert.ok(shell.boundingBox.max.z>4.16+coach.ext24);
+   assert.ok(coach.actors.every(a=>a.seat[2]<coach.exit23.position.z));
    assert.equal(coach.actors.length,mobile16Value());
    assert.equal(new Set(coach.actors.map(a=>a.seat.join())).size,mobile16Value());
    assert.equal(j.tickets.length,mobile16Value());
@@ -104,7 +110,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
    assert.ok(coach.second21&&coach.exit23);
    for(const stage of ['enter','exit']){
      const saved=j.stage;j.stage=stage;j.timer=3.1;view.render(game,1);
-     assert.equal(coach.exit23.position.z<3,stage==='exit');
+     assert.equal(coach.exit23.position.z<3+coach.ext24,stage==='exit');
      assert.equal(coach.gate.position.z< -4,stage==='enter');
      j.stage=saved;j.timer=0;
    }
@@ -150,7 +156,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  game.t=90;L.step(game,.01);game.t=96;L.step(game,.01);
  const save=L.wallet.last;game.t=0;L.start(game,view,save,true);
  world.x+=5;game.t=6;L.step(game,.01);assert.equal(world.x,L.wallet.last.saved[0]);
- console.log('V23 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
+ console.log('V24 interiors, glass, GLBs, walk, re-entry and resume checkpoint verified');
 }
 {
  const w=L.wallet;
@@ -172,5 +178,5 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d,fines:1},0));
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
  for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
- console.log('V23 all dispatch tiers and safe driving tested');
+ console.log('V24 all dispatch tiers and safe driving tested');
 }

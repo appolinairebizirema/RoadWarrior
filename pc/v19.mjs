@@ -1,3 +1,4 @@
+import assets from './assets24.mjs';
 import extend from './routes23.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,9 +7,10 @@ export default function build(game,pc){
  const data=inflateSync(Buffer.from([0,1,2].map(i=>fs.readFileSync(path.join(pc,'city19-0'+i+'.b64'),'utf8')).join(''),'base64'));
  const edit=(f,a,b)=>{let p=path.join(game,f),s=fs.readFileSync(p,'utf8');if(!s.includes(a))throw Error(f+' '+a);fs.writeFileSync(p,s.replaceAll(a,b))};
  fs.appendFileSync(path.join(game,'js/kigali15.js'),'\n// City footprints, directed streets and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+data+';\n');
+ assets(game,pc);
  extend(game,fs.readFileSync(path.join(game,'js/network15.js'),'utf8'));
- for(const f of ['scenery21','people21','coach20','fleet19','city19'])fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
- edit('index.html','<script defer src="js/app.js">','<script defer src="models/body2.js"></script><script defer src="models/traffic19.js"></script><script defer src="js/scenery21.js"></script><script defer src="js/people21.js"></script><script defer src="js/coach20.js"></script><script defer src="js/fleet19.js"></script><script defer src="js/city19.js"></script><script defer src="js/app.js">');
+ for(const f of ['mesh24','scenery21','people21','coach20','fleet19','city19'])fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
+ edit('index.html','<script defer src="js/app.js">','<script defer src="models/body2.js"></script><script defer src="models/traffic19.js"></script><script defer src="js/scenery21.js"></script><script defer src="models/head24.js"></script><script defer src="models/long24.js"></script><script defer src="js/mesh24.js"></script><script defer src="js/people21.js"></script><script defer src="js/coach20.js"></script><script defer src="js/fleet19.js"></script><script defer src="js/city19.js"></script><script defer src="js/app.js">');
  edit('js/glass.js','if(!g.inside||','if((!g.inside&&!g.world15)||');
  edit('js/glass.js','cam.fov=32;',`if(g.world15){
    const m=g.world15,s=Math.sin(m.a),c=Math.cos(m.a);
@@ -17,5 +19,5 @@ export default function build(game,pc){
  }cam.fov=32;`);
  edit('js/live15.js','if(cab&&!hero.visible&&v.s.mirrors&&v.s.quality>0){','if(cab&&!m.foot&&v.s.mirrors&&v.s.quality>0&&!["enter","exit"].includes(m.shift?.stage)){');
  edit('js/live15.js','v.rear.draw(v,g,t);','const seen=hero.visible;hero.visible=false;try{v.rear.draw(v,g,t)}finally{hero.visible=seen}');
- for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','23');
+ for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','24');
 }

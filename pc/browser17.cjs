@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
    p.on('console',e=>{if(e.type()==='error'){console.log(e.text().slice(0,1400));if(/shader error|VALIDATE_STATUS|not compiled/i.test(e.text()))errors.push(e.text())}});
    p.setDefaultTimeout(180000);
-   await p.addInitScript(key=>localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)})),mobile?'appo_mobile_23':'appo_pc_15');
+   await p.addInitScript(key=>localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)})),mobile?'appo_mobile_24':'appo_pc_15');
    await p.goto(pathToFileURL(mobile?'build/mobile16/index.html':'build/PC/Play.html').href);
    const click=q=>p.locator(q).first().evaluate(el=>el.click());
    await click('[data-act=jobs]');await click(mobile?'[data-type=bus]':'[data-type=taxi]');assert.equal(await p.locator('#from16,#to16').count(),0);
@@ -22,7 +22,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    console.log(mobile?'Bus Android layout':'Taxi PC',await p.locator('.lifeHUD').innerText());
    assert.equal(await p.evaluate(()=>window.FleetData19.length),8);
    {
-     for(const [label,cam] of (mobile?[['BUS',0],['SIDE',4],['SEATS',6],['CLOSE',6],['CAB',1],['EXIT',0]]:[['TAXI',0]])){
+     for(const [label,cam] of (mobile?[['BUS',0],['SIDE',4],['SEATS',6],['CLOSE',6],['CAB',1],['EXIT',0]]:[['TAXI',0],['DRONE',5]])){
        await p.evaluate(([index,name])=>{const {g}=RW.life16.state();g.world15.close21=name==='CLOSE';if(index===6){g.world15.shift.stage='ride';g.world15.remaining=500;g.world15.arrived=false}
        if(name==='EXIT'){g.world15.shift.stage='exit';g.world15.shift.timer=3.1;g.v=0}
        g.world15.cam=index;g.world15.assist=false},[cam,label]);

@@ -1,7 +1,7 @@
 (function(R,T){
 'use strict';
 const N=R.network15,L=R.life16,names=N.names,types=['taxi','moto','delivery','bus'],bikes=['City 125','Boxer 150','Sport 155','Electric'],people=['Alice','Eric','Aline','Claude','Ange','Diane'];
-const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life23';
+const fmt=x=>Math.round(x).toLocaleString('en-US')+' RWF',saveKey='appo.life24';
 const wallet={clean:0,origin:5,cash:15000,bank:0,stars:5,trips:0,fuel:100,wear:0,dirt:0,licence:12,owned:[],last:null,ride:0,company:false,staff:[],profit:0,voice:false};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(wallet))}catch{}}
@@ -13,6 +13,7 @@ const routeLength=(i,j)=>N.distances[i][j];
 const tiers=[2500,5000,9000,15000,18000,21000,25000,Infinity,Infinity,Infinity],goals=[0,2,4,6,8,10,12,14,16,18];
 const level=()=>goals.filter(n=>wallet.clean>=n).length-1;
 const limit=i=>i>=7?['Kigali yose','VIP Express','Company'][i-7]:tiers[i]/1000+' km';
+const titles24=['Trainee','City Driver','Commuter','Dispatcher','Route Driver','Express','Airport','Long Distance','VIP','Company'];
 function dispatch(kind,bike=0){
  const rank=level(),cap=tiers[rank],min=rank?tiers[rank-1]:150;
  function choices(from){
@@ -54,7 +55,7 @@ function busStop(from,to){
 const P16=i=>N.points[N.stops[i]];
 function offer(kind,from,to,bike=0){
  const via=kind==='bus'?busStop(from,to):null;
- const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?Math.min(window.mobile16?22:30,9+level()*3):1;
+ const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?Math.min(window.mobile16?22:50,9+level()*(window.mobile16?3:6)):1;
  const leave21=via===null?count:Math.floor(count*.45);
  const tickets=kind==='bus'?Array.from({length:count},(_,i)=>{
    const stop=i<leave21?(via??to):to;
@@ -177,7 +178,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　23</small><h2>Akazi · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　24</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
@@ -291,7 +292,7 @@ function hud(page,g){
  const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
+ '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
  if(content===previous)return;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
@@ -302,6 +303,12 @@ function hud(page,g){
      case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
      case 'route16':R.live15.openMap(g);break;
      case 'auto16':m.assist=!m.assist&&!m.arrived;break;
+     case 'drone24':m.orbit22=false;m.cam=m.cam===5?0:5;break;
+     case 'photo24':{
+       const canvas=state().view.renderer?.domElement||Array.from(document.querySelectorAll('canvas')).sort((a,b)=>b.width*b.height-a.width*a.height)[0];
+       if(!canvas||!canvas.toBlob)break;
+       m.photo24=canvas;break;
+     }
      case 'orbit22':m.orbit22=!m.orbit22;m.cam=m.orbit22?5:0;break;
      case 'cam16':m.orbit22=false;if(m.foot){m.foot.first=!m.foot.first;break}m.cam=(m.cam+1)%(m.shift?7:6);break;
      case 'seat16':seatView(m);break;

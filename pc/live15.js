@@ -215,6 +215,14 @@ function draw(v,g,t){
  v.rain.visible=!!g.wet;v.rain.position.set(x,h-(t*14%7),z);
  v.cabin.update(cam,cab,g);v.spray.update(g,hero,!!g.wet&&!cab);
  v.effects.before(v,g,t,hero,cab);v.effects.lens.draw(v,g,t,false);
+ if(m.photo24){
+   const canvas=m.photo24;m.photo24=null;
+   canvas.toBlob(blob=>{
+     if(!blob)return;
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-24-'+Date.now()+'.jpg';
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+   },'image/jpeg',.95);
+ }
 }
 R.live15={bind,hud,draw,cue};
 })(RW,THREE);

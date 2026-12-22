@@ -73,6 +73,14 @@ L.build19=(k,group,b,l,sign)=>{
          for(let f=0;f<8;f++)b.leaf([0xc74d24,0xd8ac41,0x8bb047][f%3],...v(a+.26+f*.297,base+.941,1.14),.19,.15,.14);
        }
      }
+     if(len>7&&floors>=3&&!arena){
+       for(let t=1.14;t<len-.85;t+=tower?2.9:5.8){
+         const width=tower?.13:.21;
+         rect(b,tower?0x93aabb:0xeadcc4,t,t+width,base+.4,top-.26,.32);
+         b.quad(0x475962,v(t,base+.4,.06),v(t,base+.4,.32),v(t,top-.26,.32),v(t,top-.26,.06));
+       }
+       rect(l,tower?0x56c9d9:0xffc176,.12,len-.12,base+2.89,base+2.95,.36);
+     }
      if(len>longest){longest=len;best=[...v(len*.5,base+Math.min(5,floors*2),.46),Math.atan2(Z*side,-X*side)]}
      if(arena){
        for(let j=0;j<len;j+=2.8)rect(b,0xdce7e5,j,j+.36,base,top,.18);
@@ -179,7 +187,7 @@ L.street=(v,g,t)=>{
    root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
- const station=[5,16,1,2,7,32,43,53,54,55,56,57,58,59,60].find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
+ const station=N.names.map((_,i)=>i).find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
    o.visible=station!=null;if(!o.visible)return;

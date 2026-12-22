@@ -21,9 +21,9 @@ function smoothBox(parent,mat,x,y,z,w,h,d,r=.045){
 const dark=0x12212b,black=0x121518,steel=0xb5c6cc,amber=0xffb928;
 const actor=(...args)=>R.person21(...args);
 function seat21(i){
- const rows=window.mobile16?5:7;
- if(i>=rows*4)return [0,.533,1.43+(i-rows*4)*1.11];
- const row=(rows===5?[0,4,2,1,3]:[0,6,3,1,5,2,4])[Math.floor(i/4)],col=i%4;
+ const rows=window.mobile16?5:12;
+ if(i>=rows*4)return [0,.533,(rows===5?1.43:3.78)+(i-rows*4)*1.11];
+ const row=(rows===5?[0,4,2,1,3]:[0,11,5,2,9,7,3,8,1,4,6,10])[Math.floor(i/4)],col=i%4;
  return [[-.918,.918,-.464,.464][col],.107,-1.62+row*(rows===5?1.052:.702)];
 }
 function ride(j){
@@ -72,11 +72,13 @@ function ride(j){
    box(body,red,0,.746,.922,.21,.075,.04);
    box(body,steel,.212,.337,.59,.11,.103,.605).rotation.x=.19;
    box(body,0xf4c449,0,.587,.929,.285,.14,.014);
- }else if(shell){
+ }else if(shell&&cargo){
    const roof=V14.models[glb].geo.boundingBox.max.y;
    box(body,cargo?0x00a39c:0xffbf24,0,roof+.066,0,.62,.162,.21);
    const label=R.paintTexture(256,64,c=>{c.fillStyle=cargo?'#08716f':'#ffbd21';c.fillRect(0,0,256,64);c.fillStyle=cargo?'white':'#121b27';c.font='900 50px sans-serif';c.textAlign='center';c.fillText(cargo?'EXPRESS':'TAXI',128,51,242)});
    label.userData.plate=true;mesh(body,new T.MeshBasicMaterial({map:label}),new T.PlaneGeometry(.612,.152),0,roof+.066,.108);
+ }else if(shell){
+   // The taxi has a double-sided illuminated sign from fleet19.
  }else if(bus){
    R.coach20(body,j,wheel);
  }else{
@@ -161,7 +163,7 @@ function ride(j){
    const shade=R.paintTexture(128,256,c=>{
      c.filter='blur(8px)';c.fillStyle='#070909';c.fillRect(13,14,102,228);
    });
-   const shadow=mesh(hero,new T.MeshBasicMaterial({map:shade,transparent:true,opacity:.78,depthWrite:false}),new T.PlaneGeometry(3.43,9.24),0,.011,0);
+   const shadow=mesh(hero,new T.MeshBasicMaterial({map:shade,transparent:true,opacity:.78,depthWrite:false}),new T.PlaneGeometry(3.43,9.24+d.ext24),0,.011,d.ext24/2);
    shadow.rotation.x=-pi/2;
    for(const w of d.wheels)R.glow(hero,0,w.position.x,.015,w.position.z,1.41,1.89,.98,true).material.blending=T.NormalBlending;
  }else R.glow(hero,0,.042,0,moto?1.4:w*4,moto?3.4:z*3,.76,true).material.blending=T.NormalBlending;
@@ -170,13 +172,14 @@ function ride(j){
 function animate(v,g,t){
  const m=g.world15,j=m.shift||m.fleet,d=v.hero.userData.body.userData;
  const bike=j.kind==='moto',bus=j.kind==='bus',delivery=j.kind==='delivery',moving=j.stage==='enter'||j.stage==='exit',exit=j.stage==='exit';
+ const ext=d.ext24||0;
  const onboard=j.stage==='ride',cam=v.camera;
  if(bus){
    d.coach20(g,t);
    const coach=v.hero.userData.body;
    coach.rotation.z+=Math.min(.036,g.v*.002)*g.steering;
    coach.rotation.x-=g.braking?Math.min(.017,g.v*.002):0;
-   coach.position.y-=.038*(onboard?(j.count-(j.dropped||0))/30:0);
+   coach.position.y-=.038*(onboard?(j.count-(j.dropped||0))/(ext?50:22):0);
    coach.position.y+=Math.min(.024,g.v*.0012)*Math.sin(m.dist*1.85);
    for(const w of d.wheels){
      w.rotation.x=-m.dist/.46;
@@ -196,7 +199,7 @@ function animate(v,g,t){
      d.actors[i]={...next,replaced:true,seat:p.seat};continue;
    }
    const u=onboard||stays?6:moving?time-(i-(j.exchange?0:(j.dropped||0)))*(bus?.87:1.65):0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
-   const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
+   const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5+ext:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
    let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((bus?Math.floor(i/3):i)*.67+.31),y=-.025;
    if(bus){
      const step=ease((u-2.22)/.93),aisle=ease((u-3.11)/2.23),take=ease((u-5.24)/.73);
@@ -235,7 +238,7 @@ function animate(v,g,t){
  }
  if(bus){
    const slide=moving?ease((time-1.16)/.61)*(1-ease((time-duration+1.8)/.68)):0;
-   d.exit23.position.set(1.18+(exit?.14*slide:0),0,3.5-(exit?.894*slide:0));
+   d.exit23.position.set(1.18+(exit?.14*slide:0),0,3.5+ext-(exit?.894*slide:0));
    const front=exit?0:slide;
    d.gate.position.z=-3.92-front*.52;d.second21.position.z=-3.37+front*.52;
    d.gate.position.x=d.second21.position.x=1.18+front*.12;
@@ -258,15 +261,15 @@ function animate(v,g,t){
    const pos=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(v.hero.quaternion).add(v.hero.position);
    if(g.reverse&&!moving&&!m.foot){
      v.hero.visible=true;v.cabin.root.visible=false;
-     cam.position.copy(pos(0,bus?2.49:1.09,bus?4.31:2.61));cam.lookAt(pos(0,-.75,10));cam.fov=94;
+     cam.position.copy(pos(0,bus?2.49:1.09,bus?4.31+ext:2.61));cam.lookAt(pos(0,-.75,10+ext));cam.fov=94;
    }else if(m.orbit22&&m.cam===5&&!moving&&!m.foot){
-     const radius=bus?10.8:7.2;
+     const radius=bus?10.8+ext:7.2;
      cam.position.copy(pos(Math.sin(t*.29)*radius,2.46+Math.sin(t*.38)*.57,Math.cos(t*.29)*radius));
      cam.lookAt(pos(0,bus?1.57:.94,0));cam.fov=53;
    }else if(moving){
      v.hero.visible=true;v.cabin.root.visible=false;
-     cam.position.copy(pos(bus?6.45:5.98,bus?2.38:1.88,bus?(exit?5.9:-5.75):3.55));
-     cam.lookAt(pos(1.39,1.01,bus?(exit?3.25:-1.98):.38));cam.fov=54;
+     cam.position.copy(pos(bus?6.45:5.98,bus?2.38:1.88,bus?(exit?5.9+ext:-5.75):3.55));
+     cam.lookAt(pos(1.39,1.01,bus?(exit?3.25+ext:-1.98):.38));cam.fov=54;
    }else if(passenger){
      v.hero.visible=true;v.cabin.root.visible=false;
      cam.position.copy(pos(bike?1.75:0,bike?1.58:bus?1.875:1.436,bike?-.96:bus?-2.65:-.21));
@@ -284,12 +287,12 @@ function animate(v,g,t){
    }else if(bike&&m.cam===0&&!g.reverse){
      cam.position.copy(pos(0,2.26,5.6));cam.lookAt(pos(0,.93,-4));cam.fov=53;
    }else if(bus&&m.cam===0&&!g.reverse){
-     cam.position.copy(pos(2.04,3.94,12.04));cam.lookAt(pos(-1.21,1.03,-3.9));cam.fov=50;
+     cam.position.copy(pos(2.04,3.94,12.04+ext));cam.lookAt(pos(-1.21,1.03,-3.9));cam.fov=50;
    }else if(bus&&m.cam===1&&!g.reverse){
      v.hero.visible=true;v.cabin.root.visible=false;d.driver.root.visible=false;
      cam.position.copy(pos(-.405,1.826,-3.13));cam.lookAt(pos(-.405,-.35,-12));cam.fov=79;
    }else if(bus&&m.cam===4&&!g.reverse){
-     cam.position.copy(pos(7.71,2.05,-7.84));cam.lookAt(pos(0,1.39,-.35));cam.fov=54;
+     cam.position.copy(pos(7.71+ext*.57,2.05,-7.84-ext*.38));cam.lookAt(pos(0,1.39,-.35+ext*.5));cam.fov=54;
    }else if(bus&&[2,3].includes(m.cam)&&!g.reverse){
      cam.position.copy(pos(0,m.cam===2?2.74:.68,-4.34));cam.lookAt(pos(0,1.15,-18));
    }else if(bike&&m.cam===1){

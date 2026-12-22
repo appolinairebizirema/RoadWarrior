@@ -18,6 +18,25 @@ export default function extend(game,network){
  const R={clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
  new Function('RW','Kigali15','window',network)(R,map,{City19:city});
  const N=R.network15;
+ // Pick well-spaced named street nodes, keeping the first 61 IDs stable.
+ const seen=new Set(names),anchor=stops.slice(0,53);
+ const candidates=N.edges.filter(e=>!e.dirt&&!e.roundabout&&e.kind>=1&&e.len>16&&/^(KN|KG|KK) [0-9]/.test(e.name));
+ const at=n=>points[n],distance=(a,b)=>N.dist(at(a),at(b));
+ for(const radius of [820,1400,2300]){
+   for(const origin of anchor){
+     if(stops.length>=101)break;
+     const local=candidates.filter(e=>distance(e.a,origin)<radius&&!seen.has(e.name)&&N.adj[e.a].length>=2);
+     let best=259,pick;
+     for(const e of local){
+       const gap=Math.min(...stops.map(n=>distance(e.a,n)));
+       if(gap>best){best=gap;pick=e}
+     }
+     if(pick){seen.add(pick.name);stops.push(pick.a);names.push(pick.name)}
+   }
+   if(stops.length>=101)break;
+ }
+ if(stops.length!==101)throw Error('Missing route locations '+stops.length);
+ console.log('Additional named roads',names.slice(61).join(', '));
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){
    const tree=N.route(i);
@@ -52,6 +71,6 @@ export default function extend(game,network){
    return false;
  }
  city[3]=city[3].filter(row=>!obstructs(row));
- console.log('V23',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
+ console.log('V24',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
  fs.writeFileSync(file,raw.slice(0,split)+'window.Kigali15='+JSON.stringify(map)+';\n// City footprints and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+JSON.stringify(city)+';\n');
 }

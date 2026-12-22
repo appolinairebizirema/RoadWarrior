@@ -91,7 +91,14 @@ function build(key,items,asphalt){
          const stop=Math.min(t+2,end),[px,,pz]=at((t+stop)/2,(W+1)*side,0);
          const other=N.nearest(px,pz,N.near(px,pz).filter(a=>a!==e));
          if(!other||other.gap>other.e.width+1.12){
-           strip(t,stop,W*side,1.85*side,.085,0xb09e89);
+           strip(t,stop,W*side,1.85*side,.085,e.kind>=2?0xa69a88:0xb09e89);
+           if(e.kind>=2){
+             strip(t,stop,(W+.48)*side,.235*side,.097,0xcba459);
+             if(!window.mobile16){
+               for(let u=t+.49;u<stop;u+=.5)strip(u,Math.min(u+.016,stop),(W+.18)*side,1.64*side,.099,0x73685e);
+               for(const line of [.47,.73,1.27])strip(t,stop,(W+line)*side,.018*side,.101,0x786d66);
+             }
+           }
            strip(t,stop,W*side,.177*side,.109,Math.floor(t/2)%2?0x686861:0xd5ceb6);
            strip(t,Math.min(stop,t+.037),(W+.18)*side,1.62*side,.09,0x625a54);
            b.quad(0x655f59,at(t,W*side,.109),at(stop,W*side,.109),at(stop,W*side,-.12),at(t,W*side,-.12));
@@ -208,6 +215,10 @@ function district(v,g){
          float wear22=smoothstep(.34,.69,texture2D(roughnessMap,vMapUv*.25).g);
          diffuseColor.rgb*=1.-.36*puddle15-.28*wear22*(1.-smoothstep(.001,.003,seam22));
          diffuseColor.rgb+=vec3(.018,.014,.01)*wear22;
+         float aggregate24=texture2D(map,vMapUv*4.4).r;
+         float nearby24=1.-smoothstep(3.,25.,length(vViewPosition));
+         diffuseColor.rgb*=1.+nearby24*.24*(aggregate24-.34);
+         diffuseColor.rgb+=vec3(.046,.059,.076)*puddle15*pow(1.-abs(sight15.y),3.);
        #endif
      `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        #ifdef USE_MAP
