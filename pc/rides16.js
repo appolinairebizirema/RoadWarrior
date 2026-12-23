@@ -211,8 +211,8 @@ function animate(v,g,t){
    const direction=exit?-1:1;
    if(j.stage==='pickup'){
      const dx=j.wait[0]-m.x,dz=j.wait[1]-m.z;
-     x=dx*Math.cos(m.a)+dz*Math.sin(m.a)+i*.49;
-     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+i*.48;
+     x=dx*Math.cos(m.a)+dz*Math.sin(m.a)+gateX+2.52+(bus?i%3:i)*.47;
+     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+gateZ+.31+(bus?Math.floor(i/3):i)*.67;
      y=j.wait[2]-m.h;
      if(m.remaining<16){
        const blend=ease((16-m.remaining)/13);
@@ -268,7 +268,7 @@ function animate(v,g,t){
      cam.lookAt(pos(0,bus?1.57:.94,0));cam.fov=53;
    }else if(moving){
      v.hero.visible=true;v.cabin.root.visible=false;
-     cam.position.copy(pos(bus?6.45:5.98,bus?2.38:1.88,bus?(exit?5.9+ext:-5.75):3.55));
+     cam.position.copy(pos(j.from===5&&!exit?3.9:bus?6.45:5.98,bus?2.38:1.88,bus?(exit?5.9+ext:-5.75):3.55));
      cam.lookAt(pos(1.39,1.01,bus?(exit?3.25+ext:-1.98):.38));cam.fov=54;
    }else if(passenger){
      v.hero.visible=true;v.cabin.root.visible=false;
@@ -292,7 +292,7 @@ function animate(v,g,t){
      v.hero.visible=true;v.cabin.root.visible=false;d.driver.root.visible=false;
      cam.position.copy(pos(-.405,1.826,-3.13));cam.lookAt(pos(-.405,-.35,-12));cam.fov=79;
    }else if(bus&&m.cam===4&&!g.reverse){
-     cam.position.copy(pos(7.71+ext*.57,2.05,-7.84-ext*.38));cam.lookAt(pos(0,1.39,-.35+ext*.5));cam.fov=54;
+     cam.position.copy(pos(-(7.71+ext*.57),2.05,-7.84-ext*.38));cam.lookAt(pos(0,1.39,-.35+ext*.5));cam.fov=54;
    }else if(bus&&[2,3].includes(m.cam)&&!g.reverse){
      cam.position.copy(pos(0,m.cam===2?2.74:.68,-4.34));cam.lookAt(pos(0,1.15,-18));
    }else if(bike&&m.cam===1){

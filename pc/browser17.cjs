@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-24-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-25-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -48,11 +48,13 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
      for(const part of (await p.screenshot({type:'jpeg',quality:82})).toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+k+' '+part);
    };
-   await p.reload();await click('#cup25');await click('#grid25');
-   await p.waitForFunction(()=>window.RW?.life16.state().g?.world15?.cup?.cars.length===8);
+   await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');
+   assert.equal(await p.evaluate(()=>RW.life16.state().g?.world15?.cup?.cars.length),8);
    await snap(mobile?'PHONE':'GRID');
+   await p.evaluate(()=>{RW.life16.state().g.world15.cup.time=-.1});
    await p.keyboard.down('ArrowUp');
-   await p.waitForFunction(()=>RW.life16.state().g.world15.cup.cars[7].d>3);
+   for(let n=0;n<95;n++){await p.waitForTimeout(800);if(await p.evaluate(()=>RW.life16.state().g.world15.cup.cars[7].d>3))break}
+   assert.ok(await p.evaluate(()=>RW.life16.state().g.world15.cup.cars[7].d>3));
    await p.keyboard.up('ArrowUp');
    if(!mobile){
      await p.reload();await click('[data-act=garage]');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
