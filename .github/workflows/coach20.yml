@@ -43,10 +43,6 @@ jobs:
           name: web27
           path: build/mobile16
           compression-level: 1
-      - name: Drive taxi, bus and manual race in Chrome and open garage
-        run: |
-          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
-          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs
       - name: Package PC
         run: |
           cd build/PC
@@ -61,6 +57,39 @@ jobs:
             Appo-Kigali-Rush-27.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
+  chrome:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: matrix.edition == 'mobile'
+        with:
+          name: web27
+          path: build/mobile16
+      - uses: actions/download-artifact@v4
+        if: matrix.edition == 'pc'
+        with:
+          name: pc27
+      - name: Check and unpack the PC ZIP
+        if: matrix.edition == 'pc'
+        run: |
+          sha256sum -c PC-SHA256.txt
+          unzip -q "$PC" -d build/PC
+      - name: Drive taxi, bus and manual race in Chrome and open garage
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs "${{ matrix.edition }}"
   apk:
     needs: package
     runs-on: ubuntu-24.04

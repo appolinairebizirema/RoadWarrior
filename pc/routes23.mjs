@@ -39,6 +39,11 @@ export default function extend(game,network){
  }
  if(stops.length!==101)throw Error('Missing route locations '+stops.length);
  console.log('Additional named roads',names.slice(61).join(', '));
+ // Keep stable public stop IDs. Pick a through lane for each transfer
+ // before rebuilding both the fare matrix and race graph.
+ stops[14]=31872; // Muhima, KN 11
+ stops[3]=55192;  // KCC, KG 644
+ stops[1]=60430;  // Remera, KG 109
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){
    const tree=N.route(i);

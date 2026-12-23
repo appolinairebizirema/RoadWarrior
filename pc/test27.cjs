@@ -17,6 +17,17 @@ function create(){
  const game=new RW.Race(RW.load(),'free',0,noop);
  N.start(game);return game;
 }
+// Leaving an intermediate stop must not send a long coach straight
+// back down the same lane. Check both sides of each directed transfer.
+const line=[5,14,6,3,1,10];
+for(let i=1;i<line.length-1;i++){
+ const tree=N.route(line[i]),end=N.stops[line[i]];
+ let n=N.stops[line[i-1]],remaining=N.points.length;
+ while(tree.next[n]!==end&&remaining-->0){n=tree.next[n];assert.ok(n>=0)}
+ assert.ok(remaining>0);
+ assert.notEqual(n,N.route(line[i+1]).next[end]);
+}
+for(const {nodes} of City19[5])assert.ok(nodes.every((n,k)=>!k||nodes[k-1]!==nodes[k+1]));
 const g=create(),m=g.world15;
 L.start(g,null,L.express27());
 const j=m.shift;

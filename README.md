@@ -29,6 +29,8 @@ The tests isolate stop transitions, route connectivity, steering input, braking 
 
 ## Map and art
 
+Route 27 uses through stops on KN 11 in Muhima, KG 644 by the Convention Centre and KG 109 in Remera. These are in-game stops chosen to avoid forced U-turns. The marathon shares the same through route.
+
 Roads and selected footprints © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright). The offline data is included in pc/kigali151.zlib and pc/city19-*.b64. Terrain uses Mapzen/Skadi. See [credits](pc/Readme.txt) for asset sources and modifications.
 
 City Tower, Kigali Heights and BK Arena use the bundled footprint centres. KCC and Amahoro are original approximate models on open parcels near the stops. Nyabugogo is an illustrative terminal next to the service lane, with decorative traffic. This is not a street survey. The fleet retains the V26 CC0 Mint models, described by their asset types. No manufacturer replicas or photos are bundled as new artwork.

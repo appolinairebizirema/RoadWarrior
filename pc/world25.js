@@ -152,6 +152,15 @@ function race(dt,i){
   const pt=x=>point(c,Math.min(c.finish-.01,o.d+x)),bend=1-Math.cos(angle(pt(0),pt(10))-angle(pt(10),pt(30)));
   let lane,speed;
   if(o===r){
+   // Only warn. The driver retains steering, braking and gear control.
+   c.corner27='';
+   if(r.v>4&&!c.rev){
+     const reach=clip(r.v*r.v/13+8,13,95);
+     const p=pt(0),q=pt(reach*.64),z=pt(reach);
+     const bend=angle(q,z)-angle(p,q);
+     if(Math.hypot(z.x-q.x,z.z-q.z)>1&&Math.cos(bend)<.58)
+       c.corner27=Math.sin(bend)>0?'FERI · IBURYO →':'← IBUMOSO · FERI';
+   }
    manual(g,c,r,field,dt,i);continue;
   }else{
    if(ahead&&Math.abs(o.lane-o.side*1.42)<.07&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
@@ -224,7 +233,7 @@ function race(dt,i){
 C.hud=(bar,g)=>{
  const c=g.world15.cup;
  const label=c.result||(c.time<0?N.names[c.origin]+'  ·  '+Math.ceil(-c.time):c.time<1?'GO!':c.type);
- const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':'';
+ const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':c.corner27||'';
  const result=c.result?'<strong>'+(c.podium||'')+' 🏆'+(L.wallet.trophies27||0)+' +'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<6?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="end25">Home</button>':'';
  const html='<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
  if(bar.key26!==html||!bar.firstElementChild){

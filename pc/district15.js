@@ -12,7 +12,7 @@ function sign(root,name,x,y,z,a,w){
 // World metres, east/south. Keep surveyed anchors on their OSM centres.
 // KCC and Amahoro use open parcels next to the stop, not surveyed outlines.
 const sites27=[
- [3,435,62,46,46],[11,2715,0,84,70],[10,2848,-206,59,50],
+ [3,458,147,46,46],[11,2715,0,84,70],[10,2848,-206,59,50],
  [6,-3402,-1236,24,20],[12,323,-246,34,24]
 ];
 function reserved27(x,z){
@@ -204,6 +204,14 @@ function build(key,items,asphalt){
      b.quad(col,at(u,d,h),at(u,d+w,h),at(v,d+w,h),at(v,d,h));
    }
    R.life16.road19(e,b,strip,at);
+   if(e.kind===1&&e.id%7===0&&len>16){
+     // Mark exactly the same speed hump sampled by each wheel.
+     const mid=len*.48;
+     for(let k=0;k<8;k++){
+       const d=-W+2*W*k/8,w=W/4;
+       for(const s of [-1,1])b.quad(k%2?0xffc845:0x383739,at(mid,d,.072),at(mid,d+w,.072),at(mid+s*1.15,d+w,.014),at(mid+s*1.15,d,.014));
+     }
+   }
    const A=at(0,-W,0),B=at(0,W,0),C=at(len,W,0),D=at(len,-W,0);
    tri(A,B,C);tri(A,C,D);
    for(const t of [0,len]){

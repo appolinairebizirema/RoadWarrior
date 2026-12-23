@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
- for(const mobile of [false,true]){
+ for(const mobile of (process.argv[2]?[process.argv[2]==='mobile']:[false,true])){
    const p=await browser.newPage({viewport:{width:850,height:mobile?416:570},hasTouch:mobile,isMobile:mobile}),errors=[];
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
    p.on('console',e=>{if(e.type()==='error'){console.log(e.text().slice(0,1400));if(/shader error|VALIDATE_STATUS|not compiled/i.test(e.text()))errors.push(e.text())}});
@@ -61,7 +61,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      RW.network15.reset(m,5);m.remaining=0;g.v=0;
    });
    await click('#open27');
-   await p.waitForFunction(()=>RW.life16.state().g.world15.shift.stage==='enter');
+   await p.locator('.lifeHUD strong').filter({hasText:'Barinjira'}).waitFor();
    await p.evaluate(()=>{
      const j=RW.life16.state().g.world15.shift;
      j.timer=RW.life16.duration(j)-.005;
@@ -79,7 +79,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
          const {g}=RW.life16.state(),m=g.world15;
          m.target=id;RW.network15.reset(m,id);m.cam=0;
        },id);
-       await p.waitForFunction(id=>!!RW.life16.state().view.district15.group.getObjectByName('Kigali27-'+id),id);
+       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
        await p.evaluate(id=>{
          const {g,view}=RW.life16.state(),m=g.world15,u=view.district15.group.getObjectByName('Kigali27-'+id);
          m.a=Math.atan2(u.position.x-m.x,m.z-u.position.z);
