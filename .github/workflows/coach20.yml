@@ -32,7 +32,8 @@ jobs:
       - name: Assemble and verify Android test build
         run: |
           cmp build/mobile16/js/world25.js pc/world25.js
-          cmp build/mobile16/js/network15.js pc/network15.js
+          grep -F 'C.queueSpace(g,m.traffic,g.t)' build/mobile16/js/network15.js
+          grep -F 'R.life16.step(g,dt)' build/mobile16/js/network15.js
           gradle --no-daemon :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
@@ -42,6 +43,8 @@ jobs:
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
+          unzip -p "$APK" assets/js/network15.js | cmp - build/mobile16/js/network15.js
+          unzip -p "$APK" assets/js/world25.js | cmp - pc/world25.js
           unzip -p "$APK" assets/js/people21.js | cmp - pc/people21.js
           unzip -p "$APK" assets/index.html | grep -F mobile16
           sha256sum "$APK" > APK-SHA256.txt
