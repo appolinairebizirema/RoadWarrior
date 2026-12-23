@@ -1,0 +1,50 @@
+// Generate courses on the directed street graph, penalising hairpins and narrow lanes.
+// Search states contain the incoming edge, so approaching an intersection from a
+// different direction can be cheaper than turning across the centre island.
+export default function plan(N,points,stops){
+ const dist=(a,b)=>N.dist(points[a],points[b]);
+ function leg(path,target,radius){
+  const heap=[],best=new Map();
+  function add(s){
+   const key=s.prev*points.length+s.n;
+   if((best.get(key)??Infinity)<=s.cost)return;
+   best.set(key,s.cost);s.f=s.cost+dist(s.n,target);
+   let i=heap.length;
+   while(i&&heap[(i-1)>>1].f>s.f){heap[i]=heap[(i-1)>>1];i=(i-1)>>1}
+   heap[i]=s;
+  }
+  add({n:path.at(-1),prev:path.at(-2)??-1,cost:0});
+  while(heap.length){
+   let top=heap[0],x=heap.pop(),i=0;
+   if(heap.length){
+    while(2*i+1<heap.length){
+     let j=2*i+1;if(heap[j+1]?.f<heap[j].f)j++;
+     if(heap[j].f>=x.f)break;heap[i]=heap[j];i=j;
+    }
+    heap[i]=x;
+   }
+   const {n,prev,cost}=top;
+   if(cost>best.get(prev*points.length+n))continue;
+   if(dist(n,target)<=radius){
+    const part=[];while(top.parent){part.push(top.n);top=top.parent}
+    path.push(...part.reverse());return;
+   }
+   for(const {to,len,width} of N.adj[n]){
+    const a=points[prev],b=points[n],c=points[to];
+    const cosine=a?((b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1]))/Math.max(.001,dist(prev,n)*len):1;
+    const turn=cosine<-.65?3000:Math.pow(1-cosine,2)*42;
+    add({prev:n,n:to,cost:cost+len*(width<4?1.27:1)+turn,parent:top});
+   }
+  }
+  throw Error('No race path '+target);
+ }
+ const races=[[5,14,6],[0,1,27],[6,4,2],[7,8],[5,51],[5,6]];
+ return races.map(([from,...dest])=>{
+  const nodes=from===5?[60197,17372,60198,60199,35262,60196,96454]:[stops[from]];
+  dest.forEach((to,i)=>leg(nodes,stops[to],i===dest.length-1?0:180));
+  const split=nodes.length;
+  leg(nodes,nodes[0],0);
+  console.log('Street grid',from,dest,split,nodes.length);
+  return {nodes,split};
+ });
+}
