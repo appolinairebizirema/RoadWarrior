@@ -42,7 +42,7 @@ L.stride=(g,dt,i)=>{
  const speed=i.gas?2.65:i.brake?-1.9:0;
  const x=p.x+Math.sin(p.a)*dt*speed,z=p.z-Math.cos(p.a)*dt*speed,r=N.nearest(x,z);
  p.moving=!!speed;
- if(r&&r.gap<r.e.width+2.4&&Math.hypot(x-m.x,z-m.z)<68){
+ if(!R.cup25.unsafe(m,x,z)&&r&&r.gap<r.e.width+2.4&&Math.hypot(x-m.x,z-m.z)<68){
    p.x=x;p.z=z;p.h+=(r.h-p.h)*Math.min(1,dt*15);
  }
 };

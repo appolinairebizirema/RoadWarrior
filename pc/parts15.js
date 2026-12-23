@@ -137,15 +137,50 @@ R.split15=function(body,id,len,mesh,rims=0){
  const roof=geo.boundingBox.max.y,rad=[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id];
  const [f,r]=axles[id].map(k=>k*len),bins=Array.from({length:9},()=>[]);
  const back=[3,5,7,8].includes(id),waist=roof*.62;
- for(let j=0;j<idx.length;j+=3){
-   let x=0,y=0,z=0;
-   for(let k=j;k<j+3;k++){let i=idx[k];x+=pos.getX(i)/3;y+=pos.getY(i)/3;z+=pos.getZ(i)/3}
-   let side=x>0?1:0,p=0,ax=z<0?f:r;
-   if(Math.hypot(y-rad,z-ax)<rad*1.16)p=0;
-   else if(Math.abs(x)>.697&&z>f+.455&&z<.38&&y>.28&&y<roof*.908)p=5+side;
-   else if(Math.abs(x)<.705&&y>roof*.395&&z<-.292*len)p=7;
-   else if(Math.abs(x)<.71&&y>roof*.45&&z>.327*len)p=8;
-   bins[p].push(idx[j],idx[j+1],idx[j+2]);
+ // Clip triangles against each panel plane and interpolate the source UVs and normals.
+ const attrs=['position','normal','uv'],values=attrs.map(k=>Array.from(geo.attributes[k].array));
+ const coord=(i,axis)=>values[0][3*i+axis];
+ function splitEdge(a,b,t){
+   const index=values[0].length/3;
+   values.forEach((v,j)=>{
+     const n=j===2?2:3;
+     for(let k=0;k<n;k++)v.push(v[a*n+k]+t*(v[b*n+k]-v[a*n+k]));
+   });
+   return index;
+ }
+ const sections=[
+   ...[-1,1].map(q=>[q<0?5:6,[[0,q,.697],[2,1,f+.455],[2,-1,-.38],[1,1,.28],[1,-1,-roof*.908]]]),
+   [7,[[2,-1,.292*len],[1,1,roof*.395],[0,1,-.695],[0,-1,-.695]]],
+   [8,[[2,1,.327*len],[1,1,roof*.45],[0,1,-.695],[0,-1,-.695]]]
+ ];
+ function cut(poly,j){
+   if(poly.length<3)return;
+   if(j===sections.length){emit(poly,0);return}
+   const [bin,planes]=sections[j];
+   if(planes.some(([a,s,d])=>poly.every(i=>s*coord(i,a)<d)))return cut(poly,j+1);
+   for(const [axis,s,d] of planes){
+     const inside=[],outside=[];
+     let a=poly.at(-1),u=s*coord(a,axis)-d;
+     for(const b of poly){
+       const v=s*coord(b,axis)-d;
+       if(u*v<0){const n=splitEdge(a,b,u/(u-v));inside.push(n);outside.push(n)}
+       if(v>=0)inside.push(b);
+       if(v<=0)outside.push(b);
+       a=b;u=v;
+     }
+     if(inside.length<3)return cut(poly,j+1);
+     if(outside.length>=3&&outside.some(i=>s*coord(i,axis)<d))cut(outside,j+1);
+     poly=inside;
+   }
+   emit(poly,bin);
+ }
+ function emit(p,j){for(let i=2;i<p.length;i++)bins[j].push(p[0],p[i-1],p[i])}
+ for(let j=0;j<idx.length;j+=3)cut([idx[j],idx[j+1],idx[j+2]],0);
+ const skin=values.map((v,i)=>new T.Float32BufferAttribute(v,i===2?2:3));
+ function hinge(bin,z,axis,fallback){
+   let sum=0,n=0;
+   for(const i of bins[bin])if(Math.abs(coord(i,2)-z)<.012&&coord(i,1)>waist*.82){sum+=coord(i,axis);n++}
+   return n?sum/n:fallback;
  }
  body.remove(mesh);
  const dark=new R.Batch(),liner=new T.MeshStandardMaterial({color:0x171b23,roughness:.78,side:T.DoubleSide});
@@ -153,7 +188,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  const rotor=new T.MeshStandardMaterial({color:0x323741,metalness:.47,roughness:.52});
  const part=(i,x,y,z)=>{
    const g=new T.BufferGeometry();
-   for(const key of ['position','uv','normal'])g.setAttribute(key,geo.attributes[key]);
+   attrs.forEach((key,k)=>g.setAttribute(key,skin[k]));
    g.setIndex(bins[i]);const pivot=new T.Group(),piece=new T.Mesh(g,mesh.material);
    piece.position.set(-x,-y,-z);
    const windowMesh=new T.Mesh(g,glazing);
@@ -196,9 +231,37 @@ R.split15=function(body,id,len,mesh,rims=0){
      }
      u.wheels.push(wheel);
    }
-   const door=part(q<0?5:6,q*.86,waist,f+.455);u.doors.push(door);
+   const bin=q<0?5:6,hx=hinge(bin,f+.455,0,q*.86);
+   const door=part(bin,hx,waist,f+.455);u.doors.push(door);
+   const trim=new R.Batch(),w=.38-f-.455,inner=q*.754-hx;
+   trim.box(0x1f2531,inner,.56-waist,w*.5,.06,.52,w-.05);
+   trim.box(0x101723,inner-q*.048,.607-waist,w*.53,.095,.085,w*.53);
+   trim.box(0xb9bcc0,inner-q*.052,.746-waist,w*.28,.047,.031,.174);
+   for(const h of [.39,.71]){
+     trim.box(0x687581,inner,h-waist,.037,.103,.07,.068);
+     dark.box(0x3a4650,q*.756,h,f+.424,.108,.082,.065);
+   }
+   dark.box(0x10141b,q*.724,.284,.38-w*.5,.079,.049,w);
+   for(const z of [f+.444,.388])dark.box(0x171b23,q*.73,.55,z,.07,.54,.043);
+   trim.add(door,R.solid);
  }
- const front=part(7,0,waist,-.292*len),deck=part(8,0,waist,.327*len);
+ const front=part(7,0,hinge(7,-.292*len,1,waist),-.292*len),deck=part(8,0,hinge(8,.327*len,1,waist),.327*len);
+ for(const lid of [front,deck]){
+   const q=lid===front?-1:1,arm=new R.Batch(),y=lid.position.y;
+   for(const x of [-.49,.49]){
+     arm.box(0x414955,x,-.064,.088*q,.05,.051,.198);
+     arm.box(0x737c84,x,-.121,0,.08,.167,.052);
+     dark.box(0x161c25,x,y-.189,lid.position.z,.12,.085,.1);
+   }
+
+   if((q===1)!==back){
+    const z=lid.position.z+q*.071*len;
+    for(const x of [-.61,.61])dark.box(0x1d242e,x,waist*.73,z,.045,.29,.14*len);
+    dark.box(0x232735,0,waist*.73,lid.position.z,1.22,.31,.046);
+    arm.box(0x212633,0,-.106,.066*q*len,1.1,.045,.112*len);
+   }
+   arm.add(lid,R.solid);
+ }
  u.lid=back?deck:front;u.boot=back?front:deck;
  for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.36*q,1.23,.12,len*.17);
  dark.add(body,R.solid);

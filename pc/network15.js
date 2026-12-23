@@ -132,6 +132,7 @@ function step(dt,i){
  g.steering+=(steer-g.steering)*Math.min(1,dt*8);
  g.skid=!!(i.hand&&g.v>6);
  const yaw=g.steering*dir*Math.min(g.v*.215,1.76/(1+g.v*.021))*(g.skid?1.32:1);
+ const prev25={x:m.x,z:m.z,a:m.a};
  m.a+=yaw*dt;m.slide+=((g.skid?-.36:-.047)*yaw*g.v-m.slide)*Math.min(1,dt*6*grip);g.vx=m.slide;
  const vx=Math.sin(m.a)*g.v*dir+Math.cos(m.a)*m.slide,vz=-Math.cos(m.a)*g.v*dir+Math.sin(m.a)*m.slide;
  if(m.assist)follow(m,g.v*dt);else{m.autoPath=null;m.x+=vx*dt;m.z+=vz*dt;}
@@ -142,6 +143,15 @@ function step(dt,i){
    if(g.v>6&&g.hurt<=0){g.hp=Math.max(10,g.hp-9);g.emit('hit');g.hurt=.8;m.side=Math.sign(steer||1)}
    g.v*=Math.exp(-dt*5);m.slide=0;
  }
+ const box=R.cup25.body(m);
+ if(m.traffic.some(o=>R.cup25.overlap(box,o))||[...m.cross20?.values()||[]].some(p=>R.cup25.inside(box,p.x,p.z))){
+   if(m.assist){
+     // Clear a blocked auto route at a standstill, without driving through the queued car.
+     m.hold25=(m.hold25||0)+dt;m.autoPath=null;
+     if(m.hold25>2.5)m.traffic.forEach((o,j)=>{if(R.cup25.overlap(box,o))delete m.traffic[j]});
+   }else if(g.v>4&&!g.hurt){g.emit('hit');g.hurt=.8;g.hp=Math.max(10,g.hp-8)}
+   Object.assign(m,prev25);road=nearest(m.x,m.z);g.v=m.slide=0;
+ }else m.hold25=0;
  g.hurt=Math.max(0,g.hurt-dt);m.road=road;m.h+=(road.h-m.h)*Math.min(1,dt*19);
  m.dist+=g.v*dir*dt;g.z+=g.v*dt;g.x=0;g.drivetrain(dt);g.ride.step(g,dt);
  m.roll+=(clamp(yaw*g.v*.006,-.13,.13)-m.roll)*dt*6;
@@ -169,6 +179,7 @@ function traffic(g,dt){
      if(!edge||Math.hypot(edge.p[0]-m.x,edge.p[1]-m.z)<36)continue;
      e=m.traffic[j]={variant:Math.floor(j/6)%2,rescue:j===8,a:edge.one===-1?edge.b:edge.a,b:edge.one===-1?edge.a:edge.b,width:edge.width,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
    }
+   const previous=Number.isFinite(e.x)?{...e}:null;
    const a=points[e.a],b=points[e.b],l=dist(a,b),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;
    e.x=a[0]+e.d*x-e.width*.48*z;e.z=a[1]+e.d*z+e.width*.48*x;e.y=a[2]+(b[2]-a[2])*e.d/l;e.yaw=Math.atan2(x,-z);
    const gap=Math.hypot(m.x-e.x,m.z-e.z),ahead=(m.x-e.x)*x+(m.z-e.z)*z;
@@ -182,6 +193,11 @@ function traffic(g,dt){
    }
    const wait=(gap<13&&ahead>0&&Math.abs((m.x-e.x)*z-(m.z-e.z)*x)<2.4)||m.traffic.some(o=>o&&o!==e&&Math.hypot(e.x-o.x,e.z-o.z)<8&&(o.x-e.x)*x+(o.z-e.z)*z>0&&Math.cos(e.yaw-o.yaw)>.7);
    e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
+   if(R.cup25.overlap(e,R.cup25.body(m))||m.traffic.some(o=>o!==e&&R.cup25.overlap(e,o))||(m.foot&&R.cup25.inside(e,m.foot.x,m.foot.z))){
+     if(!previous)delete m.traffic[j];
+     else m.traffic[j]={...previous,braking:true,v:0};
+     continue;
+   }
    if(!m.assist&&gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
    if(l-e.d<18){
      const options=adj[e.b].filter(k=>k.to!==e.a),list=options.length?options:adj[e.b],q=points[list[(j+e.turns)%list.length].to];

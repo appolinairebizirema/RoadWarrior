@@ -15,6 +15,7 @@ export default function extend(game,network){
    if(stops.includes(node))throw Error('Duplicate '+name);
    names.push(name);stops.push(node);
  }
+ stops[5]=35260; // Nyabugogo service lane, off KN 1
  const R={clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
  new Function('RW','Kigali15','window',network)(R,map,{City19:city});
  const N=R.network15;

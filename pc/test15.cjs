@@ -10,7 +10,7 @@ for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14',
 }
 for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
 for(const src of ['models/head24',window.mobile16?'models/compact24':'models/long24','js/mesh24'])vm.runInThisContext(fs.readFileSync(src+'.js','utf8'));
-for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19','world25'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 // Last sampled latitude can round past the last control point on every detail setting.
 for(const street of [false,true])for(let variant=0;variant<10;variant++){
  const person=RW.person21(new THREE.Group(),variant,false,false,street);
@@ -179,4 +179,16 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  assert.ok(!L.scoreTrip({...j,manualMetres:j.d},10));
  for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
  console.log('V24 all dispatch tiers and safe driving tested');
+}
+for(const type of ['400 m','Sprint','Circuit','Elimination']){
+ const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
+ RW.cup25.start(game,[type,6,3,0]);
+ const c=world.cup;
+ assert.equal(world.traffic.length,7);
+ for(let i=0;i<80000&&!c.result;i++){
+   game.step(1/30,{gas:true,steer:0,brake:false});
+   if(i===140)assert.ok(world.traffic.every(o=>o&&o.v>0&&Number.isFinite(o.yaw)));
+ }
+ console.log('Race',type,c.length,c.result,c.rank,c.time,c.cars.map(o=>[o.name,Math.round(o.d),o.lane]));
+ assert.ok(c.result);
 }

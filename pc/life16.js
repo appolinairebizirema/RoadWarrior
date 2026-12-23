@@ -86,7 +86,12 @@ function start(g,v,j,resume=false){
  m.fuel=wallet.fuel;g.model=({taxi:1,bus:4,delivery:10,moto:[3,5,7,8][j.bike]})[j.kind];m.shift={...j};j=m.shift;if(j.vip)g.model=2;
  j.savedAt=0;j.nextFine=0;j.speeding=false;
  j.wait=N.points[N.stops[j.from]];m.target=j.from;
- N.reset(m,approach(j));
+ N.reset(m,j.from===5?-35260:approach(j));
+ if(j.from===5){
+  const [x,z]=j.wait,d=Math.hypot(m.x-x,m.z-z);
+  m.x=x+(m.x-x)*14/d;m.z=z+(m.z-z)*14/d;m.a=Math.atan2(x-m.x,m.z-z);
+  m.road=N.nearest(m.x,m.z);m.h=m.road.h;N.gps(m);
+ }
  if(resume&&j.saved){
    const [x,z,a]=j.saved;m.x=x;m.z=z;m.a=a;m.road=N.nearest(x,z);m.h=m.road.h;
    aim(m,j.exchange?j.transfer:j.stage==='ride'?(j.via??j.to):j.from);
@@ -265,7 +270,7 @@ function seatView(m){
  else{m.close21=false;m.cam=0}
 }
 function bind(get){
- state=get;L.state=get;bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
+ state=get;L.state=get;L.raceButton=R.cup25.bind();bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
  if(mobile)controls();
  window.addEventListener('keydown',e=>{
    if(e.key!=='8'||get().page!=='play'||!get().g?.world15?.shift||document.querySelector('dialog[open]'))return;
@@ -275,6 +280,7 @@ function bind(get){
 }
 let previous='';
 function hud(page,g){
+ L.raceButton.hidden=page!=="home";
  const m=g?.world15,j=m?.shift,show=page==='play'&&m&&!m.atlas&&!document.body.classList.contains('still');
  if(pads){
    pads.hidden=page!=='play'||!!m?.atlas||document.body.classList.contains('still');
@@ -283,6 +289,7 @@ function hud(page,g){
  document.body.classList.toggle('work16',!!j&&!!show);
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
  L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
+ if(m.cup)return R.cup25.hud(bar,g);
  L.ui(g);
  const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':j.exchange?'Abandi barinjira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.score+'/100 · '+j.feedback})[j.stage]:'';
  const scan22=j?.kind==='bus'&&j.stage==='enter'?Math.max(0,Math.min(j.exchange?j.refill:j.count,1+Math.floor((j.timer-2.76)/.87))):0;

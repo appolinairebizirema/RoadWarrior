@@ -44,6 +44,19 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        for(const part of capture.toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+label+' '+part);
      }
    }
+   const snap=async k=>{
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+     for(const part of (await p.screenshot({type:'jpeg',quality:82})).toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+k+' '+part);
+   };
+   await p.reload();await click('#cup25');await click('#grid25');
+   await p.waitForFunction(()=>window.RW?.life16.state().g?.world15?.cup?.cars.length===8);
+   await snap(mobile?'PHONE':'GRID');
+   await p.keyboard.down('ArrowUp');
+   await p.waitForFunction(()=>RW.life16.state().g.world15.cup.cars[7].d>3);
+   await p.keyboard.up('ArrowUp');
+   if(!mobile){
+     await p.reload();await click('[data-act=garage]');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
+   }
    assert.deepEqual(errors,[]);await p.close();
  }
  }finally{await browser.close()}

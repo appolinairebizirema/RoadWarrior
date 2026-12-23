@@ -109,6 +109,7 @@ function build(key,items,asphalt){
      }
      if(len<6)continue;
      const [a,h,c]=at(len*.5,side*(19+r()*6),0);
+     if(R.cup25.yard(a,c))continue;
      const open=!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
      if(!open){
        const floors=1+Math.floor(r()**2*7),w=Math.min(12,len*.78),height=floors*3.28;
@@ -166,12 +167,12 @@ function build(key,items,asphalt){
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
  R.life16.build19(key,group,b,l,sign);
- for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key)art.shelter(i);
+ for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else art.shelter(i)}
  art.finish();
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
  for(let i=0;i<N.stops.length;i++){
-   if(i<53&&!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
+   if(i!==5&&i<53&&!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
  }
  return group;
 }
@@ -254,8 +255,9 @@ function district(v,g){
  for(const car of d.fleet)if(car)car.visible=false;
  m.traffic.forEach((e,j)=>{
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
-   let o=d.fleet[j];if(!o){o=d.fleet[j]=R.fleet(j%6,e.kind);d.group.add(o)}
-   o.position.set(e.x,e.y+.065,e.z);o.rotation.y=-e.yaw;o.visible=true;
+   let o=d.fleet[j];if(o&&o.userData.shape25!==e.kind){o.removeFromParent();o=null}if(!o){o=d.fleet[j]=R.fleet(m.cup?2:j%6,e.kind);o.userData.shape25=e.kind;d.group.add(o)}
+   const [pitch,ground]=R.cup25.surface(e.x,e.z,e.y,e.yaw,e.kind,false);
+   o.position.set(e.x,ground+.086,e.z);o.rotation.set(pitch,-e.yaw,0,'YXZ');o.visible=true;
    e.near19=Math.hypot(m.x-e.x,m.z-e.z)<(window.mobile16?55:105);e.dir=Math.cos(e.yaw-m.a)<0?-1:1;R.driver(o,e,g.t);
  });
 }

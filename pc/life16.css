@@ -64,3 +64,5 @@ body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
 .mobile16 #photo24{display:none}
 @media(max-height:600px){body:not(.mobile16) .lifeHUD button{min-height:29px;font-size:12px}}
 @media(max-height:450px){body:not(.mobile16) .lifeHUD:not([hidden]){grid-template-columns:repeat(3,max-content)}}
+#cup25:not([hidden]){display:block;position:fixed;z-index:23;left:4%;top:22%;background:#082936ed;border:1px solid #57f0cc;color:#8cffdf;box-shadow:0 4px 18px #02172066;padding:11px 18px;border-radius:10px;font:bold clamp(12px,2vw,19px) system-ui;pointer-events:auto;cursor:pointer}
+#cup25:hover{color:#081827;background:#74ffe1}

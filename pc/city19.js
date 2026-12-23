@@ -19,7 +19,7 @@ L.clear19=(x,z)=>{
 L.build19=(k,group,b,l,sign)=>{
  for(const row of tiles.get(k)||[]){
    const [x,z,levels,id,...outline]=row,road=N.nearest(x,z,N.near(x,z,3));
-   if(!road)continue;
+   if(!road||R.cup25.yard(x,z))continue;
    const rnd=R.random(Math.abs(x*31477+z*19)+7);
    const tower=id===6||id===12,arena=id===10,market=id===2;
    const floors=levels||(arena?5:market?2:1+Math.floor(rnd()**3*4));
@@ -185,16 +185,17 @@ L.street=(v,g,t)=>{
  street(v,g,t);
  const m=g.world15,root=v.district15.group;
  if(!root.wait19){
-   root.wait19=Array.from({length:window.mobile16?4:8},(_,i)=>R.person21(root,i+7,false,false,true));
+   root.wait19=Array.from({length:window.mobile16?20:35},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
- const station=stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
+ const station=N.dist([m.x,m.z],N.points[N.stops[5]])<94?5:stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
-   o.visible=station!=null;if(!o.visible)return;
+   o.visible=station!=null&&(station===5||i<(window.mobile16?4:8));if(!o.visible)return;
+   if(station===5)return R.cup25.queue(o,i);
    const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+(g.wet?2.13:1.5)+(i%2)*.54;
    o.position.set(p[0]-e.z*d+e.x*(i-3)*.87,p[2]+.1,p[1]+e.x*d+e.z*(i-3)*.87);
-   o.rotation.y=-e.angle-pi/2+.18*Math.sin(i+t*.7);
+   o.visible=!R.cup25.unsafe(m,o.position.x,o.position.z);o.rotation.y=-e.angle-pi/2+.18*Math.sin(i+t*.7);
  });
 };
 })(RW,THREE);

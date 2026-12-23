@@ -138,7 +138,7 @@ function bind(get){
    const m=g?.world15;
    if(page!=='play'||!m||!['m','tab','c','1','2','3','4','5','6','7','y'].includes(k))return;
    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-   if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
+   if(m.cup&&['m','tab','y'].includes(k))return;if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
    else if(k==='y'){m.assist=!m.assist&&!m.arrived}
    else if(k==='7'){m.replay=m.replay||m.history.length<2?null:{start:performance.now()}}
    else m.cam=k==='c'?(m.cam+1)%6:Number(k)-1;
@@ -198,9 +198,9 @@ function draw(v,g,t){
    if(m.history[j])[x,h,z,a,dist]=m.history[j];else m.replay=null;
  }
  const e=N.nearest(x,z).e,s=Math.sin(a),c=Math.cos(a);
- const slope=Math.atan2(e.q[2]-e.p[2],e.len)*(e.x*s-e.z*c);
+ const [slope,deck25]=R.cup25.surface(x,z,m.road.h,a,m.shift?.kind||m.fleet?.kind,true);
  const id=g.reverse?0:m.cam,cab=id===1;
- hero.visible=!cab;hero.position.set(x,h+.064,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
+ hero.visible=!cab;hero.position.set(x,(m.replay?h:deck25)+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
  body.position.y=g.ride.heave;body.rotation.set(g.ride.pitch,0,g.ride.roll);
  for(const leaf of u.doors||[])leaf.rotation.set(0,0,0);
  for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*.48:0,0,'YXZ')}

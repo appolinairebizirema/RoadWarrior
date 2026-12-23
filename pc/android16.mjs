@@ -15,5 +15,5 @@ for(const key of ['diff','nor_gl','rough']){
 write('js/maps13.js','window.Maps13='+JSON.stringify(maps)+';');
 write('index.html',read('index.html').replace('long24.js','compact24.js').replace('class="desktop"','class="desktop mobile16"').replace('<head>','<head><script src="js/mobile16.js"></script>').replace('PC Edition','Android Edition'));
 write('js/mobile16.js','window.mobile16=true;');
-write('js/desktop.js',read('js/desktop.js').replace('V24　/　PC','V24　/　Android'));
+write('js/desktop.js',read('js/desktop.js').replace('V25　/　PC','V25　/　Android'));
 write('js/race.js',read('js/race.js').replace('appo_pc_15','appo_mobile_24').replace('displaySize:1,preset:2','displaySize:0,preset:1').replace('lang:0,quality:2','lang:0,quality:1').replace('fps:60','fps:30'));

@@ -1,8 +1,14 @@
-APPO KIGALI RUSH V24.0.1   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V25.0.0   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android  ·  Use the separate test APK in landscape. It has its own saves.
+Android APK deferred.
+
+V25   /   NYABUGOGO
+Select SIGANWA for a guided street race. Accelerate and brake manually.
+Use left and right to pass. Circuit and Elimination return to KN 1.
+Akazi starts new careers on a service road by the station. Roads use the
+existing offline OSM graph. Station scenery and parking are illustrative.
 Both can play offline. The test APK has a debug signature.
 
 V24   /   NEXT GENERATION GRAPHICS
@@ -203,7 +209,7 @@ D-pad up cycles lights, down fires Pulse, left toggles radio, right skips.
 Use the keyboard or mouse for additional functions. Disconnect pauses driving.
 
 Music and engine credits are in Game/audio/credits.txt.
-GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v24
+GitHub  https://github.com/appolinairebizirema/RoadWarrior/tree/kigali-rush-pc-v25
 
 V24   /   MAP AND MATERIAL CREDITS
 
