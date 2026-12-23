@@ -39,7 +39,9 @@ function point(c,d){
 }
 function angle(p,q){return Math.atan2(q.x-p.x,p.z-q.z)}
 function place(c,r,d,lane){
- const p=point(c,d),yaw=angle(point(c,Math.max(0,d-1.6)),point(c,Math.min(c.finish-.01,d+1.6)));
+ const p=point(c,d),before=point(c,Math.max(0,d-3)),after=point(c,Math.min(c.finish-.01,d+3)),yaw=angle(before,after);
+ // Round the corners where two road segments meet.
+ p.x=(before.x+p.x*2+after.x)/4;p.z=(before.z+p.z*2+after.z)/4;
  Object.assign(r,{d,lane,x:p.x+lane*Math.cos(yaw),z:p.z+lane*Math.sin(yaw),yaw,y:p.y,hi:p.hi});
 }
 C.start=(g,args=config)=>{
@@ -77,7 +79,7 @@ function race(dt,i){
    speed=clip(o.v+dt*(g.braking?-19:g.gas?(g.boost?17:9)*(i.throttle??1):-3),0,g.car[2]*(g.boost?1.2:1));
    if(speed>29-10*bend)speed=Math.max(0,speed-dt*bend*34);
   }else{
-   if(ahead&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
+   if(ahead&&Math.abs(o.lane-o.side*1.42)<.07&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
    lane=o.lane+clip(o.side*1.42-o.lane,-dt*3,dt*3);
    const goal=(29+6*c.level-o.j*.85+2*Math.sin(o.d*.018+o.j))/(1+bend*2.8);
    speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*dt);
@@ -86,7 +88,21 @@ function race(dt,i){
     ((Math.abs(b.d-o.d)<5.3&&Math.abs(b.lane-o.lane)<2.16)||C.overlap(o,b)));
   const advance=l=>place(c,o,Math.min(c.finish,old.d+speed*dt),l);
   advance(lane);if(blocked())advance(old.lane);
-  if(blocked()){Object.assign(o,old);speed=0}
+  if(blocked()){
+    Object.assign(o,old);speed=0;o.stuck=(old.stuck||0)+dt;
+    // Recover from a boxed-in corner on a free lane behind the contact.
+    if(o.stuck>1.25){
+      recover:for(let back=0;back<=42&&back<old.d;back+=3){
+       for(const side of [-old.side,old.side]){
+        place(c,o,old.d-back,side*1.46);
+        if(!blocked()&&(back||Math.abs(o.lane-old.lane)>2)){
+          o.side=side;o.stuck=0;break recover;
+        }
+        Object.assign(o,old);
+       }
+      }
+    }
+  }else o.stuck=0;
   o.braking=speed<old.v;o.v=speed;
   if(o.d>=c.finish){o.done=true;o.time=c.time}
  }
@@ -95,6 +111,7 @@ function race(dt,i){
  if(c.type==='Elimination'&&field.length>2&&field[0].d>=c.length*(9-field.length)){
    const last=field.at(-1);last.out=true;if(last===r)c.result='ELIMINATED';
  }
+ if(r.out)c.rank=field.length;
  if(r.done)c.result='FINISH';
  if(c.result){g.v=0;g.gas=false;g.emit('perfect')}
  m.traffic=c.cars.slice(0,7).map(o=>o.out||o.done?null:o);

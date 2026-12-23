@@ -185,7 +185,8 @@ function traffic(g,dt){
    const gap=Math.hypot(m.x-e.x,m.z-e.z),ahead=(m.x-e.x)*x+(m.z-e.z)*z;
    const urgent=!e.rescue&&m.traffic.some(o=>o?.rescue&&Math.hypot(o.x-e.x,o.z-e.z)<25&&Math.cos(o.yaw-e.yaw)>.7&&(o.x-e.x)*x+(o.z-e.z)*z<0);
    e.pull=(e.pull||0)+clamp((urgent?1:0)-(e.pull||0),-dt,dt);
-   e.x-=z*e.pull;e.z+=x*e.pull;
+   e.yield25=(e.yield25||0)+clamp((m.assist&&gap<27?Math.max(0,3.5-e.width*.48):0)-(e.yield25||0),-dt,dt*1.65);
+   e.x-=z*(e.pull+e.yield25);e.z+=x*(e.pull+e.yield25);
    const crossing=m.cross20?.get(e.a+','+e.b)??m.cross20?.get(e.b+','+e.a);
    const yieldToWalker=crossing&&((crossing.x-e.x)*x+(crossing.z-e.z)*z)>1&&Math.hypot(crossing.x-e.x,crossing.z-e.z)<Math.max(9,e.v*1.28);
    if(e.kind==='bus'&&l-e.d<15&&e.visited20!==e.b&&stops.includes(e.b)){
