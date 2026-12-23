@@ -111,7 +111,7 @@ function follow(m,distance){
 function step(dt,i){
  const g=this,m=g.world15;
  if(m.replay||m.atlas)return;
- if(!m.testRoute26)m.assist=false;
+ if(typeof document!=="undefined"&&document.documentElement||!m.testRoute26)m.assist=false;
  if(m.assist&&(i.steer||i.gas||i.hand||i.brake))m.assist=false;
  if(m.assist){
    const diff=steerTo(m),target=Math.min(16,Math.max(3,15-18*Math.abs(diff)),Math.sqrt(m.remaining*4));
@@ -126,15 +126,20 @@ function step(dt,i){
  const grip=g.grip*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
  const limit=g.reverse?7:g.car[2]*(g.boost?1.2:1),torque=.72+.28*Math.sin(g.rpm/7500*Math.PI);
  const grade=(m.road.e.q[2]-m.road.e.p[2])/m.road.e.len*(Math.sin(m.a)*m.road.e.x-Math.cos(m.a)*m.road.e.z);
- const force=g.braking?-(i.hand?15:19*grip)*(i.hand?1:i.pressure??1):g.gas?(g.boost?19:g.car[4]*.97)*torque*grip*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
+ const bus=(m.shift||m.fleet)?.kind==='bus',mass=bus?1.45+(m.shift?.count||0)*.004:1;
+ const force=g.braking?-(i.hand?6.1:10.3)*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*.97)*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
  m.fuel=Math.max(0,m.fuel-dt*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;
  g.steering+=(steer-g.steering)*Math.min(1,dt*8);
  g.skid=!!(i.hand&&g.v>6);
- const yaw=g.steering*dir*Math.min(g.v*.215,1.76/(1+g.v*.021))*(g.skid?1.32:1);
+ g.lock27=(bus?.64:.71)/(1+.041*g.v);
+ const yaw=g.steering*dir*g.v*Math.tan(g.lock27)/(bus?5.3:2.68);
+ const cap=10.6*grip/Math.max(1,g.v),actual=clamp(yaw,-cap,cap)*(g.skid?1.3:1);
+ const excess=clamp(yaw-actual,-.52,.52);
+ g.skid ||= Math.abs(excess)>.12&&g.v>9;
  const prev25={x:m.x,z:m.z,a:m.a};
- m.a+=yaw*dt;m.slide+=((g.skid?-.36:-.047)*yaw*g.v-m.slide)*Math.min(1,dt*6*grip);g.vx=m.slide;
+ m.a+=actual*dt;m.slide+=(((i.hand?-.36:-.047)*actual-.27*excess)*g.v-m.slide)*Math.min(1,dt*6*grip);g.vx=m.slide;
  const vx=Math.sin(m.a)*g.v*dir+Math.cos(m.a)*m.slide,vz=-Math.cos(m.a)*g.v*dir+Math.sin(m.a)*m.slide;
  if(m.assist)follow(m,g.v*dt);else{m.autoPath=null;m.x+=vx*dt;m.z+=vz*dt;}
  let road=nearest(m.x,m.z);
@@ -156,7 +161,7 @@ function step(dt,i){
  }else m.hold25=0;
  g.hurt=Math.max(0,g.hurt-dt);m.road=road;m.h+=(road.h-m.h)*Math.min(1,dt*19);
  m.dist+=g.v*dir*dt;g.z+=g.v*dt;g.x=0;g.drivetrain(dt);g.ride.step(g,dt);
- m.roll+=(clamp(yaw*g.v*.006,-.13,.13)-m.roll)*dt*6;
+ m.roll+=(clamp(actual*g.v*.006,-.13,.13)-m.roll)*dt*6;
  if(m.assist&&m.autoPath){
    m.path=m.autoPath;
    const n=m.path[0];
@@ -174,7 +179,7 @@ function step(dt,i){
 function traffic(g,dt){
  const m=g.world15;
  const C=R.cup25,hero=C.body(m);
- if(!m.testRoute26)C.queueSpace(g,m.traffic,g.t);
+ if(typeof document!=="undefined"&&document.documentElement||!m.testRoute26)C.queueSpace(g,m.traffic,g.t);
  if(!m.pool||g.t>m.scan){m.pool=near(m.x,m.z,2);m.scan=g.t+1}
  for(let j=0;j<8+g.s.density*5;j++){
    let e=m.traffic[j];
@@ -197,7 +202,7 @@ function traffic(g,dt){
      e.stop=g.t+5;e.visited20=e.b;
    }
    const rearGap=C.clearance(e,hero);
-   const wait=rearGap<C.buffer(e,true)+(g.v<1?1.4:0)||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)&&Math.cos(e.yaw-o.yaw)>.52);
+   const wait=rearGap<C.buffer(e,true)+(g.reverse?5:g.v<1?1.4:0)+e.v*.32||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)+e.v*.48&&Math.cos(e.yaw-o.yaw)>.52);
    e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
      e.braking=true;e.v=0;
      if(e.backUntil26>g.t&&!yieldToWalker){

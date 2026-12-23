@@ -254,7 +254,7 @@ R.coach20=function(body,j,wheel){
    cabinLamp.intensity=.68+1.92*(g.dark||0);
    for(const arm of d.wipers23)arm.rotation.z=g.wet?.55*(1-Math.cos(5*t))*Math.sign(arm.position.x):0;
    steer.rotation.z=-g.steering*2.7;reverse.color.setHex(g.reverse?0xffffff:0x71858b);
-   turn.forEach((m,i)=>m.color.setHex((i?1:-1)*g.steering>.23&&t% .78<.39?0xffbc22:0x964413));
+   turn.forEach((m,i)=>m.color.setHex((g.world15?.blink27>g.t?i===0:(i?1:-1)*g.steering>.23)&&t% .78<.39?0xffbc22:0x964413));
    const speed=Math.round(g.v*3.6),map=dash.material.map;
    const fuel=Math.round(g.world15.fuel),rpm=Math.round((g.rpm||700)/100)*100;
    if(meter.material.map.image?.getContext&&d.meterKey!==rpm+':'+fuel){

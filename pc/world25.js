@@ -1,20 +1,13 @@
 (function(R,T){
 'use strict';
 const N=R.network15,P=N.points,L=R.life16,C=R.cup25={},clip=R.clamp;
-let config=['Sprint',5,3,1],series=null;
-const tours=[
- ['Nyabugogo • Muhima • Downtown',5,14,6],
- ['Airport • Remera • Kimihurura',0,1,27],
- ['Downtown • Kacyiru • Kimironko',6,4,2],
- ['Nyamirambo • Rebero',7,8],
- ['Nyabugogo • Karuruma',5,51],
- ['Nyabugogo • Downtown',5,6]
-];
+let config=['Sprint',0,3,1],series=null;
+const tours=[["Nyabugogo Challenge", 5, 14, 6], ["Airport Express", 34, 1, 3], ["Arena Night Race", 10, 11, 1], ["Mountain Challenge", 7, 8], ["Kigali Grand Prix", 3, 27, 4], ["City Tower Sprint", 6, 22, 27], ["Kigali Marathon", 5, 14, 6, 22, 27, 3, 1, 11, 10, 2, 4, 9, 5]];
 C.bind=()=>{
  const b=document.createElement('button');b.id='cup25';b.hidden=true;b.textContent='🏁  SIGANWA   ·   MANUAL';document.body.append(b);
  b.onclick=()=>{
   const box=L.modal();
-  box.innerHTML=`<header>KIGALI　 /　 STREET CUP <button>×</button></header>
+  box.innerHTML=`<header>KIGALI　 /　 STREET CUP · ${(L.wallet.cup27?.round||0)+1}/7 <button>×</button></header>
   <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option></select></label>
   <label>Urugendo<select>${tours.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label></div>
   <div class="pair"><label>Inshuro<select><option>3</option><option>5</option><option>10</option></select></label>
@@ -27,7 +20,7 @@ C.bind=()=>{
   box.querySelector('header button').onclick=L.close;
   box.querySelector('#grid25').onclick=()=>{
     config=fields.map((f,i)=>i?+f.value:f.value);
-    series=config[0]==='Championship'?{round:0,points:Array(8).fill(0)}:null;
+    series=config[0]==='Championship'?(L.wallet.cup27||{round:0,points:Array(8).fill(0)}):null; if(series)series={...series,points:[...series.points]};
     L.close();L.state().action('run25');
   };
  };
@@ -74,7 +67,7 @@ function impact(g,c,speed){
 function manual(g,c,r,field,dt,i){
  const old={...r},grip=(g.wet?.72:1)*clip(g.grip||1,.76,1.2);
  const limit=g.car[2]*(g.boost?1.16:1)*(.72+.28*g.hp/g.maxHp);
- const accel=g.gas?(g.boost?17:g.car[4])*(i.throttle??1)*(1-.62*r.v/limit):-1.15-.001*r.v*r.v;
+ const accel=g.gas&&!g.detached&&r.v<g.gearCap?g.ratio*(g.boost?17:g.car[4])*(i.throttle??1)*(1-.62*r.v/limit):-1.15-.001*r.v*r.v;
  c.reverseHold=g.braking&&!i.hand&&r.v<.2?c.reverseHold+dt:0;
  if(g.gas&&c.rev){if(r.v<.2)c.rev=false;else g.braking=true}
  if(c.reverseHold>.5)c.rev=true;
@@ -88,6 +81,7 @@ function manual(g,c,r,field,dt,i){
  g.skid=v>7&&(i.hand||Math.abs(requested)>cap*1.13);
  const a=r.yaw+yaw*dt;
  r.x+=Math.sin(a)*move;r.z-=Math.cos(a)*move;r.yaw=a;r.v=v;
+ if(!move){g.world15.roll*=Math.exp(-6*dt);return}
  const hit=project(c,r,move);
  // The shoulder is drivable. A hard barrier rejects only the movement into it.
  // Steering stays under player control, including reverse and re-entry.
@@ -126,7 +120,7 @@ function place(c,r,d,lane){
  Object.assign(r,{d,lane,x:p.x+lane*Math.cos(yaw),z:p.z+lane*Math.sin(yaw),yaw,y:p.y,hi:p.hi});
 }
 C.start=(g,args=config)=>{
- const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,type==='400 m'?5:series?series.round:route);
+ const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,type==='400 m'?0:series?series.round:route);
  Object.assign(c,{hitAt:0,warn:0,reverseHold:0,rev:false,series,frames:[],record:0});
  Object.assign(c,{type,level,time:-3,laps:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
  c.finish=type==='400 m'?428:c.length*c.laps-.02;
@@ -149,7 +143,7 @@ function race(dt,i){
  g.t+=dt;g.hurt=Math.max(0,g.hurt-dt);R.work.sky(g);if(c.index===2){g.dark=1;g.sky=2}g.reverse=c.rev;g.braking=!!(i.hand||i.brake);g.gas=!!(i.gas&&!g.braking);
  g.boost=g.gas&&i.boost&&g.nitro>1;g.nitro=clip(g.nitro+dt*(g.boost?-17:4),0,g.cap);
  g.steering+=((i.steer||0)-g.steering)*Math.min(1,dt*9);
- V14.drive(g,dt,i);
+ R.work.engage(g,i);V14.drive(g,dt,i);
  const field=c.cars.filter(o=>!o.out).sort((a,b)=>b.d-a.d);
  C.queueSpace(g,field.filter(o=>o!==r),c.time);
  for(const o of field){
@@ -162,7 +156,8 @@ function race(dt,i){
   }else{
    if(ahead&&Math.abs(o.lane-o.side*1.42)<.07&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
    lane=o.lane+clip(o.side*1.42-o.lane,-dt*3,dt*3);
-   const goal=(18+6*c.level-o.j*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*o.j));
+   const lapse=Math.sin(c.time*(.31+.023*o.j)+o.j*3.8)>.986;
+   const goal=(lapse?.69:1)*(18+6*c.level-o.j*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*o.j));
    speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*dt);
   }
   // Leave extra headway behind a slow player, even on overlapping course sections.
@@ -215,8 +210,11 @@ function race(dt,i){
      if(series){
        const order=[...c.cars].sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d);
        order.forEach((o,j)=>series.points[o.j]+=[15,12,10,8,6,4,2,1][j]);
-       if(series.round===2&&series.points[7]===Math.max(...series.points))c.prize+=15000;
+       if(series.round===6&&series.points[7]===Math.max(...series.points))c.prize+=15000;
      }
+     if(series)L.wallet.cup27=series.round===6?null:{round:series.round+1,points:[...series.points]};
+     if(c.rank===1)L.wallet.trophies27=(L.wallet.trophies27||0)+1;
+     c.podium=[...c.cars].filter(o=>!o.out).sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d).slice(0,3).map((o,i)=>['🥇','🥈','🥉'][i]+o.name).join(' ');
      L.wallet.cash+=c.prize;L.save();
    }
  }
@@ -227,12 +225,12 @@ C.hud=(bar,g)=>{
  const c=g.world15.cup;
  const label=c.result||(c.time<0?N.names[c.origin]+'  ·  '+Math.ceil(-c.time):c.time<1?'GO!':c.type);
  const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':'';
- const result=c.result?'<strong>+'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<2?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="end25">Home</button>':'';
+ const result=c.result?'<strong>'+(c.podium||'')+' 🏆'+(L.wallet.trophies27||0)+' +'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<6?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="end25">Home</button>':'';
  const html='<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
  if(bar.key26!==html||!bar.firstElementChild){
    bar.key26=html;bar.innerHTML=html;
    if(c.result){
-    bar.querySelector('#again25').onclick=()=>{if(series){if(series.round<2)series.round++;else series={round:0,points:Array(8).fill(0)}}L.state().action('run25')};
+    bar.querySelector('#again25').onclick=()=>{if(series){if(series.round<6)series.round++;else series={round:0,points:Array(8).fill(0)}}L.state().action('run25')};
     bar.querySelector('#end25').onclick=()=>L.state().action('home');
     bar.querySelector('#film26').onclick=()=>{c.playback=c.playback?null:{start:performance.now(),i:0}};
    }
@@ -374,9 +372,26 @@ C.station=(parent,sign)=>{
    b.box(0xb85d41,x,3.65,-35,10,.26,8);
    sign(yard,['Kimironko','Muhima','Downtown','Gare Nyabugogo','Nyamirambo','Remera','Kicukiro'][i+3],x,3.21,-4.57,0,6.4);
    if(window.FleetData19)for(const q of [-1,1]){
-    const car=R.trafficAsset19(q===1&&i%2===0?1:i%2?0:7);
+    const car=R.trafficAsset19(i%2?0:7);
     car.geometry=car.geometry.clone();car.position.set(x+q*2,.06,-17);car.rotation.y=Math.PI;yard.add(car);
    }
+ }
+ if(window.FleetData19){
+   const n=window.mobile16?2:7;
+   for(let k=0;k<n;k++){
+     const bus=R.trafficAsset19(k%2?7:0);bus.geometry=bus.geometry.clone();
+     bus.position.set((k-(n-1)/2)*10,.06,-41);bus.rotation.y=Math.PI/2;yard.add(bus);
+   }
+   for(let k=0;k<4;k++){
+     const taxi=R.trafficAsset19(1);taxi.geometry=taxi.geometry.clone();
+     taxi.position.set(35,.06,-12-3.2*k);taxi.rotation.y=Math.PI/2;yard.add(taxi);
+   }
+   sign(yard,'TAXI • MOTO',35,3.3,-10,0,6);
+ }
+ for(let k=0;k<18;k++){
+   const x=(k%6-3)*10+1.5,z=-6.1-Math.floor(k/6)*1.12;
+   b.box([0x633830,0xec8627,0x18457a][k%3],x,.49,z,.42,.62,.34);
+   b.box(0x232729,x,.94,z,.18,.28,.04);
  }
  for(const x of [-19,19])b.box(0x184552,x,3,-4.74,.25,6,.25);
  sign(yard,'NYABUGOGO  •  GARE',-19,5.7,-4.5,0,14);
@@ -388,12 +403,31 @@ C.updateStation=(m,t)=>{
  if(!C.depot||Math.hypot(m.x-base[0],m.z-base[1])>136)return;
  C.depot.moving.forEach((bus,i)=>{
    const phase=(t+i*11)%44;
-   bus.position.x=38-76*(.5-.5*Math.cos(Math.PI*phase/44));
+   bus.position.x=42-84*phase/44;
  });
 };
 C.line=(v,m)=>{
  if(v.line26)v.line26.visible=false;
- const c=m.cup;if(!c)return;
+ const c=m.cup;if(v.gate27)v.gate27.visible=false;if(!c)return;
+ const d=c.cars[7].d,gate=c.time<1?48:Math.ceil((d+1)/140)*140;
+ if(gate<c.finish-25&&gate-d<120){
+   if(!v.gate27){
+     const root=v.gate27=new T.Group(),b=new R.Batch();
+     v.district15.group.add(root);
+     for(const q of [-1,1]){
+       b.box(0x152932,3*q,2.6,0,.12,5.2,.12);
+       for(let i=0;i<4;i++)b.box(0x13ffde,3*q,1+i*.65,0,.33,.37,.32);
+     }
+     b.box(0x122536,0,5,0,6.3,.8,.32);b.add(root,R.light);
+     root.lights=[0xfc2424,0x24ff73,0x34ebff].map(color=>{
+       const batch=new R.Batch();for(let j=-2;j<=2;j++)batch.cyl(color,j*.87,5,.22,.28,.14,Math.PI/2);
+       return batch.add(root,R.light);
+     });
+   }
+   const a=point(c,gate),b=point(c,gate+1),root=v.gate27;
+   root.visible=true;root.position.set(a.x,a.y,a.z);root.rotation.y=-angle(a,b);
+   root.lights.forEach((x,i)=>x.visible=i===(c.time<0?0:c.time<1?1:2));
+ }
  const end=point(c,c.finish-.015),p=point(c,c.finish-4);
  if(Math.hypot(end.x-m.x,end.z-m.z)>130)return;
  if(!v.line26){

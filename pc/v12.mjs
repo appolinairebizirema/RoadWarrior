@@ -20,12 +20,12 @@ export default function upgrade(game,pc){
  ['function roadY(z,t){return','function roadY(z,t){if(t[7]>=2&&t[7]<=4)return [0,0,8.4,5.6,2.1][t[7]]*Math.sin(phaseAt(z,t,.013))+1.35*Math.sin(phaseAt(z,t,.033)+t[7]);return'],
  ['plate:\'APPO\'',"plate:'RAG 012 A'"],
  [/const cars=\[[\s\S]*?\];/,`const cars=[
- ['Nissan GT-R NISMO',0,56,136,11,0x3995eb],['Land Cruiser GR Sport',0,44,205,8,0xd9caba],
- ['Mercedes-Maybach S 680',0,50,167,10,0x284366],['Porsche 911 GT3 RS',0,60,125,13,0x98e038],
- ['Hiace Dakar Edition',0,36,154,7,0xf2f1e7],['Lamborghini Revuelto',0,66,128,12,0xff790d],
- ['BMW M5 CS',0,57,144,11,0x169679],['Ferrari SF90 XX',0,63,122,13,0xe61932],
- ['Bugatti Chiron Super Sport',0,69,160,11,0x216af6],['Range Rover Sport SV',0,47,184,9,0x617461],
- ['Cullinan Black Badge',0,48,192,9,0x442153],['AMG G 63 4x4²',0,48,196,10,0x344553]
+ ['JDM Tuner Sports Car',0,56,136,11,0x3995eb],['White Luxury SUV',0,44,205,8,0xd9caba],
+ ['Black Luxury Car',0,50,167,10,0x284366],['Green Sports Car',0,60,125,13,0x98e038],
+ ['Compact Boxy Minivan',0,36,154,7,0xf2f1e7],['Orange Sports Car',0,66,128,12,0xff790d],
+ ['Blue Sedan Car',0,57,144,11,0x169679],['Red Sports Car',0,63,122,13,0xe61932],
+ ['Electric Hypercar',0,69,160,11,0x216af6],['Black Coupe SUV',0,47,184,9,0x617461],
+ ['Silver Luxury SUV',0,48,192,9,0x442153],['1990s Boxy SUV',0,48,196,10,0x344553]
 ];`],["'Nyungwe'","'Kigali – Musanze'"],["'Kivu','lake'","'Kigali – Muhanga','forest'"],["'Nairobi','city'","'Kigali – Rwamagana','forest'"],
  ['const roll=clamp(g.vx','const roll=clamp((g.car?.[4] ? 11/g.car[4] : 1)*g.vx']);
  edit('js/city.js',['appo_city_pc_11','appo_city_pc_12'],["['Rebero',-57,228]","$&,['Remera',112,-112],['Kimihurura',0,-112],['Downtown',-31,-4]"],
@@ -74,7 +74,7 @@ export default function upgrade(game,pc){
  const grain=new T.DataTexture(pixels,size,size);`],['lane*.24','lane*.024'],['grain.needsUpdate=true','grain.anisotropy=4;grain.needsUpdate=true']);
  edit('js/cityview.js',['grain,p*.173','grain,p*.018']);
  edit('js/app.js',[/V11/g,'V12'],[/11\.0/g,'12.0'],
- [/\['McLaren · V8'.*?\]\[selected\]/,"['GT-R · V6','Land Cruiser · V6','Maybach · V12','GT3 RS · Flat 6','Hiace · I4','Revuelto · V12','M5 · V8','SF90 · V8','Chiron · W16','Sport · V8','Cullinan · V12','G 63 · V8'][selected]"],
+ [/\['McLaren · V8'.*?\]\[selected\]/,"R.cars[selected][0]"],
  ["btn('listen',","'<button data-act=\"lid\">B · Engine</button><button data-act=\"pane\">N · Glass</button>'+btn('listen',"],
  ["if(k==='doors'){","if(k==='lid'||k==='pane'){R.tour12.toggle(k);return}\n $&"],
  ['function frame(now){',`R.tour12.bind(()=>({view,g,s,page,say,snd,persist,action}));

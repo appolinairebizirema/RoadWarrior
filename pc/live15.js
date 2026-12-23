@@ -108,7 +108,7 @@ function guide(v,m){
    v.arrows16=Array.from({length:10},()=>{const o=new T.Mesh(geometry,mat);v.district15.group.add(o);return o});
  }
  for(const a of v.arrows16)a.visible=false;
- if(m.arrived||m.replay)return;
+ if(m.hide27||m.arrived||m.replay)return;
  let p=[m.x,m.z,m.h],gap=8,j=0;
  for(const n of m.path){
    const q=P[n],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);
@@ -160,7 +160,7 @@ function sound(m){
 }
 function hud(page,g){
  const m=page==='play'&&g?.world15;
- board.hidden=!m||document.body.classList.contains('still');
+ board.hidden=!m||m.hide27||document.body.classList.contains('still');
  sound(board.hidden?null:m);
  if(board.hidden)return;
  const c=board.getContext('2d');c.clearRect(0,0,480,358);c.fillStyle='#041321ed';c.fillRect(0,0,480,358);
@@ -199,7 +199,7 @@ function draw(v,g,t){
  hero.visible=!cab;hero.position.set(x,(m.replay?h:deck25)+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
  body.position.y=g.ride.heave;body.rotation.set(g.ride.pitch,0,g.ride.roll);
  for(const leaf of u.doors||[])leaf.rotation.set(0,0,0);
- for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*.48:0,0,'YXZ')}
+ for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*(g.lock27??.48):0,0,'YXZ')}
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);
@@ -210,6 +210,11 @@ function draw(v,g,t){
  cam.fov=fov+Math.min(7,g.v*.12);cam.updateProjectionMatrix();
  v.rain.visible=!!g.wet;v.rain.position.set(x,h-(t*14%7),z);
  v.cabin.update(cam,cab,g);v.spray.update(g,hero,!!g.wet&&!cab);
+ if(m.cup?.playback){
+   const sec=m.cup.frames[m.cup.playback.i][0],side=Math.sin(sec*.45)*6;
+   cam.position.set(x-9*s+c*side,h+3+2*(1+Math.sin(sec*.7)),z+9*c+s*side);
+   cam.lookAt(x,h+1,z);hero.visible=true;v.cabin.root.visible=false;
+ }
  v.effects.before(v,g,t,hero,cab);v.effects.lens.draw(v,g,t,false);
  if(m.photo24){
    const canvas=m.photo24;m.photo24=null;

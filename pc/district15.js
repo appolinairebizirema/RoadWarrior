@@ -9,6 +9,97 @@ function sign(root,name,x,y,z,a,w){
  const mesh=new T.Mesh(new T.PlaneGeometry(w,w*.172),new T.MeshBasicMaterial({map,side:T.DoubleSide}));
  mesh.position.set(x,y,z);mesh.rotation.y=a;mesh.userData.label15=true;root.add(mesh);
 }
+// World metres, east/south. Keep surveyed anchors on their OSM centres.
+// KCC and Amahoro use open parcels next to the stop, not surveyed outlines.
+const sites27=[
+ [3,435,62,46,46],[11,2715,0,84,70],[10,2848,-206,59,50],
+ [6,-3402,-1236,24,20],[12,323,-246,34,24]
+];
+function reserved27(x,z){
+ return sites27.some(([,a,b,r,s])=>((x-a)/(r+7))**2+((z-b)/(s+7))**2<1);
+}
+function venue27(parent,i,x,z,rx,rz){
+ const [px,pz,h]=P[N.stops[i]],u=new T.Group(),b=new R.Batch(),lit=new R.Batch();
+ u.name='Kigali27-'+i;u.position.set(x,h,z);u.rotation.y=Math.atan2(px-x,pz-z);parent.add(u);
+ const ivory=0xe7e4d7,navy=0x153447,glass=0x376581,amber=0xffc443;
+ const ring=(batch,r,y,w,col)=>{
+   batch.put(new T.TorusGeometry(r,w,6,64),col,0,y,0,1,rz/rx,1,pi/2);
+ };
+ const shell=(rt,rb,y,H,col)=>b.put(new T.CylinderGeometry(rt,rb,H,64),col,0,y,0,1,1,rz/rx);
+ shell(rx+3,rx+3,-4.1,8,0x868884);
+ if(i===3){
+   shell(39,39,2.6,5.3,navy);
+   b.put(new T.SphereGeometry(38,64,24,0,2*pi,0,pi/2),0x244452,0,5,0,1,.76,1);
+   for(let k=0;k<32;k++){
+     const q=k/32;
+     ring(lit,38.25*Math.sqrt(1-q*q),5+28.88*q,.24,q<.25?0x10c676:q<.5?0xffd233:0x28acff);
+   }
+   for(let j=0;j<64;j++){
+     const t=pi*j/32,X=Math.sin(t),Z=Math.cos(t);
+     b.cyl(ivory,39*X,2.6,39*Z,.23,5.3);
+     if(Math.abs(t-pi)>2.84)continue;
+     b.leaf(0x35744a,43*X,.57,43*Z,2.3,.81,2.3);
+     b.leaf(j%2?0xff8080:amber,43*X,1.27,43*Z,.85,.39,.85);
+   }
+   b.box(ivory,0,5.1,39,22,.42,9);
+   sign(u,'Kigali Convention Centre',0,6.9,43.7,0,24);
+ }else if(i===11||i===10){
+   const arena=i===10,H=arena?22:28,n=arena?48:80;
+   shell(rx-3,rx-7,H/2,H,arena?0x125078:0x7a6557);
+   for(let k=0;k<n;k++){
+     const t=2*pi*k/n,X=rx*Math.sin(t),Z=rz*Math.cos(t);
+     const yaw=Math.atan2(rz*Math.sin(t),rx*Math.cos(t)),span=2*pi*Math.hypot(rx*Math.cos(t),rz*Math.sin(t))/n;
+     b.box(ivory,X,H*.51,Z,.39,H,.46,0,yaw);
+     for(const q of [-1,1])for(let r=0;r<3;r++){
+       const rise=(H-5)/3;
+       b.box(arena?(k%3?0x91b9cc:ivory):0xe6cdb0,X,5+(r+.5)*rise,Z,.46,Math.hypot(span,rise),.44,0,yaw,q*Math.atan(span/rise));
+     }
+     b.box(ivory,X*.94,H,Z*.94,span*1.08,.9,arena?10:17,-.12,yaw);
+     if(k%4===0){
+       b.box(navy,X,2.1,Z,5.7,4.2,.51,0,yaw);
+       lit.box(0xfff9ce,X,H-1,Z,4.8,.54,1.4,0,yaw);
+     }
+   }
+   if(!arena){
+     // Open stadium roof and seating bowl.
+     for(let j=0;j<11;j++)ring(b,rx-12-j,26-j*.85,.82,ivory);
+     for(const q of [-1,1])for(const r of [-1,1]){
+       b.cyl(navy,q*50,24,r*47,.53,48);
+       lit.box(0xffffec,q*50,47,r*47,10,4,.7,.21,q*.38);
+     }
+   }else{
+     shell(rx,rx,22,.86,ivory);
+     for(let k=0;k<6;k++)ring(lit,rx+.45,6+k*.38,.15,k%2?0x049cff:0x48eeff);
+     for(const q of [-1,1]){
+       b.box(navy,22*q,12,rz,14,7,.5);
+       sign(u,'Kigali • Live',22*q,12,rz+.35,0,13);
+     }
+   }
+   for(let a=0;a<4;a++){
+     const t=a*pi/2;
+     sign(u,arena?'BK ARENA':'AMAHORO STADIUM',Math.sin(t)*(rx+1),14,Math.cos(t)*(rz+1),t,arena?21:33);
+   }
+ }else{
+   const tower=i===6,H=tower?72:24;
+   shell(rx,rx,-1,2,navy);
+   if(tower){
+     shell(17,14,36,H,glass);
+     for(let j=0;j<20;j++)ring(b,14.3+j*.15,3.6*j,.23,ivory);
+     for(let j=-4;j<=4;j++)b.box(ivory,j*1.4,38,14.4,.34,76-1.6*Math.abs(j),1.3);
+     b.cyl(0xaabacc,0,78,0,.24,16);lit.cyl(0xff3125,0,86,0,.45,.75);
+   }else{
+     for(const q of [-1,1]){
+       b.box(glass,q*14,12,0,27,24,26);
+       for(let k=0;k<7;k++)b.box(ivory,q*14,k*4,0,28,.44,28);
+       for(let j=-5;j<=5;j++)b.box(0xbc7746,q*14+j*2.44,12,14,.54,24,.92);
+     }
+   }
+   for(const q of [-1,1])sign(u,tower?'Kigali City Tower':'Kigali Heights',0,H*.77,q*16,q<0?pi:0,23);
+ }
+ const shellMesh=b.add(u,R.solid);shellMesh.castShadow=true;shellMesh.receiveShadow=true;
+ lit.add(u,R.light);
+}
+
 const tilesByStop=N.stops.map(i=>N.nearest(P[i][0],P[i][1]).e.tile);
 function landmark(group,point,i){
  const name=N.names[i],b=new R.Batch(),l=new R.Batch(),[x,z,h]=P[point],nb=P[adj[point][0].to];
@@ -110,7 +201,7 @@ function build(key,items,asphalt){
      if(len<6)continue;
      const [a,h,c]=at(len*.5,side*(19+r()*6),0);
      if(R.cup25.yard(a,c))continue;
-     const open=!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
+     const open=reserved27(a,c)||!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
      if(!open){
        const floors=1+Math.floor(r()**2*7),w=Math.min(12,len*.78),height=floors*3.28;
        art.facade(a,h,c,x,z,side,w,floors,e.id);
@@ -167,12 +258,13 @@ function build(key,items,asphalt){
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
  R.life16.build19(key,group,b,l,sign);
+ for(const site of sites27)if(tilesByStop[site[0]]===key)venue27(group,...site);
  for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else art.shelter(i)}
  art.finish();
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
  for(let i=0;i<N.stops.length;i++){
-   if(i!==5&&i<53&&!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
+   if(!sites27.some(s=>s[0]===i)&&i!==5&&i<53&&!R.life16.surveyed.has(i)&&tilesByStop[i]===key)landmark(group,N.stops[i],i);
  }
  return group;
 }
@@ -261,5 +353,5 @@ function district(v,g){
    e.near19=Math.hypot(m.x-e.x,m.z-e.z)<(window.mobile16?55:105);e.dir=Math.cos(e.yaw-m.a)<0?-1:1;R.driver(o,e,g.t);
  });
 }
-R.district15=district;
+R.reserved27=reserved27;R.district15=district;
 })(RW,THREE);

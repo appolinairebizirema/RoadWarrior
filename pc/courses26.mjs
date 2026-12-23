@@ -38,10 +38,10 @@ export default function plan(N,points,stops){
   }
   throw Error('No race path '+target);
  }
- const races=[[5,14,6],[0,1,27],[6,4,2],[7,8],[5,51],[5,6]];
+ const races=[[5, 14, 6], [34, 1, 3], [10, 11, 1], [7, 8], [3, 27, 4], [6, 22, 27], [5, 14, 6, 22, 27, 3, 1, 11, 10, 2, 4, 9, 5]];
  return races.map(([from,...dest])=>{
   const nodes=from===5?[60197,17372,60198,60199,35262,60196,96454]:[stops[from]];
-  dest.forEach((to,i)=>leg(nodes,stops[to],i===dest.length-1?0:180));
+  dest.forEach((to,i)=>leg(nodes,stops[to],0));
   const split=nodes.length;
   leg(nodes,nodes[0],0);
   console.log('Street grid',from,dest,split,nodes.length);

@@ -19,7 +19,7 @@ L.clear19=(x,z)=>{
 L.build19=(k,group,b,l,sign)=>{
  for(const row of tiles.get(k)||[]){
    const [x,z,levels,id,...outline]=row,road=N.nearest(x,z,N.near(x,z,3));
-   if(!road||R.cup25.yard(x,z))continue;
+   if(!road||R.reserved27(x,z)||R.cup25.yard(x,z))continue;
    const rnd=R.random(Math.abs(x*31477+z*19)+7);
    const tower=id===6||id===12,arena=id===10,market=id===2;
    const floors=levels||(arena?5:market?2:1+Math.floor(rnd()**3*4));
@@ -185,7 +185,7 @@ L.street=(v,g,t)=>{
  street(v,g,t);
  const m=g.world15,root=v.district15.group;
  if(!root.wait19){
-   root.wait19=Array.from({length:window.mobile16?28:v.s.quality>1?65:50},(_,i)=>R.person21(root,i+7,false,false,true));
+   root.wait19=Array.from({length:window.mobile16?35:v.s.quality>1?70:50},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
  R.cup25.updateStation(m,g.t);

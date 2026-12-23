@@ -1,0 +1,78 @@
+// Uses the same Three.js and game modules as the bundled runtime.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+process.chdir(process.argv[2]||'build/PC/Game');
+global.window=global;if(fs.existsSync('js/mobile16.js'))global.mobile16=true;
+const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>()=>ctx});
+global.document={getElementById:noop,createElement:()=>({getContext:()=>ctx})};
+global.addEventListener=noop;
+global.localStorage={getItem:()=>null,setItem:noop};
+for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14','js/drive14','js/race','js/models','js/concept','js/street','js/optics','js/landscape','js/view','js/city','js/cityview','js/work','js/coachwork','js/tour12']){
+ vm.runInThisContext(fs.readFileSync(file+'.js','utf8'),{filename:file});
+}
+for(const name of ['kigali15','network15','parts15','district15'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'));
+for(const src of ['models/head24',window.mobile16?'models/compact24':'models/long24','js/mesh24'])vm.runInThisContext(fs.readFileSync(src+'.js','utf8'));
+for(const name of ['cabin18','lamps17','rides16','life16','streets16','simulator17','scenery21','people21','coach20','fleet19','city19','world25'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+const N=RW.network15,L=RW.life16,C=RW.cup25;
+function create(){
+ const game=new RW.Race(RW.load(),'free',0,noop);
+ N.start(game);return game;
+}
+const g=create(),m=g.world15;
+L.start(g,null,L.express27());
+const j=m.shift;
+const step=()=>L.step(g,1/30);
+for(const id of [5,14,6,3,1,10]){
+ assert.equal(m.target,id);
+ assert.ok(Number.isFinite(m.remaining));
+ console.log(N.names[id],Math.round(m.remaining));
+ // Isolate stop handling from travel. Never teleport in the playable version.
+ N.reset(m,id);m.remaining=0;g.v=0;
+ step();assert.ok(['pickup','ride'].includes(j.stage));
+ j.open27=true;
+ for(let k=0;k<3000&&!j.ready27;k++)step();
+ assert.ok(j.ready27);
+ j.close27=true;
+ for(let k=0;k<25;k++)step();
+ if(id===10)assert.equal(j.stage,'done');
+ else {assert.ok(j.signal27);j.signal27=false}
+}
+assert.ok(j.paid&&j.reward>0);
+const cash=L.wallet.cash;step();assert.equal(cash,L.wallet.cash);
+for(let k=0;k<7;k++){
+ const a=create();C.start(a,['Sprint',k,3,1]);const c=a.world15.cup;
+ assert.ok(c.nodes.slice(1).every((n,i)=>N.adj[c.nodes[i]].some(e=>e.to===n)));
+ const origin=c.cars[7].d;
+ for(let f=0;f<135;f++)a.step(1/30,{steer:0});
+ assert.equal(c.cars[7].d,origin);
+ console.log(c.title,Math.round(c.length),c.cars.length);
+}
+function stop(bus){
+ const a=create(),w=a.world15;
+ if(bus)w.fleet={kind:'bus'};
+ a.v=12;
+ for(let i=0;i<80&&a.v>.1;i++)a.step(1/60,{brake:true,pressure:1});
+ return a.v;
+}
+assert.ok(stop(true)>stop(false));
+console.log('V27 stop handling, directed routes, stationary starts and braking passed');
+for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
+global.innerWidth=1200;global.innerHeight=720;global.devicePixelRatio=1;
+document.head={append:noop};document.body={classList:{add:noop,remove:noop}};
+const events={};global.addEventListener=(k,f)=>events[k]=f;
+THREE.WebGLRenderer=class{constructor(){return new Proxy({extensions:{has:noop},capabilities:{isWebGL2:true,getMaxAnisotropy:()=>4},xr:{},shadowMap:{},getSize:v=>v.set(1200,720),getDrawingBufferSize:v=>v.set(1200,720)},{get:(t,k)=>t[k]??noop})}};
+vm.runInThisContext(fs.readFileSync('js/live15.js','utf8'));
+const s=g.s;
+V13.maps.pano13={value:new THREE.Texture()};
+s.mint14=false;
+const view=new RW.View({},s);
+RW.tour12.bind(()=>({page:'play',g,view,s,say:noop,snd:{step:noop}}));
+for(const id of [3,11,6,10,12,5]){
+ const a=create(),w=a.world15;N.reset(w,id);
+ view.render(a,1);
+ if(id!==5){
+   const building=view.district15.group.getObjectByName('Kigali27-'+id);
+   assert.ok(building);
+   building.traverse(o=>{if(o.geometry)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))});
+ }
+}
+console.log('Landmark geometry OK');

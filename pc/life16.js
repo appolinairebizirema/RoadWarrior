@@ -53,6 +53,14 @@ function busStop(from,to){
  return stops.filter(i=>routeLength(from,i)+routeLength(i,to)<Math.min(tiers[level()],direct*1.4+600)).sort((x,y)=>N.dist(P16(x),mid)-N.dist(P16(y),mid))[0]??null;
 }
 const P16=i=>N.points[N.stops[i]];
+function express27(){
+ const j=offer('bus',5,10),line=[5,14,6,3,1,10];
+ j.line27=line.slice(2);j.via=line[1];j.leave21=j.refill=Math.ceil(j.count/3);
+ j.d=line.slice(1).reduce((d,n,i)=>d+routeLength(line[i],n),0);
+ j.onward=450;j.price=450*(j.count+4*j.refill);
+ j.tickets.forEach((p,i)=>{p.stop=i<j.leave21?j.via:j.to;p.fare=450});
+ return j;
+}
 function offer(kind,from,to,bike=0){
  const via=kind==='bus'?busStop(from,to):null;
  const d=via===null?routeLength(from,to):routeLength(from,via)+routeLength(via,to),count=kind==='taxi'?2:kind==='bus'?Math.min(window.mobile16?22:50,9+level()*(window.mobile16?3:6)):1;
@@ -103,7 +111,7 @@ function start(g,v,j,resume=false){
 function checkpoint(m){
  const j=m.shift;
  if(!j||j.stage==='done')return;
- const stage=j.exchange?'enter':j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
+ const stage=j.line27?j.stage:j.exchange?'enter':j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
  wallet.last={...j,hp:m.hp17??j.hp??j.startHP,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
 }
 function duration(j){
@@ -127,7 +135,15 @@ function step(g,dt){
  if(!j||m.atlas||m.replay)return false;
  if(j.stage==='done')return true;
  if(j.stage==='enter'||j.stage==='exit'){
-   g.t+=dt;j.timer+=dt;g.v=0;m.assist=false;
+   g.t+=dt;j.timer+=dt;g.v=0;
+   if(j.line27&&j.timer>=duration(j)&&!(j.stage==='exit'&&j.via!==null)){
+     j.timer=duration(j);j.ready27=true;
+     if(!j.close27)return true;
+     j.closeTime27=(j.closeTime27||0)+dt;
+     if(j.closeTime27<.72)return true;
+     j.ready27=j.close27=false;j.closeTime27=0;
+     if(j.stage==='enter')j.signal27=true;
+   }m.assist=false;
    if(j.timer>=duration(j)){
      if(j.stage==='exit'&&j.via!==null){
        j.transfer=j.via;j.via=null;j.dropped=j.leave21;
@@ -135,6 +151,10 @@ function step(g,dt){
      }else if(j.stage==='exit')finish(g,j);
      else{
        if(j.exchange){
+         if(j.line27){
+           const next=j.line27[0];j.line27=j.line27.slice(1);
+           j.via=next===j.to?null:next;j.cycle27=(j.cycle27||0)+1;
+         }
          j.exchange=false;j.refilled=true;j.dropped=0;
          j.tickets=j.tickets.map((ticket,i)=>i<j.refill?{stop:j.to,fare:j.onward}:ticket);
        }
@@ -144,7 +164,10 @@ function step(g,dt){
    }
    return true;
  }
- if(m.remaining<=3.6&&g.v<.65){
+ if(j.signal27){g.v=0;return true}
+ if(m.remaining<=3.6&&g.v<(j.line27?.12:.65)){
+   if(j.line27&&!j.open27)return false;
+   j.open27=false;j.refilled=false;
    j.auto=!!(j.autoApproach||m.assist);j.prevCam=m.cam;
    j.stage=j.stage==='ride'?'exit':'enter';j.timer=0;
    g.v=g.vx=g.steering=m.roll=m.slide=0;g.reverse=false;m.assist=false;
@@ -183,8 +206,9 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　26</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　27</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
+  ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
  ${j.via!==null?'<small>'+j.leave21+' ↓ '+j.refill+' ↑ '+names[j.via]+'　 ·　'+j.count+' ↓ '+names[j.to]+'</small>':''}
@@ -197,6 +221,7 @@ function offers(kind='taxi',bike=0){
  <div class="lifeTabs"><button id="wallet">Fleet · ${fmt(wallet.cash)}</button>
  ${wallet.last?'<button id="continue16">Komeza · Resume</button>':''}<button id="legacy">Indi mirimo</button></div>`;
  const $=s=>box.querySelector(s);
+ if($('#express27'))$('#express27').onclick=()=>launch(express27());
  $('#dismiss').onclick=close;
  box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>offers(b.dataset.type,bike));
  box.querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>offers(kind,+b.dataset.bike));
@@ -302,18 +327,24 @@ function hud(page,g){
  const ticket22=scan22?' · '+scan22+' / '+(j.exchange?j.refill:j.count)+' · '+(j.exchange?j.onward:j.tickets[scan22-1].fare)+' RWF':'';
  const status=j?title+ticket22+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
- const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
+ const platform=j?.line27&&!m.foot&&g.v<.12&&m.remaining<=3.6&&['ride','pickup'].includes(j.stage);
+ const door=j?.signal27?'<button id="signal27">← Erekana · Sohoka</button>':j?.ready27?'<button id="close27">Funga inzugi</button>':platform?'<button id="open27">Fungura inzugi</button>':'';
+ const content=door+(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="route16">GPS</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
+ '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="route16">GPS</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
  if(content===previous)return;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
    switch(e.target.id){
+     case 'open27':if(g.v<.12&&m.remaining<=3.6)j.open27=true;break;
+     case 'close27':if(j.ready27)j.close27=true;break;
+     case 'signal27':j.signal27=false;m.blink27=g.t+5;checkpoint(m);break;
      case 'pump17':L.fill(g);break;
      case 'walk17':L.walk(g);break;
      case 'fleet17':L.fleet(g,state().view);break;
      case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
+     case 'hide27':m.hide27=!m.hide27;break;
      case 'route16':R.live15.openMap(g);break;
 
      case 'drone24':m.orbit22=false;m.cam=m.cam===5?0:5;break;
@@ -329,6 +360,6 @@ function hud(page,g){
    }
  };
 }
-Object.assign(L,{dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+Object.assign(L,{express27,dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
  input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
 })(RW,THREE);

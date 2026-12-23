@@ -1,14 +1,20 @@
-APPO KIGALI RUSH V26.0.2   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V27   /   REAL KIGALI EXPERIENCE
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android APK deferred.
+Android uses its own test package (appo27).
+Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
+Fungura inzugi → Funga inzugi → Erekana · Sohoka.
+Manually leave each platform. GPS − hides the map and route arrows.
+Muhima → Downtown → Convention Centre → Remera → BK Arena.
+Garage → Lift raises the vehicle. SIGANWA → Championship resumes the next event.
+The notes below describe earlier modes. Ordinary job doors are automatic.
 
 V26   /   MANUAL RACING
 Select SIGANWA. Use left/right to steer and slow down before corners.
 Hold brake after stopping to reverse. Steer back onto the road yourself.
 Traffic leaves room for manoeuvres when a stopped car is boxed in.
-Championship covers three events. Replay is available at the finish.
+Championship covers seven events. Replay is available at the finish.
 Garage L and R open individual doors. Use + and - to zoom.
 Vehicle names are game labels for stylised models, not licensed replicas.
 Akazi starts new careers on a service road by the station. Roads use the
@@ -95,8 +101,7 @@ Kanda M uri muri Kigali GPS, ushake aho ujya. Kurikira GPS ishyiraho inzira.
 Kanda iburyo ku ikarita uhitemo n’ahandi ku muhanda.
 Imyambi yerekana aho ukata.
 Tab ihindura aho ujya. Shift + Tab isubiza inyuma urutonde.
-Y ituma imodoka yitwara ikurikira GPS. Nukata cyangwa ugafata feri
-urongera uyiyobore. Kanda 1 kugeza kuri 6 guhindura kamera.
+Wiyoborera imodoka igihe cyose. Kanda 1 kugeza kuri 6 guhindura kamera.
 7 isubiramo urugendo ruheruka. F6 ifata ifoto, F ihindura amabara,
 Enter ibika ifoto muri browser. Esc igusubiza mu mukino.
 

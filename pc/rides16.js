@@ -194,9 +194,9 @@ function animate(v,g,t){
  for(const [i,p] of d.actors.entries()){
    const stays=bus&&(j.exchange||exit&&j.via!==null)&&i>=j.leave21;
    const standing=bus&&p.seat[1]>.48;
-   if(bus&&(j.exchange||j.refilled)&&i<j.refill&&!p.replaced){
+   if(bus&&(j.exchange||j.refilled)&&i<j.refill&&p.replaced!==(j.cycle27||0)+(j.exchange?1:0)){
      p.root.visible=false;const next=actor(v.hero.userData.body,i+33,false);
-     d.actors[i]={...next,replaced:true,seat:p.seat};continue;
+     d.actors[i]={...next,replaced:(j.cycle27||0)+(j.exchange?1:0),seat:p.seat};continue;
    }
    const u=onboard||stays?6:moving?time-(i-(j.exchange?0:(j.dropped||0)))*(bus?.87:1.65):0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
    const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5+ext:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
@@ -237,7 +237,7 @@ function animate(v,g,t){
    open=Math.max(open,ease((u-1.68)/.79)*(1-ease((u-3.91)/.78)));
  }
  if(bus){
-   const slide=moving?ease((time-1.16)/.61)*(1-ease((time-duration+1.8)/.68)):0;
+   const slide=j.line27&&moving?(j.ready27?1-ease((j.closeTime27||0)/.72):j.exchange?1:ease(j.timer/.68)):moving?ease((time-1.16)/.61)*(1-ease((time-duration+1.8)/.68)):0;
    d.exit23.position.set(1.18+(exit?.14*slide:0),0,3.5+ext-(exit?.894*slide:0));
    const front=exit?0:slide;
    d.gate.position.z=-3.92-front*.52;d.second21.position.z=-3.37+front*.52;

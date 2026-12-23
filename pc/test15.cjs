@@ -183,7 +183,7 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
 // Independent test driver. Only the normal input interface is used.
 for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
  const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
- RW.cup25.start(game,[type,5,3,0]);
+ RW.cup25.start(game,[type,0,3,0]);
  const c=world.cup,r=c.cars[7];
  assert.equal(world.traffic.length,7);
  for(let i=0;i<(type==='Sprint'?18000:type==='400 m'?4200:295)&&!c.result;i++){
@@ -197,7 +197,7 @@ for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
   assert.equal(c.result,'FINISH');assert.ok(c.prize>0&&c.frames.length>25);
  }else assert.ok(r.d>25);
 }
-for(let route=0;route<6;route++){
+for(let route=0;route<7;route++){
  const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
  RW.cup25.start(game,['Circuit',route,3,1]);
  const {nodes,cars}=world.cup;

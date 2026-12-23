@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   26',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   27',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -57,7 +57,15 @@ function build(){
  const shadow=new T.Mesh(new T.PlaneGeometry(4.45,6.8),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.021;shadow.renderOrder=7;room.add(shadow);
  const mirror=new T.Group();mirror.scale.y=-1;room.add(mirror);
- return {room,camera,shadow,person,mirror,zoom:1,solo:0,lamps:true,lower:0};
+ const lift=new T.Group();room.add(lift);
+ const legs=[];
+ for(const side of [-1,1]){
+   const ram=block(0x93a2a9,side*.68,.01,0,.16,.01,1.5);
+   legs.push(ram);
+   const rail=block(0xefa623,side*.68,0,0,.29,.1,3.65);lift.add(rail);
+   for(const end of [-1,1])lift.add(block(0x1e292f,side*.68,.047,end*1.45,.4,.05,.48));
+ }
+ return {lift,legs,up:false,room,camera,shadow,person,mirror,zoom:1,solo:0,lamps:true,lower:0};
 }
 C.tools=v=>{
  const box=document.querySelector('.garageTools');
@@ -71,6 +79,7 @@ C.tools=v=>{
  state.solo=0;
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
+ option('Lift',el=>{state.up=!state.up;el.textContent=state.up?'Lower':'Lift'});
  option('LED',()=>state.lamps=!state.lamps);
  option('−',()=>state.zoom=Math.min(1.24,state.zoom+.09));
  option('+',()=>state.zoom=Math.max(.67,state.zoom-.09));
@@ -85,7 +94,13 @@ C.studio=(v,t)=>{
  person.pose(t,0,0,0,.8+.15*Math.sin(t*3));
  camera.aspect=v.camera.aspect;camera.position.set(0,2.36,7.28*s.zoom);
  camera.lookAt(0,.88,0);camera.translateX(camera.position.z*camera.aspect*.173);camera.updateProjectionMatrix();
- h.position.set(0,.036,0);h.rotation.set(0,v.angle,0);b.position.y=y-s.lower;
+ s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
+ s.lift.rotation.y=v.angle;
+ for(const ram of s.legs){
+   ram.scale.y=Math.max(.001,s.lift.position.y);ram.position.y=ram.scale.y/2;
+   ram.position.set(Math.sign(s.legs.indexOf(ram)-.5)*.68,ram.position.y,0).applyAxisAngle(new T.Vector3(0,1,0),v.angle);
+ }
+ h.position.set(0,.036+Math.max(0,s.lift.position.y+.08),0);h.rotation.set(0,v.angle,0);b.position.y=y-s.lower;
  shadow.rotation.z=v.angle;
  room.add(h);
  try{
