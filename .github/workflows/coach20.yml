@@ -24,8 +24,8 @@ jobs:
         run: |
           if ! command -v convert >/dev/null; then sudo apt-get update && sudo apt-get install -y imagemagick; fi
           curl --fail --location --retry 2 --max-time 100 -O "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/Appo-Kigali-Rush-20-PC.zip"
-          curl --fail --location --retry 2 --max-time 30 -o sums20.txt "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/SHA266SUMS.txt"
-          grep 'Appo-Kigali-Rush-20-PC.zip' sums20.txt | sha266sum -c -
+          curl --fail --location --retry 2 --max-time 30 -o sums20.txt "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/SHA256SUMS.txt"
+          grep 'Appo-Kigali-Rush-20-PC.zip' sums20.txt | sha256sum -c -
           node pc/cache21.mjs
           APPO_CACHED21=1 node pc/build.mjs
           node pc/android16.mjs
@@ -51,13 +51,13 @@ jobs:
           zip -q -3 -r "$GITHUB_WORKSPACE/$PC" Play.html Game Readme.txt
           unzip -tq "$GITHUB_WORKSPACE/$PC"
           cd "$GITHUB_WORKSPACE"
-          sha266sum "$PC" > PC-SHA266.txt
+          sha256sum "$PC" > PC-SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: pc26
           path: |
             Appo-Kigali-Rush-26.0.0-PC.zip
-            PC-SHA266.txt
+            PC-SHA256.txt
           compression-level: 0
   publish-pc:
     runs-on: ubuntu-24.04
@@ -72,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha266sum -c PC-SHA266.txt
-          gh release create kigali-v26.0.0 "$PC" PC-SHA266.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V26.0.0 · Kigali Street Cup" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Choose SIGANWA for manual steering against 7 rivals. Brake before turns. Hold brake to reverse. Reset adds 3 seconds. Nyabugogo scenery is an approximation. Android APK deferred."
+          sha256sum -c PC-SHA256.txt
+          gh release create kigali-v26.0.0 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V26.0.0 · Kigali Street Cup" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Choose SIGANWA for manual steering against 7 rivals. Brake before turns. Hold brake to reverse. Reset adds 3 seconds. Nyabugogo scenery is an approximation. Android APK deferred."
           gh release view kigali-v26.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
           grep -F "/kigali-v26.0.0/$PC" listed.txt
