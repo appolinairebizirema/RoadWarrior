@@ -16,6 +16,7 @@ jobs:
           root="https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v24.0.1"
           curl -fsSL --retry 3 "$root/Appo-Kigali-Rush-24.0.1-PC.zip" -o Appo-Kigali-Rush-24.0.1-PC.zip
           curl -fsSL "$root/PC-SHA256.txt" | sha256sum -c -
+          mkdir -p build/PC
           unzip -q Appo-Kigali-Rush-24.0.1-PC.zip -d build/PC
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/baseline25.cjs
