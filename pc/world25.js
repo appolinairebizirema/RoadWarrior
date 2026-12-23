@@ -132,7 +132,7 @@ C.start=(g,args=config)=>{
  c.finish=type==='400 m'?428:c.length*c.laps-.02;
  c.cars=['Keza','Kenny','Aline','Eric','Diane','Dan','Sam','YOU'].map((name,j)=>{
   const r={name,j,v:0,kind:'sedan',variant:j%2,side:j%2?1:-1};
-  place(c,r,28-3.8*j,r.side*1.42);return r;
+  place(c,r,1.4+(7-j)*5.15,r.side*1.42);return r;
  });
  m.target=c.target;m.traffic=c.cars.slice(0,7);g.step=race;sync(m);
 };
@@ -151,6 +151,7 @@ function race(dt,i){
  g.steering+=((i.steer||0)-g.steering)*Math.min(1,dt*9);
  V14.drive(g,dt,i);
  const field=c.cars.filter(o=>!o.out).sort((a,b)=>b.d-a.d);
+ C.queueSpace(g,field.filter(o=>o!==r),c.time);
  for(const o of field){
   if(o.done)continue;
   const ahead=field.findLast(b=>b!==o&&b.d>o.d&&b.d-o.d<19&&Math.abs(b.lane-o.lane)<2.15);
@@ -164,6 +165,14 @@ function race(dt,i){
    const goal=(18+6*c.level-o.j*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*o.j));
    speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*dt);
   }
+  // Leave extra headway behind a slow player, even on overlapping course sections.
+  const gap=C.clearance(o,r);
+  if(gap<C.buffer(o,true)&&Math.cos(o.yaw-r.yaw)>.5&&r.v<o.v+2){
+    speed=Math.max(0,Math.min(speed,Math.max(o.v-19*dt,r.v+(gap-4.6)*.74)));
+  }
+  if(o.yieldUntil26>c.time){
+    speed=o.backUntil26>c.time?-Math.min(1.85,o.d/dt):0;lane=o.lane;
+  }
   const old={...o},blocked=()=>field.some(b=>b!==o&&!b.done&&Math.abs(o.y-b.y)<3&&
     ((Math.abs(b.d-o.d)<5.3&&Math.abs(b.lane-o.lane)<2.16)||C.overlap(o,b)));
   const advance=l=>place(c,o,Math.min(c.finish,old.d+speed*dt),l);
@@ -171,7 +180,7 @@ function race(dt,i){
   if(blocked()){
     Object.assign(o,old);speed=0;o.stuck=(old.stuck||0)+dt;
     // Recover from a boxed-in corner on a free lane behind the contact.
-    if(o.stuck>1.25){
+    if(o.stuck>1.25&&!(o.yieldUntil26>c.time)){
       const opposing=Math.abs(o.d-r.d)>60&&Math.hypot(o.x-r.x,o.z-r.z)<12;
       if(opposing)o.side=Math.sign(o.lane)||1;
       recover:for(let back=opposing?15:0;back<=42&&back<old.d;back+=3){
@@ -185,7 +194,7 @@ function race(dt,i){
       }
     }
   }else o.stuck=0;
-  o.braking=speed<old.v;o.v=speed;
+  o.braking=speed<old.v;o.v=Math.max(0,speed);
   if(o.d>=c.finish){o.done=true;o.time=c.time}
  }
  g.v=r.v;g.z=Math.max(0,r.d);g.drivetrain(dt);g.ride.step(g,dt);sync(m);
@@ -248,6 +257,54 @@ function rect(o){
  const a=o.yaw,s=Math.sin(a),c=Math.cos(a),bus=o.kind==='bus',ext=o.hero&&bus&&!window.mobile16?1.76:0;
  return [o.x-s*ext,o.z+c*ext,s,c,bus?4.32+ext:o.kind==='truck'?3.3:o.kind==='moto'||o.kind==='bike'?1.23:2.54,bus?1.31:o.kind==='moto'||o.kind==='bike'?.52:1.07];
 }
+// Clearance along a driver's heading, measured between bumpers, not centres.
+// The projected half-length includes the extra section behind the PC coach.
+C.clearance=(follower,leader)=>{
+ if(!leader||!Number.isFinite(leader.x)||Math.abs(follower.x-leader.x)>52||Math.abs(follower.z-leader.z)>52)return Infinity;
+ const [x,z,s,c,len,w]=rect(follower),[X,Z,S,D,L,W]=rect(leader);
+ const ahead=(X-x)*s-(Z-z)*c;
+ if(ahead<=0)return Infinity;
+ const parallel=Math.abs(s*S+c*D),across=Math.abs(s*D-c*S);
+ if(Math.abs((X-x)*c+(Z-z)*s)>w+W*parallel+L*across+.24)return Infinity;
+ return ahead-len-L*parallel-W*across;
+};
+C.buffer=(o,player=false)=>{
+ const v=Math.max(0,o.v||0);
+ return (player?4.6:o.kind==='bus'||o.kind==='truck'?3.4:2.5)+.66*v+v*v/22;
+};
+// If traffic pins the player, pass a request for space down the queue.
+// Only the other drivers move. Each still checks its rear before backing up.
+C.queueSpace=(g,list,clock)=>{
+ const m=g.world15,hero=C.body(m);
+ const cars=list.filter(o=>o&&!o.done&&!o.out&&Number.isFinite(o.x));
+ if(g.v>3&&!g.reverse)return;
+ const front=cars.some(o=>C.clearance(hero,o)<4.8);
+ for(const o of cars){
+   if(Math.cos(o.yaw-m.a)<.58||o.v>3.5)continue;
+   const gap=C.clearance(o,hero);
+   if(gap<(g.reverse?6.5:front?5.2:2.25)){
+     o.yieldUntil26=clock+2.4;o.space26=true;
+   }
+ }
+ for(let n=0;n<cars.length;n++){
+   let changed=false;
+   for(const o of cars)if(o.space26){
+     for(const rear of cars){
+       if(rear===o||rear.space26||rear.v>3.5||Math.cos(rear.yaw-o.yaw)<.67)continue;
+       if(C.clearance(rear,o)<3.1){rear.space26=true;rear.yieldUntil26=clock+1.6;changed=true}
+     }
+   }
+   if(!changed)break;
+ }
+ for(const o of cars){
+   if(o.space26){
+     o.space26=false;
+     // Keep a reserve for stopped or crossing traffic behind this vehicle.
+     const look={...o,yaw:o.yaw+Math.PI};
+     if(!cars.some(b=>b!==o&&C.clearance(look,b)<.68))o.backUntil26=clock+.17;
+   }
+ }
+};
 C.overlap=(u,v)=>{
  if(!v||Math.abs(u.x-v.x)>17||Math.abs(u.z-v.z)>17)return false;
  const [x,z,s,c,l,w]=rect(u),[X,Z,S,D,L,W]=rect(v),a=Math.abs(s*S+c*D),b=Math.abs(s*D-c*S),i=x-X,j=z-Z;

@@ -232,3 +232,23 @@ for(let route=0;route<6;route++){
  assert.ok(game.reverse&&!c.offRoad,'manual reverse must return from shoulder');
  console.log('No auto recovery, no reset penalty, reverse re-entry verified');
 }
+// Recreate a boxed-in car on the narrow Nyabugogo service road. A stopped
+// lead car cannot advance, so two following drivers must make space safely.
+{
+ const game=new RW.Race(RW.load(),'free',0,noop),m=N.start(game),C=RW.cup25;
+ const a=35259,b=35260,p=N.points[a],q=N.points[b],len=N.dist(p,q),dx=(q[0]-p[0])/len,dz=(q[1]-p[1])/len;
+ const pos=d=>({x:p[0]+dx*d-dz*3.1*.48,z:p[1]+dz*d+dx*3.1*.48,yaw:Math.atan2(dx,-dz)});
+ const vehicle=d=>({...pos(d),d,a,b,width:3.1,y:p[2],v:0,turns:0,stop:60,kind:'sedan'});
+ Object.assign(m,pos(21));m.a=m.yaw;m.road=N.nearest(m.x,m.z);m.h=m.road.h;
+ m.pool=[];m.scan=600;m.traffic=[vehicle(27),vehicle(15),vehicle(9)];
+ const start=[m.x,m.z,m.a];
+ for(let i=0;i<240;i++){
+   game.step(1/60,{steer:0,brake:false,gas:false});
+   assert.ok(!m.traffic.some(o=>o&&C.overlap(o,C.body(m))));
+   assert.ok(!C.overlap(m.traffic[1],m.traffic[2]));
+ }
+ assert.deepEqual([m.x,m.z,m.a],start);
+ assert.ok(C.clearance(m.traffic[1],C.body(m))>4,'rear car must make space');
+ assert.ok(m.traffic[2].d<8,'the queue must give way too');
+ console.log('Nyabugogo queue cleared',C.clearance(m.traffic[1],C.body(m)).toFixed(2),'m without moving player');
+}

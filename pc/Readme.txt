@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V26.0.1   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V26.0.2   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -7,6 +7,7 @@ Android APK deferred.
 V26   /   MANUAL RACING
 Select SIGANWA. Use left/right to steer and slow down before corners.
 Hold brake after stopping to reverse. Steer back onto the road yourself.
+Traffic leaves room for manoeuvres when a stopped car is boxed in.
 Championship covers three events. Replay is available at the finish.
 Garage L and R open individual doors. Use + and - to zoom.
 Vehicle names are game labels for stylised models, not licensed replicas.

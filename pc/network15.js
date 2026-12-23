@@ -173,6 +173,8 @@ function step(dt,i){
 }
 function traffic(g,dt){
  const m=g.world15;
+ const C=R.cup25,hero=C.body(m);
+ if(!m.testRoute26)C.queueSpace(g,m.traffic,g.t);
  if(!m.pool||g.t>m.scan){m.pool=near(m.x,m.z,2);m.scan=g.t+1}
  for(let j=0;j<8+g.s.density*5;j++){
    let e=m.traffic[j];
@@ -194,11 +196,24 @@ function traffic(g,dt){
    if(e.kind==='bus'&&l-e.d<15&&e.visited20!==e.b&&stops.includes(e.b)){
      e.stop=g.t+5;e.visited20=e.b;
    }
-   const wait=(gap<13&&ahead>0&&Math.abs((m.x-e.x)*z-(m.z-e.z)*x)<2.4)||m.traffic.some(o=>o&&o!==e&&Math.hypot(e.x-o.x,e.z-o.z)<8&&(o.x-e.x)*x+(o.z-e.z)*z>0&&Math.cos(e.yaw-o.yaw)>.7);
-   e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);e.d+=dt*e.v;
+   const rearGap=C.clearance(e,hero);
+   const wait=rearGap<C.buffer(e,true)+(g.v<1?1.4:0)||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)&&Math.cos(e.yaw-o.yaw)>.52);
+   e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
+     e.braking=true;e.v=0;
+     if(e.backUntil26>g.t&&!yieldToWalker){
+       e.d-=1.7*dt;
+       if(e.d<0){
+         const prev=e.backEdges26?.at(-1);
+         if(prev){
+           e.backEdges26=e.backEdges26.slice(0,-1);e.b=e.a;e.a=prev.a;e.width=prev.width;
+           e.d+=dist(points[e.a],points[e.b]);e.turns=Math.max(0,e.turns-1);
+         }else e.d=0;
+       }
+     }
+   }else e.d+=dt*e.v;
    if(R.cup25.overlap(e,R.cup25.body(m))||m.traffic.some(o=>o!==e&&R.cup25.overlap(e,o))||(m.foot&&R.cup25.inside(e,m.foot.x,m.foot.z))){
      if(!previous)delete m.traffic[j];
-     else m.traffic[j]={...previous,braking:true,v:0};
+     else m.traffic[j]={...previous,braking:true,v:0,d:Math.max(0,previous.d-(previous.v||0)*dt)};
      continue;
    }
    if(!m.assist&&gap<2.7&&g.v>4&&!g.hurt){g.hp=Math.max(10,g.hp-12);g.v*=.46;g.hurt=1;g.emit('hit');m.side=Math.sign(e.x-m.x)}
@@ -209,6 +224,7 @@ function traffic(g,dt){
    }else e.indicator=0;
    if(e.d>=l){
      let options=adj[e.b].filter(k=>k.to!==e.a);if(!options.length)options=adj[e.b];
+     e.backEdges26=[...(e.backEdges26||[]).slice(-2),{a:e.a,width:e.width}];
      e.a=e.b;const option=options[(j+e.turns++)%options.length];e.b=option.to;e.width=option.width;e.d-=l;
      if(e.kind==='bus'&&e.turns%15===0)e.stop=g.t+3.5;
    }
