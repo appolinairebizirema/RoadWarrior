@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-26-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-27-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -48,6 +48,12 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
      for(const part of (await p.screenshot({type:'jpeg',quality:82})).toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+k+' '+part);
    };
+   await p.reload();await click('[data-act=jobs]');await click('[data-type=bus]');await click('#express27');
+   await click('#hide27');await snap(mobile?'BUSPHONE':'PLATFORM');
+   assert.ok(await p.evaluate(()=>{
+     const {g,view}=RW.life16.state(),m=g.world15;
+     return m.hide27&&view.bay27.visible&&m.target===5&&m.remaining<16&&!m.assist;
+   }));
    await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');
    assert.equal(await p.evaluate(()=>RW.life16.state().g?.world15?.cup?.cars.length),8);
    assert.equal(await p.locator('#reset26').count(),0);await snap(mobile?'PHONE':'GRID');

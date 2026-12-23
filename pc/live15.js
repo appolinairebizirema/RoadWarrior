@@ -108,6 +108,30 @@ function guide(v,m){
    v.arrows16=Array.from({length:10},()=>{const o=new T.Mesh(geometry,mat);v.district15.group.add(o);return o});
  }
  for(const a of v.arrows16)a.visible=false;
+ // Painted boarding area remains visible with navigation switched off.
+ if(v.bay27)v.bay27.visible=false;
+ if(m.shift?.line27&&m.shift.stage!=='done'&&!m.replay&&m.remaining<125){
+   if(!v.bay27){
+     const bay=v.bay27=new T.Group(),paint=new T.MeshBasicMaterial({color:0xffcc33});
+     for(const side of [-1,1]){
+       const stripe=new T.Mesh(new T.BoxGeometry(.14,.015,12),paint);
+       stripe.position.x=side*1.65;bay.add(stripe);
+       for(const end of [-1,1]){
+         const corner=new T.Mesh(new T.BoxGeometry(.82,.015,.14),paint);
+         corner.position.set(side*1.31,0,end*6);bay.add(corner);
+       }
+     }
+     const pad=new T.Mesh(new T.BoxGeometry(3.12,.01,6.8),new T.MeshBasicMaterial({color:0x10cab0,transparent:true,opacity:.36,depthWrite:false}));
+     bay.add(pad);v.district15.group.add(bay);
+   }
+   const bay=v.bay27,p=P[N.stops[m.target]];
+   if(bay.stop!==m.target){
+     const e=N.nearest(p[0],p[1]).e;
+     bay.stop=m.target;bay.position.set(p[0],p[2]+.13,p[1]);
+     bay.rotation.set(Math.atan2(e.q[2]-e.p[2],e.len),-e.angle,0,'YXZ');
+   }
+   bay.visible=true;
+ }
  if(m.hide27||m.arrived||m.replay)return;
  let p=[m.x,m.z,m.h],gap=8,j=0;
  for(const n of m.path){
@@ -220,7 +244,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-26-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-27-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

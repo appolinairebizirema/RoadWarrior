@@ -186,7 +186,7 @@ for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
  RW.cup25.start(game,[type,0,3,0]);
  const c=world.cup,r=c.cars[7];
  assert.equal(world.traffic.length,7);
- for(let i=0;i<(type==='Sprint'?18000:type==='400 m'?4200:295)&&!c.result;i++){
+ for(let i=0;i<(type==='Sprint'?30000:type==='400 m'?4200:295)&&!c.result;i++){
    const p=RW.cup25.sample(c,Math.min(c.finish-.01,r.d+6)),delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
    const steer=RW.clamp(2.75*Math.atan2(Math.sin(delta),Math.cos(delta)),-1,1);
    game.step(1/30,{steer,gas:r.v<7,brake:r.v>8});

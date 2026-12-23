@@ -167,7 +167,7 @@ function step(g,dt){
  if(j.signal27){g.v=0;return true}
  if(m.remaining<=3.6&&g.v<(j.line27?.12:.65)){
    if(j.line27&&!j.open27)return false;
-   j.open27=false;j.refilled=false;
+   j.open27=false;if(j.line27&&j.via!==null)j.refilled=false;
    j.auto=!!(j.autoApproach||m.assist);j.prevCam=m.cam;
    j.stage=j.stage==='ride'?'exit':'enter';j.timer=0;
    g.v=g.vx=g.steering=m.roll=m.slide=0;g.reverse=false;m.assist=false;
