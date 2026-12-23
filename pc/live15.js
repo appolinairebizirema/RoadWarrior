@@ -2,6 +2,7 @@
 const N=R.network15,P=N.points,cams=['CHASE','COCKPIT','BONNET','BUMPER','WHEEL','DRONE'];
 let state,board,mix;
 function choose(m,id){
+ if(m.shift&&m.shift.stage!=='done')return;
  m.target=id;m.assist=false;m.arrived=false;m.autoPath=null;N.gps(m);
 }
 function openMap(g){
@@ -97,6 +98,7 @@ function openMap(g){
  dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
  input.oninput=list;
  $('.closeMap').onclick=close;
+ if(m.shift&&m.shift.stage!=='done')$('.goRoute').hidden=true;
  $('.goRoute').onclick=()=>{choose(m,selected);close()};
  list();drawMap(true);input.focus();
 }
@@ -167,13 +169,45 @@ function cue(m){
  const d=N.steerTo(m);
  return m.arrived?'You have arrived at '+N.label(m.target):(Math.abs(d)>2?'Turn around':Math.abs(d)<.32?'Continue':d<0?'Turn left':'Turn right')+' towards '+N.label(m.target);
 }
+// Share a single filtered noise source between ambient layers and air valves.
+function ambience27(c,output){
+ const buffer=c.createBuffer(1,c.sampleRate*2,c.sampleRate),data=buffer.getChannelData(0);
+ for(let k=0;k<data.length;k++)data[k]=Math.random()*2-1;
+ const noise=c.createBufferSource();noise.buffer=buffer;noise.loop=true;noise.start();
+ function layer(source,hz,Q){
+   const filter=c.createBiquadFilter(),amp=c.createGain();
+   filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=Q;amp.gain.value=0;
+   source.connect(filter).connect(amp).connect(output);return amp.gain;
+ }
+ const people=layer(noise,610,1.85),air=layer(noise,2050,1.28);
+ let last,door='';
+ return m=>{
+   const j=m?.shift;
+   const t=c.currentTime,distance=m?N.dist([m.x,m.z],P[N.stops[5]]):Infinity;
+   people.setTargetAtTime(Math.max(0,1-distance/108)**2*(.13+.025*Math.sin(t*2.2)+.017*Math.cos(t*3.73)),t,.09);
+   if(!m){last=null;air.cancelScheduledValues(t);air.setTargetAtTime(0,t,.05);return}
+   const event=j?.line27&&['enter','exit'].includes(j.stage)?(j.close27?'close':j.stage):'';
+   if(m===last&&event&&event!==door){
+     air.cancelScheduledValues(t);air.setTargetAtTime(.28,t,.022);
+     air.setTargetAtTime(0,t+.21,.112);
+     if(event==='close'){
+       const osc=c.createOscillator(),amp=c.createGain();
+       osc.frequency.value=815;amp.gain.value=.046;
+       amp.gain.exponentialRampToValueAtTime(.0001,t+.17);
+       osc.connect(amp).connect(output);osc.start();osc.stop(t+.18);
+     }
+   }
+   last=m;door=event;
+ };
+}
 function sound(m){
  const {snd,s}=state(),c=snd.ctx;
- if(!m||!s.sound||!c||!c.createStereoPanner){if(mix)mix.g.gain.value=0;return}
+ if(!m||!s.sound||!c||!c.createStereoPanner){if(mix){mix.g.gain.value=0;mix.ambient(null)}return}
  if(!mix){
   const o=c.createOscillator(),p=c.createStereoPanner(),g=c.createGain();
-  o.type='triangle';g.gain.value=0;o.connect(p).connect(g).connect(snd.gain);o.start();mix={o,p,g};
+  o.type='triangle';g.gain.value=0;o.connect(p).connect(g).connect(snd.gain);o.start();mix={o,p,g,ambient:ambience27(c,snd.gain)};
  }
+ mix.ambient(m);
  let best=36,pan=0,hz=50;
  for(const e of m.traffic)if(e){
    const x=e.x-m.x,z=e.z-m.z,d=Math.hypot(x,z);
@@ -185,7 +219,7 @@ function sound(m){
 function hud(page,g){
  const m=page==='play'&&g?.world15;
  board.hidden=!m||m.hide27||document.body.classList.contains('still');
- sound(board.hidden?null:m);
+ sound(m);
  if(board.hidden)return;
  const c=board.getContext('2d');c.clearRect(0,0,480,358);c.fillStyle='#041321ed';c.fillRect(0,0,480,358);
  c.save();c.beginPath();c.rect(0,57,480,203);c.clip();c.translate(240,186);c.rotate(-m.a);c.scale(.81,.81);
@@ -221,9 +255,12 @@ function draw(v,g,t){
  const [slope,deck25]=R.cup25.surface(x,z,m.road.h,a,m.shift?.kind||m.fleet?.kind,true);
  const id=g.reverse?0:m.cam,cab=id===1;
  hero.visible=!cab;hero.position.set(x,(m.replay?h:deck25)+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
- body.position.y=g.ride.heave;body.rotation.set(g.ride.pitch,0,g.ride.roll);
+ const lift=(m.lift27||0)*.6,tilt=(m.tilt27||0)*.5,bank=(m.bank27||0)*.45;
+ body.position.y=g.ride.heave+lift;body.rotation.set(g.ride.pitch+tilt,0,g.ride.roll+bank);
  for(const leaf of u.doors||[])leaf.rotation.set(0,0,0);
- for(const w of u.wheels){R.travel(body,w,g.ride);w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*(g.lock27??.48):0,0,'YXZ')}
+ for(const w of u.wheels){R.travel(body,w,g.ride);
+   if(!w.userData.faceOnly)w.position.y+=(tilt*w.position.z*body.scale.z-bank*w.position.x*body.scale.x-lift)/body.scale.y;
+   w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*(g.lock27??.48):0,0,'YXZ')}
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);

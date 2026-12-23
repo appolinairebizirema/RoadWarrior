@@ -180,10 +180,11 @@ function animate(v,g,t){
    coach.rotation.z+=Math.min(.036,g.v*.002)*g.steering;
    coach.rotation.x-=g.braking?Math.min(.017,g.v*.002):0;
    coach.position.y-=.038*(onboard?(j.count-(j.dropped||0))/(ext?50:22):0);
-   coach.position.y+=Math.min(.024,g.v*.0012)*Math.sin(m.dist*1.85);
+
    for(const w of d.wheels){
      w.rotation.x=-m.dist/.46;
-     w.position.y=.46+coach.rotation.x*w.position.z-coach.rotation.z*w.position.x-coach.position.y;
+     const index=(w.position.x>0?2:0)+(w.position.z>0?1:0);
+     w.position.y=.465+(m.springs27?.[index].y||0)+coach.rotation.x*w.position.z-coach.rotation.z*w.position.x-coach.position.y;
    }
  }
  if(d.highStop19)d.highStop19.visible=!!g.braking;d.driver.pose(t,1,0,0,0,0,g.steering,g.gas?1:g.braking?-.8:0);d.driver.root.visible=!m.foot;d.red.color.setHex(g.braking?0xff8164:0xbc2114);
@@ -195,13 +196,23 @@ function animate(v,g,t){
    const stays=bus&&(j.exchange||exit&&j.via!==null)&&i>=j.leave21;
    const standing=bus&&p.seat[1]>.48;
    if(bus&&(j.exchange||j.refilled)&&i<j.refill&&p.replaced!==(j.cycle27||0)+(j.exchange?1:0)){
-     p.root.visible=false;const next=actor(v.hero.userData.body,i+33,false);
+     // Each rig owns its geometry, skeleton and cloth. Retire it on exchange.
+     p.root.removeFromParent();
+     p.root.traverse(o=>{if(o.isSkinnedMesh){o.geometry.dispose();o.material.dispose()}});
+     const next=actor(v.hero.userData.body,i+33+13*(j.cycle27||0),false);
      d.actors[i]={...next,replaced:(j.cycle27||0)+(j.exchange?1:0),seat:p.seat};continue;
    }
    const u=onboard||stays?6:moving?time-(i-(j.exchange?0:(j.dropped||0)))*(bus?.87:1.65):0,walk=ease(u/2.3),enter=ease((u-2.45)/1.4),sit=ease((u-3.35)/1.04),outside=1-walk;
    const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5+ext:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
-   let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((bus?Math.floor(i/3):i)*.67+.31),y=-.025;
+   // During boarding each traveller closes the gap as the person ahead leaves.
+
+   let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((j.line27?i*.245:(bus?Math.floor(i/3):i)*.67)+.31),y=-.025;
    if(bus){
+     if(j.line27&&moving&&!stays){
+       const slot=Math.max(0,-u/.87);
+       x=gateX+(1-walk)*(2.48+Math.min(1,slot/3)*(i%3)*.48);
+       z=gateZ+(1-walk)*(.31+slot*.245);
+     }
      const step=ease((u-2.22)/.93),aisle=ease((u-3.11)/2.23),take=ease((u-5.24)/.73);
      x=mix(x,0,step);z=mix(z,p.seat[2],aisle);x=mix(x,p.seat[0],take);
      y=mix(.002,.532,step)-(standing?0:.425)*take+.035*Math.abs(Math.sin(t*7))*(step-take);
@@ -212,21 +223,22 @@ function animate(v,g,t){
    if(j.stage==='pickup'){
      const dx=j.wait[0]-m.x,dz=j.wait[1]-m.z;
      x=dx*Math.cos(m.a)+dz*Math.sin(m.a)+gateX+2.52+(bus?i%3:i)*.47;
-     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+gateZ+.31+(bus?Math.floor(i/3):i)*.67;
+     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+gateZ+.31+(j.line27?i*.245:(bus?Math.floor(i/3):i)*.67);
      y=j.wait[2]-m.h;
      if(m.remaining<16){
        const blend=ease((16-m.remaining)/13);
-       x=mix(x,gateX+2.48+(bus?i%3:i)*.48,blend);z=mix(z,gateZ+.31+(bus?Math.floor(i/3):i)*.67,blend);y=mix(y,0,blend);
+       x=mix(x,gateX+2.48+(bus?i%3:i)*.48,blend);z=mix(z,gateZ+.31+(j.line27?i*.245:(bus?Math.floor(i/3):i)*.67),blend);y=mix(y,0,blend);
      }
    }
    p.root.visible=j.exchange||i>=(j.dropped||0)&&(!delivery||!onboard)&&j.stage!=='done'&&(j.stage!=='pickup'||m.remaining<100);
    if(d.glb17)p.root.scale.y=mix(1,d.cabin18.H,sit);p.root.position.set(x,y,z);p.root.rotation.y=direction*pi*.5*(1-enter)+(delivery?enter*pi/2:0);
    const reach=ease((u-1.8)/.53)*(1-ease((u-2.94)/.61));
    if(bus)p.root.rotation.y=exit?-pi*.5*(1-ease((u-2.75)/.51))+pi*(ease((u-2.75)/.51)-ease((u-5.16)/.71)):direction*(pi*.5+pi*.5*ease((u-2.75)/.51))*(1-ease((u-5.16)/.71));
-   p.pose(direction*t,delivery||standing?0:bus?ease((u-5.24)/.73):sit,u>0&&u<(bus?5.24:2.3)?1:0,reach,standing&&onboard?1.12:j.stage==='pickup'?.84+.12*Math.sin(t*4):0,bike?reach:0);
+   p.pose(direction*t,delivery||standing?0:bus?ease((u-5.24)/.73):sit,u>0&&u<(bus?5.24:2.3)?1:bus&&j.line27&&moving&&!stays&&u<=0?.38:0,reach,standing&&onboard?1.12:j.stage==='pickup'&&(!bus||i===0)?.84+.12*Math.sin(t*4):0,bike?reach:0,onboard?g.steering*.48:0);
    if(onboard&&bus){
-     p.root.rotation.z=-.31*m.roll;
-     p.root.rotation.x=g.braking?-.059:0;
+     const sway=standing?1.18:.54;
+     p.root.rotation.z=-sway*(m.roll+(m.bank27||0))+.009*Math.sin(t*1.8+i);
+     p.root.rotation.x=Math.min(.11,Math.max(-.11,g.ride.pitch*sway*2.3))+.006*Math.cos(t*2+i);
    }else if(bus){p.root.rotation.z=p.root.rotation.x=0}
    if(delivery&&exit)p.root.rotation.y=pi*.5;
    if(bike)p.root.rotation.z=Math.sin(enter*pi)*.22;

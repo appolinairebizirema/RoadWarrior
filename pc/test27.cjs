@@ -76,3 +76,42 @@ for(const id of [3,11,6,10,12,5]){
  }
 }
 console.log('Landmark geometry OK');
+// Only the left wheels approach the shoulder. Verify damping and settling
+// independently of frame rate and check both axles on the speed hump.
+for(const rate of [30,60,120]){
+ const a=create(),w=a.world15;
+ w.road={e:{x:0,z:-1,p:[0,0],width:3.1,kind:1,len:40,id:7}};
+ w.a=0;w.x=-2.76;w.z=-10;
+ for(let n=0;n<rate;n++)N.springs27(a,1/rate);
+ const s=w.springs27;
+ assert.ok(s[0].y-s[2].y>.04&&s[1].y-s[3].y>.04);
+ w.x=0;w.z=-17.8;
+ for(let n=0;n<rate;n++)N.springs27(a,1/rate);
+ assert.ok(s[0].y-s[1].y>.04&&s[2].y-s[3].y>.04);
+ assert.ok(s.every(p=>Math.abs(p.v)<.001&&Math.abs(p.y-p.target)<.001));
+}
+{
+ const a=create(),w=a.world15;
+ L.start(a,view,L.express27());
+ for(let n=0;n<540;n++){
+   a.step(1/60,{steer:0,gas:w.remaining>3&&a.v<2.2,brake:w.remaining<3,pressure:1});
+   if(w.remaining<=3.6&&a.v<.12)break;
+ }
+ assert.ok(w.remaining<=3.6&&a.v<.12&&!w.assist);
+ w.hide27=true;view.render(a,1);assert.ok(view.bay27.visible);
+ const j=w.shift;
+ j.open27=true;
+ for(let n=0;n<240;n++)L.step(a,1/30);
+ view.render(a,2);assert.equal(j.stage,'enter');
+ L.checkpoint(w);const saved=L.wallet.last,b=create();L.start(b,null,saved,true);
+ assert.equal(b.world15.shift.timer,j.timer);
+ assert.equal(b.world15.target,5);
+ for(const phase of ['exit','enter']){
+   j.stage=phase;j.timer=2.2;j.exchange=phase==='enter';j.transfer=14;
+   N.reset(w,14);w.target=14;L.checkpoint(w);
+   const other=create();L.start(other,null,L.wallet.last,true);
+   assert.equal(other.world15.target,14);
+   assert.equal(other.world15.shift.timer,2.2);
+ }
+}
+console.log('Wheel contacts, platform approach, boarding and transfer resume passed');

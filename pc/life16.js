@@ -102,7 +102,7 @@ function start(g,v,j,resume=false){
  }
  if(resume&&j.saved){
    const [x,z,a]=j.saved;m.x=x;m.z=z;m.a=a;m.road=N.nearest(x,z);m.h=m.road.h;
-   aim(m,j.exchange?j.transfer:j.stage==='ride'?(j.via??j.to):j.from);
+   aim(m,j.exchange?j.transfer:['ride','exit'].includes(j.stage)?(j.via??j.to):j.from);
  }
  g.hp=g.maxHp*(1-wallet.wear/130);
  if(v)v.setCar(g.s.car,{life16:j});
@@ -112,7 +112,7 @@ function checkpoint(m){
  const j=m.shift;
  if(!j||j.stage==='done')return;
  const stage=j.line27?j.stage:j.exchange?'enter':j.stage==='exit'?'ride':j.stage==='enter'?'pickup':j.stage;
- wallet.last={...j,hp:m.hp17??j.hp??j.startHP,timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
+ wallet.last={...j,hp:m.hp17??j.hp??j.startHP,timer:j.line27?j.timer:0,stage,saved:[m.x,m.z,m.a]};wallet.fuel=m.fuel;save();
 }
 function duration(j){
  if(j.kind==='bus')return 6.39+((j.exchange?j.refill:j.stage==='exit'?(j.via!==null?j.leave21:j.count-(j.dropped||0)):j.count)-1)*.87;
@@ -156,7 +156,7 @@ function step(g,dt){
            j.via=next===j.to?null:next;j.cycle27=(j.cycle27||0)+1;
          }
          j.exchange=false;j.refilled=true;j.dropped=0;
-         j.tickets=j.tickets.map((ticket,i)=>i<j.refill?{stop:j.to,fare:j.onward}:ticket);
+         j.tickets=j.tickets.map((ticket,i)=>i<j.refill?{stop:j.via??j.to,fare:j.onward}:ticket);
        }
        j.stage='ride';j.timer=0;aim(m,j.via??j.to);
        m.assist=!!(m.testRoute26&&j.auto);m.cam=j.prevCam;checkpoint(m);
@@ -165,6 +165,7 @@ function step(g,dt){
    return true;
  }
  if(j.signal27){g.v=0;return true}
+ if(j.line27&&(m.remaining>3.6||g.v>=.12))j.open27=false;
  if(m.remaining<=3.6&&g.v<(j.line27?.12:.65)){
    if(j.line27&&!j.open27)return false;
    j.open27=false;if(j.line27&&j.via!==null)j.refilled=false;
@@ -329,11 +330,12 @@ function hud(page,g){
  const station=L.station(m);
  const platform=j?.line27&&!m.foot&&g.v<.12&&m.remaining<=3.6&&['ride','pickup'].includes(j.stage);
  const door=j?.signal27?'<button id="signal27">← Erekana · Sohoka</button>':j?.ready27?'<button id="close27">Funga inzugi</button>':platform?'<button id="open27">Fungura inzugi</button>':'';
+ const tools=j?.line27?'<button id="tools27">'+(m.tools27?'−':'•••')+'</button>':'';
  const content=door+(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="route16">GPS</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
- if(content===previous)return;previous=content;bar.innerHTML=content;
+ '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
+ if(content===previous&&bar.job27===j&&bar.map27===m)return;bar.job27=j;bar.map27=m;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
    switch(e.target.id){
@@ -343,8 +345,11 @@ function hud(page,g){
      case 'pump17':L.fill(g);break;
      case 'walk17':L.walk(g);break;
      case 'fleet17':L.fleet(g,state().view);break;
-     case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
-     case 'hide27':m.hide27=!m.hide27;break;
+     case 'voice17':wallet.voice=!wallet.voice;save();if(wallet.voice){m.hide27=false;L.speak(g,true)}else window.speechSynthesis?.cancel();break;
+     case 'tools27':m.tools27=!m.tools27;break;
+     case 'hide27':m.hide27=!m.hide27;
+       if(m.hide27&&wallet.voice)window.speechSynthesis?.cancel();
+       m.lastVoice=null;break;
      case 'route16':R.live15.openMap(g);break;
 
      case 'drone24':m.orbit22=false;m.cam=m.cam===5?0:5;break;

@@ -191,8 +191,19 @@ L.street=(v,g,t)=>{
  R.cup25.updateStation(m,g.t);
  const station=N.dist([m.x,m.z],N.points[N.stops[5]])<94?5:stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
-   pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
    o.visible=station!=null&&(station===5||i<(window.mobile16?4:8));if(!o.visible)return;
+   if(station===5&&i%10===4){
+     // Travellers walk between the ticket counters along the covered apron.
+     const phase=t*.26+i*2.7,step=Math.cos(phase);
+     const depot=R.cup25.depot;
+     if(depot){
+       o.position.set(-30+10*Math.floor(i/10)+3.7*Math.sin(phase),.19,-10.27);
+       o.position.applyAxisAngle(THREE.Object3D.DEFAULT_UP,depot.yard.rotation.y).add(depot.yard.position);
+       o.rotation.y=depot.yard.rotation.y-Math.PI/2*Math.tanh(step*10);
+       pose(t+i,0,Math.abs(step));return;
+     }
+   }
+   pose(t+i,0,0,0,i%8===0?.65+.15*Math.sin(t*2):0);
    if(station===5)return R.cup25.queue(o,i);
    const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+(g.wet?2.13:1.5)+(i%2)*.54;
    o.position.set(p[0]-e.z*d+e.x*(i-3)*.87,p[2]+.1,p[1]+e.x*d+e.z*(i-3)*.87);
@@ -240,8 +251,8 @@ L.street=(v,g,t)=>{
      snd.note(1220,1500,.091,.043,'sine');snd.note(1580,1770,.064,.032,'sine',.095);
    }
    a.paid22=people22;
-   const gear=Math.min(6,1+Math.floor(g.v*.24));
-   const rpm=660+Math.max(0,g.v-(gear-1)*3.2)*(bus?197:332);
+   const gear=g.gear||1;
+   const rpm=g.engine===false?0:Math.max(640,(g.rpm||900)*(bus?.46:1));
    const firing=rpm*(bus?3:kind==='moto'?1:[3,3,3,3,2,6,4,4,8,4,6,4][g.s.car]||2)/60;
    if(a.lastDoor26!==stage&&['enter','exit','ride','done'].includes(stage)){
      snd.note(145,51,.165,.073,'triangle');snd.note(84,36,.107,.065,'sine',.16);
@@ -253,7 +264,7 @@ L.street=(v,g,t)=>{
      osc.frequency.setTargetAtTime(firing*n+(bus?1.6:.35)*Math.sin(t*8+n),t,.063);
      gain.gain.setTargetAtTime((bus?.67:.31)*(g.gas?1:.46)/n,t,.091);
    }
-   a.volume.gain.setTargetAtTime(m.foot?0:(bus?.077:kind==='moto'?.032:.043)*(g.gas?1:.6),t,.075);
+   a.volume.gain.setTargetAtTime(m.foot||g.engine===false?0:(bus?.077:kind==='moto'?.032:.043)*(g.gas?1:.6),t,.075);
    if(bus&&a.brake&&!g.braking&&t>(a.nextAir||0)){
      a.air.gain.cancelScheduledValues(t);a.air.gain.setValueAtTime(.22,t);
      a.air.gain.exponentialRampToValueAtTime(.0001,t+.68);a.nextAir=t+1;

@@ -69,3 +69,10 @@ body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
 .bay26{display:flex;gap:4px;flex-wrap:wrap}
 .bay26 button{background:#0e2a3d!important;color:#85f5dc!important;min-width:33px}
 .lifeHUD :is(#film26,#again25,#end25){pointer-events:auto;touch-action:manipulation}
+
+/* Route 27 keeps the next task visible above secondary controls. */
+.lifeHUD :is(#open27,#close27,#signal27) {
+  background:#ffc64e;color:#142331;border:1px solid #ffe2a2;
+  grid-column:1/-1;min-height:38px;font-weight:800;
+}
+.lifeHUD #tools27 {font-weight:bold;min-width:42px}

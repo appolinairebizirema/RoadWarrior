@@ -1,10 +1,10 @@
-# Appo Kigali Rush V27 · Real Kigali Experience
+# Appo Kigali Rush V27.0.1 · Real Kigali Experience
 
 Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
 
 1. Drive to the bay and brake within 3.6 m. Select **Fungura inzugi**.
 2. Watch boarding, then choose **Funga inzugi** and **Erekana · Sohoka**. Steer out yourself. At intermediate stops passengers leave and board before you close up.
-3. Follow Muhima → Downtown → Convention Centre → Remera → BK Arena. Select **GPS −** to hide the mini-map and arrows. Cam changes view. Use **8 · Seat** to see riders. Payment uses simulated RWF.
+3. Follow Muhima → Downtown → Convention Centre → Remera → BK Arena. Select **GPS −** to hide the mini-map, arrows and spoken cues. Cam changes view. Open **•••** for map, seat, walk and camera tools. Use **8 · Seat** to see riders. Payment uses simulated RWF.
 4. **SIGANWA** offers seven routes and eight drivers. Championship saves the next round and points locally after each finish. Replay changes viewpoint. In Garage try Lift and the individual door switches.
 
 Use WASD or arrows, Space for handbrake, C for camera and M for the map. Android has touch steering and pedals. Settings includes manual gears. Kinyarwanda navigation depends on device speech support.
@@ -22,6 +22,8 @@ node pc/test27.cjs
 node pc/test27.cjs build/mobile16
 gradle --no-daemon :app:assembleDebug
 ```
+
+The four springs use a damped model with approximate wheelbase, surface roughness, shoulders and bumps. The terminal, door valves and drivetrain use synthesized audio. Route 27 saves the boarding phase on page exit.
 
 The tests isolate stop transitions, route connectivity, steering input, braking and scene geometry. They simulate arrival and use a mock renderer. They cannot establish frame rates, real-device performance or that a human can drive every junction.
 

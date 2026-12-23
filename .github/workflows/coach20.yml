@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-27.0.0-PC.zip
-  APK: Appo-Kigali-Rush-27.0.0.apk
+  PC: Appo-Kigali-Rush-27.0.1-PC.zip
+  APK: Appo-Kigali-Rush-27.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -58,7 +58,7 @@ jobs:
         with:
           name: pc27
           path: |
-            Appo-Kigali-Rush-27.0.0-PC.zip
+            Appo-Kigali-Rush-27.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
   apk:
@@ -89,7 +89,7 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$aapt" dump badging "$APK" > apk-badging.txt
           grep -Fm1 'Appo Kigali Rush 27' apk-badging.txt
-          grep -F "versionName='27.0.0'" apk-badging.txt
+          grep -F "versionName='27.0.1'" apk-badging.txt
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
@@ -102,6 +102,50 @@ jobs:
         with:
           name: apk27
           path: |
-            Appo-Kigali-Rush-27.0.0.apk
+            Appo-Kigali-Rush-27.0.1.apk
             APK-SHA256.txt
           compression-level: 0
+  emulator:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk27
+      - name: Launch the packaged offline game in an Android 14 WebView
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          test -c /dev/kvm
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n rush27 -k "system-images;android-34;google_apis;x86_64" --device pixel_4
+          emulator -avd rush27 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 -camera-back none -camera-front none > emulator.log 2>&1 &
+          trap 'adb emu kill || true; tail -20 emulator.log' EXIT
+          timeout 200 adb wait-for-device
+          for n in {1..100}; do
+            if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell getprop sys.boot_completed | grep 1
+          adb shell input keyevent 82
+          adb shell wm size 720x1280
+          adb shell wm density 300
+          adb install -t "$APK"
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb logcat -c
+          adb shell am start -W -n com.appo.roadwarrior.kigalirush.appo27/com.appo.roadwarrior.MainActivity
+          for n in {1..90}; do
+            adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
+            if grep -Fq 'Menu ready' app.log; then break; fi
+            sleep 2
+          done
+          sleep 5
+          adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
+          cat app.log
+          grep -Fq 'Menu ready' app.log
+          adb shell pidof com.appo.roadwarrior.kigalirush.appo27
+          if grep -Eq 'FATAL EXCEPTION|Uncaught|WebGL initialization failed' app.log; then exit 1; fi

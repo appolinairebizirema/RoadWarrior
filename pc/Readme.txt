@@ -1,10 +1,11 @@
-APPO KIGALI RUSH V27   /   REAL KIGALI EXPERIENCE
+APPO KIGALI RUSH V27.0.1   /   REAL KIGALI EXPERIENCE
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
 Android uses its own test package (appo27).
 Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
 Fungura inzugi → Funga inzugi → Erekana · Sohoka.
+Tap ••• for the map, seat, walk and photo tools.
 Manually leave each platform. GPS − hides the map and route arrows.
 Muhima → Downtown → Convention Centre → Remera → BK Arena.
 Garage → Lift raises the vehicle. SIGANWA → Championship resumes the next event.

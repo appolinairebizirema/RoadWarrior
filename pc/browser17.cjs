@@ -54,6 +54,39 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      const {g,view}=RW.life16.state(),m=g.world15;
      return m.hide27&&view.bay27.visible&&m.target===5&&m.remaining<16&&!m.assist;
    }));
+   await click('#tools27');await p.locator('#route16').waitFor();await click('#tools27');
+   // Exercise the real HUD at an isolated arrival and advance passenger timers.
+   await p.evaluate(()=>{
+     const {g}=RW.life16.state(),m=g.world15;
+     RW.network15.reset(m,5);m.remaining=0;g.v=0;
+   });
+   await click('#open27');
+   await p.waitForFunction(()=>RW.life16.state().g.world15.shift.stage==='enter');
+   await p.evaluate(()=>{
+     const j=RW.life16.state().g.world15.shift;
+     j.timer=RW.life16.duration(j)-.005;
+   });
+   await click('#close27');
+   await p.evaluate(()=>{RW.life16.state().g.world15.shift.closeTime27=.719});
+   await click('#signal27');
+   assert.ok(await p.evaluate(()=>{
+     const {g}=RW.life16.state(),m=g.world15;
+     return m.target===14&&m.shift.stage==='ride'&&!m.shift.signal27&&!m.assist;
+   }));
+   if(!mobile){
+     for(const [id,name] of [[3,'KCC'],[11,'STADIUM'],[10,'ARENA'],[6,'CBD']]){
+       await p.evaluate(id=>{
+         const {g}=RW.life16.state(),m=g.world15;
+         m.target=id;RW.network15.reset(m,id);m.cam=0;
+       },id);
+       await p.waitForFunction(id=>!!RW.life16.state().view.district15.group.getObjectByName('Kigali27-'+id),id);
+       await p.evaluate(id=>{
+         const {g,view}=RW.life16.state(),m=g.world15,u=view.district15.group.getObjectByName('Kigali27-'+id);
+         m.a=Math.atan2(u.position.x-m.x,m.z-u.position.z);
+       },id);
+       await snap(name);
+     }
+   }
    await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');
    assert.equal(await p.evaluate(()=>RW.life16.state().g?.world15?.cup?.cars.length),8);
    assert.equal(await p.locator('#reset26').count(),0);await snap(mobile?'PHONE':'GRID');

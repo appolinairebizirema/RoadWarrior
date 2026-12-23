@@ -63,7 +63,7 @@ L.pedestrian=(v,g,t)=>{
 };
 L.speak=(g,now=false)=>{
  const m=g.world15;
- if(!W.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||m.foot)return;
+ if(m.hide27||!W.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||m.foot)return;
  if(!now&&g.t<(m.nextVoice||0))return;
  const text=R.live15.cue(m).replace('You have arrived at','Ugeze kuri').replace('Turn around','Hindukira').replace('Continue','Komeza').replace('Turn left','Katira ibumoso').replace('Turn right','Katira iburyo').replace(' towards ',' ugana ');m.nextVoice=g.t+5;
  if(!now&&m.lastVoice===text)return;

@@ -192,7 +192,7 @@ function race(dt,i){
   o.braking=speed<old.v;o.v=Math.max(0,speed);
   if(o.d>=c.finish){o.done=true;o.time=c.time}
  }
- g.v=r.v;g.z=Math.max(0,r.d);g.drivetrain(dt);g.ride.step(g,dt);sync(m);
+ g.v=r.v;g.z=Math.max(0,r.d);g.drivetrain(dt);g.ride.step(g,dt);sync(m);N.springs27(g,dt);
  c.rank=1+c.cars.filter(o=>o!==r&&!o.out&&(o.done||o.d>r.d)).length;
  if(c.type==='Elimination'&&field.length>2&&field[0].d>=c.length*(9-field.length)){
    const last=field.at(-1);last.out=true;if(last===r)c.result='ELIMINATED';
@@ -334,7 +334,20 @@ C.queue=(o,i)=>{
 };
 C.station=(parent,sign)=>{
  const yard=new T.Group(),b=new R.Batch();
- const moving=[];C.depot={yard,moving};
+ const moving=[],lights=new R.Batch();C.depot={yard,moving};
+ for(let lane=-3;lane<=3;lane++){
+   const x=lane*10;
+   for(let k=0;k<3;k++){
+     b.box(0x386975,x,4.22,-6.12-k*1.92,9.78,.065,.09);
+     lights.box(0xffedce,x,3.88,-6.12-k*1.92,2.62,.055,.18);
+   }
+   for(let side of [-1,1]){
+     b.box(0x91a5ae,x+side*2.13,1,-7.8,.069,.066,4.7);
+     for(let n=0;n<3;n++)b.box(0x667481,x+side*2.13,.59,-10+n*2.2,.064,.83,.064);
+   }
+   sign(yard,'P'+(lane+4),x-3.86,2.47,-4.73,0,1.82);
+ }
+ lights.add(yard,R.light);
  for(let k=-3;k<=3;k++){
    const x=k*10;
    sign(yard,['TICKETS','IKAZE','COFFEE','AMATIKETI','SHOP','KIGALI','MOBILE MONEY'][k+3],x,3,-31.33,0,6.15);

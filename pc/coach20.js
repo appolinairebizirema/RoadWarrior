@@ -49,20 +49,29 @@ R.coach20=function(body,j,wheel){
    const mat=light(0xffffff);mat.map=tex;
    const o=part(mat,new T.PlaneGeometry(w,h),x,y,z);if(z<0)o.rotation.y=pi;return o;
  }
- const route=(j.to>=0?101+j.to:'GPS')+'   '+(R.network15.names[j.to]||'KIGALI').split(' - ')[0].toUpperCase();
+ const route=(j.line27?'27':j.to>=0?101+j.to:'GPS')+'   '+(R.network15.names[j.to]||'KIGALI').split(' - ')[0].toUpperCase();
  box(ink,0,.35,ext/2,2.02,.25,7.85+ext);
  box(ink,0,.265,3.49+ext,2.114,.223,1.083);
  box(trim,0,.226,4.045+ext,2.07,.129,.102);
  for(const q of [-1,1]){
    if(q<0)box(ink,.941*q,.251,3.102+ext,.413,.389,.14);
    box(ink,.893*q,.458,2.51+ext,.292,.782,.698);
-   const stripe=label('K I G A L I    •    2 4',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   const stripe=label(j.line27?'K I G A L I    •    2 7':'K I G A L I    •    2 4',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
    stripe.rotation.y=q*pi/2;
    line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
  }
  box(trim,0,.498,ext/2,2.36,.084,7.82+ext);
  box(ivory,0,3.025,ext/2,2.13,.119,7.89+ext);
  R.shell24(body,{paint,glass,ink,ivory,silver});
+ if(j.line27){
+   // Low-profile roof ventilation, radiator slats and reflective edge tape.
+   b.box(0xe4e7df,0,3.17,ext*.5+.35,1.73,.17,2.34);
+   for(let k=0;k<14;k++)b.box(0x263d48,0,3.26,ext*.5-.53+k*.134,1.37,.016,.069);
+   for(let q of [-1,1]){
+     for(let k=0;k<6;k++)b.box(0x122633,q*.586,.816+k*.053,4.205+ext,.51,.028,.027);
+     for(let k=0;k<3;k++)lit.box(k%2?0xffe5aa:0xe45131,q*(.64+.16*k),.39,4.219+ext,.148,.055,.026);
+   }
+ }
  for(const q of [-1,1]){
    const aft=q>0?ext:0;
    panel(ink,0,2.764,q*4.137+aft,2.1,.368,.105,.096);
@@ -225,7 +234,7 @@ R.coach20=function(body,j,wheel){
  const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
  const reader=label('TAP   •   KIGALI',.214,.068,1.418,-2.716,'#092023','#e0ff73',83,.704);
- const roofLine=label('KIGALI  •  METRO 24',2.18,.207,2.81,.5+ext*.51,'#091924','#ffce62',96,1.211);
+ const roofLine=label(j.line27?'27  •  VIA KCC  •  BK ARENA':'KIGALI  •  METRO 24',2.18,.207,2.81,.5+ext*.51,'#091924','#ffce62',96,1.211);
  roofLine.rotation.y=pi/2;
  const cabinLamp=new T.PointLight(0xffe0b3,0,5.6,1.4);
  body.add(cabinLamp);cabinLamp.position.set(0,2.6,-.86);
@@ -233,7 +242,7 @@ R.coach20=function(body,j,wheel){
  b.add(body,R.solid);lit.add(body,R.light);
  d.coach20=(g,t)=>{
    const ride=g.world15.shift;
-   const dest=ride?.via??ride?.to;
+   const dest=ride?.stage==='pickup'?ride.from:ride?.exchange?ride.transfer:ride?.via??ride?.to;
    if(dest!=null&&dest!==d.dest23){
      const tex=insideSign.material.map,c=tex.image?.getContext?.('2d');
      if(c){

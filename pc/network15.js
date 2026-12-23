@@ -108,6 +108,34 @@ function follow(m,distance){
    m.x=p[0];m.z=p[1];distance-=l;path.shift();
  }
 }
+// Four damped wheel contacts. Sample in world space so both axles encounter
+// the same feature, even when reversing. Coordinates are in metres, time in s.
+function springs27(g,dt){
+ const m=g.world15,{e}=m.road,kind=(m.shift||m.fleet)?.kind,bus=kind==='bus';
+ const track=bus?1.059:.79,front=bus?2.16:1.4,rear=bus?(window.mobile16?2.51:6.02):1.4;
+ const sn=Math.sin(m.a),cs=Math.cos(m.a),s=m.springs27??=Array.from({length:4},()=>({y:0,v:0}));
+ const out=g.ride.travel14??=[0,0,0,0];
+ const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
+ const omega=bus?18:25;
+ for(let k=0;k<4;k++){
+   const w=s[k],side=k<2?-track:track,f=k%2?-rear:front;
+   const x=m.x+cs*side+sn*f,z=m.z+sn*side-cs*f;
+   const dx=x-e.p[0],dz=z-e.p[1],al=dx*e.x+dz*e.z,ac=dx*e.z-dz*e.x;
+   const edge=clamp((Math.abs(ac)-e.width+.24)*2,0,1);
+   const bump=e.kind===1&&e.id%7===0&&e.len>16?.056*Math.max(0,1-Math.abs(al-e.len*.48)/1.15):0;
+   const surface=(e.dirt?.031:.005)*(Math.sin(x*2.6+z*1.6)+.58*Math.cos(z*4.5-x*1.9));
+   w.target=clamp(bump+surface+edge*.064+(g.flat14&&k===0?.031*Math.cos(m.dist*3):0),-.08,.11);
+   for(let n=0;n<steps;n++){
+     w.v+=h*(omega*omega*(w.target-w.y)-1.36*omega*w.v);
+     w.y=clamp(w.y+w.v*h,-.09,.12);
+   }
+   out[k]=w.y;
+ }
+ const [a,b,c,d]=out;
+ m.lift27=(a+b+c+d)*.25;
+ m.tilt27=(a+c-b-d)/((front+rear)*2);
+ m.bank27=(c+d-a-b)/(4*track);
+}
 function step(dt,i){
  const g=this,m=g.world15;
  if(m.replay||m.atlas)return;
@@ -160,7 +188,7 @@ function step(dt,i){
    Object.assign(m,prev25);road=nearest(m.x,m.z);g.v=m.slide=0;
  }else m.hold25=0;
  g.hurt=Math.max(0,g.hurt-dt);m.road=road;m.h+=(road.h-m.h)*Math.min(1,dt*19);
- m.dist+=g.v*dir*dt;g.z+=g.v*dt;g.x=0;g.drivetrain(dt);g.ride.step(g,dt);
+ m.dist+=g.v*dir*dt;g.z+=g.v*dt;g.x=0;g.drivetrain(dt);g.ride.step(g,dt);springs27(g,dt);
  m.roll+=(clamp(actual*g.v*.006,-.13,.13)-m.roll)*dt*6;
  if(m.assist&&m.autoPath){
    m.path=m.autoPath;
@@ -235,5 +263,5 @@ function traffic(g,dt){
    }
  }
 }
-R.network15={buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
+R.network15={springs27,buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
 })(RW);

@@ -231,10 +231,12 @@
      e.rotation.y=-Math.sign(e.position.x)*(detailed?.13:.29)+.083*Math.sin(t*1.77+k);
    });
    if(root.userData.case24)bones[root.userData.case24].scale.setScalar(walk&&s<.05&&!reach?1:.001);
-   const stride=Math.sin(7.3*t)*walk,read=!driver&&!helmet&&s>.97&&k%2;
+   const stride=Math.sin((6.85+(k%5)*.19)*t+.74*k)*walk;
+   const read=!driver&&!helmet&&s>.97&&k%2&&Math.sin(.48*t+k)>.12;
    hip.position.y=.855+.035*Math.abs(stride)+s*(.86/scale-.855);
    spine.rotation.set(-.09*walk-.22*reach-.14*s*Number(helmet)+.014*Math.sin(t*2+k),.084*stride,.03*stride);
-   neck.rotation.set(read?-.24:-.043*s,.23*Math.sin(.86*t+k)+turn*.25,.028*Math.cos(1.14*t+k));
+   const glance=driver?0:.41*Math.pow(Math.max(0,Math.cos(.63*t+1.4*k)),6)*(k%3?1:-1);
+   neck.rotation.set(read?-.24:-.043*s,read?.09:.18*Math.sin(.86*t+k)+turn*.25+glance,.028*Math.cos(1.14*t+k));
    hat.scale.setScalar(driver||put>.5||s>.1?1:.001);phone.scale.setScalar(read?1:.001);
    for(const {q,leg,knee,arm,elbow} of limbs){
     leg.rotation.x=q*stride*.49+s*(helmet?1.23:1.52);leg.rotation.z=q*(.012+s*(helmet?.36:.034));
