@@ -141,6 +141,7 @@ class Lens{
    this.scene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthTest:false,depthWrite:false})));
  }
  draw(v,g,time,garage){
+   if(garage&&R.cup25?.studio)return R.cup25.studio(v,time);
    const r=v.renderer,c=v.camera;
    if(!this.capable||v.s.preset<2||v.res<.72){
      r.render(v.scene,c);return;

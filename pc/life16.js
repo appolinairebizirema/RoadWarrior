@@ -183,7 +183,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　25</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　26</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
@@ -281,6 +281,7 @@ function bind(get){
 let previous='';
 function hud(page,g){
  L.raceButton.hidden=page!=="home";
+ if(page==="garage")R.cup25.tools(state().view);
  const m=g?.world15,j=m?.shift,show=page==='play'&&m&&!m.atlas&&!document.body.classList.contains('still');
  if(pads){
    pads.hidden=page!=='play'||!!m?.atlas||document.body.classList.contains('still');
@@ -289,7 +290,12 @@ function hud(page,g){
  document.body.classList.toggle('work16',!!j&&!!show);
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
  L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
- if(m.cup)return R.cup25.hud(bar,g);
+ if(m.cup){
+  const count=document.getElementById('count'),guide=document.getElementById('guide');
+  if(count)count.textContent=m.cup.time<0?Math.ceil(-m.cup.time):m.cup.time<.8?'GO!':m.cup.result&&m.cup.rank===1?'🏆':'';
+  if(guide)guide.textContent=m.cup.playback?'REPLAY':m.cup.title;
+  return R.cup25.hud(bar,g);
+ }
  L.ui(g);
  const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':j.exchange?'Abandi barinjira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.score+'/100 · '+j.feedback})[j.stage]:'';
  const scan22=j?.kind==='bus'&&j.stage==='enter'?Math.max(0,Math.min(j.exchange?j.refill:j.count,1+Math.floor((j.timer-2.76)/.87))):0;

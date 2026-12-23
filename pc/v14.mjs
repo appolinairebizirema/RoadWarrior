@@ -30,7 +30,7 @@ export default function build(game,pc,prepared=false){
  ['V13.bind(', 'V14.bind(()=>({s,page,g,view,say}));$&'],['V13.hud(page,g);','$&V14.hud(page,g);'],
  ["Garage · J = GLB","Garage · Reality"],['<button data-act="boot">','<button data-act="mint">M · GLB</button>$&'],
  ["if(k==='boot')","if(k==='mint')return V14.toggle();$&"]);
- edit('drive13',['.garage header h2','.garage header .center h2'],['if(!s.hd13){','s.mint14=false;$&'],["const name=s.hd13?",'const name=s.mint14?V14.names[view.carId]:s.hd13?'],
+ edit('drive13',['.garage header h2','.garage header .center h2'],['if(!s.hd13){','s.mint14=false;$&'],["const name=s.hd13?",'const name=s.mint14?RW.cars[view.carId][0]:s.hd13?'],
  ["'N ↑     © OpenStreetMap contributors'","'↑ N  •  '+Math.round(V14.altitude(g.z,g.track))+' m   © OpenStreetMap contributors'"]);
  edit('landscape',['bulbs.finish(group,bulbMat);return group;', 'bulbs.finish(group,bulbMat);if(t.route13)V14.verge(group,t,start);return group;']);
  edit('lighting',['V13.update(v,g,t,hero);','$&V14.setup(v,g,t,hero,cockpit);'],['U.surfaceWater.value=g?.wet?(g.sky===3?1:.72):0;', 'U.surfaceWater.value=g?.water14??(g?.wet?.8:0);']);

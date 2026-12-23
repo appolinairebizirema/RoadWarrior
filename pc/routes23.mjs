@@ -1,3 +1,4 @@
+import courses from "./courses26.mjs";
 // Offline build only. Keep OSM identifiers stable for signals and saved routes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,6 +73,7 @@ export default function extend(game,network){
    return false;
  }
  city[3]=city[3].filter(row=>!obstructs(row));
+ city[5]=courses(N,points,stops);
  console.log('V24',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
  fs.writeFileSync(file,raw.slice(0,split)+'window.Kigali15='+JSON.stringify(map)+';\n// City footprints and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+JSON.stringify(city)+';\n');
 }

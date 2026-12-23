@@ -138,7 +138,7 @@ function bind(get){
    const m=g?.world15;
    if(page!=='play'||!m||!['m','tab','c','1','2','3','4','5','6','7','y'].includes(k))return;
    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-   if(m.cup&&['m','tab','y'].includes(k))return;if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
+   if(m.cup&&['m','tab','y','7'].includes(k))return;if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
    else if(k==='y'){m.assist=!m.assist&&!m.arrived}
    else if(k==='7'){m.replay=m.replay||m.history.length<2?null:{start:performance.now()}}
    else m.cam=k==='c'?(m.cam+1)%6:Number(k)-1;
@@ -180,18 +180,19 @@ function hud(page,g){
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':m.assist?'AUTO':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
- c.fillStyle='#fff';c.fillText('M Map   Tab GPS   Y Auto   C Cam   7 Replay',16,321,450);
+ c.fillStyle='#fff';c.fillText(m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   Y Auto   C Cam   7 Replay',16,321,450);
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
 }
 function draw(v,g,t){
  if(g.world15.atlas)return;
+ R.cup25.film(g.world15);
  const m=g.world15,hero=v.hero,body=hero.userData.body,u=body.userData,cam=v.camera;
  if(v.chunks.size)v.clearChunks();v.chunkId=null;
  v.gate.visible=v.ramp.visible=v.dome.visible=v.crossing.root.visible=false;
  if(v.urban)v.urban.root.visible=false;if(v.ridge)v.ridge.root.visible=false;
  for(const items of Object.values(v.cache))for(const o of items)o.visible=false;
  v.scene.fog.near=68;v.scene.fog.far=202;v.weather.light(v,g.z,0,t,false,g);
- R.district15(v,g);guide(v,m);
+ R.district15(v,g);guide(v,m);R.cup25.line(v,m);
  let {x,h,z,a,dist}=m;
  if(m.replay){
    const j=Math.floor((performance.now()-m.replay.start)/65);
@@ -219,7 +220,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-25-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-26-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

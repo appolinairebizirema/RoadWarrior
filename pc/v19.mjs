@@ -9,8 +9,8 @@ export default function build(game,pc){
  fs.appendFileSync(path.join(game,'js/kigali15.js'),'\n// City footprints, directed streets and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+data+';\n');
  assets(game,pc);
  extend(game,fs.readFileSync(path.join(game,'js/network15.js'),'utf8'));
- for(const f of ['mesh24','scenery21','people21','coach20','fleet19','city19','world25'])fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
- edit('index.html','<script defer src="js/app.js">','<script defer src="models/body2.js"></script><script defer src="models/traffic19.js"></script><script defer src="js/scenery21.js"></script><script defer src="models/head24.js"></script><script defer src="models/long24.js"></script><script defer src="js/mesh24.js"></script><script defer src="js/people21.js"></script><script defer src="js/coach20.js"></script><script defer src="js/fleet19.js"></script><script defer src="js/city19.js"></script><script defer src="js/world25.js"></script><script defer src="js/app.js">');
+ for(const f of ['mesh24','scenery21','people21','coach20','fleet19','city19','world25','studio26'])fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
+ edit('index.html','<script defer src="js/app.js">','<script defer src="models/body2.js"></script><script defer src="models/traffic19.js"></script><script defer src="js/scenery21.js"></script><script defer src="models/head24.js"></script><script defer src="models/long24.js"></script><script defer src="js/mesh24.js"></script><script defer src="js/people21.js"></script><script defer src="js/coach20.js"></script><script defer src="js/fleet19.js"></script><script defer src="js/city19.js"></script><script defer src="js/world25.js"></script><script defer src="js/studio26.js"></script><script defer src="js/app.js">');
  edit('js/glass.js','if(!g.inside||','if((!g.inside&&!g.world15)||');
  edit('js/glass.js','cam.fov=32;',`if(g.world15){
    const m=g.world15,s=Math.sin(m.a),c=Math.cos(m.a);
@@ -22,5 +22,5 @@ export default function build(game,pc){
  edit('js/app.js',"if(k==='open15'||",`if(k==='run25'||(k==='retry'&&g?.world15?.cup)){
     cityOn=false;mode='free';map=0;pausedDrive=null;begin();delay=0;R.network15.start(g);R.cup25.start(g);return
    }if(k==='open15'||`);
- for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','25');
+ for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','26');
 }

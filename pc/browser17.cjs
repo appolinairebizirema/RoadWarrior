@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-25-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-26-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -57,7 +57,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    assert.ok(await p.evaluate(()=>RW.life16.state().g.world15.cup.cars[7].d>3));
    await p.keyboard.up('ArrowUp');
    if(!mobile){
-     await p.reload();await click('[data-act=garage]');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
+     await p.reload();await click('[data-act=garage]');await p.locator('.bay26').waitFor();await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
    }
    assert.deepEqual(errors,[]);await p.close();
  }

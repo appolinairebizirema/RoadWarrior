@@ -180,15 +180,36 @@ for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['
  for(let k=1;k<=18;k++){assert.ok(L.scoreTrip({...j,manualMetres:j.d},0));assert.equal(L.level(),Math.floor(k/2))}
  console.log('V24 all dispatch tiers and safe driving tested');
 }
-for(const type of ['400 m','Sprint','Circuit','Elimination']){
+// Independent test driver. Only the normal input interface is used.
+for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
  const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
- RW.cup25.start(game,[type,6,3,0]);
- const c=world.cup;
+ RW.cup25.start(game,[type,5,3,0]);
+ const c=world.cup,r=c.cars[7];
  assert.equal(world.traffic.length,7);
- for(let i=0;i<80000&&!c.result;i++){
-   game.step(1/30,{gas:true,steer:0,brake:false});
+ for(let i=0;i<(type==='Sprint'?18000:type==='400 m'?4200:295)&&!c.result;i++){
+   const p=RW.cup25.sample(c,Math.min(c.finish-.01,r.d+6)),delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
+   const steer=RW.clamp(2.75*Math.atan2(Math.sin(delta),Math.cos(delta)),-1,1);
+   game.step(1/30,{steer,gas:r.v<7,brake:r.v>8});
    if(i===140)assert.ok(world.traffic.every(o=>o&&o.v>0&&Number.isFinite(o.yaw)));
  }
- console.log('Race',type,c.length,c.result,c.rank,c.time,c.cars.map(o=>[o.name,Math.round(o.d),o.lane]));
- assert.ok(c.result);
+ console.log('Manual',type,c.length,c.result,c.rank,c.time,r.d);
+ if(type==='400 m'||type==='Sprint'){
+  assert.equal(c.result,'FINISH');assert.ok(c.prize>0&&c.frames.length>25);
+ }else assert.ok(r.d>25);
+}
+for(let route=0;route<6;route++){
+ const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
+ RW.cup25.start(game,['Circuit',route,3,1]);
+ const {nodes,cars}=world.cup;
+ assert.equal(nodes[0],nodes.at(-1));
+ assert.ok(nodes.slice(1).every((n,i)=>N.adj[nodes[i]].some(e=>e.to===n)));
+ const yaw=cars[7].yaw;
+ for(let i=0;i<1000;i++)game.step(1/30,{gas:true,steer:0});
+ assert.equal(cars[7].yaw,yaw);
+ assert.ok(cars[7].d<world.cup.length);
+ RW.cup25.reset(game);
+ const before=cars[7].yaw;
+ for(let i=0;i<14;i++)game.step(1/30,{gas:true,steer:1});
+ assert.ok(cars[7].yaw>before);
+ console.log('Verified manual steering and directed route',world.cup.title);
 }

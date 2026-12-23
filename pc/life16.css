@@ -66,3 +66,6 @@ body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
 @media(max-height:450px){body:not(.mobile16) .lifeHUD:not([hidden]){grid-template-columns:repeat(3,max-content)}}
 #cup25:not([hidden]){display:block;position:fixed;z-index:23;left:4%;top:22%;background:#082936ed;border:1px solid #57f0cc;color:#8cffdf;box-shadow:0 4px 18px #02172066;padding:11px 18px;border-radius:10px;font:bold clamp(12px,2vw,19px) system-ui;pointer-events:auto;cursor:pointer}
 #cup25:hover{color:#081827;background:#74ffe1}
+.bay26{display:flex;gap:4px;flex-wrap:wrap}
+.bay26 button{background:#0e2a3d!important;color:#85f5dc!important;min-width:33px}
+.lifeHUD :is(#reset26,#film26,#again25,#end25){pointer-events:auto;touch-action:manipulation}

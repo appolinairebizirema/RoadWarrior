@@ -185,9 +185,10 @@ L.street=(v,g,t)=>{
  street(v,g,t);
  const m=g.world15,root=v.district15.group;
  if(!root.wait19){
-   root.wait19=Array.from({length:window.mobile16?20:35},(_,i)=>R.person21(root,i+7,false,false,true));
+   root.wait19=Array.from({length:window.mobile16?28:v.s.quality>1?65:50},(_,i)=>R.person21(root,i+7,false,false,true));
    
  }
+ R.cup25.updateStation(m,g.t);
  const station=N.dist([m.x,m.z],N.points[N.stops[5]])<94?5:stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    pose(t+i,0,0,0,i%4===0?.65+.15*Math.sin(t*2):0);
@@ -241,13 +242,18 @@ L.street=(v,g,t)=>{
    a.paid22=people22;
    const gear=Math.min(6,1+Math.floor(g.v*.24));
    const rpm=660+Math.max(0,g.v-(gear-1)*3.2)*(bus?197:332);
-   const firing=rpm*(bus?3:2)/60;
+   const firing=rpm*(bus?3:kind==='moto'?1:[3,3,3,3,2,6,4,4,8,4,6,4][g.s.car]||2)/60;
+   if(a.lastDoor26!==stage&&['enter','exit','ride','done'].includes(stage)){
+     snd.note(145,51,.165,.073,'triangle');snd.note(84,36,.107,.065,'sine',.16);
+   }
+   a.lastDoor26=stage;
+   if(g.skid&&t>(a.squeal26||0)){snd.note(618,413,.18,.045,'triangle');a.squeal26=t+.19}
    a.motor.frequency.setTargetAtTime(firing,t,.09);
    for(const {osc,gain,n} of a.engineOvertones){
      osc.frequency.setTargetAtTime(firing*n+(bus?1.6:.35)*Math.sin(t*8+n),t,.063);
      gain.gain.setTargetAtTime((bus?.67:.31)*(g.gas?1:.46)/n,t,.091);
    }
-   a.volume.gain.setTargetAtTime(m.foot||!['taxi','bus'].includes(kind)?0:(bus?.077:.043)*(g.gas?1:.6),t,.075);
+   a.volume.gain.setTargetAtTime(m.foot?0:(bus?.077:kind==='moto'?.032:.043)*(g.gas?1:.6),t,.075);
    if(bus&&a.brake&&!g.braking&&t>(a.nextAir||0)){
      a.air.gain.cancelScheduledValues(t);a.air.gain.setValueAtTime(.22,t);
      a.air.gain.exponentialRampToValueAtTime(.0001,t+.68);a.nextAir=t+1;
