@@ -18,7 +18,7 @@ function openMap(g){
    <div class="places" style="flex:1;overflow:auto"></div>
    <div class="routeInfo" style="font:600 14px system-ui;color:#60f9d3"></div>
    <button class="goRoute" style="background:#55ebca;color:#092533">Kurikira GPS</button>
-   <button class="spawnHere">Tangira hano</button><button class="closeMap">Subira mu modoka　Esc</button></div></div>`;
+   <button class="closeMap">Subira mu modoka　Esc</button></div></div>`;
  document.body.append(dialog);m.atlas=true;dialog.showModal();
  const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
  let selected=m.target,zoom=1,cx=1650,cz=1000,transform,base;
@@ -98,11 +98,6 @@ function openMap(g){
  input.oninput=list;
  $('.closeMap').onclick=close;
  $('.goRoute').onclick=()=>{choose(m,selected);close()};
- $('.spawnHere').onclick=()=>{
-   if(m.target===selected)choose(m,selected===0?1:0);
-   N.reset(m,selected);g.v=g.vx=g.steering=m.slide=m.roll=0;g.reverse=false;
-   m.assist=false;m.history=[];m.traffic=[];m.pool=null;close();
- };
  list();drawMap(true);input.focus();
 }
 // Place directional chevrons on the road itself, not on a straight line across corners.
@@ -136,10 +131,10 @@ function bind(get){
    if(document.querySelector('dialog[open],input:focus')||document.body.classList.contains('still'))return;
    if(page==='home'&&k==='o'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)action('open15');return}
    const m=g?.world15;
-   if(page!=='play'||!m||!['m','tab','c','1','2','3','4','5','6','7','y'].includes(k))return;
+   if(page!=='play'||!m||!['m','tab','c','1','2','3','4','5','6','7'].includes(k))return;
    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-   if(m.cup&&['m','tab','y','7'].includes(k))return;if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
-   else if(k==='y'){m.assist=!m.assist&&!m.arrived}
+   if(m.cup&&['m','tab','7'].includes(k))return;if(k==='m')openMap(g);else if(k==='tab')choose(m,(Math.max(0,m.target)+(e.shiftKey?N.names.length-1:1))%N.names.length);
+
    else if(k==='7'){m.replay=m.replay||m.history.length<2?null:{start:performance.now()}}
    else m.cam=k==='c'?(m.cam+1)%6:Number(k)-1;
  },true);
@@ -179,8 +174,8 @@ function hud(page,g){
  c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
- c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':m.assist?'AUTO':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
- c.fillStyle='#fff';c.fillText(m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   Y Auto   C Cam   7 Replay',16,321,450);
+ c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
+ c.fillStyle='#fff';c.fillText(m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay',16,321,450);
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
 }
 function draw(v,g,t){

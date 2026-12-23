@@ -13,12 +13,12 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await click('[data-act=jobs]');await click(mobile?'[data-type=bus]':'[data-type=taxi]');assert.equal(await p.locator('#from16,#to16').count(),0);
    assert.ok((await p.locator('.assignment19').innerText()).includes('2.5 km'));
    await click('#accept');
-   await p.locator('#auto16').waitFor();
+   await p.locator('#route16').waitFor();assert.equal(await p.locator('#auto16').count(),0);
    if(!mobile)assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.mint),1);
    await click('#walk17');assert.ok(await p.evaluate(()=>!!RW.life16.state().g.world15.foot));
    await p.locator('#walk17').filter({hasText:'Enter'}).waitFor();await click('#walk17');
-   await click('#auto16');
-   let distance=0;for(let n=0;n<90&&distance<1;n++){await p.waitForTimeout(700);distance=await p.evaluate(()=>RW.life16.state().g.world15.dist)}assert.ok(distance>=1);
+   await p.keyboard.down('ArrowUp');
+   let distance=0;for(let n=0;n<90&&distance<1;n++){await p.waitForTimeout(700);distance=await p.evaluate(()=>RW.life16.state().g.world15.dist)}assert.ok(distance>=1);await p.keyboard.up('ArrowUp');
    console.log(mobile?'Bus Android layout':'Taxi PC',await p.locator('.lifeHUD').innerText());
    assert.equal(await p.evaluate(()=>window.FleetData19.length),8);
    {
@@ -50,7 +50,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    };
    await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');
    assert.equal(await p.evaluate(()=>RW.life16.state().g?.world15?.cup?.cars.length),8);
-   await snap(mobile?'PHONE':'GRID');
+   assert.equal(await p.locator('#reset26').count(),0);await snap(mobile?'PHONE':'GRID');
    await p.evaluate(()=>{RW.life16.state().g.world15.cup.time=-.1});
    await p.keyboard.down('ArrowUp');
    for(let n=0;n<95;n++){await p.waitForTimeout(800);if(await p.evaluate(()=>RW.life16.state().g.world15.cup.cars[7].d>3))break}

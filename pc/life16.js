@@ -139,7 +139,7 @@ function step(g,dt){
          j.tickets=j.tickets.map((ticket,i)=>i<j.refill?{stop:j.to,fare:j.onward}:ticket);
        }
        j.stage='ride';j.timer=0;aim(m,j.via??j.to);
-       m.assist=j.auto;m.cam=j.prevCam;checkpoint(m);
+       m.assist=!!(m.testRoute26&&j.auto);m.cam=j.prevCam;checkpoint(m);
      }
    }
    return true;
@@ -305,7 +305,7 @@ function hud(page,g){
  const content=(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="route16">GPS</button><button id="auto16">'+(m.assist?'Manual':'Auto')+'</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
+ '<button id="route16">GPS</button><button id="cam16">Cam</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice?'Voice ✓':'Voice')+'</button>'));
  if(content===previous)return;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
@@ -315,7 +315,7 @@ function hud(page,g){
      case 'fleet17':L.fleet(g,state().view);break;
      case 'voice17':wallet.voice=!wallet.voice;save();L.speak(g,true);break;
      case 'route16':R.live15.openMap(g);break;
-     case 'auto16':m.assist=!m.assist&&!m.arrived;break;
+
      case 'drone24':m.orbit22=false;m.cam=m.cam===5?0:5;break;
      case 'photo24':{
        const canvas=state().view.renderer?.domElement||Array.from(document.querySelectorAll('canvas')).sort((a,b)=>b.width*b.height-a.width*a.height)[0];

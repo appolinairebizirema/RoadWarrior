@@ -89,7 +89,10 @@ function manual(g,c,r,field,dt,i){
  const a=r.yaw+yaw*dt;
  r.x+=Math.sin(a)*move;r.z-=Math.cos(a)*move;r.yaw=a;r.v=v;
  const hit=project(c,r,move);
- const wall=!hit||hit.gap>Math.max(2.55,c.widths[hit.hi]-.86)+(Math.min(hit.d%c.length-c.ds[hit.hi-1],c.ds[hit.hi]-hit.d%c.length)<6?1.15:0);
+ // The shoulder is drivable. A hard barrier rejects only the movement into it.
+ // Steering stays under player control, including reverse and re-entry.
+ const shoulder=hit?c.widths[hit.hi]-.78:0;
+ const wall=!hit||(hit.gap>shoulder+3.2&&hit.gap>(old.gap??0));
  const other=field.find(b=>b!==r&&!b.done&&Math.abs(b.y-r.y)<3&&C.overlap(r,b));
  if(wall||other){
    const rel=other?Math.abs(v-other.v*Math.cos(other.yaw-a)):v;
@@ -97,25 +100,17 @@ function manual(g,c,r,field,dt,i){
    c.message=wall?'FERI  ·  REVERSE':'CONTACT';c.warn=c.time+1;
  }else{
    Object.assign(r,hit);
+   c.offRoad=hit.gap>shoulder;
+   if(c.offRoad){
+    r.v*=Math.exp(-dt*1.05);
+    c.warn=c.time+.25;c.message='SUBIRA MU MUHANDA';
+   }
    const heading=Math.cos(r.yaw-r.heading);
    if(heading<-.25){c.warn=c.time+.3;c.message='HINDUKIRA'}
-   if(r.d>=c.finish&&heading>.1){r.done=true;r.time=c.time}
+   if(!c.offRoad&&r.d>=c.finish&&heading>.1&&!c.rev){r.done=true;r.time=c.time}
  }
  g.world15.roll+=(-yaw*v*.007-g.world15.roll)*Math.min(1,dt*6);
 }
-C.reset=g=>{
- const m=g.world15,c=m.cup,r=c.cars[7];
- if(c.result||c.time<0||m.replay)return;
- const old={...r};
- for(let d=Math.max(1,r.d-5);d>=0;d-=3){
-   place(c,r,d,0);
-   if(!m.traffic.some(o=>o&&C.overlap(r,o))){
-     c.time+=3;c.rev=false;c.reverseHold=0;r.v=g.v=g.steering=0;
-     c.warn=c.time+1.4;c.message='+3 s';sync(m);return;
-   }
- }
- Object.assign(r,old);
-};
 function point(c,d){
  d=((d%c.length)+c.length)%c.length;
  let lo=0,hi=c.ds.length-1;
@@ -223,15 +218,15 @@ C.hud=(bar,g)=>{
  const c=g.world15.cup;
  const label=c.result||(c.time<0?N.names[c.origin]+'  ·  '+Math.ceil(-c.time):c.time<1?'GO!':c.type);
  const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':'';
- const result=c.result?'<strong>+'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<2?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="end25">Home</button>':'<button id="reset26">↻ +3s</button>';
+ const result=c.result?'<strong>+'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<2?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="end25">Home</button>':'';
  const html='<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
- if(bar.key26!==html||!bar.querySelector('#reset26,#film26')){
+ if(bar.key26!==html||!bar.firstElementChild){
    bar.key26=html;bar.innerHTML=html;
    if(c.result){
     bar.querySelector('#again25').onclick=()=>{if(series){if(series.round<2)series.round++;else series={round:0,points:Array(8).fill(0)}}L.state().action('run25')};
     bar.querySelector('#end25').onclick=()=>L.state().action('home');
     bar.querySelector('#film26').onclick=()=>{c.playback=c.playback?null:{start:performance.now(),i:0}};
-   }else bar.querySelector('#reset26').onpointerdown=()=>C.reset(g);
+   }
  }
 };
 C.film=m=>{

@@ -26,11 +26,11 @@ function build(){
      block(0xb5efff,j*3.65,2.8,-6.34,.065,3.6,.055,true);
      block(0xe5faff,q*2.18,4.52,j*2.6,3.84,.065,.22,true);
    }
-   const light=new T.PointLight(q===1?0xa7deff:0xffe5c9,32,13,2);
+   const light=new T.PointLight(q===1?0xa7deff:0xffe5c9,19,13,2);
    light.position.set(3.1*q,3.5,1.4*q);room.add(light);
  }
- room.add(new T.HemisphereLight(0xe6f5ff,0x8494aa,1.68));
- const key=new T.DirectionalLight(0xffffff,1.44);key.position.set(-2,6,4);room.add(key);
+ room.add(new T.HemisphereLight(0xe6f5ff,0x8494aa,1.22));
+ const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
   ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   26',64,119);

@@ -41,7 +41,7 @@ export default function build(game,pc){
    v.rear.draw(v,g,t);
  }`],["'WHEEL','DRONE'","'WHEEL','DRONE','PASSENGER'"],
  ['[11,0,33,2,55]','[11,0,33,2,55],[7,0,2,4,60]'],
- ['list();drawMap(true);input.focus();', "if(m.shift){$('.goRoute').hidden=true;$('.spawnHere').hidden=true}list();drawMap(true);if(!window.mobile16)input.focus();"],
+ ['list();drawMap(true);input.focus();', "if(m.shift){$('.goRoute').hidden=true}list();drawMap(true);if(!window.mobile16)input.focus();"],
  ["if(k==='m')openMap(g);", "if(m.shift&&['tab','7'].includes(k))return;if(k==='m')openMap(g);"],
  ['(m.cam+1)%6','(m.cam+1)%(m.shift?7:6)'],
  ['R.district15(v,g);guide(v,m);','R.district15(v,g);guide(v,m);R.life16.street?.(v,g,t);'],

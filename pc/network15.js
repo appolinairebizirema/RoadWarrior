@@ -111,6 +111,7 @@ function follow(m,distance){
 function step(dt,i){
  const g=this,m=g.world15;
  if(m.replay||m.atlas)return;
+ if(!m.testRoute26)m.assist=false;
  if(m.assist&&(i.steer||i.gas||i.hand||i.brake))m.assist=false;
  if(m.assist){
    const diff=steerTo(m),target=Math.min(16,Math.max(3,15-18*Math.abs(diff)),Math.sqrt(m.remaining*4));
@@ -139,9 +140,10 @@ function step(dt,i){
  let road=nearest(m.x,m.z);
  const edgeLimit=road.e.width-.55;
  if(road.gap>edgeLimit){
-   m.x=road.x+(m.x-road.x)*(edgeLimit-.03)/road.gap;m.z=road.z+(m.z-road.z)*(edgeLimit-.03)/road.gap;
-   if(g.v>6&&g.hurt<=0){g.hp=Math.max(10,g.hp-9);g.emit('hit');g.hurt=.8;m.side=Math.sign(steer||1)}
-   g.v*=Math.exp(-dt*5);m.slide=0;
+   if(road.gap>edgeLimit+2.35&&road.gap>m.road.gap){
+     if(g.v>6&&g.hurt<=0){g.hp=Math.max(10,g.hp-9);g.emit('hit');g.hurt=.8;m.side=Math.sign(steer||1)}
+     Object.assign(m,prev25);road=nearest(m.x,m.z);g.v=m.slide=0;
+   }else g.v*=Math.exp(-dt*1.1);
  }
  const box=R.cup25.body(m);
  if(m.traffic.some(o=>R.cup25.overlap(box,o))||[...m.cross20?.values()||[]].some(p=>R.cup25.inside(box,p.x,p.z))){

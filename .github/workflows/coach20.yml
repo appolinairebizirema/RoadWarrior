@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-26.0.0-PC.zip
-  APK: Appo-Kigali-Rush-26.0.0.apk
+  PC: Appo-Kigali-Rush-26.0.1-PC.zip
+  APK: Appo-Kigali-Rush-26.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -56,7 +56,7 @@ jobs:
         with:
           name: pc26
           path: |
-            Appo-Kigali-Rush-26.0.0-PC.zip
+            Appo-Kigali-Rush-26.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
   publish-pc:
@@ -73,6 +73,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c PC-SHA256.txt
-          gh release create kigali-v26.0.0 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V26.0.0 · Kigali Street Cup" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Choose SIGANWA for manual steering against 7 rivals. Brake before turns. Hold brake to reverse. Reset adds 3 seconds. Nyabugogo scenery is an approximation. Android APK deferred."
-          gh release view kigali-v26.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
-          grep -F "/kigali-v26.0.0/$PC" listed.txt
+          gh release create kigali-v26.0.1 "$PC" PC-SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --prerelease --title "Appo Kigali Rush V26.0.1 · Kigali Street Cup" --notes "Three.js offline test edition. Extract the PC archive and open Play.html. Akazi → Bus → Emera. Use Seat twice to view riders. Includes OpenStreetMap data (ODbL) and Mint vehicles. See Readme.txt for credits. Choose SIGANWA for manual steering against 7 rivals. Brake before turns. Hold brake to reverse. Steer back onto the road yourself. No automatic recovery or route assist. Nyabugogo scenery is an approximation. Android APK deferred."
+          gh release view kigali-v26.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state=="uploaded") | [.name,.size,.url] | @tsv' | tee listed.txt
+          grep -F "/kigali-v26.0.1/$PC" listed.txt

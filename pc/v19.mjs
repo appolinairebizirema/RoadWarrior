@@ -22,5 +22,7 @@ export default function build(game,pc){
  edit('js/app.js',"if(k==='open15'||",`if(k==='run25'||(k==='retry'&&g?.world15?.cup)){
     cityOn=false;mode='free';map=0;pausedDrive=null;begin();delay=0;R.network15.start(g);R.cup25.start(g);return
    }if(k==='open15'||`);
- for(const file of ['index.html','js/desktop.js','js/app.js'])edit(file,'18.0.1','26');
+ edit('js/app.js',"g.started&&g.t<.5?'GO!':''", "g.world15?.cup?(g.world15.cup.time<0?Math.ceil(-g.world15.cup.time):g.world15.cup.time<.8?'GO!':g.world15.cup.result&&g.world15.cup.rank===1?'🏆':''):g.started&&g.t<.5?'GO!':''");
+ edit('js/app.js', "$('mission').textContent=g.boss?", "$('mission').textContent=g.world15?.cup?(g.world15.cup.playback?'REPLAY':g.world15.cup.title):g.boss?");
+ for(const file of ['index.html' ,'js/desktop.js','js/app.js'])edit(file,'18.0.1','26');
 }

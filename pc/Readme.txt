@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V26.0.0   /   KIGALI SIMULATOR EDITION
+APPO KIGALI RUSH V26.0.1   /   KIGALI SIMULATOR EDITION
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -6,13 +6,13 @@ Android APK deferred.
 
 V26   /   MANUAL RACING
 Select SIGANWA. Use left/right to steer and slow down before corners.
-Hold brake after stopping to reverse. Reset costs three seconds.
+Hold brake after stopping to reverse. Steer back onto the road yourself.
 Championship covers three events. Replay is available at the finish.
 Garage L and R open individual doors. Use + and - to zoom.
 Vehicle names are game labels for stylised models, not licensed replicas.
 Akazi starts new careers on a service road by the station. Roads use the
 existing offline OSM graph. Station scenery and parking are illustrative.
-Both can play offline. The test APK has a debug signature.
+This PC release plays offline.
 
 V24   /   NEXT GENERATION GRAPHICS
 The Metro 24 GLB shell has long (PC) and compact (Android) variants.
@@ -51,7 +51,7 @@ PC refines the original GLB surfaces. Mobile uses native geometry with the
 same cabins and glass. Dash navigation art is decorative. Use GPS to navigate.
 
 AKAZI
-Kanda Akazi uhitemo Taxi, Moto, Delivery cyangwa Bus. Umukino uguha aho ufatira n’aho ujya. Kanda Emera. Kanda Auto cyangwa Y kugira ngo GPS ikuyobore.
+Kanda Akazi uhitemo Taxi, Moto, Delivery cyangwa Bus. Umukino uguha aho ufatira n’aho ujya. Kanda Emera. Kurikira imyambi ya GPS, ukate volant ubwawe.
 Niwitwarira, hagara kuri metero 3 cyangwa munsi yazo uvuye aho ujya.
 Tegereza abantu binjire. Kanda 8 cyangwa Seat ubarebe, Cam usubire hanze.
 Kuri telefone, kanda Wheel uhindure kuri Tilt, cyangwa ukate n'urutoki.
@@ -62,7 +62,7 @@ JOBS
 Choose the job type. Dispatch assigns the pickup and destination.
 Start within 2.5 km. Every two qualifying trips unlock 5, 9, 15 km,
 then 18, 21 and 25 km. Tier 8 unlocks all routes. Tier 9 pays a VIP bonus and Tier 10 starts a company. Drive at least 75 percent yourself, avoid damage,
-fines and wrong-way driving. Auto still earns fares. Free GPS is open.
+fines and wrong-way driving. Free GPS is open.
 V24 loads 4,682 simplified OpenStreetMap building outlines and direction
 data on 5,274 road segments. Only direction rules compatible with the
 connected simulation are included. This is a game map, not navigation.
@@ -74,7 +74,7 @@ Stop when GPS reads 3 m or less. The doors and boarding sequence run
 automatically. The next destination appears when everyone is seated.
 On longer routes, some passengers leave at an intermediate stop.
 8 or Seat shows passengers. Press again during a bus trip for a closer view. C cycles cameras. Use 1 for chase.
-Y or Auto follows the street path. Manual controls disengage Auto.
+Route arrows show the way. You control the steering.
 GPS destination changes are disabled during jobs. Finish or quit first.
 Wallet funds, mobile money, penalties, purchases and ratings are fictional.
 Owned vehicles earn a 10 percent bonus. One active trip can be resumed.
@@ -92,7 +92,7 @@ Graphics use Three.js WebGL. Android uses smaller textures for memory.
 Kuri Home kanda O cyangwa KIGALI GPS. Utangirira ku Kibuga cy'Indege.
 Kanda M uri muri Kigali GPS, ushake aho ujya. Kurikira GPS ishyiraho inzira.
 Kanda iburyo ku ikarita uhitemo n’ahandi ku muhanda.
-Tangira hano ikujyana aho wahisemo. Imyambi yerekana aho ukata.
+Imyambi yerekana aho ukata.
 Tab ihindura aho ujya. Shift + Tab isubiza inyuma urutonde.
 Y ituma imodoka yitwara ikurikira GPS. Nukata cyangwa ugafata feri
 urongera uyiyobore. Kanda 1 kugeza kuri 6 guhindura kamera.
@@ -102,10 +102,10 @@ Enter ibika ifoto muri browser. Esc igusubiza mu mukino.
 KIGALI GPS   /   O
 About 3,284 km of connected road segments, counting parallel carriageways.
 M opens the map. Scroll to zoom. Click a stop or search by name.
-Kurikira GPS sets a route. Tangira hano starts at the selected stop.
+Kurikira GPS sets a route.
 Right-click the map to select a nearby street node as a custom stop.
 Tab cycles through 101 stops. The airport start is on KN 5 Road.
-Y toggles route assist. Intervene at junctions if necessary.
+Brake and steer manually at junctions.
 1 Chase   2 Cockpit   3 Bonnet   4 Bumper   5 Wheel   6 Drone
 7 replays the player's recent path. Other vehicles pause in place.
 F6 then F cycles photo filters. Enter saves a PNG. Esc returns.

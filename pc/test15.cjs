@@ -33,7 +33,7 @@ const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
 assert.equal(N.names.length,101);
 assert.ok(N.route(53).cost[N.stops[0]]<110);
 for(const id of [53,0,1,2,3,14,5,6,7,18]){
- m.target=id;N.gps(m);m.assist=true;m.arrived=false;
+ m.target=id;N.gps(m);m.testRoute26=true;m.assist=true;m.arrived=false;
  for(let i=0;i<270000&&m.assist;i++)g.step(1/30,{steer:0,gas:false,brake:false});
  assert.ok(m.arrived,JSON.stringify([m.remaining,g.t,g.v,m.fuel,m.path.slice(0,4)]));console.log(N.names[id],Math.round(m.remaining),'m');
 }
@@ -94,7 +94,7 @@ const mobile16Value=()=>window.mobile16?22:50;
 const L=RW.life16;L.wallet.clean=14;
 for(const [k,from,to] of [['taxi',5,15],['moto',0,1],['bus',7,18],['bus',5,1],['delivery',6,14]]){
  const game=new RW.Race(s,'free',0,noop),world=N.start(game),stages=new Set();
- L.start(game,view,L.offer(k,from,to));world.assist=true;
+ L.start(game,view,L.offer(k,from,to));world.testRoute26=true;world.assist=true;
  const j=world.shift,cash=L.wallet.cash;
  if(k==='bus'){
    const coach=view.hero.userData.body.userData;
@@ -207,9 +207,28 @@ for(let route=0;route<6;route++){
  for(let i=0;i<1000;i++)game.step(1/30,{gas:true,steer:0});
  assert.equal(cars[7].yaw,yaw);
  assert.ok(cars[7].d<world.cup.length);
- RW.cup25.reset(game);
- const before=cars[7].yaw;
+ assert.equal(RW.cup25.reset,undefined);
+ const fresh=N.start(game);
+ RW.cup25.start(game,['Circuit',route,3,1]);
+ const driver=fresh.cup.cars[7];fresh.cup.time=0;game.steering=0;
+ const before=driver.yaw;
  for(let i=0;i<14;i++)game.step(1/30,{gas:true,steer:1});
- assert.ok(cars[7].yaw>before);
+ assert.ok(driver.yaw>before);
  console.log('Verified manual steering and directed route',world.cup.title);
+}
+// Leave the lane, coast to a stop, then reverse back using only pedal and wheel input.
+{
+ const game=new RW.Race(RW.load(),'free',0,noop),m=N.start(game);
+ RW.cup25.start(game,['Sprint',5,3,1]);
+ const c=m.cup,r=c.cars[7];c.time=0;
+ for(let i=0;i<210&&!c.offRoad;i++)game.step(1/60,{gas:true,steer:1});
+ assert.ok(c.offRoad,'test car must reach the shoulder');
+ for(let i=0;i<190;i++)game.step(1/60,{steer:0});
+ const stopped=[r.x,r.z,r.yaw],at=c.time;
+ for(let i=0;i<240;i++)game.step(1/60,{steer:-1});
+ assert.deepEqual([r.x,r.z,r.yaw],stopped);
+ assert.ok(Math.abs(c.time-at-4)<.001);
+ for(let i=0;i<180&&c.offRoad;i++)game.step(1/60,{brake:true,steer:0});
+ assert.ok(game.reverse&&!c.offRoad,'manual reverse must return from shoulder');
+ console.log('No auto recovery, no reset penalty, reverse re-entry verified');
 }

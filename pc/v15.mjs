@@ -35,7 +35,7 @@ export default function(game,pc){
  patch('js/view.js',['render(g,time,garage=false,cockpit=false){',`render(g,time,garage=false,cockpit=false){
    if(g?.world15)return R.live15.draw(this,g,time);
    if(this.district15?.group.visible){this.district15.group.visible=false;this.scene.fog.near=31;this.weather.flip=0}`]);
- patch('js/desktop.js',['V14　','V15.1　'],["['Camera','C','X']","['Kigali GPS / Route / Auto','O / Tab / Y','—'],['GPS cameras / Replay','1 – 6 / 7','—'],['Photo / Filters','F6 / F','—'],['Camera','C','X']"],["\${btn('play','<span>'+tr('Tangira','Drive','Départ')+'</span><kbd>ENTER</kbd>'","\${btn('open15','<span>KIGALI GPS</span><kbd>O</kbd>'"]);
+ patch('js/desktop.js',['V14　','V15.1　'],["['Camera','C','X']","['Kigali GPS / Route','O / Tab','—'],['GPS cameras / Replay','1 – 6 / 7','—'],['Photo / Filters','F6 / F','—'],['Camera','C','X']"],["\${btn('play','<span>'+tr('Tangira','Drive','Départ')+'</span><kbd>ENTER</kbd>'","\${btn('open15','<span>KIGALI GPS</span><kbd>O</kbd>'"]);
  patch('js/app.js',['V14 ','V15 '],['Guide V14','Guide V15'],['Appo · V14','Appo · V15'],
  ["if(k==='mint')",`if(k==='open15'||(k==='retry'&&g?.world15)){
     cityOn=false;mode='free';map=0;pausedDrive=null;begin();delay=0;R.network15.start(g);return

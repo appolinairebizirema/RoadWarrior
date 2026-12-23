@@ -68,4 +68,4 @@ body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
 #cup25:hover{color:#081827;background:#74ffe1}
 .bay26{display:flex;gap:4px;flex-wrap:wrap}
 .bay26 button{background:#0e2a3d!important;color:#85f5dc!important;min-width:33px}
-.lifeHUD :is(#reset26,#film26,#again25,#end25){pointer-events:auto;touch-action:manipulation}
+.lifeHUD :is(#film26,#again25,#end25){pointer-events:auto;touch-action:manipulation}
