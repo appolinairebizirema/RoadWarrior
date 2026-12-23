@@ -18,8 +18,8 @@ Local build with Node 22, curl, ImageMagick (convert), JDK 17, Android SDK 34 an
 ```sh
 node pc/build.mjs
 node pc/android16.mjs
-node pc/test27.cjs
-node pc/test27.cjs build/mobile16
+node pc/test27.cjs build/PC/Game --races
+node pc/test27.cjs build/mobile16 --races
 gradle --no-daemon :app:assembleDebug
 ```
 

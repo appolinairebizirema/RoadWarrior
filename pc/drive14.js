@@ -112,12 +112,26 @@ function bind(get){
  info=document.createElement('div');info.id='telemetry14';
  info.style.cssText='position:fixed;left:50%;bottom:2%;transform:translateX(-50%);padding:6px 12px;color:#dcffef;background:#071b28e3;font:600 12px system-ui;border-radius:8px;z-index:12;pointer-events:none;white-space:nowrap';
  info.hidden=true;document.body.append(info);
+ info.onclick=()=>{
+   const {page,g,say}=get();
+   if(page==='play'&&g?.flat14&&g.v<.4){
+     g.flat14=false;g.heat14=55;say('Pit service • OK');
+   }
+ };
  window.addEventListener('keydown',e=>{
    if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target.matches('input,textarea'))return;
    const k=e.key.toLowerCase(),{page,g,say}=get();
    if(page==='garage'&&k==='m'){e.preventDefault();e.stopImmediatePropagation();toggle()}
    if(page==='play'&&k==='f9'){
-     e.preventDefault();navVoice=!navVoice;announce=0;
+     e.preventDefault();
+     if(g?.world15){
+       const life=RW.life16,m=g.world15;
+       life.wallet.voice=m.hide27||!life.wallet.voice;
+       if(life.wallet.voice){m.hide27=false;life.speak(g,true)}
+       else window.speechSynthesis?.cancel();
+       life.save();say(life.wallet.voice?'Voice GPS • On':'Voice GPS • Off');return;
+     }
+     navVoice=!navVoice;announce=0;
      say(navVoice?'Voice GPS • On':'Voice GPS • Off');
    }
    if(page==='play'&&k==='f10'&&g.v<.4){e.preventDefault();g.flat14=false;g.heat14=55;say('Pit service • OK')}
@@ -146,9 +160,12 @@ function hud(page,g){
  if(info.hidden)return;
  const route=g.track?.route13;
  const h=route?Math.round(altitude(g.z,g.track))+' m　':'';
- const msg=h+Math.round(g.heat14||28)+'°C　'+(g.abs14?'ABS　':'')+(g.tc14?'TCS　':'')+(g.flat14?'TYRE • Stop + F10':g.heat14>112?'COOL ENGINE':navVoice?'GPS ON':'F9 GPS');
+ const mobile=!!window.mobile16;
+ const voice=g.world15?(!g.world15.hide27&&RW.life16.wallet.voice):navVoice;
+ info.style.pointerEvents=g.flat14&&g.v<.4?'auto':'none';
+ const msg=h+Math.round(g.heat14||28)+'°C　'+(g.abs14?'ABS　':'')+(g.tc14?'TCS　':'')+(g.flat14?(g.v>=.4?'TYRE • STOP':mobile?'SANA IPINE':'TYRE • F10'):g.heat14>112?'COOL ENGINE':voice?'GPS ON':mobile||g.world15?.hide27?'':'F9 GPS');
  if(info.textContent!==msg)info.textContent=msg;
- if(navVoice&&g.t>announce&&'speechSynthesis'in window){
+ if(navVoice&&!g.world15&&g.t>announce&&'speechSynthesis'in window){
    let text='';
    if(g.city&&g.nav)text=(g.nav.turn===3?'Turn around':g.nav.turn===1?'Right':g.nav.turn===-1?'Left':'Continue')+' in '+Math.round(g.nav.next)+' meters';
    else if(route){

@@ -126,3 +126,27 @@ for(const rate of [30,60,120]){
  }
 }
 console.log('Wheel contacts, platform approach, boarding and transfer resume passed');
+
+// Extended offline regression. This input generator is never bundled into the game.
+// Use an unmodified car and slow down before sharp turns on every Sprint.
+if(process.argv.includes('--races')){
+ for(let route=0;route<7;route++){
+   const car=create();
+   C.start(car,['Sprint',route,3,1]);
+   const c=car.world15.cup,r=c.cars[7];
+   let previous=0,stalled=0;
+   for(let tick=0;tick<c.finish*6&&!c.result;tick++){
+     const p=C.sample(c,Math.min(c.finish-.01,r.d+6));
+     const delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
+     const angle=Math.atan2(Math.sin(delta),Math.cos(delta));
+     const target=Math.abs(angle)>.46?3.2:7;
+     car.step(1/30,{steer:RW.clamp(2.75*angle,-1,1),gas:r.v<target,brake:r.v>target+1});
+     if(tick%150===0){
+       stalled=r.d-previous<.75?stalled+1:0;previous=r.d;
+       assert.ok(stalled<3,c.title+' stalled near '+Math.round(r.d)+' m');
+     }
+   }
+   assert.equal(c.result,'FINISH',c.title);
+   console.log(c.title,'finished',Math.round(r.d),'m');
+ }
+}
