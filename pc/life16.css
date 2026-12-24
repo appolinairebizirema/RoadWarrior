@@ -76,3 +76,11 @@ body:not(.mobile16) .lifeHUD button{min-width:75px;padding:6px 9px}
   grid-column:1/-1;min-height:38px;font-weight:800;
 }
 .lifeHUD #tools27 {font-weight:bold;min-width:42px}
+
+/* Keep the platform sign clear between the road and the camera button. */
+@media (orientation:landscape) and (min-width:620px) and (min-height:340px) {
+ .mobile16 .lifeHUD:has(#tools27) strong {
+   position:fixed;right:2%;top:3%;max-width:20vw;box-sizing:border-box;
+   border-radius:0 7px 7px 0;line-height:1.2;
+ }
+}

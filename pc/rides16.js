@@ -312,6 +312,15 @@ function animate(v,g,t){
    }
    cam.updateProjectionMatrix();
  }
+ // Keep the skyline in view without inheriting body roll or suspension pitch.
+ if(m.cam===5&&!m.orbit22&&!moving&&!m.foot&&!g.reverse&&!m.replay){
+   const forward=new T.Vector3(0,0,-1).applyQuaternion(v.hero.quaternion);
+   forward.y=0;forward.normalize();
+   cam.position.set(m.x,m.h+21,m.z).addScaledVector(forward,-28);
+   cam.lookAt(m.x+forward.x*27,m.h+1,m.z+forward.z*27);
+   cam.fov=60;cam.updateProjectionMatrix();
+   v.hero.visible=true;v.cabin.root.visible=false;
+ }
  // A stationary lookout never changes the vehicle transform or driving inputs.
  if(m.look27!==undefined){
    const site=R.site27(m);

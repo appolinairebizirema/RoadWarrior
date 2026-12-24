@@ -357,8 +357,9 @@ function build(key,items,asphalt){
      grid[i][j]=[x,ground,z];
      if(i&&j){
        const rise=Math.abs(ground-grid[i-1][j-1][1])+Math.abs(grid[i-1][j][1]-grid[i][j-1][1]);
-       const tint=Math.sin(x*.046+z*.027)+Math.cos(z*.063);
-       b.quad(rise>6?0x7e6147:rise>3?0x486337:tint>.5?0x758647:tint<-.6?0x617739:0x687f42,grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
+       const tint=Math.round(3*(Math.sin(x*.046+z*.027)+Math.cos(z*.063)));
+       const grass=0x687e43+tint*0x010101-Math.min(10,Math.round(rise))*0x010101;
+       b.quad(rise>6?0x7e6147:grass,grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
      }
    }
  }
