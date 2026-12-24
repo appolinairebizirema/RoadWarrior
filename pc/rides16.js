@@ -312,6 +312,21 @@ function animate(v,g,t){
    }
    cam.updateProjectionMatrix();
  }
+ // A stationary lookout never changes the vehicle transform or driving inputs.
+ if(m.look27!==undefined){
+   const site=R.site27(m);
+   if(!site||site[0]!==m.look27||m.foot||g.v>.12||g.reverse||moving||m.replay||m.cam!==0){
+     delete m.look27;
+   }else{
+     const [id,x,z]=site;
+     const dx=x-m.x,dz=z-m.z,len=Math.max(1,Math.hypot(dx,dz)),tower=id===6;
+     const high=tower?24:id===11?16:11,back=tower?45:30;
+     cam.position.set(m.x-back*dx/len,m.h+high,m.z-back*dz/len);
+     cam.lookAt(x,R.network15.points[R.network15.stops[id]][2]+(tower?26:id===11?11:8),z);
+     cam.fov=tower?68:60;cam.updateProjectionMatrix();
+     v.cabin.root.visible=false;v.hero.visible=true;
+   }
+ }
 }
 L.actor=actor;L.ride=ride;L.animate=animate;
 })(RW,THREE);

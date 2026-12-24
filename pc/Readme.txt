@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V27.0.1   /   REAL KIGALI EXPERIENCE
+APPO KIGALI RUSH V27.0.2   /   REAL KIGALI EXPERIENCE
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -8,6 +8,7 @@ Fungura inzugi → Funga inzugi → Erekana · Sohoka.
 Tap ••• for the map, seat, walk and photo tools.
 Manually leave each platform. GPS − hides the map and route arrows.
 Muhima → Downtown → Convention Centre → Remera → BK Arena.
+At a landmark, stop and tap Reba Kigali. Select Subira to return.
 Garage → Lift raises the vehicle. SIGANWA → Championship resumes the next event.
 The notes below describe earlier modes. Ordinary job doors are automatic.
 

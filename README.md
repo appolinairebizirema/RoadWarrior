@@ -1,4 +1,4 @@
-# Appo Kigali Rush V27.0.1 · Real Kigali Experience
+# Appo Kigali Rush V27.0.2 · Real Kigali Experience
 
 Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
 
@@ -8,6 +8,8 @@ Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27*
 4. **SIGANWA** offers seven routes and eight drivers. Championship saves the next round and points locally after each finish. Replay changes viewpoint. In Garage try Lift and the individual door switches.
 
 Use WASD or arrows, Space for handbrake, C for camera and M for the map. Android has touch steering and pedals. Settings includes manual gears. Kinyarwanda navigation depends on device speech support.
+
+Route 27 has 44 roadside signs with a direction and remaining distance. They stay visible with GPS off. When stopped near a landmark during a job, **Reba Kigali** frames the building without turning your vehicle. Select **Subira** or drive away to return to the road.
 
 ## Builds
 

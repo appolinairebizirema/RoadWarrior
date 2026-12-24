@@ -56,9 +56,6 @@ export default function build(game,pc){
  patch('js/drive14.js',['if(mode8||','if(window.mobile16||mode8||']);
  patch('js/district15.js',
  ['tri(A,B,C);tri(A,C,D);',`tri(A,B,C);tri(A,C,D);
-   if(e.kind===1&&len>16&&e.id%7===0){
-     for(let k=0;k<8;k++)strip(len*.48-.45,len*.48+.45,-W+k*W/4,W/4,.089,k%2?0xffcd4d:0x2b2a2a);
-   }
    if(e.dirt)strip(0,len,-W,W*2,.017,0x996a4d);`],
  ['for(let f=0;f<floors;f++){',`if(floors>=3){
          for(let f=1;f<floors;f+=2){

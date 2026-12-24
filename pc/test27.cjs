@@ -150,3 +150,43 @@ if(process.argv.includes('--races')){
    console.log(c.title,'finished',Math.round(r.d),'m');
  }
 }
+
+for(let id=0;id<N.stops.length;id++){
+ if(id===5)continue;
+ for(const p of L.waitingArea27(id)){
+   const road=N.nearest(p.x,p.z);
+   assert.ok(road.gap>=road.e.width+.54,'Waiting passenger on road at '+N.names[id]);
+ }
+}
+let labels=0;
+view.district15.group.traverse(o=>{
+ if(!o.userData.label15)return;
+ const {position:p,uv}=o.geometry.attributes;
+ assert.equal(p.count,8);
+ assert.ok(p.getX(1)>p.getX(0)&&p.getX(5)<p.getX(4));
+ assert.equal(uv.getX(0),uv.getX(4));labels++;
+});
+assert.ok(labels>0);
+console.log('Waiting areas and double-sided signs passed');
+const boards=Object.values(City19[6]).flat();
+for(const id of [14,6,3,1,10])assert.ok(boards.some(p=>p[4]===id));
+for(const [x,y,z,yaw,id,turn,d] of boards){
+ assert.ok([x,y,z,yaw,d].every(Number.isFinite)&&d>0);
+ const road=N.nearest(x,z);
+ assert.ok(road.gap>road.e.width);
+}
+{
+ const a=create(),m=a.world15;
+ L.start(a,view,L.express27());
+ for(const id of [3,10,11,6,12]){
+   m.target=id;N.reset(m,id);
+   m.look27=id;m.cam=0;
+   const saved=[m.x,m.z,m.a];
+   view.render(a,2);
+   assert.deepEqual([m.x,m.z,m.a],saved);
+   assert.equal(m.look27,id);
+   assert.ok(view.camera.matrixWorld.elements.every(Number.isFinite));
+   a.v=1;view.render(a,3);assert.equal(m.look27,undefined);a.v=0;
+ }
+}
+console.log('Direction signs and stationary views passed',boards.length);

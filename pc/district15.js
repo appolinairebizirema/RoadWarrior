@@ -2,11 +2,27 @@
 'use strict';
 const N=R.network15,{points:P,adj}=N,pi=Math.PI;
 function sign(root,name,x,y,z,a,w){
+ const venue=root.name?.startsWith('Kigali27-');
  const map=R.paintTexture(768,132,(c,width,height)=>{
+   if(venue){
+     const accent=name.includes('ARENA')?'#36dcff':name.includes('STADIUM')?'#ffb453':'#ffdb74';
+     c.fillStyle='#0c2236';c.fillRect(0,0,width,height);
+     c.fillStyle=accent;c.fillRect(0,0,12,height);c.fillRect(25,113,718,4);
+     c.fillStyle='#f3fbff';c.textAlign='center';c.font='bold 76px sans-serif';
+     c.fillText(name.toUpperCase(),384,91,692);return;
+   }
    c.fillStyle='#06443d';c.fillRect(0,0,width,height);c.strokeStyle='#eafff6';c.lineWidth=6;c.strokeRect(6,6,width-12,height-12);
    c.fillStyle='#ffffff';c.font='bold 68px sans-serif';c.textAlign='center';c.fillText(name.toUpperCase(),384,91,720);
  });
- const mesh=new T.Mesh(new T.PlaneGeometry(w,w*.172),new T.MeshBasicMaterial({map,side:T.DoubleSide}));
+ // Give the rear its own winding and UVs. Text reads left-to-right
+ // from either side of the shelter without an extra draw call.
+ const a0=w/2,b0=w*.086,geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute([
+   -a0,-b0,0,a0,-b0,0,a0,b0,0,-a0,b0,0,
+    a0,-b0,0,-a0,-b0,0,-a0,b0,0,a0,b0,0],3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1],2));
+ geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map}));
  mesh.position.set(x,y,z);mesh.rotation.y=a;mesh.userData.label15=true;root.add(mesh);
 }
 // World metres, east/south. Keep surveyed anchors on their OSM centres.
@@ -15,6 +31,7 @@ const sites27=[
  [3,458,147,46,46],[11,2715,0,84,70],[10,2848,-206,59,50],
  [6,-3402,-1236,24,20],[12,323,-246,34,24]
 ];
+R.site27=m=>sites27.find(([id])=>N.dist([m.x,m.z],P[N.stops[id]])<47);
 function reserved27(x,z){
  return sites27.some(([,a,b,r,s])=>((x-a)/(r+7))**2+((z-b)/(s+7))**2<1);
 }
@@ -60,6 +77,20 @@ function venue27(parent,i,x,z,rx,rz){
    }
    b.box(ivory,0,5.1,39,22,.42,9);
    sign(u,'Kigali Convention Centre',0,6.9,43.7,0,24);
+   // The apron and flower borders extend from the glazed entry to the footpath.
+   b.box(0xbab4aa,0,-.14,52,16,.28,15);
+   for(const side of [-1,1]){
+     for(let k=0;k<7;k++){
+       const Z=46+k*2;
+       b.box(0xded3c4,side*8,.12,Z,.56,.32,2);
+       b.leaf(0x366c44,side*8,.5,Z,.88,.52,1.28);
+       for(let j=-1;j<2;j++)b.leaf(j%2?0xfeba52:0xe3526b,side*8+j*.31,.94,Z+j*.42,.28,.15,.29);
+       if(k%3===0){
+         b.cyl(navy,side*7,.59,Z,.085,1.22);
+         lit.cyl(0xffe1a6,side*7,1.24,Z,.14,.26);
+       }
+     }
+   }
  }else if(i===11||i===10){
    const arena=i===10,H=arena?22:28,n=arena?48:80;
    shell(rx-3,rx-7,H/2,H,arena?0x125078:0x7a6557);
@@ -105,12 +136,24 @@ function venue27(parent,i,x,z,rx,rz){
      for(let k=0;k<6;k++)ring(lit,rx+.45,6+k*.38,.15,k%2?0x049cff:0x48eeff);
      for(const q of [-1,1]){
        b.box(navy,22*q,12,rz,14,7,.5);
-       sign(u,'Kigali • Live',22*q,12,rz+.35,0,13);
+       const screen=R.paintTexture(512,240,c=>{
+         c.fillStyle='#041a35';c.fillRect(0,0,512,240);
+         for(let k=0;k<8;k++){
+           c.fillStyle=k%2?'#008ebd':'#0c6eb3';c.fillRect(328+k*27,0,21,240);
+         }
+         c.fillStyle='#5ce6ff';c.font='bold 33px sans-serif';c.fillText('BK ARENA',26,53);
+         c.fillStyle='#ffffff';c.font='bold 64px sans-serif';
+         c.fillText(q>0?'KIGALI LIVE':'GAME DAY',25,136,459);
+         c.fillStyle='#ffc641';c.font='bold 28px sans-serif';c.fillText(q>0?'IKAZE  •  KIGALI':'GATE 01    →',26,204);
+         c.fillStyle='#06112055';for(let j=0;j<240;j+=5)c.fillRect(0,j,512,1);
+       });
+       const panel=new T.Mesh(new T.PlaneGeometry(13.44,6.35),new T.MeshBasicMaterial({map:screen,toneMapped:false}));
+       panel.position.set(22*q,12,rz+.36);panel.userData.direction27=true;u.add(panel);
      }
    }
    for(let a=0;a<4;a++){
      const t=a*pi/2;
-     sign(u,arena?'BK ARENA':'AMAHORO STADIUM',Math.sin(t)*(rx+1),14,Math.cos(t)*(rz+1),t,arena?21:33);
+     sign(u,arena?'BK ARENA':'AMAHORO STADIUM',Math.sin(t)*(rx+1.5),15.6,Math.cos(t)*(rz+1.5),t,arena?21:33);
    }
  }else{
    const tower=i===6,H=tower?72:24;
@@ -275,6 +318,7 @@ function build(key,items,asphalt){
      }
      const [u,y,v]=at(1,side*(W+2.2),0);
      if(N.nearest(u,v).gap<Math.min(W+1.9,7.6))continue;
+     if(N.stops.some(n=>(P[n][0]-u)**2+(P[n][1]-v)**2<13**2))continue;
      if(side===1&&e.kind>=2&&len>21&&e.name&&e.id%4===0){
        b.cyl(0x52606a,u,y+1.53,v,.055,3.1);
        sign(group,e.name,u,y+2.81,v,Math.atan2(-x,-z),3.46);
@@ -311,6 +355,23 @@ function build(key,items,asphalt){
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
+ for(const [x,y,z,yaw,id,turn,metres] of window.City19[6]?.[key]||[]){
+   // A single front face keeps direction arrows out of the opposing lane.
+   const target=({14:'MUHIMA',6:'DOWNTOWN',3:'KIGALI CONVENTION',1:'REMERA',10:'BK ARENA'})[id];
+   const map=R.paintTexture(512,176,c=>{
+     c.fillStyle='#064a43';c.fillRect(0,0,512,176);
+     c.strokeStyle='#effbf3';c.lineWidth=5;c.strokeRect(5,5,502,166);
+     c.fillStyle='#ffcb44';c.fillRect(21,22,82,58);
+     c.fillStyle='#172b32';c.font='bold 48px sans-serif';c.fillText('27',34,69);
+     c.fillStyle='#fff';c.font='bold 43px sans-serif';c.fillText(target,122,65,355);
+     c.font='bold 40px sans-serif';c.fillText(metres<1000?metres+' m':(metres/1000).toFixed(1)+' km',122,138);
+     c.font='bold 76px sans-serif';c.fillText(turn<0?'←':turn>0?'→':'↑',399,146);
+   });
+   const plate=new T.Mesh(new T.PlaneGeometry(4.54,1.56),new T.MeshBasicMaterial({map}));
+   plate.position.set(x,y+3.33,z);plate.rotation.y=yaw;plate.userData.direction27=true;group.add(plate);
+   b.box(0x445e62,x-Math.sin(yaw)*.066,y+3.33,z-Math.cos(yaw)*.066,4.6,1.61,.09,0,yaw);
+   for(const side of [-1,1])b.cyl(0x65767a,x+side*Math.cos(yaw)*1.58,y+1.2,z-side*Math.sin(yaw)*1.58,.063,3.25);
+ }
  R.life16.build19(key,group,b,l,sign);
  for(const site of sites27)if(tilesByStop[site[0]]===key)venue27(group,...site);
  for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else art.shelter(i)}
@@ -387,7 +448,7 @@ function district(v,g){
  }
  for(const [key,tile] of d.tiles)if(!keys.has(key)){
    tile.removeFromParent();d.tiles.delete(key);
-   tile.traverse(o=>{o.geometry?.dispose();if(o.userData.venueLight)o.material.dispose();if(o.userData.label15){o.material.map.dispose();o.material.dispose()}});
+   tile.traverse(o=>{o.geometry?.dispose();if(o.userData.venueLight)o.material.dispose();if(o.userData.label15||o.userData.direction27){o.material.map.dispose();o.material.dispose()}});
  }
  for(const tile of d.tiles.values())for(const light of tile.userData.venueLights||[]){
    light.material.color.setScalar(.44+1.05*(g.dark||0));

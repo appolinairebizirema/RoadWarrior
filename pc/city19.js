@@ -179,7 +179,31 @@ L.road19=(e,b,strip,at)=>{
    }
  }
 };
-const stationIDs=N.names.map((_,i)=>i);
+const stationIDs=N.names.map((_,i)=>i),waitingAreas=new Map();
+// Precompute a safe row of waiting places. A branch of the intersection
+// can cross the nominal sidewalk even if the stop itself is clear.
+function waitingArea(id){
+ if(waitingAreas.has(id))return waitingAreas.get(id);
+ const p=N.points[N.stops[id]],e=N.nearest(p[0],p[1]).e,spots=[];
+ const edges=N.near(p[0],p[1]);
+ for(const side of [1,-1]){
+   for(let j=0;j<23&&spots.length<8;j++){
+     const along=(j%2?-1:1)*Math.ceil(j/2)*.91;
+     const d=side*(e.width+(j%2?1.13:1.49));
+     const x=p[0]-e.z*d+e.x*along,z=p[1]+e.x*d+e.z*along;
+     let safe=true;
+     for(const road of edges){
+       const u=x-road.p[0],v=z-road.p[1],q=R.clamp(u*road.x+v*road.z,0,road.len);
+       if((u-q*road.x)**2+(v-q*road.z)**2<(road.width+.55)**2){safe=false;break}
+     }
+     if(!safe)continue;
+     const slope=(e.q[2]-e.p[2])/e.len;
+     spots.push({x,z,y:p[2]+.11+along*slope,a:-e.angle+side*pi/2});
+   }
+ }
+ waitingAreas.set(id,spots);return spots;
+}
+L.waitingArea27=waitingArea;
 const street=L.street;
 L.street=(v,g,t)=>{
  street(v,g,t);
@@ -205,9 +229,10 @@ L.street=(v,g,t)=>{
    }
    pose(t+i,0,0,0,i%8===0?.65+.15*Math.sin(t*2):0);
    if(station===5)return R.cup25.queue(o,i);
-   const p=N.points[N.stops[station]],e=N.nearest(p[0],p[1]).e,d=e.width+(g.wet?2.13:1.5)+(i%2)*.54;
-   o.position.set(p[0]-e.z*d+e.x*(i-3)*.87,p[2]+.1,p[1]+e.x*d+e.z*(i-3)*.87);
-   o.visible=!R.cup25.unsafe(m,o.position.x,o.position.z);o.rotation.y=-e.angle-pi/2+.18*Math.sin(i+t*.7);
+   const spot=waitingArea(station)[i];
+   if(!spot){o.visible=false;return}
+   o.position.set(spot.x,spot.y,spot.z);
+   o.visible=!R.cup25.unsafe(m,spot.x,spot.z);o.rotation.y=spot.a+.18*Math.sin(i+t*.7);
  });
 };
 })(RW,THREE);

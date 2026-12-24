@@ -331,7 +331,9 @@ function hud(page,g){
  const platform=j?.line27&&!m.foot&&g.v<.12&&m.remaining<=3.6&&['ride','pickup'].includes(j.stage);
  const door=j?.signal27?'<button id="signal27">← Erekana · Sohoka</button>':j?.ready27?'<button id="close27">Funga inzugi</button>':platform?'<button id="open27">Fungura inzugi</button>':'';
  const tools=j?.line27?'<button id="tools27">'+(m.tools27?'−':'•••')+'</button>':'';
- const content=door+(station&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
+ const site=j&&!m.foot&&g.v<.12&&!g.reverse&&['ride','pickup'].includes(j.stage)&&R.site27(m);
+ const lookout=site?'<button id="look27">'+(m.look27===undefined?'Reba Kigali':'Subira')+'</button>':'';
+ const content=door+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
  '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
@@ -346,6 +348,10 @@ function hud(page,g){
      case 'walk17':L.walk(g);break;
      case 'fleet17':L.fleet(g,state().view);break;
      case 'voice17':wallet.voice=!wallet.voice;save();if(wallet.voice){m.hide27=false;L.speak(g,true)}else window.speechSynthesis?.cancel();break;
+     case 'look27':
+       if(m.look27!==undefined)delete m.look27;
+       else if(g.v<.12&&R.site27(m)){m.orbit22=false;m.cam=0;m.look27=R.site27(m)[0]}
+       break;
      case 'tools27':m.tools27=!m.tools27;break;
      case 'hide27':m.hide27=!m.hide27;
        if(m.hide27&&wallet.voice)window.speechSynthesis?.cancel();

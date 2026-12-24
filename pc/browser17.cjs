@@ -80,11 +80,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
          m.target=id;RW.network15.reset(m,id);m.cam=0;
        },id);
        await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
-       await p.evaluate(id=>{
-         const {g,view}=RW.life16.state(),m=g.world15,u=view.district15.group.getObjectByName('Kigali27-'+id);
-         m.a=Math.atan2(u.position.x-m.x,m.z-u.position.z);
-       },id);
-       await snap(name);
+       const before=await p.evaluate(()=>{const m=RW.life16.state().g.world15;return [m.x,m.z,m.a]});
+       await click('#look27');await snap(name);
+       assert.deepEqual(await p.evaluate(()=>{const m=RW.life16.state().g.world15;return [m.x,m.z,m.a]}),before);
+       await click('#look27');
      }
    }
    await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');

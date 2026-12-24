@@ -79,6 +79,38 @@ export default function extend(game,network){
  }
  city[3]=city[3].filter(row=>!obstructs(row));
  city[5]=courses(N,points,stops);
+ // Bake approach signs once, using the same directed path as the fare matrix.
+ const itinerary=[5,14,6,3,1,10],boards={};
+ for(let k=1;k<itinerary.length;k++){
+   const dest=itinerary[k],tree=N.route(dest);
+   let n=stops[itinerary[k-1]],since=400;
+   while(n!==stops[dest]){
+     const q=tree.next[n],r=tree.next[q],p=points[n],end=points[q];
+     const length=distance(n,q);
+     since+=length;
+     if(length>=14&&r!==-1){
+       const dx=(end[0]-p[0])/length,dz=(end[1]-p[1])/length;
+       const angle=Math.atan2(dx,-dz),next=points[r];
+       const bend=Math.atan2(next[0]-end[0],end[1]-next[1])-angle;
+       const turn=Math.abs(Math.atan2(Math.sin(bend),Math.cos(bend)))>.64;
+       if(since>(turn?64:440)||tree.cost[n]<160&&since>135){
+         const width=N.adj[n].find(v=>v.to===q).width;
+         const d=Math.min(length*.56,22),offset=width+2.58;
+         const x=end[0]-dx*d-dz*offset,z=end[1]-dz*d+dx*offset;
+         const nearby=N.near(x,z),road=N.nearest(x,z,nearby);
+         if(road&&road.gap>road.e.width+1.1&&stops.every(i=>Math.hypot(x-points[i][0],z-points[i][1])>16)){
+           const tile=Math.floor(x/80)+','+Math.floor(z/80);
+           (boards[tile]??=[]).push([x,end[2]+(p[2]-end[2])*d/length,z,-angle,dest,turn?Math.sign(Math.sin(bend)):0,Math.round((tree.cost[q]+d)/10)*10]);
+           since=0;
+         }
+       }
+     }
+     n=q;
+   }
+ }
+ city[6]=boards;
+ console.log('Route 27 approach signs',Object.values(boards).flat().length);
+
  console.log('V24',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
  fs.writeFileSync(file,raw.slice(0,split)+'window.Kigali15='+JSON.stringify(map)+';\n// City footprints and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+JSON.stringify(city)+';\n');
 }
