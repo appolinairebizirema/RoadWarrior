@@ -72,7 +72,7 @@ function manual(g,c,r,field,dt,i){
  if(g.gas&&c.rev){if(r.v<.2)c.rev=false;else g.braking=true}
  if(c.reverseHold>.5)c.rev=true;
  g.reverse=c.rev;
- const force=c.rev?(g.gas?-14:i.brake?4:-3):g.braking?-(i.hand?10:16)*grip:accel;
+ const force=c.rev?(g.gas?-14:i.brake?4:-3):g.braking?-(i.hand?10:16)*grip*clip(i.pressure??1,0,1):accel;
  const v=clip(r.v+dt*force,0,c.rev?6:limit),move=v*dt*(c.rev?-1:1);
  const steer=g.steering,lock=.73/(1+v*.059);
  const requested=v*Math.tan(lock*steer)/2.65;
@@ -123,12 +123,15 @@ C.start=(g,args=config)=>{
  const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,type==='400 m'?0:series?series.round:route);
  Object.assign(c,{hitAt:0,warn:0,reverseHold:0,rev:false,series,frames:[],record:0});
  Object.assign(c,{type,level,time:-3,laps:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
- c.finish=type==='400 m'?428:c.length*c.laps-.02;
+ const duel=type==='400 m';
+ if(duel)c.title='Nyabugogo · 400 m';
+ c.finish=duel?401.4:c.length*c.laps-.02;
  c.cars=['Keza','Kenny','Aline','Eric','Diane','Dan','Sam','YOU'].map((name,j)=>{
   const r={name,j,v:0,kind:'sedan',variant:j%2,side:j%2?1:-1};
-  place(c,r,1.4+(7-j)*5.15,r.side*1.42);return r;
+  r.out=duel&&j<6;
+   place(c,r,duel?1.4:1.4+(7-j)*5.15,r.side*1.42);return r;
  });
- m.target=c.target;m.traffic=c.cars.slice(0,7);g.step=race;sync(m);
+ m.target=c.target;m.traffic=c.cars.slice(0,7).filter(o=>!o.out);g.step=race;sync(m);
 };
 function sync(m){
  const c=m.cup,r=c.cars[7];
@@ -179,23 +182,20 @@ function race(dt,i){
   }
   const old={...o},blocked=()=>field.some(b=>b!==o&&!b.done&&Math.abs(o.y-b.y)<3&&
     ((Math.abs(b.d-o.d)<5.3&&Math.abs(b.lane-o.lane)<2.16)||C.overlap(o,b)));
-  const advance=l=>place(c,o,Math.min(c.finish,old.d+speed*dt),l);
+  // Back away under speed limits, check every step against the entire grid.
+  if(o.retreat28>c.time){
+    speed=-Math.min(2.4,o.d/dt);
+    lane=o.lane+clip(o.side*1.46-o.lane,-1.4*dt,1.4*dt);
+  }
+  const advance=l=>place(c,o,clip(old.d+speed*dt,0,c.finish),l);
   advance(lane);if(blocked())advance(old.lane);
   if(blocked()){
     Object.assign(o,old);speed=0;o.stuck=(old.stuck||0)+dt;
-    // Recover from a boxed-in corner on a free lane behind the contact.
-    if(o.stuck>1.25&&!(o.yieldUntil26>c.time)){
-      const opposing=Math.abs(o.d-r.d)>60&&Math.hypot(o.x-r.x,o.z-r.z)<12;
-      if(opposing)o.side=Math.sign(o.lane)||1;
-      recover:for(let back=opposing?15:0;back<=42&&back<old.d;back+=3){
-       for(const side of opposing?[1,-1]:[-old.side,old.side]){
-        place(c,o,old.d-back,side*1.46);
-        if(!blocked()&&(back||Math.abs(o.lane-old.lane)>2)){
-          o.side=side;o.stuck=0;break recover;
-        }
-        Object.assign(o,old);
-       }
-      }
+    if(o.stuck>.72+.05*o.j&&!(o.yieldUntil26>c.time)){
+      const opposing=Math.abs(o.d-r.d)>60&&Math.hypot(o.x-r.x,o.z-r.z)<16;
+      o.side=opposing?1:-(Math.sign(o.lane)||1);
+      o.retreat28=c.time+1.65+.12*(o.j%3);
+      o.stuck=0;
     }
   }else o.stuck=0;
   o.braking=speed<old.v;o.v=Math.max(0,speed);
@@ -209,13 +209,18 @@ function race(dt,i){
  if(r.out)c.rank=field.length;
  if(r.done)c.result='FINISH';
  if(c.time>=c.record||c.result){
-   c.record=c.time+.12;
+   // Decimate older samples uniformly, keeping the full timeline.
+   if(c.frames.length>=6000){
+     c.frames=c.frames.filter((_,i)=>i%2===0);
+     c.interval28=(c.interval28||.12)*2;
+   }
+   c.record=c.time+(c.interval28||.12);
    c.frames.push([c.time,...c.cars.map(o=>[o.x,o.y,o.z,o.yaw,o.d,o.out||o.done])]);
  }
  if(c.result){
    g.v=0;g.gas=false;g.emit('perfect');
    if(!r.out){
-     c.prize=(9-c.rank)*450*(1+c.level);
+     c.prize=(c.type==='400 m'?3-c.rank:9-c.rank)*450*(1+c.level);
      if(series){
        const order=[...c.cars].sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d);
        order.forEach((o,j)=>series.points[o.j]+=[15,12,10,8,6,4,2,1][j]);
@@ -332,7 +337,7 @@ C.surface=(x,z,h,a,kind,hero)=>{
  const f=front*.66,b=back*.74,grade=(height(f)-height(-b))/(f+b);
  return [Math.atan(grade),Math.max(h,height(front)-front*grade,height(-back)+back*grade)];
 };
-const base=P[35260],rot=Math.atan2(14,32),co=Math.cos(rot),si=Math.sin(rot);
+const base=P[N.stops[5]],rot=-L.bay28(5).a-Math.PI/2,co=Math.cos(rot),si=Math.sin(rot);
 C.yard=(x,z)=>{
  const dx=x-base[0],dz=z-base[1],u=co*dx-si*dz,v=-si*dx-co*dz;
  return Math.abs(u)<48&&v>2&&v<48;
@@ -359,10 +364,10 @@ C.station=(parent,sign)=>{
  lights.add(yard,R.light);
  for(let k=-3;k<=3;k++){
    const x=k*10;
-   sign(yard,['TICKETS','IKAZE','COFFEE','AMATIKETI','SHOP','KIGALI','MOBILE MONEY'][k+3],x,3,-31.33,0,6.15);
+   sign(yard,['TICKETS','IKAZE','COFFEE','AMATIKETI','SHOP','KIGALI','MOBILE MONEY'][k+3],x,3,-40.33,0,6.15);
    for(let j=0;j<3;j++){
-     b.box(0x273f4e,x-2+j*2,1.68,-31.32,.08,1.8,.14);
-     b.box(0xb37944,x-2+j*2,.92,-31,1.9,.14,.66);
+     b.box(0x273f4e,x-2+j*2,1.68,-40.32,.08,1.8,.14);
+     b.box(0xb37944,x-2+j*2,.92,-40,1.9,.14,.66);
    }
    for(let j=0;j<4;j++)b.box(j%2?0xf6f6db:0x273241,x-3.75+j*2.5,.21,-4.62,2.49,.19,.29);
    if(window.FleetData19&&k%2===0){
@@ -374,12 +379,21 @@ C.station=(parent,sign)=>{
    b.box(0x11303c,x,1.48,-7.8,2.9,3,3.6);b.box(0x6eb8be,x,1.73,-5.94,2.8,1.19,.15);
    sign(yard,x<0?'SOHOKA →':'IKAZE',x,3.52,-5.8,0,4.2);
  }
+ for(let i=-3;i<=3;i++){
+   const x=i*10;
+   for(let k=0;k<6;k++)b.box(0xf6f7e9,x-1.5+k*.6,.204,-5.07,.29,.012,.72);
+   for(const y of [1.12,1.39,1.66,1.93,2.2]){
+     b.box(0x9babb6,x+3.94,y,-8,.05,.032,5.3);
+   }
+   b.box(0x142938,x,3.56,-10.95,6.3,.85,.12);
+   sign(yard,'P'+(i+4)+'   •   '+['Kimironko','Muhima','Downtown','27   BK ARENA','Nyamirambo','Remera','Kicukiro'][i+3],x,3.56,-11.03,Math.PI,5.8);
+ }
  for(let k=0;k<5;k++){
    b.box(0x233342,-23+k*1.05,.46,-8.2,.74,.51,.46);
    b.box(0xac9266,-23+k*1.05,.83,-8.2,.08,.33,.08);
  }
  yard.position.set(base[0],base[2],base[1]);yard.rotation.y=rot;parent.add(yard);
- b.box(0x585b60,0,-.17,-24,81,.4,40);
+ b.box(0x585b60,0,-.17,-26,81,.4,44);
  b.box(0xaca99b,0,.11,-8,79,.16,7);
  for(let i=-3;i<=3;i++){
    const x=i*10;
@@ -389,9 +403,9 @@ C.station=(parent,sign)=>{
    }
    b.box(0x307780,x,4.06,-8,9.97,.23,6.6);
    b.box(0xf3ba44,x,3.89,-4.72,9.96,.18,.13);
-   b.box(0x283a48,x,1.73,-35,9.96,3.55,7);
-   b.box(0x78a7ad,x,1.74,-31.47,8.4,1.77,.15);
-   b.box(0xb85d41,x,3.65,-35,10,.26,8);
+   b.box(0x283a48,x,1.73,-44,9.96,3.55,7);
+   b.box(0x78a7ad,x,1.74,-40.47,8.4,1.77,.15);
+   b.box(0xb85d41,x,3.65,-44,10,.26,8);
    sign(yard,['Kimironko','Muhima','Downtown','Gare Nyabugogo','Nyamirambo','Remera','Kicukiro'][i+3],x,3.21,-4.57,0,6.4);
    if(window.FleetData19)for(const q of [-1,1]){
     const car=R.trafficAsset19(i%2?0:7);
@@ -399,10 +413,10 @@ C.station=(parent,sign)=>{
    }
  }
  if(window.FleetData19){
-   const n=window.mobile16?2:7;
-   for(let k=0;k<n;k++){
-     const bus=R.trafficAsset19(k%2?7:0);bus.geometry=bus.geometry.clone();
-     bus.position.set((k-(n-1)/2)*10,.06,-41);bus.rotation.y=Math.PI/2;yard.add(bus);
+   // Keep a clear circulation aisle behind the bays.
+   for(let k=-6;k<=6;k++){
+     b.box(0xf7f1db,k*4,.045,-31,2,.015,.16);
+     b.box(0xfaf6eb,k*4,.048,-39.25,3.88,.02,.14);
    }
    for(let k=0;k<4;k++){
      const taxi=R.trafficAsset19(1);taxi.geometry=taxi.geometry.clone();
@@ -423,9 +437,20 @@ C.station=(parent,sign)=>{
 };
 C.updateStation=(m,t)=>{
  if(!C.depot||Math.hypot(m.x-base[0],m.z-base[1])>136)return;
+ // A continuous loop with four equal blocks and a timed dwell at each stop.
+ const radius=6,straight=54,arc=radius*Math.PI,block=(straight+arc)/2;
+ const phase=t%16,u=Math.min(1,phase/12);
+ const s=(Math.floor(t/16)+u*u*(3-2*u))*block;
  C.depot.moving.forEach((bus,i)=>{
-   const phase=(t+i*11)%44;
-   bus.position.x=42-84*phase/44;
+   let d=(s+i*block)%(block*4),x,z,a;
+   if(d<straight){x=27-d;z=-25;a=Math.PI/2}
+   else if((d-=straight)<arc){
+     const q=d/radius;x=-27-radius*Math.sin(q);z=-31+radius*Math.cos(q);a=Math.PI/2-q;
+   }else if((d-=arc)<straight){x=-27+d;z=-37;a=-Math.PI/2}
+   else{
+     const q=(d-straight)/radius;x=27+radius*Math.sin(q);z=-31-radius*Math.cos(q);a=-Math.PI/2-q;
+   }
+   bus.position.set(x,.06,z);bus.rotation.y=a;
  });
 };
 C.line=(v,m)=>{

@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-27-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-28-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -63,7 +63,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    // Exercise the real HUD at an isolated arrival and advance passenger timers.
    await p.evaluate(()=>{
      const {g}=RW.life16.state(),m=g.world15;
-     RW.network15.reset(m,5);m.remaining=0;g.v=0;
+     RW.network15.reset(m,5);m.a=RW.life16.bay28(5).a;m.remaining=0;g.v=0;
    });
    await click('#open27');
    await p.locator('.lifeHUD strong').filter({hasText:'Barinjira'}).waitFor();

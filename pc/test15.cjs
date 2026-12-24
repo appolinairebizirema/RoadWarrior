@@ -185,12 +185,13 @@ for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
  const game=new RW.Race(RW.load(),'free',0,noop),world=N.start(game);
  RW.cup25.start(game,[type,0,3,0]);
  const c=world.cup,r=c.cars[7];
- assert.equal(world.traffic.length,7);
+ assert.equal(world.traffic.length,type==='400 m'?1:7);
+ if(type==='400 m')for(const o of c.cars.filter(o=>!o.out))assert.equal(c.finish-o.d,400);
  for(let i=0;i<(type==='Sprint'?30000:type==='400 m'?4200:295)&&!c.result;i++){
    const p=RW.cup25.sample(c,Math.min(c.finish-.01,r.d+6)),delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
    const steer=RW.clamp(2.75*Math.atan2(Math.sin(delta),Math.cos(delta)),-1,1);
    game.step(1/30,{steer,gas:r.v<7,brake:r.v>8});
-   if(i===140)assert.ok(world.traffic.every(o=>o&&o.v>0&&Number.isFinite(o.yaw)));
+   if(i===140)assert.ok(world.traffic.filter((o,k)=>!c.cars[k].out).every(o=>o&&o.v>0&&Number.isFinite(o.yaw)));
  }
  console.log('Manual',type,c.length,c.result,c.rank,c.time,r.d);
  if(type==='400 m'||type==='Sprint'){

@@ -38,6 +38,11 @@ for(const id of [5,14,6,3,1,10]){
  console.log(N.names[id],Math.round(m.remaining));
  // Isolate stop handling from travel. Never teleport in the playable version.
  N.reset(m,id);m.remaining=0;g.v=0;
+ const b=L.bay28(id);
+ m.a=b.a+Math.PI;j.open27=true;step();assert.ok(!j.open27);
+ m.a=b.a;m.x+=2*Math.cos(b.a);m.z+=2*Math.sin(b.a);
+ assert.ok(L.parking28(g));
+ m.x=b.x;m.z=b.z;assert.equal(L.parking28(g),'');
  step();assert.ok(['pickup','ride'].includes(j.stage));
  j.open27=true;
  for(let k=0;k<3000&&!j.ready27;k++)step();

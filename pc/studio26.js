@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   27',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   28',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));

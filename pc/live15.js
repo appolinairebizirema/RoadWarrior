@@ -103,7 +103,7 @@ function openMap(g){
  list();drawMap(true);input.focus();
 }
 // Place directional chevrons on the road itself, not on a straight line across corners.
-function guide(v,m){
+function guide(v,m,g){
  if(!v.arrows16){
    const shape=new T.Shape();shape.moveTo(0,.87);shape.lineTo(.84,-.46);shape.lineTo(0,-.04);shape.lineTo(-.84,-.46);shape.closePath();
    const geometry=new T.ShapeGeometry(shape),mat=new T.MeshBasicMaterial({color:0x19ffcc,side:T.DoubleSide,transparent:true,opacity:.79,depthWrite:false});
@@ -116,11 +116,11 @@ function guide(v,m){
    if(!v.bay27){
      const bay=v.bay27=new T.Group(),paint=new T.MeshBasicMaterial({color:0xffcc33});
      for(const side of [-1,1]){
-       const stripe=new T.Mesh(new T.BoxGeometry(.14,.015,12),paint);
-       stripe.position.x=side*1.65;bay.add(stripe);
+       const stripe=new T.Mesh(new T.BoxGeometry(.14,.015,19.6),paint);
+       stripe.position.set(side*2.5,0,1.8);bay.add(stripe);
        for(const end of [-1,1]){
          const corner=new T.Mesh(new T.BoxGeometry(.82,.015,.14),paint);
-         corner.position.set(side*1.31,0,end*6);bay.add(corner);
+         corner.position.set(side*2.16,0,1.8+end*9.8);bay.add(corner);
        }
      }
      const pad=new T.Mesh(new T.BoxGeometry(3.12,.01,6.8),new T.MeshBasicMaterial({color:0x10cab0,transparent:true,opacity:.36,depthWrite:false}));
@@ -128,11 +128,11 @@ function guide(v,m){
    }
    const bay=v.bay27,p=P[N.stops[m.target]];
    if(bay.stop!==m.target){
-     const e=N.nearest(p[0],p[1]).e;
+     const dock=R.life16.bay28(m.target);
      bay.stop=m.target;bay.position.set(p[0],p[2]+.13,p[1]);
-     bay.rotation.set(Math.atan2(e.q[2]-e.p[2],e.len),-e.angle,0,'YXZ');
+     bay.rotation.set(dock.slope,-dock.a,0,'YXZ');
    }
-   bay.visible=true;
+   bay.visible=true;bay.children[0].material.color.setHex(R.life16.parking28(g)?0xffcc33:0x22ffad);
  }
  if(m.hide27||m.arrived||m.replay)return;
  let p=[m.x,m.z,m.h],gap=8,j=0;
@@ -235,10 +235,29 @@ function hud(page,g){
  const c=board.getContext('2d');c.clearRect(0,0,480,358);c.fillStyle='#041321ed';c.fillRect(0,0,480,358);
  c.save();c.beginPath();c.rect(0,57,480,203);c.clip();c.translate(240,186);c.rotate(-m.a);c.scale(.81,.81);
  const pt=p=>[p[0]-m.x,p[1]-m.z];
- c.lineCap=c.lineJoin='round';c.strokeStyle='#596477';c.lineWidth=14;c.beginPath();
- for(const e of N.near(m.x,m.z,4)){c.moveTo(...pt(e.p));c.lineTo(...pt(e.q))}
- c.stroke();c.strokeStyle='#34f6ce';c.lineWidth=7;c.beginPath();c.moveTo(0,0);
+ // Use the local OSM street graph at low speed and show one-way arrows.
+ const local=N.near(m.x,m.z,4),close=!m.cup&&g.v<8;
+ if(close)c.scale(1.8,1.8);
+ c.lineCap=c.lineJoin='round';
+ for(let k=0;k<4;k++){
+   c.lineWidth=[5,7,10,13][k];c.strokeStyle=['#34475b','#475c70','#637990','#83929d'][k];
+   c.beginPath();for(const e of local)if(e.kind===k){c.moveTo(...pt(e.p));c.lineTo(...pt(e.q))}c.stroke();
+ }
+ c.strokeStyle='#34f6ce';c.lineWidth=close?3:5;c.beginPath();c.moveTo(0,0);
  for(const n of m.path.slice(0,70))c.lineTo(...pt(P[n]));c.stroke();
+ if(close){
+   c.fillStyle='#ffffff';
+   for(const e of local)if(e.one&&e.len>14){
+     const x=(e.p[0]+e.q[0])/2-m.x,z=(e.p[1]+e.q[1])/2-m.z;
+     if(x*x+z*z>32000)continue;
+     c.save();c.translate(x,z);c.rotate(e.angle+(e.one<0?Math.PI:0));
+     c.beginPath();c.moveTo(0,-4);c.lineTo(2.6,2);c.lineTo(-2.6,2);c.fill();c.restore();
+   }
+ }
+ const dest=P[N.stopNode(m.target)];
+ if(dest){
+   c.strokeStyle='#ffcf51';c.lineWidth=2;c.beginPath();c.arc(...pt(dest),7,0,Math.PI*2);c.stroke();
+ }
  c.fillStyle='#ffa849';for(const e of m.traffic)if(e)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
  c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
@@ -256,7 +275,7 @@ function draw(v,g,t){
  if(v.urban)v.urban.root.visible=false;if(v.ridge)v.ridge.root.visible=false;
  for(const items of Object.values(v.cache))for(const o of items)o.visible=false;
  v.scene.fog.near=68;v.scene.fog.far=202;v.weather.light(v,g.z,0,t,false,g);
- R.district15(v,g);guide(v,m);R.cup25.line(v,m);
+ R.district15(v,g);guide(v,m,g);R.cup25.line(v,m);
  let {x,h,z,a,dist}=m;
  if(m.replay){
    const j=Math.floor((performance.now()-m.replay.start)/65);
@@ -292,7 +311,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-27-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-28-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

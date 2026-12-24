@@ -1,4 +1,15 @@
-# Appo Kigali Rush V27.0.3 · Real Kigali Experience
+# Appo Kigali Rush V28 · Kigali Simulator
+
+Appolinaire Bizi-P • PC and Android test release
+
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v28/Appo-Kigali-Rush-28.0.0-PC.zip) · [Android APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v28/Appo-Kigali-Rush-28.0.0.apk)
+
+Extract the whole ZIP, open Play.html locally. Android uses a separate test application ID and debug signature. V27 stays installed. Saves are local.
+
+- Low-speed navigation enlarges OSM streets and shows one-way arrows. Route 27 bays face the incoming directed road. Keep the front and rear within the marks and brake until green. The doors stay locked when facing the wrong way.
+- 400 m is a two-car duel on a common start line. Other events keep the eight-driver grid. Blocked opponents reverse in small collision-checked steps. Replay keeps at most 6000 samples.
+- Nyabugogo has seven platforms and a timed depot circulation loop. The service lane is playable. Inner yard coaches are scenic and follow a separate loop. Passenger spacing, garage hinges and bus rear detailing are revised.
+
 
 Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
 
@@ -19,7 +30,7 @@ The two Metro GLBs now include shaped seating. In a GLB car, select cockpit view
 
 ## Builds
 
-On GitHub Actions open the V27 run for this branch. When successful, extract pc27 and then extract its inner ZIP completely before opening Play.html. apk27 is a debug APK for testing. No store signing or public release is configured for V27.
+The release job checks PC, mobile Chrome and Android emulator results before publishing the test files.
 
 Local build with Node 22, curl, ImageMagick (convert), JDK 17, Android SDK 34 and Gradle 8.7. First assembly needs internet for verified assets.
 

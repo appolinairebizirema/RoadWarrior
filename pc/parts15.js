@@ -243,6 +243,14 @@ R.split15=function(body,id,len,mesh,rims=0){
    }
    dark.box(0x10141b,q*.724,.284,.38-w*.5,.079,.049,w);
    for(const z of [f+.444,.388])dark.box(0x171b23,q*.73,.55,z,.07,.54,.043);
+   // Recessed jambs and hinge barrels sit directly on the moving pivot.
+   for(const h of [.39,.71]){
+     trim.cyl(0xb6bfc5,0,h-waist,0,.022,.092);
+     dark.box(0x303941,hx,h,f+.435,.081,.115,.047);
+   }
+   trim.box(0x202731,inner,.792-waist,w*.49,.063,.052,w-.04);
+   trim.box(0x101720,inner-q*.039,.411-waist,w*.57,.048,.117,w*.52);
+   dark.box(0x939da1,q*.724,.318,.38-w*.5,.068,.015,w*.83);
    trim.add(door,R.solid);
  }
  const front=part(7,0,hinge(7,-.292*len,1,waist),-.292*len),deck=part(8,0,hinge(8,.327*len,1,waist),.327*len);
@@ -260,6 +268,14 @@ R.split15=function(body,id,len,mesh,rims=0){
     dark.box(0x232735,0,waist*.73,lid.position.z,1.22,.31,.046);
     arm.box(0x212633,0,-.106,.066*q*len,1.1,.045,.112*len);
    }
+   // Bonded underside, latch and rubber weather seal around each aperture.
+   for(const side of [-1,1]){
+     arm.box(0x333d4a,side*.49,-.025,.052*q,.105,.051,.17);
+     dark.box(0x11171d,side*.647,waist*.874,lid.position.z+q*.073*len,.042,.061,len*.145);
+     arm.box(0x343e49,side*.367,-.124,.073*q*len,.042,.042,.107*len);
+   }
+   arm.box(0x899498,0,-.139,.119*q*len,.094,.066,.048);
+   dark.box(0x202632,0,waist*.8,lid.position.z+q*.139*len,1.26,.098,.055);
    arm.add(lid,R.solid);
  }
  u.lid=back?deck:front;u.boot=back?front:deck;

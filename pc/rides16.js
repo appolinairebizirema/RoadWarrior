@@ -206,12 +206,12 @@ function animate(v,g,t){
    const gateZ=d.glb17?-.22:bike?.46:bus?(exit?3.5+ext:-3.37):.54,gateX=bike?.56:bus?1.63:1.414;
    // During boarding each traveller closes the gap as the person ahead leaves.
 
-   let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((j.line27?i*.245:(bus?Math.floor(i/3):i)*.67)+.31),y=-.025;
+   let x=mix(gateX+2.48+(bus?i%3:i)*.48,gateX,walk),z=gateZ+outside*((j.line27?i*.63:(bus?Math.floor(i/3):i)*.67)+.31),y=-.025;
    if(bus){
      if(j.line27&&moving&&!stays){
        const slot=Math.max(0,-u/.87);
-       x=gateX+(1-walk)*(2.48+Math.min(1,slot/3)*(i%3)*.48);
-       z=gateZ+(1-walk)*(.31+slot*.245);
+       x=gateX+(1-walk)*(2.48+Math.min(1,slot/3)*(i%2)*.21);
+       z=gateZ+(1-walk)*(.31+slot*.63);
      }
      const step=ease((u-2.22)/.93),aisle=ease((u-3.11)/2.23),take=ease((u-5.24)/.73);
      x=mix(x,0,step);z=mix(z,p.seat[2],aisle);x=mix(x,p.seat[0],take);
@@ -223,11 +223,11 @@ function animate(v,g,t){
    if(j.stage==='pickup'){
      const dx=j.wait[0]-m.x,dz=j.wait[1]-m.z;
      x=dx*Math.cos(m.a)+dz*Math.sin(m.a)+gateX+2.52+(bus?i%3:i)*.47;
-     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+gateZ+.31+(j.line27?i*.245:(bus?Math.floor(i/3):i)*.67);
+     z=-dx*Math.sin(m.a)+dz*Math.cos(m.a)+gateZ+.31+(j.line27?i*.63:(bus?Math.floor(i/3):i)*.67);
      y=j.wait[2]-m.h;
      if(m.remaining<16){
        const blend=ease((16-m.remaining)/13);
-       x=mix(x,gateX+2.48+(bus?i%3:i)*.48,blend);z=mix(z,gateZ+.31+(j.line27?i*.245:(bus?Math.floor(i/3):i)*.67),blend);y=mix(y,0,blend);
+       x=mix(x,gateX+2.48+(bus?i%3:i)*.48,blend);z=mix(z,gateZ+.31+(j.line27?i*.63:(bus?Math.floor(i/3):i)*.67),blend);y=mix(y,0,blend);
      }
    }
    p.root.visible=j.exchange||i>=(j.dropped||0)&&(!delivery||!onboard)&&j.stage!=='done'&&(j.stage!=='pickup'||m.remaining<100);

@@ -44,7 +44,7 @@ export default function build(game,pc){
  ['list();drawMap(true);input.focus();', "if(m.shift){$('.goRoute').hidden=true}list();drawMap(true);if(!window.mobile16)input.focus();"],
  ["if(k==='m')openMap(g);", "if(m.shift&&['tab','7'].includes(k))return;if(k==='m')openMap(g);"],
  ['(m.cam+1)%6','(m.cam+1)%(m.shift?7:6)'],
- ['R.district15(v,g);guide(v,m);','R.district15(v,g);guide(v,m);R.life16.street?.(v,g,t);'],
+ ['R.district15(v,g);guide(v,m,g);','R.district15(v,g);guide(v,m,g);R.life16.street?.(v,g,t);'],
  ['v.effects.before(v,g,t,hero,cab);','if(m.shift)R.life16.animate(v,g,t);v.effects.before(v,g,t,hero,cab);'],
  ['R.live15={bind','R.live15={openMap,bind']);
  patch('js/network15.js',['if(m.replay||m.atlas)return;', 'if(m.replay||m.atlas)return;if(m.shift&&R.life16.step(g,dt))return;'],

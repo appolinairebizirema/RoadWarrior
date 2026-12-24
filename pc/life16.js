@@ -53,11 +53,38 @@ function busStop(from,to){
  return stops.filter(i=>routeLength(from,i)+routeLength(i,to)<Math.min(tiers[level()],direct*1.4+600)).sort((x,y)=>N.dist(P16(x),mid)-N.dist(P16(y),mid))[0]??null;
 }
 const P16=i=>N.points[N.stops[i]];
+// Align platforms to incoming directed map segments.
+const line28=[5,14,6,3,1,10],bays28=new Map();
+function bay28(id){
+ if(bays28.has(id))return bays28.get(id);
+ const k=line28.indexOf(id),end=N.stops[id],p=N.points[end];
+ let prev=k>0?N.stops[line28[k-1]]:35259;
+ if(k>0){
+   const tree=N.route(id);
+   for(let n=N.points.length;n>0&&tree.next[prev]!==end;n--){
+     if(tree.next[prev]<0)throw Error('Unreachable stop '+id);
+     prev=tree.next[prev];
+   }
+ }
+ const q=N.points[prev],a=Math.atan2(p[0]-q[0],q[1]-p[1]);
+ const bay={x:p[0],z:p[1],h:p[2],a,slope:Math.atan2(p[2]-q[2],N.dist(p,q))};
+ bays28.set(id,bay);return bay;
+}
+function parking28(g){
+ const m=g.world15,b=bay28(m.target),s=Math.sin(b.a),c=Math.cos(b.a);
+ const dx=m.x-b.x,dz=m.z-b.z,d=m.a-b.a;
+ const side=dx*c+dz*s,along=dx*s-dz*c;
+ if(Math.cos(d)<.978)return 'Gorora bus';
+ const front=side+4.32*Math.sin(d),tail=side-(window.mobile16?4.32:7.84)*Math.sin(d);
+ if(Math.max(Math.abs(front),Math.abs(tail))>1.18)return (Math.abs(front)>Math.abs(tail)?front:tail)>0?'← Ibumoso':'Iburyo →';
+ if(Math.abs(along)>3.6||m.remaining>3.6)return along>0?'Subira inyuma':'Komeza';
+ return m.foot||Math.abs(g.v)>=.12?'Feri':'';
+}
 function express27(){
- const j=offer('bus',5,10),line=[5,14,6,3,1,10];
+ const j=offer('bus',5,10),line=line28;
  j.line27=line.slice(2);j.via=line[1];j.leave21=j.refill=Math.ceil(j.count/3);
  j.d=line.slice(1).reduce((d,n,i)=>d+routeLength(line[i],n),0);
- j.onward=450;j.price=450*(j.count+4*j.refill);
+ j.onward=450;j.price=Math.round(450*(j.count+4*j.refill)*(j.owned?1.1:1)*(level()>=8?1.2:1));
  j.tickets.forEach((p,i)=>{p.stop=i<j.leave21?j.via:j.to;p.fare=450});
  return j;
 }
@@ -165,7 +192,7 @@ function step(g,dt){
    return true;
  }
  if(j.signal27){g.v=0;return true}
- if(j.line27&&(m.remaining>3.6||g.v>=.12))j.open27=false;
+ if(j.line27&&(m.remaining>3.6||parking28(g)))j.open27=false;
  if(m.remaining<=3.6&&g.v<(j.line27?.12:.65)){
    if(j.line27&&!j.open27)return false;
    j.open27=false;if(j.line27&&j.via!==null)j.refilled=false;
@@ -207,7 +234,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　27</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　28</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
@@ -328,12 +355,14 @@ function hud(page,g){
  const ticket22=scan22?' · '+scan22+' / '+(j.exchange?j.refill:j.count)+' · '+(j.exchange?j.onward:j.tickets[scan22-1].fare)+' RWF':'';
  const status=j?title+ticket22+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
- const platform=j?.line27&&!m.foot&&g.v<.12&&m.remaining<=3.6&&['ride','pickup'].includes(j.stage);
+ const near28=j?.line27&&!m.foot&&m.remaining<10&&['ride','pickup'].includes(j.stage);
+ const guide28=near28?parking28(g):'';
+ const platform=near28&&!guide28;
  const door=j?.signal27?'<button id="signal27">← Erekana · Sohoka</button>':j?.ready27?'<button id="close27">Funga inzugi</button>':platform?'<button id="open27">Fungura inzugi</button>':'';
  const tools=j?.line27?'<button id="tools27">'+(m.tools27?'−':'•••')+'</button>':'';
  const site=j&&!m.foot&&g.v<.12&&!g.reverse&&['ride','pickup'].includes(j.stage)&&R.site27(m);
  const lookout=site?'<button id="look27">'+(m.look27===undefined?'Reba Kigali':'Subira')+'</button>':'';
- const content=door+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
+ const content=door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
  '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
@@ -341,7 +370,7 @@ function hud(page,g){
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
    switch(e.target.id){
-     case 'open27':if(g.v<.12&&m.remaining<=3.6)j.open27=true;break;
+     case 'open27':if(!parking28(g))j.open27=true;break;
      case 'close27':if(j.ready27)j.close27=true;break;
      case 'signal27':j.signal27=false;m.blink27=g.t+5;checkpoint(m);break;
      case 'pump17':L.fill(g);break;
@@ -371,6 +400,6 @@ function hud(page,g){
    }
  };
 }
-Object.assign(L,{express27,dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+Object.assign(L,{bay28,parking28,express27,dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
  input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
 })(RW,THREE);

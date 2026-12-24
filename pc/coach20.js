@@ -191,6 +191,14 @@ R.coach20=function(body,j,wheel){
  panel(ink,0,.925,4.196+ext,1.468,.453,.069);
  for(let i=0;i<9;i++)b.box(0x596572,0,.738+i*.047,4.215+ext,1.378,.014,.018);
  for(let i=-3;i<=3;i++)b.box(0x172531,i*.18,.937,4.218+ext,.016,.415,.017);
+ // Rear camera, reflective safety strip and inset service access.
+ panel(ink,0,2.573,4.185+ext,.19,.088,.057);
+ box(silver,0,2.575,4.22+ext,.064,.044,.024);
+ for(const side of [-1,1]){
+   for(let i=0;i<4;i++)b.box(i%2?0xffe1a2:0xc13728,side*(.45+i*.137),.553,4.246+ext,.128,.044,.02);
+   b.box(0x192732,side*.58,1.546,4.176+ext,.176,.064,.036);
+   b.box(0x9aaab3,side*.58,1.535,4.198+ext,.125,.016,.021);
+ }
  panel(led,0,2.982,4.075+ext,.782,.047,.022);
  for(const q of [-1,1]){
    const x=q*.952;

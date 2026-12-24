@@ -149,9 +149,9 @@ function step(dt,i){
  g.braking=!!(i.brake||i.hand);g.gas=!!(i.gas&&!g.braking&&m.fuel>0);
  g.boost=g.gas&&i.boost&&g.nitro>1;g.nitro=clamp(g.nitro+dt*(g.boost?-17:4),0,g.cap);
  V14.drive(g,dt,i);
- const dir=g.reverse?-1:1,steer=i.steer||0;
+ const dir=g.reverse?-1:1,steer=clamp(i.steer||0,-1,1);
  m.temp+=dt*((g.braking?g.v*.29:0)+Math.abs(m.slide)*.51-(m.temp-26)*.035);
- const grip=g.grip*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
+ const grip=g.grip*(g.wet?.83:1)*(m.road.e.dirt?.86:1)*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
  const limit=g.reverse?7:g.car[2]*(g.boost?1.2:1),torque=.72+.28*Math.sin(g.rpm/7500*Math.PI);
  const grade=(m.road.e.q[2]-m.road.e.p[2])/m.road.e.len*(Math.sin(m.a)*m.road.e.x-Math.cos(m.a)*m.road.e.z);
  const bus=(m.shift||m.fleet)?.kind==='bus',mass=bus?1.45+(m.shift?.count||0)*.004:1;
@@ -159,7 +159,7 @@ function step(dt,i){
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
  m.fuel=Math.max(0,m.fuel-dt*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;
- g.steering+=(steer-g.steering)*Math.min(1,dt*8);
+ g.steering+=(steer-g.steering)*(1-Math.exp(-dt*(bus?5.6:8)));
  g.skid=!!(i.hand&&g.v>6);
  g.lock27=(bus?.64:.71)/(1+.041*g.v);
  const yaw=g.steering*dir*g.v*Math.tan(g.lock27)/(bus?5.3:2.68);

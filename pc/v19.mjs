@@ -29,6 +29,6 @@ export default function build(game,pc){
  edit('js/app.js', "$('mission').textContent=g.boss?", "$('mission').textContent=g.world15?.cup?(g.world15.cup.playback?'REPLAY':g.world15.cup.title):g.boss?");
  edit("js/app.js","btn('unstuck',tr('Subira mu muhanda','Reset to road','Revenir sur la route'))+","");
  edit("js/app.js","btn('retry',tr('Ongera utangire','Restart','Recommencer'))+","(g.world15?'':btn('retry',tr('Ongera utangire','Restart','Recommencer')))+");
- edit('index.html','Kigali Simulator Edition','Real Kigali Experience');
- for(const file of ['index.html' ,'js/desktop.js','js/app.js'])edit(file,'18.0.1','27');
+ edit('index.html','Kigali Simulator Edition','Kigali Simulator');
+ for(const file of ['index.html' ,'js/desktop.js','js/app.js'])edit(file,'18.0.1','28');
 }
