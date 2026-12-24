@@ -20,6 +20,8 @@ function create(){
 // Leaving an intermediate stop must not send a long coach straight
 // back down the same lane. Check both sides of each directed transfer.
 const line=[5,14,6,3,1,10];
+assert.equal(N.route(14).next[N.stops[5]],35261);
+assert.equal(N.route(14).next[35261],35262);
 for(let i=1;i<line.length-1;i++){
  const tree=N.route(line[i]),end=N.stops[line[i]];
  let n=N.stops[line[i-1]],remaining=N.points.length;

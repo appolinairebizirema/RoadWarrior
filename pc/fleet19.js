@@ -137,8 +137,20 @@ R.rear19=(body,j)=>{
    b.box(black,0,.758,2.352,.626,.174,.029);
    textPanel(body,.579,.132,0,.76,2.382,'RW   •   RAG 022 T','#ffbd26','#121e27',84);
    textPanel(body,.347,.07,-.456,1.103,2.35,'KIGALI   TAXI','#172632','#ffdc73',74).rotation.y=-.23;
-   d.highStop19=lamp.add(body,R.light);
+   // Keep the illuminated roof visible independently of the stop lights.
+   const tail=new R.Batch();
+   for(const q of [-1,1]){
+     for(let k=0;k<8;k++){
+       const x=.32+.049*k;
+       tail.box(0xff3529,q*x,.932+.169*(x-.28),2.449-.274*x*x,.045,.03,.019,0,.51*x*q,.159*q);
+     }
+     b.box(black,q*.219,.856,2.401,.082,.039,.041);
+     b.box(chrome,q*.219,.848,2.424,.067,.012,.012);
+   }
+   tail.box(0xff2b20,0,1.8,2.217,.532,.034,.012);
+   d.highStop19=tail.add(body,R.light);
  }
+ if(j.kind==='taxi')lamp.add(body,R.light);
  b.add(body,R.solid);
 };
 })(RW,THREE);

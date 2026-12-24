@@ -192,10 +192,23 @@ for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
  assert.equal(world.traffic.length,type==='400 m'?1:7);
  if(type==='400 m')for(const o of c.cars.filter(o=>!o.out))assert.equal(c.finish-o.d,400);
  for(let i=0;i<(type==='Sprint'?30000:type==='400 m'?4200:295)&&!c.result;i++){
-   const p=RW.cup25.sample(c,Math.min(c.finish-.01,r.d+6)),delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
+   const p=RW.cup25.sample(c,Math.min(c.finish-.01,r.d+6));
+   // A head-to-head launch must hold the starting lane before merging.
+   if(type==='400 m'&&r.d<28){
+     const q=RW.cup25.sample(c,r.d+7),a=Math.atan2(q.x-p.x,p.z-q.z);
+     p.x+=1.42*Math.cos(a);p.z+=1.42*Math.sin(a);
+   }
+   const delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
    const steer=RW.clamp(2.75*Math.atan2(Math.sin(delta),Math.cos(delta)),-1,1);
    game.step(1/30,{steer,gas:r.v<7,brake:r.v>8});
-   if(i===140)assert.ok(world.traffic.filter((o,k)=>!c.cars[k].out).every(o=>o&&o.v>0&&Number.isFinite(o.yaw)));
+   if(i===110||i===140){
+     const rivals=c.cars.slice(0,7).filter(o=>!o.out);
+     assert.equal(rivals.length,type==='400 m'?1:7);
+     for(const o of rivals){
+       assert.ok(Number.isFinite(o.yaw)&&Number.isFinite(o.v));
+       assert.ok(o.d>1.4+(type==='400 m'?0:(7-o.j)*5.15),'rival failed to launch '+o.name);
+     }
+   }
  }
  console.log('Manual',type,c.length,c.result,c.rank,c.time,r.d);
  if(type==='400 m'||type==='Sprint'){

@@ -16,7 +16,8 @@ C.bind=()=>{
   <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>`;
   const fields=[...box.querySelectorAll('select')];
   fields.forEach((f,i)=>f.value=config[i]);
-  (fields[0].onchange=()=>{fields[1].disabled=['Championship','400 m'].includes(fields[0].value);fields[2].disabled=fields[0].value!=='Circuit'})();
+  (fields[0].onchange=()=>{fields[1].disabled=['Championship','400 m'].includes(fields[0].value);fields[2].disabled=fields[0].value!=='Circuit';
+    box.querySelector('#grid25').textContent=fields[0].value==='400 m'?'TANGIRA　 /　 1 vs 1':'TANGIRA　 /　 8 RACERS'})();
   box.querySelector('header button').onclick=L.close;
   box.querySelector('#grid25').onclick=()=>{
     config=fields.map((f,i)=>i?+f.value:f.value);

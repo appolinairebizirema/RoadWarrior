@@ -9,7 +9,7 @@ Extract the whole ZIP, open Play.html locally. Android uses a separate test appl
 - Added 34 selectable destinations on existing paved OSM roads near 17 hubs (135 stops total). Hub names indicate proximity. Minimap arrows show the bundled direction data. Races now avoid short out-and-back detours.
 - Low-speed navigation enlarges OSM streets and shows one-way arrows. Route 27 bays face the incoming directed road. Keep the front and rear within the marks and brake until green. The doors stay locked when facing the wrong way.
 - 400 m is a two-car duel on a common start line. Other events keep the eight-driver grid. Blocked opponents reverse in small collision-checked steps. Replay keeps at most 6000 samples.
-- Nyabugogo has seven platforms and a timed depot circulation loop. The service lane is playable. Inner yard coaches are scenic and follow a separate loop. Passenger spacing, garage hinges and bus rear detailing are revised.
+- Nyabugogo has seven platforms and a timed depot circulation loop. The service lane is playable. Follow the forward exit towards Muhima when leaving the first stop. Inner yard coaches are scenic and follow a separate loop. Passenger spacing, garage hinges and bus rear detailing are revised.
 
 
 Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
@@ -21,7 +21,7 @@ Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27*
 
 Use WASD or arrows, Space for handbrake, C for camera and M for the map. Android has touch steering and pedals. Settings includes manual gears. Kinyarwanda navigation depends on device speech support.
 
-Route 27 has 44 roadside signs with a direction and remaining distance. They stay visible with GPS off. When stopped near a landmark during a job, **Reba Kigali** frames the building without turning your vehicle. Select **Subira** or drive away to return to the road.
+Route 27 has roadside signs with a direction and remaining distance. They stay visible with GPS off. When stopped near a landmark during a job, **Reba Kigali** frames the building without turning your vehicle. Select **Subira** or drive away to return to the road.
 
 ## Exploring the hills
 
