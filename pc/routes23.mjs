@@ -38,6 +38,21 @@ export default function extend(game,network){
    if(stops.length>=101)break;
  }
  if(stops.length!==101)throw Error('Missing route locations '+stops.length);
+ // Add local destinations on the bundled OSM graph. Keep existing IDs for saves.
+ // Prefer the longest paved two-way stretch of each distinct street near a hub.
+ const hubs=[5,14,6,3,1,10,11,0,7,12,54,55,56,57,58,59,60];
+ for(const hub of hubs){
+   const choices=candidates.filter(e=>!e.one&&distance(e.a,stops[hub])<1550&&N.adj[e.a].length===2)
+     .sort((a,b)=>b.len-a.len||a.id-b.id);
+   let added=0;
+   for(const edge of choices){
+     if(seen.has(edge.name)||stops.some(n=>distance(n,edge.a)<155))continue;
+     seen.add(edge.name);stops.push(edge.a);
+     names.push(names[hub].split(' - ')[0]+' · '+edge.name);
+     if(++added===2)break;
+   }
+ }
+ console.log('V28 local stops',names.slice(101));
  console.log('Additional named roads',names.slice(61).join(', '));
  // Keep stable public stop IDs. Pick a through lane for each transfer
  // before rebuilding both the fare matrix and race graph.

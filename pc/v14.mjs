@@ -4,7 +4,7 @@ import path from 'node:path';
 import assets from './assets14.mjs';
 export default function build(game,pc,prepared=false){
  if(!prepared)assets(game,pc);
- const names=JSON.parse(fs.readFileSync(path.join(pc,'cars14.json'))).map(o=>o.name);
+ const names=['Imboni GT-RS','Akagera LX','Umurabyo S8','Virunga V12','Isonga Tourer','Inyange R8','Kivu Sport','Impala GT','Inkuba E-X','Nyungwe X6','Karisimbi Grand','Intare 4x4'];
  for(const f of ['drive14.js','heights14.js'])fs.copyFileSync(path.join(pc,f),path.join(game,'js',f));
  fs.appendFileSync(path.join(game,'js/drive14.js'),'\nV14.names='+JSON.stringify(names)+';\n');
  function edit(file,...rules){

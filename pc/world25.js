@@ -166,12 +166,18 @@ function race(dt,i){
    }
    manual(g,c,r,field,dt,i);continue;
   }else{
-   if(ahead&&Math.abs(o.lane-o.side*1.42)<.07&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
+   if(ahead&&bend<.012&&Math.abs(o.lane-o.side*1.42)<.07&&!field.some(b=>b!==o&&Math.abs(b.d-o.d)<8&&b.lane*o.side<0))o.side*=-1;
    lane=o.lane+clip(o.side*1.42-o.lane,-dt*3,dt*3);
    const lapse=Math.sin(c.time*(.31+.023*o.j)+o.j*3.8)>.986;
    const goal=(lapse?.69:1)*(18+6*c.level-o.j*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*o.j));
    speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*dt);
   }
+  // Queue before a sharp bend instead of running side by side through it.
+   const leader=field.findLast(b=>b!==o&&!b.done&&b.d>o.d&&b.d-o.d<35);
+   if(leader&&(bend>.012||Math.abs(leader.lane-o.lane)<2.24)){
+     const room=leader.d-o.d-7.5;
+     speed=Math.max(0,Math.min(speed,leader.v+room*.76));
+   }
   // Leave extra headway behind a slow player, even on overlapping course sections.
   const gap=C.clearance(o,r);
   if(gap<C.buffer(o,true)&&Math.cos(o.yaw-r.yaw)>.5&&r.v<o.v+2){
@@ -181,7 +187,7 @@ function race(dt,i){
     speed=o.backUntil26>c.time?-Math.min(1.85,o.d/dt):0;lane=o.lane;
   }
   const old={...o},blocked=()=>field.some(b=>b!==o&&!b.done&&Math.abs(o.y-b.y)<3&&
-    ((Math.abs(b.d-o.d)<5.3&&Math.abs(b.lane-o.lane)<2.16)||C.overlap(o,b)));
+    C.overlap(o,b));
   // Back away under speed limits, check every step against the entire grid.
   if(o.retreat28>c.time){
     speed=-Math.min(2.4,o.d/dt);

@@ -1,15 +1,19 @@
-APPO KIGALI RUSH V27.0.3   /   REAL KIGALI EXPERIENCE
+APPO KIGALI RUSH V28   /   KIGALI SIMULATOR
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android uses its own test package (appo27).
+Android uses its own test package (appo28).
 Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
+Align both ends within the yellow paint. Green means ready to board.
 Fungura inzugi → Funga inzugi → Erekana · Sohoka.
 Tap ••• for the map, seat, walk and photo tools.
 Manually leave each platform. GPS − hides the map and route arrows.
 Muhima → Downtown → Convention Centre → Remera → BK Arena.
 At a landmark, stop and tap Reba Kigali. Select Subira to return.
 Garage → Lift raises the vehicle. SIGANWA → Championship resumes the next event.
+V28 includes the Nyabugogo depot loop, more named OSM destinations and one-way arrows.
+The 400 m duel starts level with one rival. Other races use eight cars.
+Garage names are fictional. The open-road data, scenery and simulation are approximations.
 V27.0.3 adds world-fixed hills, shopfronts, integrated coach upholstery, a live dashboard and a generated station ambience loop (Sound, 12 s, mono MP3). No on-location audio was recorded.
 The notes below describe earlier modes. Ordinary job doors are automatic.
 

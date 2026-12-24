@@ -30,7 +30,11 @@ const N=RW.network15;
 for(let id=0;id<N.stops.length;id++)assert.ok(N.route(id).cost.every(Number.isFinite));
 console.log(N.edges.reduce((sum,e)=>sum+e.len,0),'metres');
 const g=new RW.Race(RW.load(),'free',0,noop),m=N.start(g);
-assert.equal(N.names.length,101);
+assert.ok(N.names.length>101&&N.names.length===N.stops.length);
+for(let i=101;i<N.stops.length;i++){
+ const id=N.stops[i];
+ assert.ok(N.adj[id].length===2&&N.edges.some(e=>e.a===id&&!e.one&&N.names[i].endsWith(e.name)));
+}
 assert.ok(N.route(53).cost[N.stops[0]]<110);
 for(const id of [53,0,1,2,3,14,5,6,7,18]){
  m.target=id;N.gps(m);m.testRoute26=true;m.assist=true;m.arrived=false;

@@ -6,6 +6,7 @@ Appolinaire Bizi-P • PC and Android test release
 
 Extract the whole ZIP, open Play.html locally. Android uses a separate test application ID and debug signature. V27 stays installed. Saves are local.
 
+- Added 34 selectable destinations on existing paved OSM roads near 17 hubs (135 stops total). Hub names indicate proximity. Minimap arrows show the bundled direction data. Races now avoid short out-and-back detours.
 - Low-speed navigation enlarges OSM streets and shows one-way arrows. Route 27 bays face the incoming directed road. Keep the front and rear within the marks and brake until green. The doors stay locked when facing the wrong way.
 - 400 m is a two-car duel on a common start line. Other events keep the eight-driver grid. Blocked opponents reverse in small collision-checked steps. Replay keeps at most 6000 samples.
 - Nyabugogo has seven platforms and a timed depot circulation loop. The service lane is playable. Inner yard coaches are scenic and follow a separate loop. Passenger spacing, garage hinges and bus rear detailing are revised.
@@ -48,7 +49,7 @@ The tests isolate stop transitions, route connectivity, steering input, braking 
 
 ## Map and art
 
-Route 27 uses through stops on KN 11 in Muhima, KG 644 by the Convention Centre and KG 109 in Remera. These are in-game stops chosen to avoid forced U-turns. The marathon shares the same through route.
+Route 27 uses through stops on KN 11 in Muhima, KG 644 by the Convention Centre and KG 109 in Remera. These are in-game stops chosen to avoid forced U-turns. The marathon uses a separate racing loop.
 
 Roads and selected footprints © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright). The offline data is included in pc/kigali151.zlib and pc/city19-*.b64. Terrain uses Mapzen/Skadi. See [credits](pc/Readme.txt) for asset sources and modifications.
 
