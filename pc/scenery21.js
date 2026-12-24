@@ -96,7 +96,49 @@
          for(const k of [-.46,0,.46]){
            const [a,h,c]=pt(w*k,1.21,5.5);b.cyl(0xc4bcac,a,h,c,.098,2.54);
          }
-         if(seed%3===0)sign(group,['Café','Isoko','Farumasi','Boutique','Salon','Ibiribwa','Amata'][seed%7],...pt(0,2.849,5.61),Math.atan2(side*Z,-side*X),3.72);
+         const yaw=Math.atan2(side*Z,-side*X);
+         const block=(color,t,h,d,W,H,D,rot=0)=>b.box(color,...pt(t,h,d),W,H,D,rot,yaw);
+         const near=id=>Math.hypot(x-N.points[N.stops[id]][0],z-N.points[N.stops[id]][1])<760;
+         const market=near(2)||near(5)||near(7),business=near(6)||near(12)||near(3);
+         const names=market?['Imbuto','Isoko','Imyenda','Ibirungo','Amata','Imboga']:business?['Ikawa','Ibitabo','Serivisi','Galerie','Farumasi','Icyayi']:['Umugati','Ubudozi','Farumasi','Boutique','Salon','Ibiribwa','Amata'];
+         const shop=(seed+(side>0?3:0))%names.length;
+         const color=[0x106360,0x9d4229,0x1e4573,0xb57b22,0x346339,0x712d47,0x245062][shop];
+         // Close the gap from the shop to the verge with raised steps and a plinth.
+         block(0x827869,0,-1.88,6.63,w+1,3.84,3.42);
+         for(let step=0;step<3;step++)block(0xc3b7a6,0,.04-step*.136,8.18+.38*step,w+.6,.13,.39);
+         block(0x443c36,0,.07,5.54,w,.025,.65);
+         for(const q of [-1,1]){
+           block(0x182d37,q*.77,1.2,5.32,.063,2.38,.13);
+           block(0x9aa9a6,q*.1,1.11,5.47,.035,.41,.055);
+         }
+         block(0x21434b,0,1.22,5.31,1.48,2.31,.072);
+         block(0x758f91,0,1.98,5.37,1.4,.59,.026);
+         if(seed%2===0||market||business)sign(group,names[shop],...pt(0,2.85,5.69),yaw,Math.min(w*.73,3.82));
+         for(let stripe=0;stripe<10;stripe++){
+           block(stripe%2?color:0xece2c3,(stripe-4.5)*w/10,2.39,6.04,w/10+.004,.075,1.48,.23);
+           block(stripe%2?color:0xece2c3,(stripe-4.5)*w/10,2.145,6.76,w/10+.004,.195,.05);
+         }
+         if(market){
+           for(const q of [-1,1]){
+             block(0x764728,w*.285*q,.49,6.82,w*.274,.83,.78);
+             for(let j=0;j<3;j++){
+               block(0xb87b4b,w*.285*q,.49+.18*j,7.24,w*.275,.127,.045);
+               for(let k=0;k<3;k++)b.leaf([0xdb4b2c,0x73913b,0xffb73e][(j+shop)%3],...pt(w*.285*q+(j-1)*w*.075,1.01,6.61+k*.2),.22,.16,.17);
+             }
+           }
+         }else{
+           for(const q of [-1,1]){
+             b.cyl(0x954934,...pt(q*w*.42,.33,7.49),.33,.51);
+             b.leaf(0x30603a,...pt(q*w*.42,.95,7.49),.54,.73,.51);
+           }
+         }
+         if(!business&&floors<3){
+           for(const q of [-1,1])block(0x9d4834,0,3.28*floors+1.23,q*2.66,w+1,.18,5.67,q*.22);
+         }else{
+           block(0xb4b3ad,0,floors*3.28+1.22,0,w*.35,1.12,2.28);
+           b.cyl(0x293237,...pt(w*.29,floors*3.28+1.53,1.38),.88,1.63);
+         }
+
        }
      },
      shelter(id){

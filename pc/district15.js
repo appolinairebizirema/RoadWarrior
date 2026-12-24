@@ -257,6 +257,10 @@ function build(key,items,asphalt){
    }
    const A=at(0,-W,0),B=at(0,W,0),C=at(len,W,0),D=at(len,-W,0);
    tri(A,B,C);tri(A,C,D);
+   for(const side of [-1,1]){
+     const rim=side*W;
+     b.quad(0x78624c,at(0,rim,-.035),at(len,rim,-.035),at(len,rim+side*2.6,-2.8),at(0,rim+side*2.6,-2.8));
+   }
    for(const t of [0,len]){
      const center=at(t,0,0);
      const arc=k=>[center[0]+W*Math.cos(k*pi/10),center[1],center[2]+W*Math.sin(k*pi/10)];
@@ -299,8 +303,9 @@ function build(key,items,asphalt){
      const [a,h,c]=at(len*.5,side*(19+r()*6),0);
      if(R.cup25.yard(a,c))continue;
      const open=reserved27(a,c)||!R.life16.clear19(a,c)||N.nearest(a,c).gap<16.5||N.stops.some(n=>Math.hypot(P[n][0]-a,P[n][1]-c)<40);
-     if(!open){
-       const floors=1+Math.floor(r()**2*7),w=Math.min(12,len*.78),height=floors*3.28;
+     if(!open&&len>8){
+       const cbd=N.dist(P[N.stops[6]],[a,c])<730,market=[2,5,7].some(id=>N.dist(P[N.stops[id]],[a,c])<760);
+       const floors=cbd?4+Math.floor(r()*8):market?1+Math.floor(r()*3):1+Math.floor(r()**2*5),w=Math.min(12,len*.78),height=floors*3.28;
        art.facade(a,h,c,x,z,side,w,floors,e.id);
        b.box([0x9c7b62,0xc9bdae,0x895748,0xc7b598,0x567182][e.id%5],a,h+height/2-4,c,w,height+9,10,0,-angle+pi/2);
        b.box(floors<3?0xa24632:0x374350,a,h+height+.65,c,w+.8,.49,10.8,0,-angle+pi/2);
@@ -340,15 +345,28 @@ function build(key,items,asphalt){
    grid[i]=[];
    for(let j=0;j<=10;j++){
      const x=bx+8*i,z=bz+8*j,road=N.nearest(x,z);
-     let ground=(road?.h??items[0]?.p[2]??0)-1.4;
+     const h=terrain27(x,z),blend=road?R.clamp((road.gap-road.e.width)/18,0,1):1;
+     let ground=h-(1-blend)*((h-(road?.h??h))+.52);
+     ground+=blend*.76*Math.sin(x*.074)*Math.cos(z*.059);
      // A steep side road must not pull a terrain triangle over a lower lane.
      for(const e of vicinity){
        const dx=x-e.p[0],dz=z-e.p[1],t=R.clamp(dx*e.x+dz*e.z,0,e.len);
        if((dx-t*e.x)**2+(dz-t*e.z)**2<(e.width+11.4)**2)
-         ground=Math.min(ground,e.p[2]+(e.q[2]-e.p[2])*t/e.len-1.4);
+         ground=Math.min(ground,e.p[2]+(e.q[2]-e.p[2])*t/e.len-.61);
      }
      grid[i][j]=[x,ground,z];
-     if(i&&j)b.quad([0x50673b,0x546b3d,0x52693c][(i*j)%3],grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
+     if(i&&j){
+       const rise=Math.abs(ground-grid[i-1][j-1][1])+Math.abs(grid[i-1][j][1]-grid[i][j-1][1]);
+       const tint=Math.sin(x*.046+z*.027)+Math.cos(z*.063);
+       b.quad(rise>6?0x7e6147:rise>3?0x486337:tint>.5?0x758647:tint<-.6?0x617739:0x687f42,grid[i-1][j-1],grid[i-1][j],grid[i][j],grid[i][j-1]);
+     }
+   }
+ }
+ // Short soil skirts seal the gap to the lower-detail hillside mesh.
+ for(const row of [grid[0],grid[10],grid.map(v=>v[0]),grid.map(v=>v[10])]){
+   for(let i=1;i<row.length;i++){
+     const a=row[i-1],c=row[i];
+     b.quad(0x604e37,a,c,[c[0],c[1]-13,c[2]],[a[0],a[1]-13,a[2]]);
    }
  }
  const geo=new T.BufferGeometry();
@@ -383,24 +401,72 @@ function build(key,items,asphalt){
  }
  return group;
 }
-// A distant city belt covers the unloaded terrain beyond the streamed tiles.
-function hills(){
- const b=new R.Batch(),r=R.random(562),root=new T.Group();
- const ring=(a,r,h)=>[Math.cos(a)*r,h,Math.sin(a)*r];
- for(let i=0;i<168;i++){
-   const a=i*pi/84,d=pi/84;
-   const high=t=>17+7*Math.sin(t*5)+4*Math.sin(t*9)+3*Math.sin(t*3);
-   b.quad(0x436455,ring(a,198,-60),ring(a+d,198,-60),ring(a+d,198,high(a+d)),ring(a,198,high(a)));
-   for(let j=0;j<5;j++){
-     const t=a+r()*d,h=high(t)*(.18+.78*r()),[x,,z]=ring(t,191+h*.68,0);
-     b.box([0x9e8774,0x87705d,0xcaba99,0x625753][j%4],x,h-3,z,3+r()*4,7,4,0,-t);
-     b.box(0x8d4736,x,h+.5,z,5,.66,4.2,0,-t);
+// World-fixed terrain interpolated from the bundled elevation samples.
+// Always sample the same XY at a tile edge, independent of the drawing radius.
+const relief=new Map();
+function height27(x,z){
+ const key=x+','+z;
+ if(relief.has(key))return relief.get(key);
+ let sum=0,total=0;
+ for(const radius of [1,3,6]){
+   const edges=N.near(x,z,radius);
+   if(!edges.length)continue;
+   for(const e of edges){
+     const dx=x-e.p[0],dz=z-e.p[1],t=R.clamp(dx*e.x+dz*e.z,0,e.len);
+     const d2=(dx-t*e.x)**2+(dz-t*e.z)**2;
+     const w=Math.min(40,e.len)/(225+d2)**1.65;
+     sum+=w*(e.p[2]+(e.q[2]-e.p[2])*t/e.len);total+=w;
    }
-   const [x,,z]=ring(a,98+r()*20,0);
-   b.leaf(0x345237,x,-25,z,13,6+5*r(),13);
+   if(total)break;
  }
- b.box(0x425734,0,-42,0,430,1,430);
- b.add(root,R.solid);return root;
+ const h=total?sum/total:0;
+ if(relief.size>28000)relief.clear();
+ relief.set(key,h);return h;
+}
+function terrain27(x,z){
+ const i=Math.floor(x/20)*20,j=Math.floor(z/20)*20,u=(x-i)/20,v=(z-j)/20;
+ const row=k=>height27(i,k)*(1-u)+height27(i+20,k)*u;
+ return row(j)*(1-v)+row(j+20)*v;
+}
+R.terrain27=terrain27;
+function background27(a,b){
+ const root=new T.Group(),batch=new R.Batch(),lit=new R.Batch();
+ const rng=R.random((a*491+b*113+810122)|0);
+ const at=(i,j)=>{
+   const x=80*a+i*20,z=80*b+j*20;
+   return [x,height27(x,z)-3.6,z];
+ };
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   const p=at(i,j),q=at(i,j+1),r=at(i+1,j+1),s=at(i+1,j);
+   const grade=Math.abs(p[1]-r[1])+Math.abs(q[1]-s[1]);
+   batch.quad(grade>12?0x426346:0x718048,p,q,r,s);
+   const x=p[0]+10,z=p[2]+10,h=(p[1]+q[1]+r[1]+s[1])*.25;
+   if(grade>12||rng()<.52){
+     batch.leaf(0x304e34,x,h+1,z,6,5,6);
+   }else{
+     const H=3+rng()**3*11;
+     batch.box(rng()<.5?0xc8ab88:0xb69987,x,h+H/2-3,z,9,H+6,8);
+     batch.box(rng()<.66?0x984729:0x75808c,x,h+H,z,10,.8,9);
+     if(rng()>.6)lit.box(0xffbc6f,x,h+H-1.8,z,9.1,.42,8.1);
+   }
+ }
+ const mesh=batch.add(root,R.solid);mesh.userData.backdrop27=true;
+ lit.add(root,R.light);return root;
+}
+function distant27(d,a,b,keys){
+ if(d.center===a+','+b+','+keys.size)return;
+ d.center=a+','+b+','+keys.size;
+ const keep=new Set(),range=window.mobile16?4:5;
+ for(let x=a-range;x<=a+range;x++)for(let z=b-range;z<=b+range;z++){
+   const k=x+','+z;if(keys.has(k)||(x-a)**2+(z-b)**2>(range+.5)**2)continue;
+   keep.add(k);
+   if(!d.hills.has(k)){
+     const tile=background27(x,z);d.hills.set(k,tile);d.group.add(tile);
+   }
+ }
+ for(const [k,o] of d.hills)if(!keep.has(k)){
+   o.removeFromParent();o.traverse(n=>n.geometry?.dispose());d.hills.delete(k);
+ }
 }
 function district(v,g){
  if(!v.district15){
@@ -408,6 +474,37 @@ function district(v,g){
    road.userData.rain={value:0};
    road.onBeforeCompile=program=>{
      program.uniforms.roadRain=road.userData.rain;
+     for(const key of ['sunDepth','lightFromWorld','shadowWeight','shadowPixel','probeMap','probeMix'])program.uniforms[key+'27']=R.rig[key];
+     program.vertexShader='varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
+     program.fragmentShader=`
+       varying vec3 groundPos27;
+       uniform sampler2D sunDepth27;
+       uniform mat4 lightFromWorld27;
+       uniform float shadowWeight27,shadowPixel27,probeMix27;
+       uniform samplerCube probeMap27;
+     `+program.fragmentShader.replace('#include <output_fragment>',`
+       if(shadowWeight27>.005){
+         vec3 coord27=(lightFromWorld27*vec4(groundPos27,1.)).xyz*.5+.5;
+         float border27=.5-max(abs(coord27.x-.5),abs(coord27.y-.5));
+         if(border27>0.&&coord27.z>0.&&coord27.z<1.){
+           float count27=0.;
+           for(int j=0;j<2;j++)for(int k=0;k<2;k++){
+             vec2 tap27=coord27.xy+(vec2(float(k),float(j))-.5)*shadowPixel27;
+             count27+=step(texture2D(sunDepth27,tap27).r+.0008,coord27.z);
+           }
+           outgoingLight*=1.-smoothstep(0.,.12,border27)*count27*.25*shadowWeight27;
+         }
+       }
+       #ifdef USE_MAP
+         if(probeMix27>.01&&puddle15>.04){
+           vec3 ray27=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
+           outgoingLight=mix(outgoingLight,textureCube(probeMap27,ray27).rgb,
+             (.12+.47*fresnel27)*puddle15*probeMix27*(1.-.47*ripples27));
+         }
+       #endif
+       #include <output_fragment>`);
+
      program.fragmentShader='uniform float roadRain;\n'+program.fragmentShader.replace('#include <map_fragment>',`
        #ifdef USE_MAP
          vec3 sight15=normalize(vViewPosition)*mat3(viewMatrix);
@@ -426,26 +523,29 @@ function district(v,g){
          float aggregate24=texture2D(map,vMapUv*4.4).r;
          float nearby24=1.-smoothstep(3.,25.,length(vViewPosition));
          diffuseColor.rgb*=1.+nearby24*.24*(aggregate24-.34);
-         diffuseColor.rgb+=vec3(.046,.059,.076)*puddle15*pow(1.-abs(sight15.y),3.);
+         float fresnel27=pow(1.-abs(sight15.y),4.);
+         float ripples27=smoothstep(.35,.92,grit20)*nearby24;
+         diffuseColor.rgb+=vec3(.095,.123,.162)*puddle15*fresnel27*(1.-.4*ripples27);
        #endif
      `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        #ifdef USE_MAP
-         roughnessFactor=mix(roughnessFactor,.085,puddle15);
+         roughnessFactor=mix(roughnessFactor,.068+.12*ripples27,puddle15);
        #endif
      `);
    };
-   group.belt=hills();group.add(group.belt);v.scene.add(group);
-   v.district15={group,road,tiles:new Map(),fleet:[]};
+   v.scene.add(group);
+   v.district15={group,road,tiles:new Map(),hills:new Map(),fleet:[]};
  }
  R.life16.time21.value=g.t;
  const d=v.district15,m=g.world15;
- d.group.visible=true;d.group.belt.position.set(m.x,m.h,m.z);
+ d.group.visible=true;
  const a=Math.floor(m.x/80),b=Math.floor(m.z/80),keys=new Set(),span=v.s.quality<2?2:3;
  for(let i=a-span;i<=a+span;i++)for(let j=b-span;j<=b+span;j++){
-   const key=i+','+j,items=N.buckets.get(key);if(!items&&!R.life16.tiles19.has(key))continue;
+   const key=i+','+j,items=N.buckets.get(key);
    keys.add(key);
    if(!d.tiles.has(key)){const tile=build(key,items||[],d.road);d.tiles.set(key,tile);d.group.add(tile)}
  }
+ distant27(d,a,b,keys);
  for(const [key,tile] of d.tiles)if(!keys.has(key)){
    tile.removeFromParent();d.tiles.delete(key);
    tile.traverse(o=>{o.geometry?.dispose();if(o.userData.venueLight)o.material.dispose();if(o.userData.label15||o.userData.direction27){o.material.map.dispose();o.material.dispose()}});

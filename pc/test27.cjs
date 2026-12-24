@@ -190,3 +190,19 @@ for(const [x,y,z,yaw,id,turn,d] of boards){
  }
 }
 console.log('Direction signs and stationary views passed',boards.length);
+const interior=RW.parts24(window.mobile16?'compact':'long');
+for(const key of ['fabric','welt','trim']){
+ const part=interior[key];assert.ok(part.p.length>1000);
+ assert.ok(part.p.every(Number.isFinite)&&part.i.every(i=>i<part.p.length/3));
+}
+for(const id of [5,6,8,9,10,3,1,14]){
+ const p=N.points[N.stops[id]],h=RW.terrain27(p[0],p[1]);
+ assert.ok(Number.isFinite(h)&&Math.abs(h-p[2])<20);
+ for(const edge of [-80,0,80]){
+   const x=Math.floor(p[0]/80)*80+edge;
+   assert.ok(Math.abs(RW.terrain27(x-.001,p[1])-RW.terrain27(x+.001,p[1]))<.05);
+ }
+}
+vm.runInThisContext(fs.readFileSync('js/station27.js','utf8'));
+assert.ok(Buffer.from(Station27,'base64').length>40000);
+console.log('Terrain seams, integrated GLB cushions and terminal sample passed');

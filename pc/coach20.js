@@ -62,7 +62,8 @@ R.coach20=function(body,j,wheel){
  }
  box(trim,0,.498,ext/2,2.36,.084,7.82+ext);
  box(ivory,0,3.025,ext/2,2.13,.119,7.89+ext);
- R.shell24(body,{paint,glass,ink,ivory,silver});
+ R.shell24(body,{paint,glass,ink,ivory,silver,
+   fabric:metal(0x145876,.89,.01),welt:metal(0x4eaeb5,.73,.02),trim:metal(0x192f42,.75,.06)});
  if(j.line27){
    // Low-profile roof ventilation, radiator slats and reflective edge tape.
    b.box(0xe4e7df,0,3.17,ext*.5+.35,1.73,.17,2.34);
@@ -128,11 +129,8 @@ R.coach20=function(body,j,wheel){
      for(const col of [.464,.918]){
        const x=q*col;
        b.box(0x222e3b,x,.714,z,.087,.355,.231);
-       b.box(0x183249,x,.896,z,.431,.139,.462);
-       b.box(0x12334a,x,1.216,z+.238,.431,.726,.099,.086);
-       b.box(k%3?0x196575:0x245578,x,1.224,z+.18,.388,.573,.067,.086);
-       b.box(0xefdfba,x,1.562,z+.249,.358,.127,.163,.074);
-       for(let k=0;k<4;k++)b.box(0x569da4,x,1.09+k*.087,z+.13,.355,.008,.014);
+       // Seams and grab handles sit on the GLB cushions.
+       for(let stitch=0;stitch<4;stitch++)b.box(0x4799a8,x,1.09+stitch*.087,z+.112+stitch*.007,.298,.006,.008);
        b.box(0xf4b93a,x,1.665,z+.268,.22,.02,.027);
        for(const side of [-1,1])b.box(0xf4b93a,x+side*.107,1.631,z+.268,.021,.07,.027);
      }

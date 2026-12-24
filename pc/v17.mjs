@@ -60,7 +60,7 @@ export default function build(game,pc){
  }`],
 
  ['if(m.shift&&[','if(m.foot){if(k==="c")m.foot.first=!m.foot.first;return}if(m.shift&&['],
- ['v.scene.fog.near=68;v.scene.fog.far=202;', 'v.scene.fog.near=g.sky===4?10:g.wet?32:68;v.scene.fog.far=g.sky===4?97:g.wet?155:202;']);
+ ['v.scene.fog.near=68;v.scene.fog.far=202;', 'v.scene.fog.near=g.sky===4?10:g.wet?45:78;v.scene.fog.far=g.sky===4?97:g.wet?228:window.mobile16?287:362;']);
  patch('js/network15.js',
  ['if(m.shift&&R.life16.step','if(m.foot){R.life16.stride(g,dt,i);traffic(g,dt);return}if(m.shift&&R.life16.step'],
  ['target=Math.min(16,','target=Math.min(R.life16.signal(m,g),16,'],

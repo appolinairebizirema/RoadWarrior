@@ -12,7 +12,7 @@ android {
         applicationId "com.appo.roadwarrior.kigalirush.appo27"
         minSdk 21
         targetSdk 34
-        versionCode 2702
-        versionName "27.0.2"
+        versionCode 2703
+        versionName "27.0.3"
     }
 }

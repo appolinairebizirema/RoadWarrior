@@ -1,4 +1,4 @@
-APPO KIGALI RUSH V27.0.2   /   REAL KIGALI EXPERIENCE
+APPO KIGALI RUSH V27.0.3   /   REAL KIGALI EXPERIENCE
 Appolinaire Bizi-P
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
@@ -10,6 +10,7 @@ Manually leave each platform. GPS − hides the map and route arrows.
 Muhima → Downtown → Convention Centre → Remera → BK Arena.
 At a landmark, stop and tap Reba Kigali. Select Subira to return.
 Garage → Lift raises the vehicle. SIGANWA → Championship resumes the next event.
+V27.0.3 adds world-fixed hills, shopfronts, integrated coach upholstery, a live dashboard and a generated station ambience loop (Sound, 12 s, mono MP3). No on-location audio was recorded.
 The notes below describe earlier modes. Ordinary job doors are automatic.
 
 V26   /   MANUAL RACING

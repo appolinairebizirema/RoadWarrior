@@ -49,6 +49,11 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      for(const part of (await p.screenshot({type:'jpeg',quality:82})).toString('base64').match(/.{1,1500}/g))console.log('VIEW22'+k+' '+part);
    };
    await p.reload();await click('[data-act=jobs]');await click('[data-type=bus]');await click('#express27');
+   assert.ok(await p.evaluate(async()=>{
+     const ctx=new OfflineAudioContext(1,44100,44100);
+     const buf=await ctx.decodeAudioData(Uint8Array.from(atob(window.Station27),ch=>ch.charCodeAt(0)).buffer);
+     return buf.duration>11&&buf.duration<13;
+   }));
    await click('#hide27');await snap(mobile?'BUSPHONE':'PLATFORM');
    assert.ok(await p.evaluate(()=>{
      const {g,view}=RW.life16.state(),m=g.world15;
@@ -84,6 +89,15 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        await click('#look27');await snap(name);
        assert.deepEqual(await p.evaluate(()=>{const m=RW.life16.state().g.world15;return [m.x,m.z,m.a]}),before);
        await click('#look27');
+     }
+   }
+   if(!mobile){
+     for(const [id,name] of [[8,'REBERO'],[9,'GISOZI'],[2,'MARKET']]){
+       await p.evaluate(id=>{
+         const {g}=RW.life16.state(),m=g.world15;
+         m.target=id;RW.network15.reset(m,id);m.cam=5;
+       },id);
+       await snap(name);
      }
    }
    await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');

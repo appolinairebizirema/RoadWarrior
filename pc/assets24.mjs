@@ -64,7 +64,33 @@ function coach(extra){
    surface('glass',3,2,(j,k)=>[side*[1.177,1.182,1.165][j],[1.41,2.28,2.786][j],k?end:start],side>0);
  }
  surface('ivory',2,33,(j,k)=>{const a=(k-16)/16;return [a*1.128,3.094-.078*a*a,j?3.965+extra:-3.965]},true);
- return binary('Kigali Metro 24',parts);
+ // Original integrated passenger module. Tapered seat pans and stitched
+ // back cushions follow the same metric seat anchors as the passenger rig.
+ const cabin={fabric:[.025,.21,.29,1],welt:[.17,.54,.59,1],trim:[.045,.073,.12,1]};
+ for(const [key,color] of Object.entries(cabin))parts[key]={p:[],i:[],color};
+ function pad(key,cx,cy,cz,w,h,d,tilt){
+   const n=extra?12:8;
+   const signed=v=>Math.sign(v)*Math.pow(Math.abs(v),.45);
+   surface(key,7,n+1,(j,k)=>{
+     const phi=(j/6-.5)*Math.PI,t=k*2*Math.PI/n;
+     const y=signed(Math.sin(phi))*h/2,f=signed(Math.cos(phi));
+     return [cx+w*.5*f*signed(Math.cos(t)),cy+y,cz+d*.5*f*signed(Math.sin(t))+y*tilt];
+   });
+ }
+ for(const q of [-1,1]){
+   for(let k=0;k<(extra?12:5);k++){
+     const z=-1.62+k*(extra?.702:1.052);
+     for(const x of [.464*q,.918*q]){
+       pad('trim',x,.88,z,.43,.165,.46,0);
+       pad('fabric',x,.94,z-.033,.39,.089,.388,0);
+       pad('trim',x,1.22,z+.235,.427,.735,.102,.086);
+       pad('welt',x,1.225,z+.18,.391,.588,.068,.086);
+       pad('fabric',x,1.23,z+.15,.368,.567,.062,.086);
+       pad('welt',x,1.546,z+.217,.342,.129,.156,.1);
+     }
+   }
+ }
+ return binary(extra?'Metro long cabin':'Metro compact cabin',parts);
 }
 export default function assets(game,pc){
  const b=inflateSync(Buffer.from(fs.readFileSync(path.join(pc,'head24.b64'),'utf8'),'base64'));

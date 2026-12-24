@@ -45,7 +45,8 @@ L.street=(v,g,t)=>{
      // Alternate sides each cycle, leaving a margin before traffic resumes.
      const clock=g.t+e.a%12-(Math.abs(e.x)>Math.abs(e.z)?9.3:20.3)+44;
      const progress=R.clamp((clock%22-1.25)/9.3,0,1);
-     const phase=cross?Math.floor(clock/22)%2+progress:(g.t*.088+e.id*.263)%2,q=phase>1?2-phase:phase;
+     const pace=(1.02+.11*(e.id%5))*(g.wet?1.31:1);
+     const phase=cross?Math.floor(clock/22)%2+progress:(g.t*pace/e.len+e.id*.263)%2,q=phase>1?2-phase:phase;
      const along=cross?Math.min(7.2,e.len*.68):q*e.len;
      let side=cross?(q*2-1)*(e.width+.92):(e.width+1.1)*(e.id%2?1:-1);
      if(cross&&(m.cup||R.cup25.unsafe(m,e.p[0]+along*e.x-e.z*side,e.p[1]+along*e.z+e.x*side))){
@@ -57,8 +58,11 @@ L.street=(v,g,t)=>{
      walk.position.set(e.p[0]+along*e.x-e.z*side,e.p[2]+(e.q[2]-e.p[2])*along/e.len+.092,e.p[1]+along*e.z+e.x*side);
      if(R.cup25.unsafe(m,walk.position.x,walk.position.z)||R.cup25.yard(walk.position.x,walk.position.z)){walk.visible=false;continue}
      if(cross&&Math.abs(side)<e.width+.37)m.cross20.set(e.a+','+e.b,walk.position);
-     walk.rotation.y=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
-     person.pose(g.t+e.id,0,cross&&(progress===0||progress===1)?0:1,g.wet?.7:0);
+     const waiting=cross&&(person.wait25||progress===0||progress===1);
+     const heading=-e.angle+(phase>1?Math.PI:0)-(cross?Math.PI/2:0);
+     walk.rotation.y=heading+(waiting?.41*Math.sin(g.t*1.93+e.id):0);
+     const speed=cross?(e.width+.92)*2/9.3:pace;
+     person.pose(g.t*speed/1.28+e.id,0,waiting?0:Math.min(1.18,.72+speed*.2),g.wet?.7:0,waiting&&e.id%5===0?.64+.12*Math.sin(g.t*4):0);
      if(g.wet&&!person.umbrella){
        const canopy=new T.Group(),fabric=new T.MeshStandardMaterial({color:[0x195475,0xc4533b,0xf5ad32,0x496958][k%4],side:T.DoubleSide});
        const cap=new T.Mesh(new T.SphereGeometry(.541,12,5,0,Math.PI*2,0,1.14),fabric);

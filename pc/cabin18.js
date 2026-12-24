@@ -176,13 +176,47 @@ R.cabin18=(body,id,roof,len)=>{
  lit.box(strip,0,1.062,dashZ+.197,1.47,.009,.012);
  b.box(ink,-.405,1.154,dashZ+.079,.5,.202,.19);
  plate(interior,panel(768,248,instruments),-.405,1.161,dashZ+.177,.478,.154);
+ for(const q of [-1,1]){
+   for(let k=0;k<11;k++)b.box(metal,.344*q+k*.022*q,1.094,dashZ+.185,.012,.002,.003);
+   b.box(strip,.615*q,.802,front-.04,.012,.018,.46);
+ }
  const needles=[];
  for(const x of [-.538,-.272]){
    const needle=node(interior,x,1.159,dashZ+.181),nb=new R.Batch();
    nb.box(0xff4c2f,.025,0,0,.055,.005,.002);nb.add(needle,R.light);needles.push(needle);
  }
  b.box(ink,0,1.147,dashZ+.158,.328,.209,.072);
- plate(interior,panel(512,296,screen),0,1.147,dashZ+.196,.308,.178);
+ const display=panel(512,296,screen);
+ plate(interior,display,0,1.147,dashZ+.196,.308,.178);
+ let nextRefresh=-1,lastWorld,lastHidden;
+ function refresh(g){
+   const m=g?.world15;
+   if(!m||(!g.inside&&m.cam!==1))return;
+   if(m===lastWorld&&g.t<nextRefresh&&m.hide27===lastHidden)return;
+   const c=display.image?.getContext?.('2d');if(!c)return;
+   nextRefresh=g.t+.25;lastWorld=m;lastHidden=m.hide27;
+   c.fillStyle='#071922';c.fillRect(0,0,512,296);
+   c.fillStyle='#88f6e0';c.font='bold 32px sans-serif';
+   c.fillText(m.hide27?'KIGALI   /   DRIVE':R.network15.label(m.target),18,42,476);
+   if(!m.hide27){
+     const sn=Math.sin(m.a),cs=Math.cos(m.a);
+     c.save();c.beginPath();c.rect(0,54,512,165);c.clip();
+     c.lineWidth=13;c.strokeStyle='#42e7ba';c.lineJoin='round';
+     c.beginPath();c.moveTo(256,203);
+     for(const n of m.path.slice(0,18)){
+       const p=R.network15.points[n],x=p[0]-m.x,z=p[1]-m.z;
+       c.lineTo(256+1.45*(x*cs+z*sn),203+1.45*(z*cs-x*sn));
+     }
+     c.stroke();c.restore();
+     c.fillStyle='#ffb847';c.fillRect(244,192,24,22);
+   }else{
+     c.font='bold 72px sans-serif';c.fillText(Math.round(g.v*3.6)+' km/h',24,168);
+   }
+   c.fillStyle='#d6f3ff';c.font='bold 35px monospace';
+   c.fillText((g.reverse?'R':g.gear||'N')+'   '+Math.round(g.rpm||0)+' RPM    '+Math.round(m.fuel)+'%',18,276,478);
+   display.needsUpdate=true;
+ }
+
  for(const x of [-.668,.255,.622]){
    b.box(ink,x,1.013,dashZ+.191,.134,.067,.04);
    for(let k=0;k<4;k++)b.box(metal,x,.992+k*.014,dashZ+.212,.126,.005,.007);
@@ -203,7 +237,7 @@ R.cabin18=(body,id,roof,len)=>{
  b.box(ink,0,1.737,dashZ+.262,.038,.102,.054);
  b.add(interior,R.solid);lit.add(interior,R.light);
  u.cabin18={root:interior,wheel,needles,style,H,front,back,
-  update(g){wheel.rotation.z=-(g?.steering||0)*2.22;
+  update(g){refresh(g);wheel.rotation.z=-(g?.steering||0)*2.22;
     needles[0].rotation.z=pi*(1.29-1.58*Math.min(1,(g?.v||0)*3.6/240));
     needles[1].rotation.z=pi*(1.29-1.58*Math.min(1,(g?.rpm||0)/8000))}};
 };

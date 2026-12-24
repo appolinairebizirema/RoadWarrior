@@ -8,6 +8,9 @@ export default function build(game,pc){
  const edit=(f,a,b)=>{let p=path.join(game,f),s=fs.readFileSync(p,'utf8');if(!s.includes(a))throw Error(f+' '+a);fs.writeFileSync(p,s.replaceAll(a,b))};
  fs.appendFileSync(path.join(game,'js/kigali15.js'),'\n// City footprints, directed streets and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+data+';\n');
  assets(game,pc);
+ const station=fs.readFileSync(path.join(pc,'station27.b64'),'utf8').trim();
+ fs.writeFileSync(path.join(game,'js/station27.js'),'window.Station27="'+station+'";');
+ edit('index.html','<script defer src="js/live15.js">','<script defer src="js/station27.js"></script><script defer src="js/live15.js">');
  extend(game,fs.readFileSync(path.join(game,'js/network15.js'),'utf8'));
  for(const f of ['mesh24','scenery21','people21','coach20','fleet19','city19','world25','studio26'])fs.copyFileSync(path.join(pc,f+'.js'),path.join(game,'js',f+'.js'));
  edit('index.html','<script defer src="js/app.js">','<script defer src="models/body2.js"></script><script defer src="models/traffic19.js"></script><script defer src="js/scenery21.js"></script><script defer src="models/head24.js"></script><script defer src="models/long24.js"></script><script defer src="js/mesh24.js"></script><script defer src="js/people21.js"></script><script defer src="js/coach20.js"></script><script defer src="js/fleet19.js"></script><script defer src="js/city19.js"></script><script defer src="js/world25.js"></script><script defer src="js/studio26.js"></script><script defer src="js/app.js">');

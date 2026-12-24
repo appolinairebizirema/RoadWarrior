@@ -1,4 +1,4 @@
-# Appo Kigali Rush V27.0.2 · Real Kigali Experience
+# Appo Kigali Rush V27.0.3 · Real Kigali Experience
 
 Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
 
@@ -10,6 +10,12 @@ Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27*
 Use WASD or arrows, Space for handbrake, C for camera and M for the map. Android has touch steering and pedals. Settings includes manual gears. Kinyarwanda navigation depends on device speech support.
 
 Route 27 has 44 roadside signs with a direction and remaining distance. They stay visible with GPS off. When stopped near a landmark during a job, **Reba Kigali** frames the building without turning your vehicle. Select **Subira** or drive away to return to the road.
+
+## Exploring the hills
+
+Use Drone or Cam at Rebero and Gisozi. The near surface blends road slopes with a 20 m grid estimated from the bundled road elevations. Distant terrain stays fixed in world coordinates. Roofs, colours, shop names and street details are illustrative. Visibility depends on fog, rain and device settings.
+
+The two Metro GLBs now include shaped seating. In a GLB car, select cockpit view to see the on-board display follow the route. Switch GPS off to display speed and vehicle readings. Higher graphics presets use a shadow map and a cube map for wet asphalt.
 
 ## Builds
 
@@ -25,7 +31,7 @@ node pc/test27.cjs build/mobile16 --races
 gradle --no-daemon :app:assembleDebug
 ```
 
-The four springs use a damped model with approximate wheelbase, surface roughness, shoulders and bumps. The terminal, door valves and drivetrain use synthesized audio. Route 27 saves the boarding phase on page exit.
+The four springs use a damped model with approximate wheelbase, surface roughness, shoulders and bumps. The terminal mixes a generated ambience loop with synthesized door and engine effects. Route 27 saves the boarding phase on page exit.
 
 The tests isolate stop transitions, route connectivity, steering input, braking and scene geometry. They simulate arrival and use a mock renderer. They cannot establish frame rates, real-device performance or that a human can drive every junction.
 

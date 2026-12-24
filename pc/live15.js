@@ -180,11 +180,22 @@ function ambience27(c,output){
    source.connect(filter).connect(amp).connect(output);return amp.gain;
  }
  const people=layer(noise,610,1.85),air=layer(noise,2050,1.28);
+ const terminal=c.createGain();terminal.gain.value=0;terminal.connect(output);
+ let decoded=false;
+ if(window.Station27){
+   const bytes=Uint8Array.from(atob(window.Station27),v=>v.charCodeAt(0));
+   c.decodeAudioData(bytes.buffer,buffer=>{
+     const src=c.createBufferSource();src.buffer=buffer;src.loop=true;
+     src.connect(terminal);src.start();decoded=true;
+   },()=>{console.warn('Station sample unavailable')});
+ }
  let last,door='';
  return m=>{
    const j=m?.shift;
    const t=c.currentTime,distance=m?N.dist([m.x,m.z],P[N.stops[5]]):Infinity;
-   people.setTargetAtTime(Math.max(0,1-distance/108)**2*(.13+.025*Math.sin(t*2.2)+.017*Math.cos(t*3.73)),t,.09);
+   const nearby=Math.max(0,1-distance/108)**2;
+   terminal.gain.setTargetAtTime(nearby*(m?.cam===1?.26:.54),t,.18);
+   people.setTargetAtTime((decoded?0:nearby)*(.13+.025*Math.sin(t*2.2)+.017*Math.cos(t*3.73)),t,.09);
    if(!m){last=null;air.cancelScheduledValues(t);air.setTargetAtTime(0,t,.05);return}
    const event=j?.line27&&['enter','exit'].includes(j.stage)?(j.close27?'close':j.stage):'';
    if(m===last&&event&&event!==door){
