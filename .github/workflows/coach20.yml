@@ -34,10 +34,19 @@ jobs:
           test -s build/PC/Game/models/body11.js
       - name: Verify trips, cameras, boarding, earnings and destinations
         run: |
-          node pc/test27.cjs build/PC/Game --races
-          node pc/test27.cjs build/mobile16 --races
-          node pc/test15.cjs
-          node pc/test15.cjs build/mobile16
+          set -e
+          node pc/test27.cjs build/PC/Game --races &
+          race_pc=$!
+          node pc/test27.cjs build/mobile16 --races &
+          race_android=$!
+          node pc/test15.cjs &
+          drive_pc=$!
+          node pc/test15.cjs build/mobile16 &
+          drive_android=$!
+          wait "$race_pc"
+          wait "$race_android"
+          wait "$drive_pc"
+          wait "$drive_android"
       - uses: actions/upload-artifact@v4
         with:
           name: web28

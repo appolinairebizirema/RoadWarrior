@@ -196,9 +196,18 @@ function race(dt,i){
   }
   const advance=l=>place(c,o,clip(old.d+speed*dt,0,c.finish),l);
   advance(lane);if(blocked())advance(old.lane);
+  if(blocked()&&speed>0){
+    // Slide away from side contact at a bounded lateral speed.
+    for(const side of [Math.sign(old.lane)||1,-(Math.sign(old.lane)||1)]){
+      advance(clip(old.lane+side*dt*1.4,-1.52,1.52));
+      if(!blocked())break;
+    }
+  }
   if(blocked()){
     Object.assign(o,old);speed=0;o.stuck=(old.stuck||0)+dt;
-    if(o.stuck>.72+.05*o.j&&!(o.yieldUntil26>c.time)){
+    // A bumper or mirror behind may prevent retreat. Allow a forward attempt
+    // after each short reverse instead of perpetually renewing the timer.
+    if(o.stuck>.72+.05*o.j&&!(o.yieldUntil26>c.time)&&!(o.retreat28>c.time-.6)){
       const opposing=Math.abs(o.d-r.d)>60&&Math.hypot(o.x-r.x,o.z-r.z)<16;
       o.side=opposing?1:-(Math.sign(o.lane)||1);
       o.retreat28=c.time+1.65+.12*(o.j%3);
