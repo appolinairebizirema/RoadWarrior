@@ -190,6 +190,74 @@ function venue27(parent,i,x,z,rx,rz){
 }
 
 const tilesByStop=N.stops.map(i=>N.nearest(P[i][0],P[i][1]).e.tile);
+// Original neighbourhood scenes. Only use parcels that clear all nearby road edges.
+function district29(group,i){
+ const market=[2,17,44].includes(i),industrial=[33,38,39,41,49].includes(i),
+ hub=[1,16,32,43].includes(i),villa=[29,30,31].includes(i),air=i===0;
+ if(!(market||industrial||hub||villa||air||[7,8,9,47,48].includes(i)))return;
+ const [x,z,h]=P[N.stops[i]];
+ let best;
+ for(let k=0;k<24;k++)for(const r of [25,38,53,68]){
+   const a=k*pi/12,X=x+r*Math.sin(a),Z=z+r*Math.cos(a),road=N.nearest(X,Z);
+   if(!road||road.gap<road.e.width+9||R.cup25.yard(X,Z)||reserved27(X,Z)||!R.life16.clear19(X,Z))continue;
+   const size=Math.min(1,(road.gap-road.e.width-2)/15);
+   const score=60*size-r*.32-Math.abs(road.h-h);
+   if(!best||score>best.score)best={X,Z,a,size,score,y:road.h};
+ }
+ if(!best)return;
+ const root=new T.Group(),b=new R.Batch(),l=new R.Batch();
+ root.name='District29-'+i;group.add(root);
+ root.rotation.y=best.a+pi;root.position.set(best.X,best.y,best.Z);root.scale.setScalar(best.size);
+ const dark=0x162c39,ivory=0xeae2cf,gold=0xf2a337,teal=0x137976;
+ b.box(villa?0x426e38:0x887f72,0,-.86,0,24,1.8,15);
+ if(market||i===7){
+   for(let k=-2;k<=2;k++){
+     const u=k*4.28,paint=[0xb8492d,teal,0xd39528,0x376786,0x8a3331][k+2];
+     b.box(0xb99572,u,1.76,-2.4,4.16,3.48,5.6);
+     b.box(dark,u,1.55,.443,3.38,2.93,.11);
+     for(let j=-3;j<=3;j++)b.box(j%2?paint:ivory,u+j*.586,3.07,2.14,.591,.094,3.93,.177);
+     for(const q of [-1,1])b.cyl(dark,u+q*1.82,1.4,3.88,.043,2.8);
+     b.box(0x69482f,u,.52,2.72,3.46,.91,.96);
+     for(let j=-2;j<=2;j++){
+       b.box(0xc79458,u+j*.655,1.04,2.7,.628,.24,.85);
+       for(let row=-1;row<=1;row++)b.cyl([0xa32c21,0xe89922,0x5e9134][(k+j+6)%3],u+j*.655+row*.18,1.19,2.72,.115,.24);
+     }
+     l.box(0xffdf9a,u,2.76,.57,2.63,.075,.064);
+   }
+   sign(root,i===17?'BIRYOGO   •   CAFÉ':i===7?'NYAMIRAMBO':'ISOKO   •   '+N.names[i],0,4.25,.7,0,13);
+ }else if(industrial){
+   b.box(0x87979f,0,3.9,-2,21,7.8,8);
+   for(let j=-1;j<=1;j++){
+     const u=j*6.8;
+     b.box(dark,u,2.54,2.04,5.43,4.97,.23);
+     for(let t=0;t<12;t++)b.box(0xbcc5c5,u,1.35+t*.31,2.21,4.91,.267,.11);
+     b.box(gold,u,.65,2.45,5.66,.24,.97);
+     for(const q of [-1,1])b.box(0x335066,u+q*1.64,8.25,-2,3.65,.24,9,0,0,-q*.26);
+   }
+   sign(root,N.names[i]+'   •   CARGO',0,6.4,2.4,0,12);
+ }else if(air||hub){
+   b.box(0x274654,0,3,-2.4,22,6,7.8);
+   for(let k=-6;k<=6;k++){
+     b.box(0x618895,k*1.62,2.6,1.57,1.52,4.92,.16);
+     b.box(ivory,k*1.62,2.65,4.82,.113,5.23,.113);
+     l.box(0xcaedf9,k*1.62,4.93,3.63,.85,.065,.085);
+   }
+   b.box(air?ivory:teal,0,5.37,1,23.8,.32,11.6);
+   sign(root,air?'KIGALI   •   DEPARTURES':N.names[i]+'   •   BUS',0,5.4,6.86,0,13);
+   for(let k=-5;k<=5;k++)b.box(k%2?gold:dark,k*2,.17,6.98,2,.24,.38);
+ }else{
+   b.box(ivory,0,2.9,-1,16,5.8,9);
+   b.box(0x192e32,0,6.13,-1,18,.51,11);
+   for(const q of [-1,1]){
+     b.box(0x365968,q*4,3.04,3.56,6.44,5.2,.17);
+     b.box(ivory,q*4,2.91,4.58,7.4,.25,2.6);
+     for(let k=-4;k<=4;k++)b.box(dark,q*4+k*.82,3.51,5.82,.051,1.1,.047);
+     l.box(0xffcf83,q*4,4.13,5.82,7,.045,.04);
+   }
+   sign(root,N.names[i],0,1.02,6.36,0,6);
+ }
+ const mesh=b.add(root,R.solid);mesh.castShadow=true;mesh.receiveShadow=true;l.add(root,R.light);
+}
 function landmark(group,point,i){
  const name=N.names[i],b=new R.Batch(),l=new R.Batch(),[x,z,h]=P[point],nb=P[adj[point][0].to];
  const a=Math.atan2(nb[0]-x,nb[1]-z),u=new T.Group();
@@ -393,7 +461,7 @@ function build(key,items,asphalt){
  }
  R.life16.build19(key,group,b,l,sign);
  for(const site of sites27)if(tilesByStop[site[0]]===key)venue27(group,...site);
- for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else art.shelter(i)}
+ for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else {art.shelter(i);district29(group,i)}}
  art.finish();
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);

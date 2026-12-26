@@ -251,6 +251,11 @@ R.split15=function(body,id,len,mesh,rims=0){
    trim.box(0x202731,inner,.792-waist,w*.49,.063,.052,w-.04);
    trim.box(0x101720,inner-q*.039,.411-waist,w*.57,.048,.117,w*.52);
    dark.box(0x939da1,q*.724,.318,.38-w*.5,.068,.015,w*.83);
+   // Inner seals, stitched insert, door speaker and side reflector follow the hinge.
+   trim.box(0x0a111a,inner,.34-waist,w*.5,.064,.043,w*.94);
+   for(let k=0;k<11;k++)trim.box(0xac8d67,inner-q*.034,.72-waist,w*(.12+k*.07),.008,.005,.028);
+   trim.cyl(0x10151a,inner-q*.042,.49-waist,w*.16,.088,.024,0,0,Math.PI/2);
+   trim.box(0xe63123,inner-q*.044,.371-waist,w*.88,.024,.032,.069);
    trim.add(door,R.solid);
  }
  const front=part(7,0,hinge(7,-.292*len,1,waist),-.292*len),deck=part(8,0,hinge(8,.327*len,1,waist),.327*len);
@@ -279,6 +284,33 @@ R.split15=function(body,id,len,mesh,rims=0){
    arm.add(lid,R.solid);
  }
  u.lid=back?deck:front;u.boot=back?front:deck;
+ // Recessed luggage tub, ribbed mat, striker and telescoping gas springs.
+ const end29=back?-1:1,hingeZ=u.boot.position.z,baseY=u.boot.position.y;
+ const floor29=waist*.59;
+ dark.box(0x1c232c,0,floor29,hingeZ+end29*.073*len,1.235,.063,.146*len);
+ for(let k=-9;k<=9;k++)dark.box(0x353e48,k*.058,floor29+.036,hingeZ+end29*.073*len,.017,.009,.121*len);
+ dark.box(0xb5c1c9,0,waist*.856,hingeZ+end29*.139*len,.108,.023,.032);
+ const sleeve=new T.CylinderGeometry(.018,.018,1,8),rod=new T.CylinderGeometry(.009,.009,1,8);
+ const up29=new T.Vector3(0,1,0);
+ const rods=[-1,1].map(side=>{
+   const base=new T.Vector3(side*.557,baseY-.19,hingeZ+end29*.041*len);
+   const tip=new T.Vector3(side*.557,-.076,end29*.114*len);
+   const outer=new T.Mesh(sleeve,liner),inner=new T.Mesh(rod,silver);
+   body.add(outer,inner);return {base,tip,outer,inner};
+ });
+ const axis29=new T.Vector3();
+ u.struts29=()=>{
+   u.boot.updateMatrix();
+   for(const {base,tip,outer,inner} of rods){
+     axis29.copy(tip).applyMatrix4(u.boot.matrix).sub(base);
+     const len=axis29.length();axis29.normalize();
+     outer.position.copy(base).addScaledVector(axis29,.26*len);
+     inner.position.copy(base).addScaledVector(axis29,.75*len);
+     outer.scale.y=.52*len;inner.scale.y=.50*len;
+     outer.quaternion.setFromUnitVectors(up29,axis29);inner.quaternion.copy(outer.quaternion);
+   }
+ };
+ u.struts29();
  for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.36*q,1.23,.12,len*.17);
  dark.add(body,R.solid);
  R.cabin18(body,id,roof,len);

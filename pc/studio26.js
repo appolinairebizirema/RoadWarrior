@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   28',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   29',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -77,6 +77,26 @@ C.tools=v=>{
   el.onclick=e=>{e.stopPropagation();fn(el)};group.append(el);
  }
  state.solo=0;
+ option('Pro',()=>{
+   const L=R.life16,w=L.wallet,card=L.modal(),idx=v.carId??0;
+   const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
+   const menu=()=>{
+     card.innerHTML='<header><h2>'+V14.names[idx]+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.querySelector('#done29').onclick=L.close;
+     function action(id,label,price,fn){
+       const el=document.createElement('button');el.textContent=label+(price?' · '+price+' RWF':'');
+       el.onclick=()=>{if(price>w.cash){card.querySelector('#note29').textContent='Amafaranga ntahagije';return}
+         w.cash-=price;fn();L.save();menu()};
+       card.querySelector(id).append(el);
+     }
+     action('#tune29','Tyres • '+['Road','Wet','Sport'][config.tyres],0,()=>config.tyres=(config.tyres+1)%3);
+     action('#tune29','Springs • '+['Comfort','Track','Gravel'][config.springs],0,()=>config.springs=(config.springs+1)%3);
+     action('#service29','Wash',w.dirt>0?300:0,()=>w.dirt=0);
+     action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
+     action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
+     action('#service29','View • '+['Studio','Front','Rear','Side','Top'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%5;v.orbit=false});
+   };menu();
+ });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
  option('Lift',el=>{state.up=!state.up;el.textContent=state.up?'Lower':'Lift'});
@@ -93,7 +113,12 @@ C.studio=(v,t)=>{
  const h=v.hero,b=h.userData.body,u=b.userData,old=h.parent,p=h.position.clone(),q=h.quaternion.clone(),y=b.position.y;
  person.pose(t,0,0,0,.8+.15*Math.sin(t*3));
  camera.aspect=v.camera.aspect;camera.position.set(0,2.36,7.28*s.zoom);
- camera.lookAt(0,.88,0);camera.translateX(camera.position.z*camera.aspect*.173);camera.updateProjectionMatrix();
+ if(s.view29){
+   const [x,y,z]=[[0,0,0],[2.1,1.64,-5.9],[-1.78,1.78,5.85],[5.9,1.36,.07],[.001,8,.05]][s.view29];
+   camera.position.set(x,y,z).multiplyScalar(s.zoom).applyAxisAngle(T.Object3D.DEFAULT_UP,v.angle);
+   camera.lookAt(0,.91+(s.up?.78:0),0);
+ }else camera.lookAt(0,.88,0);
+ camera.translateX(camera.position.length()*camera.aspect*.166);camera.updateProjectionMatrix();
  s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
  s.lift.rotation.y=v.angle;
  for(const ram of s.legs){
@@ -105,6 +130,7 @@ C.studio=(v,t)=>{
  room.add(h);
  try{
   if(u.paint14){
+   u.struts29?.();
    for(const door of u.doors||[]){
     const side=Math.sign(door.position.x);
     const open=v.doors&&(!s.solo||s.solo===side);

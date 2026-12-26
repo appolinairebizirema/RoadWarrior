@@ -188,7 +188,7 @@ function animate(v,g,t){
    }
  }
  if(d.highStop19)d.highStop19.visible=!!g.braking;d.driver.pose(t,1,0,0,0,0,g.steering,g.gas?1:g.braking?-.8:0);d.driver.root.visible=!m.foot;d.red.color.setHex(g.braking?0xff8164:0xbc2114);
- d.paint.roughness=g.wet?.18:.34;d.paint.color.setHex((L.wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(j.kind))?({taxi:0x2868bd,moto:0xda132d,bus:0xffbb35,delivery:0xf9fbff})[j.kind]:0)|| (bike?[0xb71828,0x185abe,0xefb922,0x33be98][j.bike]:bus?0x007576:delivery?0xec8727:0xe5ecec));
+ d.paint.roughness=g.wet?.18:.34;d.paint.color.setHex((L.wallet.owned.includes(['taxi','moto','bus','delivery'].indexOf(j.kind))?({taxi:0x2868bd,moto:0xda132d,bus:0xffbb35,delivery:0xf9fbff})[j.kind]:0)|| (bike?[0xb71828,0x185abe,0xefb922,0x33be98][j.bike]:bus?(j.number29?[0x154887,0xb44f2d,0x307c49,0x573376][j.number29-31]:0x007576):delivery?0xec8727:0xe5ecec));
  d.paint.color.lerp(new T.Color(0x745333),L.wallet.dirt*.31);v.hero.userData.body.rotation.z+=bike?-m.roll*3.3:0;
  const duration=L.duration(j),time=exit?duration-j.timer:j.timer;
  let open=0;

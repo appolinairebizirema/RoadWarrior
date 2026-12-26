@@ -55,11 +55,22 @@ function busStop(from,to){
 const P16=i=>N.points[N.stops[i]];
 // Align platforms to incoming directed map segments.
 const line28=[5,14,6,3,1,10],bays28=new Map();
-function bay28(id){
- if(bays28.has(id))return bays28.get(id);
+const cityLines29=[[5,2],[6,34],[7,1],[43,49]];
+function service29(i){
+ const [from,to]=cityLines29[i],j=offer('bus',from,to);
+ j.line27=[];j.number29=31+i;j.via=null;j.leave21=j.count;j.refill=0;
+ j.d=routeLength(from,to);j.fare29=350+30*Math.ceil(j.d/500);
+ j.tickets=j.tickets.map(()=>({stop:to,fare:j.fare29}));
+ j.price=Math.round(j.count*j.fare29*(j.owned?1.1:1)*(level()>=8?1.2:1));
+ return j;
+}
+function bay28(id,j){
+ const key=(j?.number29||27)+'/'+id;
+ if(bays28.has(key))return bays28.get(key);
  const k=line28.indexOf(id),end=N.stops[id],p=N.points[end];
  let prev=k>0?N.stops[line28[k-1]]:35259;
- if(k>0){
+ if(j?.number29)prev=id===j.from?(id===5?35259:N.stopNode(approach(j))):N.stops[j.from];
+ if(k>0||j?.number29){
    const tree=N.route(id);
    for(let n=N.points.length;n>0&&tree.next[prev]!==end;n--){
      if(tree.next[prev]<0)throw Error('Unreachable stop '+id);
@@ -68,10 +79,10 @@ function bay28(id){
  }
  const q=N.points[prev],a=Math.atan2(p[0]-q[0],q[1]-p[1]);
  const bay={x:p[0],z:p[1],h:p[2],a,slope:Math.atan2(p[2]-q[2],N.dist(p,q))};
- bays28.set(id,bay);return bay;
+ bays28.set(key,bay);return bay;
 }
 function parking28(g){
- const m=g.world15,b=bay28(m.target),s=Math.sin(b.a),c=Math.cos(b.a);
+ const m=g.world15,b=bay28(m.target,m.shift),s=Math.sin(b.a),c=Math.cos(b.a);
  const dx=m.x-b.x,dz=m.z-b.z,d=m.a-b.a;
  const side=dx*c+dz*s,along=dx*s-dz*c;
  if(Math.cos(d)<.978)return 'Gorora bus';
@@ -153,7 +164,9 @@ function finish(g,j){
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
  const busy=['taxi','moto','bus','delivery'].indexOf(j.kind);
  j.dividend=wallet.staff.filter(id=>id!==busy).length*450;wallet.profit+=j.dividend;wallet.cash+=j.dividend;
- wallet.trips++;wallet.cash+=j.reward;wallet.wear=clamp(wallet.wear+loss,0,95);
+ wallet.trips++;wallet.cash+=j.reward;wallet.wear=clamp(wallet.wear+loss*(wallet.cover29?.25:1),0,95);
+ if(wallet.cover29)wallet.cover29--;
+ if(j.score>=90&&!j.fines&&!loss)wallet.safe29=(wallet.safe29||0)+1;
  wallet.fuel=g.world15.fuel;wallet.last=null;save();g.emit('perfect');
 }
 function step(g,dt){
@@ -234,9 +247,10 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　28</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　29</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
+ ${kind==='bus'?'<div class="pair"><select id="cityLine29">'+cityLines29.map(([a,b],i)=>'<option value="'+i+'">'+(31+i)+' · '+names[a]+' → '+names[b]+'</option>').join('')+'</select><button id="cityGo29">Tangira umurongo</button></div>':''}
  <div class="trip"><div><small>${kind==='delivery'?'📦 PARCEL':kind==='bus'?'BUS LINE':j.vip?'VIP SEDAN':'PASSENGER'}</small><h3>${kind==='bus'?j.count+' passengers':j.client+'　·　'+j.count}</h3></div>
  <div><small>${(j.d/1000).toFixed(2)} KM</small><h3>${fmt(j.price)}</h3></div></div>
  ${j.via!==null?'<small>'+j.leave21+' ↓ '+j.refill+' ↑ '+names[j.via]+'　 ·　'+j.count+' ↓ '+names[j.to]+'</small>':''}
@@ -249,6 +263,7 @@ function offers(kind='taxi',bike=0){
  <div class="lifeTabs"><button id="wallet">Fleet · ${fmt(wallet.cash)}</button>
  ${wallet.last?'<button id="continue16">Komeza · Resume</button>':''}<button id="legacy">Indi mirimo</button></div>`;
  const $=s=>box.querySelector(s);
+ if($('#cityGo29'))$('#cityGo29').onclick=()=>launch(service29(+$('#cityLine29').value));
  if($('#express27'))$('#express27').onclick=()=>launch(express27());
  $('#dismiss').onclick=close;
  box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>offers(b.dataset.type,bike));
@@ -284,7 +299,12 @@ function account(back){
  box.querySelector('#deposit').onclick=()=>{if(wallet.cash>=1000){wallet.cash-=1000;wallet.bank+=1000;save();refresh()}};
  box.querySelector('#withdraw').onclick=()=>{if(wallet.bank>=1000){wallet.cash+=1000;wallet.bank-=1000;save();refresh()}};
  pay('Fuel '+Math.floor(wallet.fuel)+'%',wallet.fuel<1?0:Math.ceil(100-wallet.fuel)*18,()=>wallet.fuel=100);
- pay('Repair',Math.ceil(wallet.wear)*15,()=>wallet.wear=0);
+ if(!wallet.cover29)pay('Assurance · 5 trips · −75% wear',750,()=>wallet.cover29=5);
+ if(!wallet.garage29)pay('Workshop · −50% repair',4500,()=>wallet.garage29=true);
+ const stats=document.createElement('small');
+ stats.textContent='Ingendo nziza '+(wallet.safe29||0)+' · Assurance '+(wallet.cover29||0)+' · '+(wallet.garage29?'Workshop ✓':'');
+ box.querySelector('#shop').prepend(stats);
+ pay('Repair',Math.ceil(wallet.wear*(wallet.garage29?7.5:15)),()=>wallet.wear=0);
  pay('Wash',wallet.dirt>0?300:0,()=>wallet.dirt=0);
  pay('Renew licence',wallet.licence?1200:0,()=>wallet.licence=12);
  if(!wallet.company)pay('Start company',5000,()=>wallet.company=true);
@@ -353,7 +373,8 @@ function hud(page,g){
  const title=j?({pickup:'Fata',enter:j.kind==='delivery'?'Gupakira':j.exchange?'Abandi barinjira':'Barinjira',ride:'Jyana',exit:j.kind==='delivery'?'Gutanga':'Barasohoka',done:'✓ '+fmt(j.reward)+(j.dividend?' + '+fmt(j.dividend):'')+'　★ '+j.stars+' · '+j.score+'/100 · '+j.feedback})[j.stage]:'';
  const scan22=j?.kind==='bus'&&j.stage==='enter'?Math.max(0,Math.min(j.exchange?j.refill:j.count,1+Math.floor((j.timer-2.76)/.87))):0;
  const ticket22=scan22?' · '+scan22+' / '+(j.exchange?j.refill:j.count)+' · '+(j.exchange?j.onward:j.tickets[scan22-1].fare)+' RWF':'';
- const status=j?title+ticket22+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
+ const request29=j?.kind==='bus'&&j.stage==='ride'&&m.remaining<115;
+ const status=j?(request29?'🔔 STOP · ':j.line27?(j.number29||27)+' · ':'')+title+ticket22+(j.stage==='ride'||j.stage==='pickup'?' · '+names[m.target]+(m.remaining<8?' · STOP':''):''):'';
  const station=L.station(m);
  const near28=j?.line27&&!m.foot&&m.remaining<10&&['ride','pickup'].includes(j.stage);
  const guide28=near28?parking28(g):'';
@@ -364,7 +385,7 @@ function hud(page,g){
  const lookout=site?'<button id="look27">'+(m.look27===undefined?'Reba Kigali':'Subira')+'</button>':'';
  const content=door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
- (m.foot?'<button id="walk17">Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
+ (m.foot?'<button id="lock29">'+(m.lock29?'Unlock':'Lock')+'</button><button id="walk17" '+(m.lock29?'disabled':'')+'>Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
  '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
  if(content===previous&&bar.job27===j&&bar.map27===m)return;bar.job27=j;bar.map27=m;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
@@ -374,7 +395,8 @@ function hud(page,g){
      case 'close27':if(j.ready27)j.close27=true;break;
      case 'signal27':j.signal27=false;m.blink27=g.t+5;checkpoint(m);break;
      case 'pump17':L.fill(g);break;
-     case 'walk17':L.walk(g);break;
+     case 'lock29':m.lock29=!m.lock29;break;
+     case 'walk17':if(!m.lock29)L.walk(g);break;
      case 'fleet17':L.fleet(g,state().view);break;
      case 'voice17':wallet.voice=!wallet.voice;save();if(wallet.voice){m.hide27=false;L.speak(g,true)}else window.speechSynthesis?.cancel();break;
      case 'look27':
@@ -400,6 +422,6 @@ function hud(page,g){
    }
  };
 }
-Object.assign(L,{bay28,parking28,express27,dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
+Object.assign(L,{service29,bay28,parking28,express27,dispatch,level,scoreTrip,modal,close,save,bind,hud,checkpoint,offers,offer,step,approach,start,duration,take,wallet,mobile,
  input:()=>({gas,brake,steer}),restart:j=>order=offer(j.kind,j.from,j.to,j.bike)});
 })(RW,THREE);

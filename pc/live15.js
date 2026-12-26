@@ -11,7 +11,8 @@ function openMap(g){
  dialog.id='kigaliAtlas';
  dialog.style.cssText='box-sizing:border-box;width:min(96vw,1100px);max-width:none;height:90vh;max-height:none;margin:auto;padding:16px;border:1px solid #407174;border-radius:16px;background:#081924;color:#edf9ff;overflow:hidden';
  dialog.innerHTML=`<div style="display:grid;grid-template-columns:1fr minmax(195px,29%);height:100%;gap:14px">
-   <div style="min-width:0;position:relative;background:#0e2931;border-radius:10px;overflow:hidden"><canvas style="width:100%;height:100%;cursor:crosshair"></canvas>
+   <div style="min-width:0;position:relative;background:#0e2931;border-radius:10px;overflow:hidden"><canvas style="width:100%;height:100%;cursor:crosshair;touch-action:none"></canvas>
+   <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
    <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
@@ -22,13 +23,22 @@ function openMap(g){
    <button class="closeMap">Subira mu modoka　Esc</button></div></div>`;
  document.body.append(dialog);m.atlas=true;dialog.showModal();
  const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
- let selected=m.target,zoom=1,cx=1650,cz=1000,transform,base;
+ let selected=m.target,zoom=1,cx=860,cz=350,transform,base;
+ const roads=N.roads29();
+ input.placeholder='Shaka ahantu · '+roads.size+' streets';
+ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const index=[...roads].map(([name,e])=>[name,e.pin29,norm(name)]);
+ function center29(x,z,k){cx=x;cz=z;zoom=R.clamp(k,1,72);drawMap(true)}
+ $('#here29').onclick=()=>center29(m.x,m.z,24);
+ $('#all29').onclick=()=>center29(860,350,1);
+ $('#plus29').onclick=()=>center29(cx,cz,zoom*1.8);
+ $('#minus29').onclick=()=>center29(cx,cz,zoom/1.8);
  const location=i=>P[N.stopNode(i)];
  function drawMap(rebuild=false){
    const w=canvas.clientWidth*2,h=canvas.clientHeight*2;
    if(!w||!h)return;
    canvas.width=w;canvas.height=h;
-   const scale=Math.min(w/25000,h/19500)*zoom;
+   const scale=Math.min(w/30000,h/25200)*zoom;
    const xy=([x,z])=>[(x-cx)*scale+w/2,(z-cz)*scale+h/2];transform={scale,w,h,xy};
    if(!base||rebuild){
      base=document.createElement('canvas');base.width=w;base.height=h;
@@ -48,7 +58,7 @@ function openMap(g){
    ctx.strokeStyle='#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
    for(const n of path.path)ctx.lineTo(...xy(P[n]));ctx.stroke();
    const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
-   const used=[];
+   const used=[ [0,Math.min(560,w),40] ];
    for(const i of N.stops.keys())dot(location(i),'#55d4ff',7);
    dot(location(selected),'#ffe270',13);
    for(const i of [selected,...N.stops.keys()]){
@@ -65,17 +75,34 @@ function openMap(g){
  }
  function list(){
    const el=$('.places');el.replaceChildren();
-   for(const i of N.stops.keys()){
-     if(!N.label(i).toLowerCase().includes(input.value.toLowerCase()))continue;
-     const b=document.createElement('button');b.textContent=N.label(i);b.style.cssText='width:100%;justify-content:flex-start;min-height:34px;font:14px system-ui;padding:7px;margin:1px 0;border-radius:4px;background:'+(selected===i?'#167465':'#132f3d');
-     b.onclick=()=>{selected=i;if(zoom>1)[cx,cz]=location(i);list();drawMap(zoom>1)};el.append(b);
+   const query=norm(input.value);
+   let rows=N.names.map((n,i)=>[n,i,norm(n)]).filter(r=>r[2].includes(query));
+   if(query)rows=rows.concat(index.filter(r=>r[2].includes(query))).sort((a,b)=>a[2].indexOf(query)-b[2].indexOf(query)||a[2].length-b[2].length).slice(0,160);
+   for(const [name,i] of rows){
+     const b=document.createElement('button');b.textContent=name;b.style.cssText='width:100%;justify-content:flex-start;min-height:34px;font:14px system-ui;padding:7px;margin:1px 0;border-radius:4px;background:'+(selected===i?'#167465':'#132f3d');
+     b.onclick=()=>{selected=i;list();center29(...location(i).slice(0,2),Math.max(zoom,12))};el.append(b);
    }
  }
+ let drag29=null,moved29=false;
+ canvas.onpointerdown=e=>{if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);drag29=[e.clientX,e.clientY,cx,cz];moved29=false};
+ canvas.onpointermove=e=>{
+   if(!drag29||!transform)return;
+   const dx=e.clientX-drag29[0],dz=e.clientY-drag29[1];
+   if(Math.hypot(dx,dz)<5&&!moved29)return;
+   moved29=true;cx=drag29[2]-2*dx/transform.scale;cz=drag29[3]-2*dz/transform.scale;
+   if(!canvas.redraw29)canvas.redraw29=requestAnimationFrame(()=>{canvas.redraw29=0;if(dialog.open)drawMap(true)});
+ };
+ canvas.onpointerup=canvas.onpointercancel=()=>{drag29=null};
  canvas.onclick=e=>{
+   if(moved29)return;
    let best=Infinity;
    for(const i of N.stops.keys()){
      const [x,y]=transform.xy(location(i)),d=Math.hypot(e.offsetX*2-x,e.offsetY*2-y);
      if(d<best){best=d;selected=i}
+   }
+   if(best>30){
+     const p=N.nearest(cx+(2*e.offsetX-transform.w/2)/transform.scale,cz+(2*e.offsetY-transform.h/2)/transform.scale, N.near(cx+(2*e.offsetX-transform.w/2)/transform.scale,cz+(2*e.offsetY-transform.h/2)/transform.scale,4));
+     if(p)selected=-1-(p.d<p.e.len/2?p.e.a:p.e.b);
    }
    input.value='';list();drawMap();
  };
@@ -89,9 +116,9 @@ function openMap(g){
  };
  canvas.onwheel=e=>{
    e.preventDefault();
-   const {scale,w,h}=transform,next=R.clamp(zoom*(e.deltaY>0?.7:1.45),1,24);
+   const {scale,w,h}=transform,next=R.clamp(zoom*(e.deltaY>0?.7:1.45),1,72);
    cx+=(e.offsetX*2-w/2)/scale*(1-zoom/next);cz+=(e.offsetY*2-h/2)/scale*(1-zoom/next);
-   zoom=next;if(zoom===1){cx=1650;cz=1000}drawMap(true);
+   zoom=next;if(zoom===1){cx=860;cz=350}drawMap(true);
  };
  function close(){m.atlas=false;dialog.close();dialog.remove()}
  dialog.oncancel=e=>{e.preventDefault();close()};
@@ -128,7 +155,7 @@ function guide(v,m,g){
    }
    const bay=v.bay27,p=P[N.stops[m.target]];
    if(bay.stop!==m.target){
-     const dock=R.life16.bay28(m.target);
+     const dock=R.life16.bay28(m.target,m.shift);
      bay.stop=m.target;bay.position.set(p[0],p[2]+.13,p[1]);
      bay.rotation.set(dock.slope,-dock.a,0,'YXZ');
    }
@@ -213,12 +240,29 @@ function ambience27(c,output){
 }
 function sound(m){
  const {snd,s}=state(),c=snd.ctx;
- if(!m||!s.sound||!c||!c.createStereoPanner){if(mix){mix.g.gain.value=0;mix.ambient(null)}return}
+ if(!m||!s.sound||!c||!c.createStereoPanner){if(mix){mix.g.gain.value=0;mix.siren.gain.value=0;mix.ambient(null)}return}
  if(!mix){
   const o=c.createOscillator(),p=c.createStereoPanner(),g=c.createGain();
-  o.type='triangle';g.gain.value=0;o.connect(p).connect(g).connect(snd.gain);o.start();mix={o,p,g,ambient:ambience27(c,snd.gain)};
+  o.type='triangle';g.gain.value=0;o.connect(p).connect(g).connect(snd.gain);o.start();const siren=c.createGain(),tone=c.createOscillator(),side=c.createStereoPanner();
+  siren.gain.value=0;tone.connect(side).connect(siren).connect(snd.gain);tone.start();
+  mix={o,p,g,tone,side,siren,ambient:ambience27(c,snd.gain)};
  }
  mix.ambient(m);
+ const vehicle=m.traffic.find(e=>e?.rescue);
+ const range=vehicle?Math.hypot(vehicle.x-m.x,vehicle.z-m.z):Infinity;
+ mix.siren.gain.setTargetAtTime(.057*Math.max(0,1-range/65)**2,c.currentTime,.12);
+ if(range<65){
+   mix.tone.frequency.setTargetAtTime(770+240*Math.sin(c.currentTime*5),c.currentTime,.045);
+   mix.side.pan.setTargetAtTime(((vehicle.x-m.x)*Math.cos(m.a)+(vehicle.z-m.z)*Math.sin(m.a))/Math.max(1,range),c.currentTime,.06);
+ }
+ const stop29=m.shift?.kind==='bus'&&m.shift.stage==='ride'&&m.remaining<115;
+ if(stop29&&mix.call29!==m.target){
+   mix.call29=m.target;
+   const bell=c.createOscillator(),amp=c.createGain();bell.frequency.value=920;
+   bell.connect(amp).connect(snd.gain);amp.gain.setValueAtTime(.085,c.currentTime);
+   amp.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.48);bell.start();bell.stop(c.currentTime+.49);
+ }
+ if(!stop29)mix.call29=null;
  let best=36,pan=0,hz=50;
  for(const e of m.traffic)if(e){
    const x=e.x-m.x,z=e.z-m.z,d=Math.hypot(x,z);
@@ -263,7 +307,7 @@ function hud(page,g){
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
- c.fillStyle='#fff';c.fillText(m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay',16,321,450);
+ c.fillStyle='#fff';c.fillText(m.heat29>.7?'FERI ZIRASHYUSHYE':m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay',16,321,450);
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
 }
 function draw(v,g,t){
@@ -311,7 +355,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-28-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-29-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-28-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-29-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -59,7 +59,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      const {g,view}=RW.life16.state(),m=g.world15;
      return m.hide27&&view.bay27.visible&&m.target===5&&m.remaining<16&&!m.assist;
    }));
-   await click('#tools27');await p.locator('#route16').waitFor();await click('#tools27');
+   await click('#tools27');await p.locator('#route16').waitFor();await click('#route16');
+   await p.locator('#kigaliAtlas input').fill('KN 13');
+   await click('#kigaliAtlas .places button');await click('#here29');await click('#plus29');
+   await click('#kigaliAtlas .closeMap');await click('#tools27');
    // Exercise the real HUD at an isolated arrival and advance passenger timers.
    await p.evaluate(()=>{
      const {g}=RW.life16.state(),m=g.world15;
@@ -110,6 +113,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await p.keyboard.up('ArrowUp');
    if(!mobile){
      await p.reload();await click('[data-act=garage]');await p.locator('.bay26').waitFor();await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
+     await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
+     await click('#tune29 button');await click('#done29');
    }
    assert.deepEqual(errors,[]);await p.close();
  }

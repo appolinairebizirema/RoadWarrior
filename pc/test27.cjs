@@ -17,6 +17,40 @@ function create(){
  const game=new RW.Race(RW.load(),'free',0,noop);
  N.start(game);return game;
 }
+assert.ok(N.roads29().size>1500);
+for(const e of N.roads29().values())assert.ok(N.points[N.stopNode(e.pin29)]);
+for(let line=0;line<4;line++){
+ const a=create(),job=L.service29(line),m=a.world15;
+ L.start(a,null,job);const j=m.shift;
+ assert.equal(j.number29,31+line);assert.ok(j.price>0);
+ for(const id of [j.from,j.to]){
+   const b=L.bay28(id,j);
+   assert.ok(Number.isFinite(b.a));assert.equal(m.target,id);
+   Object.assign(m,{x:b.x,z:b.z,a:b.a,remaining:0});a.v=0;
+   m.road=N.nearest(m.x,m.z);j.open27=true;
+   for(let k=0;k<3600&&!j.ready27;k++)L.step(a,1/30);
+   assert.ok(j.ready27);j.close27=true;
+   for(let k=0;k<25;k++)L.step(a,1/30);
+   j.signal27=false;
+ }
+ assert.ok(j.paid);console.log('Line',j.number29,'completed');
+}
+for(const mode of ['800 m','Drift','Time Trial','Endurance']){
+ const car=create(); C.start(car,[mode,0,3,1]);
+ const m=car.world15,c=m.cup,r=c.cars[7];
+ assert.equal(m.traffic.length,mode==='800 m'?1:mode==='Endurance'?7:0);
+ if(mode==='800 m')assert.equal(c.finish-r.d,800);
+ if(mode==='Endurance'){
+   assert.equal(c.laps,2);c.time=1;r.d=c.length;
+   for(let k=0;k<95;k++)car.step(1/30,{steer:0});
+   assert.ok(c.serviced&&c.fuel===100);
+ }
+ if(c.solo){
+   c.time=12;r.done=true;car.step(1/30,{steer:0});
+   assert.equal(c.result,'FINISH');assert.ok(Number.isFinite(L.wallet.records29[c.key29]));
+ }
+}
+console.log('V29 services, street index, endurance pit and solo records passed');
 // Leaving an intermediate stop must not send a long coach straight
 // back down the same lane. Check both sides of each directed transfer.
 const line=[5,14,6,3,1,10];

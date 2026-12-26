@@ -1,8 +1,16 @@
-APPO KIGALI RUSH V28   /   KIGALI SIMULATOR
+Appo Kigali Rush V29 · Kigali Living World
 Appolinaire Bizi-P
 
+- Map / M. Search named roads or stops, touch a road to place a pin, drag to pan and use + or − to zoom. Aho ndi centres on the driver. A paid job keeps its assigned destination.
+- Akazi → BUS. Select simulated service 31 Nyabugogo–Kimironko Market, 32 Downtown–Kanombe, 33 Nyamirambo–Remera or 34 Kicukiro Centre–Masaka. Service 27 retains multiple stops. Align with the painted bay and brake before opening. A bell and STOP indicate a passenger request.
+- SIGANWA. In addition to the original events, try the 800 m duel, Time Trial, Drift and Endurance. In Drift, slide through a bend at speed then regain control on the road to bank points. Endurance requires a three-second stop within 32 m of the first lap gate. Release the pedals while stopped. Watch fuel and PIT on the HUD.
+- Garage → Pro. Fit wet or sport tyres and change springs for the selected car. Use View to inspect the front, rear, side or roof. Repair, wash and fuel use simulated fleet money. Akazi → Fleet offers five-job insurance and a workshop upgrade.
+- Walk → Lock to secure the vehicle, then Unlock and Enter near the car.
+
+The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
+
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android uses its own test package (appo28).
+Android uses its own test package (appo29).
 Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
 Align both ends within the yellow paint. Green means ready to board.
 Fungura inzugi → Funga inzugi → Erekana · Sohoka.

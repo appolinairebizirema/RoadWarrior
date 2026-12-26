@@ -1,27 +1,17 @@
-# Appo Kigali Rush V28 · Kigali Simulator
+# Appo Kigali Rush V29 · Kigali Living World
+Appolinaire Bizi-P
 
-Appolinaire Bizi-P • PC and Android test release
+- Map / M. Search named roads or stops, touch a road to place a pin, drag to pan and use + or − to zoom. Aho ndi centres on the driver. A paid job keeps its assigned destination.
+- Akazi → BUS. Select simulated service 31 Nyabugogo–Kimironko Market, 32 Downtown–Kanombe, 33 Nyamirambo–Remera or 34 Kicukiro Centre–Masaka. Service 27 retains multiple stops. Align with the painted bay and brake before opening. A bell and STOP indicate a passenger request.
+- SIGANWA. In addition to the original events, try the 800 m duel, Time Trial, Drift and Endurance. In Drift, slide through a bend at speed then regain control on the road to bank points. Endurance requires a three-second stop within 32 m of the first lap gate. Release the pedals while stopped. Watch fuel and PIT on the HUD.
+- Garage → Pro. Fit wet or sport tyres and change springs for the selected car. Use View to inspect the front, rear, side or roof. Repair, wash and fuel use simulated fleet money. Akazi → Fleet offers five-job insurance and a workshop upgrade.
+- Walk → Lock to secure the vehicle, then Unlock and Enter near the car.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v28/Appo-Kigali-Rush-28.0.0-PC.zip) · [Android APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v28/Appo-Kigali-Rush-28.0.0.apk)
+The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-Extract the whole ZIP, open Play.html locally. Android uses a separate test application ID and debug signature. V27 stays installed. Saves are local.
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v29/Appo-Kigali-Rush-29.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v29/Appo-Kigali-Rush-29.0.0.apk)
 
-- Added 34 selectable destinations on existing paved OSM roads near 17 hubs (135 stops total). Hub names indicate proximity. Minimap arrows show the bundled direction data. Races now avoid short out-and-back detours.
-- Low-speed navigation enlarges OSM streets and shows one-way arrows. Route 27 bays face the incoming directed road. Keep the front and rear within the marks and brake until green. The doors stay locked when facing the wrong way.
-- 400 m is a two-car duel on a common start line. Other events keep the eight-driver grid. Blocked opponents reverse in small collision-checked steps. Replay keeps at most 6000 samples.
-- Nyabugogo has seven platforms and a timed depot circulation loop. The service lane is playable. Follow the forward exit towards Muhima when leaving the first stop. Inner yard coaches are scenic and follow a separate loop. Passenger spacing, garage hinges and bus rear detailing are revised.
-
-
-Three.js preview for PC browsers and Android. Start with **Akazi → BUS → 27**. On a new save the bus starts about 14 m from the platform at Nyabugogo.
-
-1. Drive to the bay and brake within 3.6 m. Select **Fungura inzugi**.
-2. Watch boarding, then choose **Funga inzugi** and **Erekana · Sohoka**. Steer out yourself. At intermediate stops passengers leave and board before you close up.
-3. Follow Muhima → Downtown → Convention Centre → Remera → BK Arena. Select **GPS −** to hide the mini-map, arrows and spoken cues. Cam changes view. Open **•••** for map, seat, walk and camera tools. Use **8 · Seat** to see riders. Payment uses simulated RWF.
-4. **SIGANWA** offers seven routes and eight drivers. Championship saves the next round and points locally after each finish. Replay changes viewpoint. In Garage try Lift and the individual door switches.
-
-Use WASD or arrows, Space for handbrake, C for camera and M for the map. Android has touch steering and pedals. Settings includes manual gears. Kinyarwanda navigation depends on device speech support.
-
-Route 27 has roadside signs with a direction and remaining distance. They stay visible with GPS off. When stopped near a landmark during a job, **Reba Kigali** frames the building without turning your vehicle. Select **Subira** or drive away to return to the road.
+Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 
 ## Exploring the hills
 

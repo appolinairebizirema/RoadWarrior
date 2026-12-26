@@ -216,7 +216,18 @@ L.street=(v,g,t)=>{
  const station=N.dist([m.x,m.z],N.points[N.stops[5]])<94?5:stationIDs.find(i=>N.dist([m.x,m.z],N.points[N.stops[i]])<94);
  root.wait19.forEach(({root:o,pose},i)=>{
    o.visible=station!=null&&(station===5||i<(window.mobile16?4:8));if(!o.visible)return;
-   if(station===5&&i%10===4){
+   if(i%4===0){
+      if(g.wet&&!o.userData.shade29){
+        const umbrella=new T.Group();
+        const canopy=new T.Mesh(new T.ConeGeometry(.53,.23,10),new T.MeshStandardMaterial({color:[0x147f8a,0xffaa37,0x9e3539][(i/4)%3],side:T.DoubleSide}));
+        canopy.position.y=2.07;umbrella.add(canopy);
+        const stem=new T.Mesh(new T.CylinderGeometry(.012,.012,.85,6),new T.MeshBasicMaterial({color:0x233241}));
+        stem.position.y=1.63;umbrella.add(stem);umbrella.position.x=.24;
+        o.add(umbrella);o.userData.shade29=umbrella;
+      }
+      if(o.userData.shade29)o.userData.shade29.visible=!!g.wet;
+    }
+    if(station===5&&i%10===4){
      // Travellers walk between the ticket counters along the covered apron.
      const phase=t*.26+i*2.7,step=Math.cos(phase);
      const depot=R.cup25.depot;

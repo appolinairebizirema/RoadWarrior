@@ -21,13 +21,14 @@ L.fleet=(g,v)=>{
  box.querySelector('#back17').onclick=L.close;
  for(const id of new Set([0,...W.owned])){
    const b=document.createElement('button');b.textContent=id===0?'Taxi · SUV':kinds[id].toUpperCase();
-   b.onclick=()=>{if(Math.hypot(g.world15.x-g.world15.foot.x,g.world15.z-g.world15.foot.z)>3.7){L.close();say('Return to your vehicle');return}L.free(g,v,id);L.close();L.walk(g,true)};
+   b.onclick=()=>{if(g.world15.lock29){say('Unlock');return}if(Math.hypot(g.world15.x-g.world15.foot.x,g.world15.z-g.world15.foot.z)>3.7){L.close();say('Return to your vehicle');return}L.free(g,v,id);L.close();L.walk(g,true)};
    box.querySelector('.lifeTabs').append(b);
  }
 };
 L.walk=(g,swap=false)=>{
  const m=g.world15;
  if(m.foot){
+   if(m.lock29){say('Unlock');return}
    if(Math.hypot(m.x-m.foot.x,m.z-m.foot.z)>3.7){say('Move closer to your vehicle');return}
    m.foot=null;m.cam=0;m.assist=false;g.reverse=false;return;
  }
@@ -97,7 +98,12 @@ L.signal=(m,g)=>{
  return 100;
 };
 L.pass=(m,e,x,z,dt,wait)=>{
- const safe=e.kind==='bike'&&e.width>=5&&wait&&!m.traffic.some(o=>o&&o!==e&&Math.cos(o.yaw-e.yaw)<0&&Math.hypot(o.x-e.x,o.z-e.z)<21);
+ const clear29=!m.traffic.some(o=>{
+   if(!o||o===e)return false;
+   const dx=o.x-e.x,dz=o.z-e.z,ahead=x*dx+z*dz,side=z*dx-x*dz;
+   return ahead>-10&&ahead<15&&side>.68&&side<4.5;
+ });
+ const safe=e.kind==='bike'&&clear29&&e.width>=5&&wait&&!m.traffic.some(o=>o&&o!==e&&Math.cos(o.yaw-e.yaw)<0&&Math.hypot(o.x-e.x,o.z-e.z)<21);
  e.offset=(e.offset||0)+R.clamp((safe?2.35:0)-(e.offset||0),-dt*1.2,dt*1.7);
  e.x+=z*e.offset;e.z-=x*e.offset;
  return safe&&e.offset>1.85;

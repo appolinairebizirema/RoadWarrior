@@ -49,14 +49,14 @@ R.coach20=function(body,j,wheel){
    const mat=light(0xffffff);mat.map=tex;
    const o=part(mat,new T.PlaneGeometry(w,h),x,y,z);if(z<0)o.rotation.y=pi;return o;
  }
- const route=(j.line27?'27':j.to>=0?101+j.to:'GPS')+'   '+(R.network15.names[j.to]||'KIGALI').split(' - ')[0].toUpperCase();
+ const route=(j.line27?(j.number29||'27'):j.to>=0?101+j.to:'GPS')+'   '+(R.network15.names[j.to]||'KIGALI').split(' - ')[0].toUpperCase();
  box(ink,0,.35,ext/2,2.02,.25,7.85+ext);
  box(ink,0,.265,3.49+ext,2.114,.223,1.083);
  box(trim,0,.226,4.045+ext,2.07,.129,.102);
  for(const q of [-1,1]){
    if(q<0)box(ink,.941*q,.251,3.102+ext,.413,.389,.14);
    box(ink,.893*q,.458,2.51+ext,.292,.782,.698);
-   const stripe=label(j.line27?'K I G A L I    •    2 7':'K I G A L I    •    2 4',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
+   const stripe=label(j.line27?'K I G A L I    •    '+(j.number29||27):'K I G A L I    •    2 4',2.27,.283,.84,.23,'#073746','#ffffff',88,q*1.213);
    stripe.rotation.y=q*pi/2;
    line(silver,[[q*1.21,1.087,1.51],[q*1.21,1.054,2.11],[q*1.21,1.035,2.79],[q*1.21,.76,3.14]],.024);
  }
@@ -239,8 +239,9 @@ R.coach20=function(body,j,wheel){
  const insideSign=label('KIGALI',1.68,.19,2.656,-3.801,'#061419','#ffbf3b',106);
  const meter=label('RPM    FUEL',.441,.142,1.369,-3.593,'#05202b','#64edeb',94,.128);
  const dash=label('0   km/h',.456,.137,1.344,-3.577,'#07192a','#7cffe4',103,-.405);
+ const bell29=label('STOP',.49,.105,2.425,-3.795,'#b02322','#fff9d6',110);
  const reader=label('TAP   •   KIGALI',.214,.068,1.418,-2.716,'#092023','#e0ff73',83,.704);
- const roofLine=label(j.line27?'27  •  VIA KCC  •  BK ARENA':'KIGALI  •  METRO 24',2.18,.207,2.81,.5+ext*.51,'#091924','#ffce62',96,1.211);
+ const roofLine=label(j.line27?(j.number29?route:'27  •  VIA KCC  •  BK ARENA'):'KIGALI  •  METRO 24',2.18,.207,2.81,.5+ext*.51,'#091924','#ffce62',96,1.211);
  roofLine.rotation.y=pi/2;
  const cabinLamp=new T.PointLight(0xffe0b3,0,5.6,1.4);
  body.add(cabinLamp);cabinLamp.position.set(0,2.6,-.86);
@@ -248,6 +249,7 @@ R.coach20=function(body,j,wheel){
  b.add(body,R.solid);lit.add(body,R.light);
  d.coach20=(g,t)=>{
    const ride=g.world15.shift;
+   bell29.visible=ride?.stage==='ride'&&g.world15?.remaining<115;
    const dest=ride?.stage==='pickup'?ride.from:ride?.exchange?ride.transfer:ride?.via??ride?.to;
    if(dest!=null&&dest!==d.dest23){
      const tex=insideSign.material.map,c=tex.image?.getContext?.('2d');

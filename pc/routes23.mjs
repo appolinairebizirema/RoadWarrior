@@ -52,7 +52,15 @@ export default function extend(game,network){
      if(++added===2)break;
    }
  }
- console.log('V28 local stops',names.slice(101));
+ // Add coverage around the other hubs, without reassigning existing IDs.
+ for(let hub=0;hub<53;hub++){
+   if(hubs.includes(hub))continue;
+   const edge=candidates.filter(e=>!e.one&&distance(e.a,stops[hub])<1450&&N.adj[e.a].length===2&&!seen.has(e.name))
+     .sort((a,b)=>distance(a.a,stops[hub])-distance(b.a,stops[hub]))
+     .find(e=>stops.every(n=>distance(n,e.a)>155));
+   if(edge){seen.add(edge.name);stops.push(edge.a);names.push(names[hub].split(' - ')[0]+' · '+edge.name)}
+ }
+ console.log('V29 local stops',names.slice(135));
  console.log('Additional named roads',names.slice(61).join(', '));
  // Keep stable public stop IDs. Pick a through lane for each transfer
  // before rebuilding both the fare matrix and race graph.

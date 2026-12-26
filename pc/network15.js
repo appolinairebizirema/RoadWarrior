@@ -36,8 +36,26 @@ function nearest(x,z,list=near(x,z)){
 // Dijkstra in road metres. Bound the cache so cycling stops cannot retain 53 trees.
 const cache=new Map();
 function stopNode(id){return id<0?-id-1:stops[id]}
+// Index each street once. Negative destinations are graph nodes, not mission IDs.
+const street29=new Map(),markers29=new Map();
+function roads29(){
+ if(street29.size)return street29;
+ for(const e of edges){
+   if(!e.name||!e.name.trim())continue;
+   const old=street29.get(e.name);
+   if(!old||old.len<e.len)street29.set(e.name,e);
+ }
+ for(const [name,e] of street29){
+   // Select an endpoint without stealing another street's label at a junction.
+   const node=[e.a,e.b].find(n=>!markers29.has(-1-n))??e.a;
+   e.pin29=-1-node;
+   if(!markers29.has(e.pin29))markers29.set(e.pin29,name);
+ }
+ return street29;
+}
 function label(id){
  if(id>=0)return names[id];
+ if(markers29.has(id))return markers29.get(id);
  const p=points[stopNode(id)];return nearest(p[0],p[1]).e.name||'Map pin';
 }
 function route(id){
@@ -125,13 +143,18 @@ function follow(m,distance){
 }
 // Four damped wheel contacts. Sample in world space so both axles encounter
 // the same feature, even when reversing. Coordinates are in metres, time in s.
+function setup29(g){return R.life16?.wallet?.parts29?.[g.s?.car]}
+function tyres29(g){
+ const set=setup29(g)?.tyres;
+ return set===1?(g.wet?1.14:.97):set===2?(g.wet?.91:1.075):1;
+}
 function springs27(g,dt){
  const m=g.world15,{e}=m.road,kind=(m.shift||m.fleet)?.kind,bus=kind==='bus';
  const track=bus?1.059:.79,front=bus?2.16:1.4,rear=bus?(window.mobile16?2.51:6.02):1.4;
  const sn=Math.sin(m.a),cs=Math.cos(m.a),s=m.springs27??=Array.from({length:4},()=>({y:0,v:0}));
  const out=g.ride.travel14??=[0,0,0,0];
  const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
- const omega=bus?18:25;
+ const omega=bus?18:[25,31,20][setup29(g)?.springs||0];
  for(let k=0;k<4;k++){
    const w=s[k],side=k<2?-track:track,f=k%2?-rear:front;
    const x=m.x+cs*side+sn*f,z=m.z+sn*side-cs*f;
@@ -166,11 +189,14 @@ function step(dt,i){
  V14.drive(g,dt,i);
  const dir=g.reverse?-1:1,steer=clamp(i.steer||0,-1,1);
  m.temp+=dt*((g.braking?g.v*.29:0)+Math.abs(m.slide)*.51-(m.temp-26)*.035);
- const grip=g.grip*(g.wet?.83:1)*(m.road.e.dirt?.86:1)*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
+ const grip=g.grip*tyres29(g)*(g.wet?.83:1)*(m.road.e.dirt?.86:1)*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
  const limit=g.reverse?7:g.car[2]*(g.boost?1.2:1),torque=.72+.28*Math.sin(g.rpm/7500*Math.PI);
  const grade=(m.road.e.q[2]-m.road.e.p[2])/m.road.e.len*(Math.sin(m.a)*m.road.e.x-Math.cos(m.a)*m.road.e.z);
  const bus=(m.shift||m.fleet)?.kind==='bus',mass=bus?1.45+(m.shift?.count||0)*.004:1;
- const force=g.braking?-(i.hand?6.1:10.3)*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*.97)*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
+ // Progressive fade after sustained braking. Cool more quickly in moving air.
+ m.heat29=clamp((m.heat29||0)+dt*((g.braking&&!i.hand?g.v*.007*mass:0)-.018-g.v*.00065),0,1);
+ const fade=1-.22*Math.max(0,m.heat29-.55)/.45;
+ const force=g.braking?-(i.hand?6.1:10.3*fade)*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*.97)*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
  m.fuel=Math.max(0,m.fuel-dt*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;
@@ -228,7 +254,7 @@ function traffic(g,dt){
    let e=m.traffic[j];
    if(!e||Math.hypot(e.x-m.x,e.z-m.z)>210){
      const edge=m.pool[(j*29+Math.floor(g.t*2))%m.pool.length];
-     if(!edge||Math.hypot(edge.p[0]-m.x,edge.p[1]-m.z)<36)continue;
+     if(!edge||Math.hypot(edge.q[0]-m.x,edge.q[1]-m.z)<36||Math.hypot(edge.p[0]-m.x,edge.p[1]-m.z)<36)continue;
      e=m.traffic[j]={variant:Math.floor(j/6)%2,rescue:j===8,a:edge.one===-1?edge.b:edge.a,b:edge.one===-1?edge.a:edge.b,width:edge.width,d:0,v:7,kind:['bike','taxi','sedan','bus','sedan','truck'][j%6],turns:0};
    }
    const previous=Number.isFinite(e.x)?{...e}:null;
@@ -245,8 +271,16 @@ function traffic(g,dt){
      e.stop=g.t+5;e.visited20=e.b;
    }
    const rearGap=C.clearance(e,hero);
+   // Yield to cross traffic predicted to arrive first. Slot order breaks ties.
+   const crossing29=!m.assist&&l-e.d<18&&l-e.d>3&&m.traffic.some((o,k)=>{
+     if(!o||o===e||e.b!==o.b||o.a===e.a||Math.abs(Math.cos(o.yaw-e.yaw))>.78)return false;
+     const gap=dist(points[o.a],b)-o.d;
+     if(gap>19||gap<=0)return false;
+     const lead=(l-e.d)/Math.max(e.v,3)-gap/Math.max(o.v,3);
+     return lead>.55||Math.abs(lead)<=.55&&k<j;
+   });
    const wait=rearGap<C.buffer(e,true)+(g.reverse?5:g.v<1?1.4:0)+e.v*.32||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)+e.v*.48&&Math.cos(e.yaw-o.yaw)>.52);
-   e.braking=wait||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
+   e.braking=wait||crossing29||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
      e.braking=true;e.v=0;
      if(e.backUntil26>g.t&&!yieldToWalker){
        e.d-=1.7*dt;
@@ -278,5 +312,5 @@ function traffic(g,dt){
    }
  }
 }
-R.network15={springs27,buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
+R.network15={tyres29,roads29,springs27,buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
 })(RW);
