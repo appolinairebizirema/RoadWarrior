@@ -17,7 +17,7 @@ function openMap(g){
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
    <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
-   <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option></select><button id="add30">+ Via</button><button id="undo30">↶</button></div>
+   <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
    <div class="routeInfo" style="font:600 14px system-ui;color:#60f9d3"></div>
    <button class="goRoute" style="background:#55ebca;color:#092533">Kurikira GPS</button>
@@ -26,15 +26,17 @@ function openMap(g){
  const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
  let selected=m.target,zoom=1,cx=860,cz=350,transform,base;
  const roads=N.roads29();
- let via=[];
- const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12]];
+ let via=[],main31=!!m.main31;
+ const mode31=()=>$('#main31').textContent=main31?'Main ✓':'Shortest';
+ mode31();$('#main31').onclick=()=>{main31=!main31;mode31();drawMap()};
+ const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12],[5,6,7,8,43,1,2,4,9,5],[47,45,43,49],[0,1,11,3,12,6]];
  if(m.shift||m.lesson29?.pass===null)$('#legs30').style.display='none';
  $('#legs30 select').onchange=e=>{
    const stops=presets[e.target.selectedIndex-1];
    if(!stops)return;
    via=stops.slice(0,-1);selected=stops.at(-1);center29(860,350,1);
  };
- $('#add30').onclick=()=>{if(via.length<7&&via.at(-1)!==selected)via.push(selected);drawMap()};
+ $('#add30').onclick=()=>{if(via.length<9&&via.at(-1)!==selected)via.push(selected);drawMap()};
  $('#undo30').onclick=()=>{via.pop();drawMap()};
  function itinerary(){return via.at(-1)===selected?[...via]:[...via,selected]}
  input.placeholder='Shaka ahantu · '+roads.size+' streets';
@@ -66,11 +68,11 @@ function openMap(g){
      }
    }
    ctx.drawImage(base,0,0);
-   const ids=itinerary(),path={target:ids[0],road:m.road};N.gps(path);
-   ctx.strokeStyle='#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
+   const ids=itinerary(),path={target:ids[0],road:m.road,main31};N.gps(path);
+   ctx.strokeStyle=main31?'#f9ae50':'#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
    for(const n of path.path)ctx.lineTo(...xy(P[n]));
    for(let i=1;i<ids.length;i++){
-     const {cost,next}=N.route(ids[i]);
+     const {cost,next}=N.route(ids[i],main31);
      let n=N.stopNode(ids[i-1]);path.remaining+=cost[n];
      for(let j=0;j<P.length&&n!==-1;j++,n=next[n])ctx.lineTo(...xy(P[n]));
    }
@@ -146,7 +148,7 @@ function openMap(g){
  input.oninput=list;
  $('.closeMap').onclick=close;
  if(m.lesson29?.pass===null||m.shift&&m.shift.stage!=='done')$('.goRoute').hidden=true;
- $('.goRoute').onclick=()=>{const ids=itinerary();choose(m,ids.shift());m.tour30=ids;close()};
+ $('.goRoute').onclick=()=>{const ids=itinerary();m.main31=main31;choose(m,ids.shift());m.tour30=ids;close()};
  list();drawMap(true);input.focus();
 }
 // Place directional chevrons on the road itself, not on a straight line across corners.
@@ -226,7 +228,7 @@ function ambience27(c,output){
    filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=Q;amp.gain.value=0;
    source.connect(filter).connect(amp).connect(output);return amp.gain;
  }
- const people=layer(noise,610,1.85),air=layer(noise,2050,1.28);
+ const rain31=layer(noise,3200,.65),road31=layer(noise,190,.8),people=layer(noise,610,1.85),air=layer(noise,2050,1.28);
  const terminal=c.createGain();terminal.gain.value=0;terminal.connect(output);
  let decoded=false;
  if(window.Station27){
@@ -241,6 +243,9 @@ function ambience27(c,output){
    const j=m?.shift;
    const t=c.currentTime,distance=m?N.dist([m.x,m.z],P[N.stops[5]]):Infinity;
    const nearby=Math.max(0,1-distance/108)**2;
+   const game=m&&state().g;
+   rain31.setTargetAtTime(game?.wet?(m.cam===1?.066:.04):0,t,.25);
+   road31.setTargetAtTime(game&&!m.foot?Math.min(.085,game.v*.0016)*(m.road?.e?.dirt?1.55:1):0,t,.12);
    terminal.gain.setTargetAtTime(nearby*(m?.cam===1?.26:.54),t,.18);
    people.setTargetAtTime((decoded?0:nearby)*(.13+.025*Math.sin(t*2.2)+.017*Math.cos(t*3.73)),t,.09);
    if(!m){last=null;air.cancelScheduledValues(t);air.setTargetAtTime(0,t,.05);return}
@@ -358,6 +363,23 @@ function draw(v,g,t){
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);
+ if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[u.mint??g.s.car]?.finish31||0;
+ if(u.wet31)u.wet31.value=g.wet?1:0;
+ const smoke31=g.hp<g.maxHp*.36&&!cab&&!m.foot&&!m.off30;
+ if(smoke31&&!u.smoke31){
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(96),3));
+   u.smoke31=new T.Points(geo,new T.PointsMaterial({color:0x555966,size:.23,transparent:true,opacity:.22,depthWrite:false}));
+   u.smoke31.frustumCulled=false;body.add(u.smoke31);
+ }
+ if(u.smoke31){
+   const pos=u.smoke31.geometry.attributes.position;
+   u.smoke31.visible=smoke31;
+   if(smoke31)for(let n=0;n<pos.count;n++){
+     const f=(g.t*.73+n*.618)%1;
+     pos.setXYZ(n,.33*Math.sin(n*27+f*3),.83+1.74*f,(u.rear?1.44:-1.5)+f*(.4+Math.min(3,g.v*.15))+.19*Math.cos(n));
+   }
+   pos.needsUpdate=true;
+ }
  const [back,right,height,aim,fov]=[[7.9,0,3.19,8,60],[.05,-.36,1.32,20,72],[-1.23,0,1.21,17,69],[-2.55,0,.48,20,80],[.93,1.29,.46,9,81],[11,0,33,2,55]][id];
  const dir=g.reverse?-1:1;
  cam.position.set(x-s*back*dir+c*right,h+height-back*dir*slope,z+c*back*dir+s*right);
@@ -368,6 +390,9 @@ function draw(v,g,t){
  if(m.cup?.playback){
    const sec=m.cup.frames[m.cup.playback.i][0],side=Math.sin(sec*.45)*6;
    cam.position.set(x-9*s+c*side,h+3+2*(1+Math.sin(sec*.7)),z+9*c+s*side);
+   if(m.cup.angle31===1)cam.position.set(x-3*s,h+1.19,z+3*c);
+   if(m.cup.angle31===2)cam.position.set(x+8*c,h+1.4,z+8*s);
+   if(m.cup.angle31===3)cam.position.set(x-4*s,h+24,z+4*c);
    cam.lookAt(x,h+1,z);hero.visible=true;v.cabin.root.visible=false;
  }
  v.effects.before(v,g,t,hero,cab);v.effects.lens.draw(v,g,t,false);
@@ -375,7 +400,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-30-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-31-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

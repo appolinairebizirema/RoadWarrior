@@ -30,5 +30,5 @@ export default function build(game,pc){
  edit("js/app.js","btn('unstuck',tr('Subira mu muhanda','Reset to road','Revenir sur la route'))+","");
  edit("js/app.js","btn('retry',tr('Ongera utangire','Restart','Recommencer'))+","(g.world15?'':btn('retry',tr('Ongera utangire','Restart','Recommencer')))+");
  edit('index.html','Kigali Simulator Edition','Kigali Living World');
- for(const file of ['index.html' ,'js/desktop.js','js/app.js'])edit(file,'18.0.1','30');
+ for(const file of ['index.html' ,'js/desktop.js','js/app.js'])edit(file,'18.0.1','31');
 }

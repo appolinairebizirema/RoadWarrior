@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-30-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-31-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }

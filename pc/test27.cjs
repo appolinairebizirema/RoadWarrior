@@ -111,7 +111,35 @@ for(const id of [5,14,6,3,1,10]){
 }
 assert.ok(j.paid&&j.reward>0);
 const cash=L.wallet.cash;step();assert.equal(cash,L.wallet.cash);
-for(let k=0;k<7;k++){
+assert.ok(N.stops.length>=225);
+for(const id of [0,5,7,43,49]){
+ const {next,cost}=N.route(id,true);let n=N.stops[6],d=0;
+ for(let j=0;j<N.points.length&&n!==N.stops[id];j++){
+   const e=N.adj[n].find(o=>o.to===next[n]);assert.ok(e);n=e.to;d+=e.len;
+ }
+ assert.equal(n,N.stops[id]);assert.ok(Math.abs(d-cost[N.stops[6]])<.01);
+}
+for(const type of ['2000 m','Qualifying','Grid Final','Police Pursuit','Endurance Pro','Kigali Midnight','Rain Championship']){
+ const a=create();C.start(a,[type,0,5,1]);const c=a.world15.cup;c.time=1;
+ if(type==='2000 m')assert.equal(c.finish-1.4,2000);
+ if(type==='Police Pursuit')assert.ok(c.cars[6].rescue);
+ if(type==='Qualifying'){assert.ok(c.solo);c.cars[7].done=true}
+ if(type==='Grid Final')assert.equal(c.grid31,0);
+ if(type==='Endurance Pro'){
+   assert.equal(c.laps,5);
+   for(let k=1;k<5;k++){
+     c.cars[7].d=c.length*k;c.lastD=c.cars[7].d;
+     for(let f=0;f<96;f++)a.step(1/30,{steer:0});
+     assert.ok(c.serviced);assert.ok(Math.abs(c.pitAt31-c.length*k)<.01);
+     c.cars[7].d+=45;a.step(1/30,{steer:0});
+   }
+ }
+ a.step(1/30,{steer:0});
+ if(type==='Rain Championship')assert.equal(a.sky,3);
+ if(type==='Kigali Midnight')assert.equal(a.dark,1);
+}
+console.log('V31 main roads, qualifying grid, weather and four pit stops passed');
+for(let k=0;k<12;k++){
  const a=create();C.start(a,['Sprint',k,3,1]);const c=a.world15.cup;
  assert.ok(c.nodes.slice(1).every((n,i)=>N.adj[c.nodes[i]].some(e=>e.to===n)));
  const origin=c.cars[7].d;

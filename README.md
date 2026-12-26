@@ -1,8 +1,14 @@
-# Appo Kigali Rush V30.0.0 · Kigali Living World
+# Appo Kigali Rush V31.0.0 · Kigali Living World
 Appolinaire Bizi-P
 
-V30 test guide
-- Free drive → M / Map → Kigali tours. Pick a tour, or select a road and press + Via for each intermediate stop (up to seven). Select a final destination, then Kurikira GPS. Pass within 12 m to advance. Always steer yourself.
+V31 test guide
+- Free drive → M / Map. Switch between Shortest and Main. Main favours wider paved roads and still shows distance in metres or kilometres. Choose up to nine via points. The 56 extra destinations are from the existing OSM snapshot. Routes and bus stops are simulated.
+- Race on five additional routes. Set a Qualifying time, then select Grid Final for the same car, difficulty and route. Police Pursuit starts with a pursuing vehicle behind you. In Endurance Pro stop for three seconds at every lap gate except the finish. Replay → Cam changes the view.
+- Garage → Pro. Cycle Paint and Inspect. Close the dialog to see the selected panel. Wash runs a spray animation. Finish jobs cleanly to earn one-time promotions.
+- Existing cars use revised materials and underside geometry. Eight-car grid. This test edition uses the Three.js renderer and simulated effects.
+
+Earlier controls
+- Free drive → M / Map → Kigali tours. Pick a tour, or select a road and press + Via for each intermediate stop (up to nine). Select a final destination, then Kurikira GPS. Pass within 12 m to advance. Always steer yourself.
 - Drive panel in city mode. I toggles ignition at rest. B toggles the belt. Q and E indicate turns, X flashes hazards, L cycles LED appearance, V cycles wipers, H sounds the horn. F enters or leaves a stationary unlocked car. Use ••• to access Drive on bus lines.
 - BUS 35–42 adds return services and cross-city routes. The countdown starts when leaving the platform. Earn 500 RWF extra for an on-time five-star journey with no fines or damage.
 - SIGANWA → 1000 m uses the winding streets of Nyabugogo. Pursuit starts 30 m behind a rival. Rain Cup and Night Rally have wet grip. Three sector splits compare your time with your own best.
@@ -18,7 +24,7 @@ V30 test guide
 
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v30.0.0/Appo-Kigali-Rush-30.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v30.0.0/Appo-Kigali-Rush-30.0.0.apk)
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v31.0.0/Appo-Kigali-Rush-31.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v31.0.0/Appo-Kigali-Rush-31.0.0.apk)
 
 Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 

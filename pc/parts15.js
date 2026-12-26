@@ -71,12 +71,13 @@ R.split15=function(body,id,len,mesh,rims=0){
  });
  glazing.forceSinglePass=true;u.glass18=glazing;
  mesh.material.side=T.DoubleSide;
+ u.paint31={value:0};u.wet31={value:0};
  mesh.material.onBeforeCompile=program=>{
    Object.assign(program.uniforms,u.surface17);
-   program.uniforms.finish15=u.finish15;
+   program.uniforms.finish15=u.finish15;program.uniforms.paint31=u.paint31;program.uniforms.wet31=u.wet31;
    program.uniforms.liveCube16=R.rig.probeMap;
    program.uniforms.liveMix16=R.rig.probeMix;
-   const header='uniform vec3 finish15; varying vec3 shell15;\n';
+   const header='uniform float paint31,wet31;uniform vec3 finish15; varying vec3 shell15;\n';
    program.vertexShader=header+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      shell15=position;
      float impact15=smoothstep(.62,.88,position.x*finish15.y)*exp(-pow(abs(position.z+.38),2.)*2.);
@@ -89,6 +90,8 @@ R.split15=function(body,id,len,mesh,rims=0){
        float f16=pow(1.-clamp(dot(v16,normal),0.,1.),3.);
        outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.046+.39*f16+.21*glass17)*(1.-rubber17)*(1.-roughnessFactor*.65));
      }
+     float edge31=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+     outgoingLight+=panel17*(vec3(.036,.052,.069)*edge31+vec3(.18,.22,.26)*drops31);
      if(!gl_FrontFacing)outgoingLight=vec3(.014,.018,.025);
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
      ${paneMask}
@@ -96,6 +99,9 @@ R.split15=function(body,id,len,mesh,rims=0){
      float radius17=length(vec2(min(abs(shell15.z-axle17.x),abs(shell15.z-axle17.y)),shell15.y-axle17.z))/axle17.z;
      float rubber17=(1.-smoothstep(.94,1.055,radius17))*smoothstep(.59,.72,radius17)*side17;
      float luma17=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+     vec2 tile31=vec2(shell15.x+shell15.y*.73,shell15.z+shell15.y*.33)*97.;
+     vec2 bead31=fract(tile31)-.5;
+     float drops31=wet31*(1.-smoothstep(.035,.16,length(bead31)))*(1.-smoothstep(3.,10.,length(vViewPosition)));
      float panel17=smoothstep(.014,.065,luma17)*(1.-glass17)*(1.-rubber17)*smoothstep(.09,.24,coord17.y);
      vec3 enamel17=color17*(.32+.78*sqrt(luma17));
      diffuseColor.rgb=mix(diffuseColor.rgb,enamel17,panel17*coat17.x);
@@ -125,8 +131,11 @@ R.split15=function(body,id,len,mesh,rims=0){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25),scuff15*finish15.x*smoothstep(.76,.99,sin(shell15.y*210.+shell15.z*8.)));
    `).replace('#include <lights_physical_fragment>',`
      roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor,.14,.295),panel17);
+     float finish31=paint31<.5?.215:paint31<1.5?.48:.115;
+     roughnessFactor=mix(roughnessFactor,finish31,panel17*.88);
+     roughnessFactor=mix(roughnessFactor,.055,drops31*panel17);
      roughnessFactor=mix(mix(roughnessFactor,.09,glass17),.84,rubber17);
-     metalnessFactor=mix(metalnessFactor,.34,panel17)*(1.-glass17)*(1.-rubber17);
+     metalnessFactor=mix(metalnessFactor,paint31>1.5?.63:.34,panel17)*(1.-glass17)*(1.-rubber17);
      #include <lights_physical_fragment>
      #ifdef USE_CLEARCOAT
        material.clearcoat=mix(material.clearcoat,.87,glass17)*(1.-rubber17);
@@ -333,6 +342,14 @@ R.split15=function(body,id,len,mesh,rims=0){
  };
  u.struts29();
  for(const q of [-1,1])dark.box(0x0f1520,0,waist*.56,len*.36*q,1.23,.12,len*.17);
+ // Exhaust tunnel, transverse members, rear silencer and twin heat shields.
+ for(const q of [-1,1]){
+   dark.box(0x303944,q*.49,.176,0,.078,.061,r-f);
+   dark.box(0x434a50,0,.169,q*.19*len,1.23,.072,.11);
+   dark.cyl(0x969699,q*.296,.163,.02,.033,len*.72,Math.PI/2);
+   dark.box(0x646b73,q*.296,.165,r,.235,.102,.42);
+ }
+ for(let j=-5;j<=5;j++)dark.box(0x454c53,0,.147,j*.067,.36,.032,.018);
  dark.add(body,R.solid);
  R.cabin18(body,id,roof,len);
  const bay=new T.Group();body.add(bay);u.bay=bay;bay.visible=false;

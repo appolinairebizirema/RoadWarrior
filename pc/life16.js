@@ -34,13 +34,19 @@ function dispatch(kind,bike=0){
  return j;
 }
 function scoreTrip(j,loss){
- j.score=clamp(Math.round(100-loss*1.5-12*(j.fines||0)-Math.min(24,(j.harsh||0)*4)),0,100);
+ j.score=clamp(Math.round(100-(j.unbelt31?20:0)-loss*1.5-12*(j.fines||0)-Math.min(24,(j.harsh||0)*4)),0,100);
  wallet.lastScore=j.score;
  const auto=j.autoMetres||0,manual=j.manualMetres||0;
  const qualified=j.score>=80&&loss<.1&&!j.fines&&!j.wrong&&manual>=j.d*.75&&manual>=3*auto;
  const prev=level();
  j.feedback=loss>=.1?'Wagonze':j.fines?'Amande':j.wrong?'Sens unique':j.score<80?'Fata feri buhoro':!qualified?'Twara 75% muri Manual':'Urugendo rwiza';
- if(qualified)wallet.clean++;if(level()===9)wallet.company=true;
+ if(qualified){
+   wallet.clean++;
+   if(level()>prev){
+     const awards=wallet.ranks31??=[];
+     if(!awards.includes(level())){awards.push(level());j.promotion31=level()*750;wallet.cash+=j.promotion31}
+   }
+ }if(level()===9)wallet.company=true;
  wallet.previous=j.from;wallet.origin=j.to;
  if(level()>prev)j.feedback='Urwego '+(level()+1)+' · '+limit(level());
  return qualified;
@@ -158,7 +164,7 @@ function duration(j){
 function finish(g,j){
  if(j.paid)return;
  j.paid=true;j.stage='done';
- const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);if(g.world15.unbelt30)j.score=Math.max(0,j.score-20);
+ const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);
  j.stars=Math.max(1,Math.ceil(j.score/20));
  j.reward=Math.round(j.price*(.75+.05*j.stars));
  if(j.budget30&&j.elapsed30<=j.budget30&&j.stars===5&&!j.fines&&!loss){j.reward+=500;j.bonus30=true}
@@ -172,7 +178,7 @@ function finish(g,j){
 }
 function step(g,dt){
  const m=g.world15,j=m.shift;
- m.hp17=g.hp;if(j?.budget30&&j.stage==='ride'&&!j.signal27)j.elapsed30+=dt;
+ m.hp17=g.hp;if(j&&m.unbelt30&&g.v>1)j.unbelt31=true;if(j?.budget30&&j.stage==='ride'&&!j.signal27)j.elapsed30+=dt;
  if(!j||m.atlas||m.replay)return false;
  if(j.stage==='done')return true;
  if(j.stage==='enter'||j.stage==='exit'){
@@ -248,7 +254,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　30</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　31</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  ${kind==='bus'?'<div class="pair"><select id="cityLine29">'+cityLines29.map(([a,b],i)=>'<option value="'+i+'">'+(31+i)+' · '+names[a]+' → '+names[b]+'</option>').join('')+'</select><button id="cityGo29">Tangira umurongo</button></div>':''}
@@ -428,7 +434,7 @@ function hud(page,g){
    lesson='<strong>'+(d.pass===null?'Test · Muhima · 50 km/h · Max '+Math.ceil(d.top):d.pass?'✓ Test passed':'Ongera · Max '+Math.ceil(d.top)+' km/h · −'+Math.ceil(d.hp-g.hp)+' HP')+'</strong>';
  }
  const time30=j?.budget30&&j.stage==='ride'?Math.ceil(j.budget30-j.elapsed30):null;
- const dash30=(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
+ const dash30=(j?.stage==='done'&&j.promotion31?'<strong>↑ '+titles24[level()]+' +'+fmt(j.promotion31)+'</strong>':'')+(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
  (time30!==null?'<strong>TIME '+(time30<0?'+':'')+Math.floor(Math.abs(time30)/60)+':'+String(Math.abs(time30)%60).padStart(2,'0')+'</strong>':j?.bonus30?'<strong>+500 RWF ✓</strong>':'');
  const content=dash30+lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':

@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   30',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   31',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -86,7 +86,7 @@ C.tools=v=>{
      function action(id,label,price,fn){
        const el=document.createElement('button');el.textContent=label+(price?' · '+price+' RWF':'');
        el.onclick=()=>{if(price>w.cash){card.querySelector('#note29').textContent='Amafaranga ntahagije';return}
-         w.cash-=price;fn();L.save();menu()};
+         w.cash-=price;fn();L.save();if(card.open)menu()};
        card.querySelector(id).append(el);
      }
      action('#tune29','Tyres • '+['Road','Wet','Sport'][config.tyres],0,()=>config.tyres=(config.tyres+1)%3);
@@ -95,7 +95,12 @@ C.tools=v=>{
      action('#service29','Test drive',0,()=>{
        L.close();L.demo29=idx;L.state().action('open15');
      });
-     action('#service29','Wash',w.dirt>0?300:0,()=>w.dirt=0);
+     action('#tune29','Paint • '+['Pearl','Satin','Metallic'][config.finish31||0],0,()=>config.finish31=((config.finish31||0)+1)%3);
+     action('#tune29','Inspect • '+['Off','Front L','Front R','Rear L','Rear R'][state.panel31||0],0,()=>{
+       state.panel31=((state.panel31||0)+1)%(v.hero?.userData.body?.userData.rearDoors30?.length?5:3);
+       v.doors=false;state.rear30=false;state.solo=0;
+     });
+     action('#service29','Wash',w.dirt>0?300:0,()=>{w.dirt=0;state.wash31=performance.now();L.close()});
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
      action('#service29','View • '+['Studio','Front','Rear','Side','Top','Underbody'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%6;if(state.view29===5)state.up=true;v.orbit=false});
@@ -109,7 +114,7 @@ C.tools=v=>{
  option('+',()=>state.zoom=Math.max(.67,state.zoom-.09));
  option('360°',()=>v.orbit=!v.orbit);
  option('Ride',el=>{state.lower=state.lower?0:.064;el.textContent=state.lower?'Low':'Ride'});
- box.querySelector('[data-act=doors]')?.addEventListener('click',()=>{if(state.solo){state.solo=0;v.doors=false}});
+ box.querySelector('[data-act=doors]')?.addEventListener('click',()=>{state.panel31=0;state.rear30=false;if(state.solo){state.solo=0;v.doors=false}});
  box.append(group);
 };
 C.studio=(v,t)=>{
@@ -135,9 +140,24 @@ C.studio=(v,t)=>{
  try{
   if(u.paint14){
    u.struts29?.();
+   if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[v.carId??0]?.finish31||0;
+   const washing=performance.now()-(s.wash31??-10000);
+   if(u.wet31)u.wet31.value=R.clamp(2-washing/2800,0,1);
+   if(!s.water31&&washing<5600){
+     const positions=new Float32Array(3*450);
+     s.water31=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions,3)),new T.PointsMaterial({color:0xcbefff,size:.037,transparent:true,opacity:.81}));
+     s.water31.frustumCulled=false;room.add(s.water31);
+   }
+   if(s.water31){
+     s.water31.visible=washing<4500;
+     const pos=s.water31.geometry.attributes.position;
+     if(s.water31.visible)for(let j=0;j<pos.count;j++)pos.setXYZ(j,1.3*Math.sin(j*137),3.4-((washing*.006+j*.177)%3.4),2.65*Math.sin(washing*.00138)+.32*Math.cos(j*47));
+     pos.needsUpdate=true;s.water31.rotation.y=v.angle;
+   }
    for(const door of [...(u.doors||[]),...(u.rearDoors30||[])]){
     const side=Math.sign(door.position.x);
-    const open=(s.rear30&&u.rearDoors30?.includes(door))||v.doors&&(!s.solo||s.solo===side);
+    const selected=(u.rearDoors30?.includes(door)?2:0)+(side<0?1:2);
+    const open=s.panel31===selected||(s.rear30&&u.rearDoors30?.includes(door))||v.doors&&(!s.solo||s.solo===side);
     door.userData.swing=(door.userData.swing||0)+((open?1:0)-(door.userData.swing||0))*.21;
     door.rotation.set(0,side*door.userData.swing*1.09,0);
    }

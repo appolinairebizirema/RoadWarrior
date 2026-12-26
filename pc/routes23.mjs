@@ -60,7 +60,20 @@ export default function extend(game,network){
      .find(e=>stops.every(n=>distance(n,e.a)>155));
    if(edge){seen.add(edge.name);stops.push(edge.a);names.push(names[hub].split(' - ')[0]+' · '+edge.name)}
  }
- console.log('V29 local stops',names.slice(135));
+ // Choose a named through street in each uncovered kilometre cell.
+ const cells31=new Map(),before31=stops.length;
+ for(const e of candidates){
+   if(e.one||N.adj[e.a].length!==2||seen.has(e.name))continue;
+   const k=Math.floor(e.p[0]/1000)+','+Math.floor(e.p[1]/1000);
+   const gap=Math.min(...stops.map(n=>distance(e.a,n)));
+   if(gap>260&&gap>(cells31.get(k)?.gap||0))cells31.set(k,{gap,e});
+ }
+ for(const {e} of [...cells31.values()].sort((a,b)=>b.gap-a.gap)){
+   if(stops.length>=before31+56)break;
+   if(seen.has(e.name)||stops.some(n=>distance(n,e.a)<240))continue;
+   stops.push(e.a);names.push(e.name);seen.add(e.name);
+ }
+ console.log('V31 new OSM locations',stops.length-before31,names.slice(before31).join(', '));
  console.log('Additional named roads',names.slice(61).join(', '));
  // Keep stable public stop IDs. Pick a through lane for each transfer
  // before rebuilding both the fare matrix and race graph.
@@ -104,7 +117,7 @@ export default function extend(game,network){
  city[5]=courses(N,points,stops);
  // Bake approach signs once, using the same directed path as the fare matrix.
  const boards={},placed=[];
- for(const [number,...itinerary] of [[27,5,14,6,3,1,10],[31,5,2],[32,6,34],[33,7,1],[34,43,49]]){
+ for(const [number,...itinerary] of [[27,5,14,6,3,1,10],[31,5,2],[32,6,34],[33,7,1],[34,43,49],[35,2,5],[36,34,6],[37,1,7],[38,49,43],[39,9,4],[40,38,47],[41,30,10],[42,8,6]]){
  for(let k=1;k<itinerary.length;k++){
    const dest=itinerary[k],tree=N.route(dest);
    let n=stops[itinerary[k-1]],since=400;

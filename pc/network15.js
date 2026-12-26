@@ -9,7 +9,7 @@ const edges=links.map(([a,b,kind,street],id)=>{
  const width=[3.1,3.8,5.1,6.4][kind];
  const edge={width,kind,name:streets[street],a,b,p,q,len,x,z,id,angle:Math.atan2(x,-z)};
  edge.one=direction[id]||0;edge.dirt=dirt.has(id);edge.roundabout=rings.has(id);
- function link(u,v){adj[u].push({to:v,len,width});reverse[v].push({to:u,len,width})}
+ function link(u,v){adj[u].push({to:v,len,width});reverse[v].push({to:u,len,width,dirt:edge.dirt})}
  if(edge.one>=0)link(a,b);
  if(edge.one<=0)link(b,a);
  const key=Math.floor((p[0]+q[0])/160)+','+Math.floor((p[1]+q[1])/160);
@@ -58,8 +58,9 @@ function label(id){
  if(markers29.has(id))return markers29.get(id);
  const p=points[stopNode(id)];return nearest(p[0],p[1]).e.name||'Map pin';
 }
-function route(id){
- if(cache.has(id))return cache.get(id);
+function route(id,main=false){
+ const key=main?'main'+id:id;
+ if(cache.has(key))return cache.get(key);
  const end=stopNode(id),cost=new Float64Array(points.length).fill(Infinity),next=new Int32Array(points.length).fill(-1);
  const heap=[end],prio=[0];cost[end]=0;
  while(heap.length){
@@ -74,8 +75,8 @@ function route(id){
      heap[i]=last;prio[i]=tail;
    }
    if(value!==cost[u])continue;
-   for(const {to,len} of reverse[u]){
-     const v=value+len;if(cost[to]<=v)continue;
+   for(const {to,len,width,dirt} of reverse[u]){
+     const v=value+len*(main?(dirt?5:width<3.5?1.8:width<4?1.35:1):1);if(cost[to]<=v)continue;
      cost[to]=v;next[to]=u;
      let i=heap.length;
      while(i>0){
@@ -87,7 +88,7 @@ function route(id){
  }
  // Through exit for the westbound platform at Nyabugogo. A shortest path
  // from the centre node would require reversing a long coach at the kerb.
- if((id===14||id===2)&&stops[5]===35260&&next[35262]===60196){
+ if(!main&&(id===14||id===2)&&stops[5]===35260&&next[35262]===60196){
    for(const n of [35261,35260]){
      const edge=adj[n].find(o=>o.to===n+1);
      if(!edge)throw Error('Nyabugogo access changed');
@@ -95,10 +96,20 @@ function route(id){
    }
  }
  if(cache.size>=3)cache.delete(cache.keys().next().value);
- const tree={cost,next};cache.set(id,tree);return tree;
+ // Keep route choice separate from the odometer.
+ if(main){
+   cost.fill(Infinity);cost[end]=0;
+   for(let i=0;i<points.length;i++){
+     if(Number.isFinite(cost[i]))continue;
+     const pending=[];let n=i;
+     while(n>=0&&!Number.isFinite(cost[n])&&pending.length<points.length){pending.push(n);n=next[n]}
+     while(pending.length&&n>=0){const prev=pending.pop();cost[prev]=cost[n]+dist(points[prev],points[n]);n=prev}
+   }
+ }
+ const tree={cost,next};cache.set(key,tree);return tree;
 }
 function gps(m){
- const {e,d}=m.road,{cost,next}=route(m.target);
+ const {e,d}=m.road,{cost,next}=route(m.target,m.main31&&!m.shift);
  const a=e.one===1&&d>.1?Infinity:cost[e.a]+d,b=e.one===-1&&e.len-d>.1?Infinity:cost[e.b]+e.len-d;
  m.remaining=Math.min(a,b);m.path=[];
  if((m.target===14||m.target===2)&&m.shift?.line27&&[35259,35260,35261].includes(e.a)&&Math.abs(e.b-e.a)===1&&Math.min(e.a,e.b)>=35259){
@@ -160,9 +171,10 @@ function springs27(g,dt){
    const x=m.x+cs*side+sn*f,z=m.z+sn*side-cs*f;
    const dx=x-e.p[0],dz=z-e.p[1],al=dx*e.x+dz*e.z,ac=dx*e.z-dz*e.x;
    const edge=clamp((Math.abs(ac)-e.width+.24)*2,0,1);
+   const hole31=e.dirt&&e.len>12&&e.id%3===0?.057*Math.exp(-((al-e.len*.61)**2/.36+(ac-.87)**2/.22)):0;
    const bump=e.kind===1&&e.id%7===0&&e.len>16?.056*Math.max(0,1-Math.abs(al-e.len*.48)/1.15):0;
    const surface=(e.dirt?.031:.005)*(Math.sin(x*2.6+z*1.6)+.58*Math.cos(z*4.5-x*1.9));
-   w.target=clamp(bump+surface+edge*.064+(g.flat14&&k===0?.031*Math.cos(m.dist*3):0),-.08,.11);
+   w.target=clamp(bump-hole31+surface+edge*.064+(g.flat14&&k===0?.031*Math.cos(m.dist*3):0),-.08,.11);
    for(let n=0;n<steps;n++){
      w.v+=h*(omega*omega*(w.target-w.y)-1.36*omega*w.v);
      w.y=clamp(w.y+w.v*h,-.09,.12);
@@ -282,8 +294,9 @@ function traffic(g,dt){
      const lead=(l-e.d)/Math.max(e.v,3)-gap/Math.max(o.v,3);
      return lead>.55||Math.abs(lead)<=.55&&k<j;
    });
-   const wait=rearGap<C.buffer(e,true)+(g.reverse?5:g.v<1?1.4:0)+e.v*.32||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)+e.v*.48&&Math.cos(e.yaw-o.yaw)>.52);
-   e.braking=wait||crossing29||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
+   const walking31=m.foot&&(m.foot.x-e.x)*x+(m.foot.z-e.z)*z>0&&Math.abs((m.foot.x-e.x)*z-(m.foot.z-e.z)*x)<2.1&&Math.hypot(m.foot.x-e.x,m.foot.z-e.z)<6+e.v*1.1;
+   const wait=walking31||rearGap<C.buffer(e,true)+(g.reverse?5:g.v<1?1.4:0)+e.v*.32||m.traffic.some(o=>o&&o!==e&&C.clearance(e,o)<C.buffer(e)+e.v*.48&&Math.cos(e.yaw-o.yaw)>.52);
+   e.braking=wait||walking31||crossing29||!!yieldToWalker||e.stop>g.t;e.v+=clamp((e.braking?0:9+j%5)-e.v,-11*dt,3*dt);if(e.yieldUntil26>g.t){
      e.braking=true;e.v=0;
      if(e.backUntil26>g.t&&!yieldToWalker){
        e.d-=1.7*dt;

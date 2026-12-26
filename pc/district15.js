@@ -315,6 +315,20 @@ function build(key,items,asphalt){
      b.quad(col,at(u,d,h),at(u,d+w,h),at(v,d+w,h),at(v,d,h));
    }
    R.life16.road19(e,b,strip,at);
+   if(e.dirt&&len>12&&e.id%3===0){
+     const d=len*.61;
+     for(let i=0;i<9;i++){
+       const u=i*2*pi/9,v=(i+1)*2*pi/9;
+       b.quad(i%2?0x56412c:0x614b33,at(d,.87,.037),at(d+.77*Math.cos(u),.87+.48*Math.sin(u),.037),at(d+.77*Math.cos(v),.87+.48*Math.sin(v),.037),at(d,.87,.037));
+     }
+   }
+   if(e.kind>=2&&len>24&&!e.dirt)for(const q of [-1,1]){
+     for(let k=7;k<len-5;k+=10)strip(k,k+.15,q*(W-.52),q*.09,.047,0xf4d793);
+     for(let k=9;k<len-5;k+=28){
+       strip(k,k+.82,q*(W-.9),q*.48,.042,0x343c3e);
+       for(let j=0;j<6;j++)strip(k+.07+j*.127,k+.115+j*.127,q*(W-.88),q*.44,.045,0x7c8181);
+     }
+   }
    if(e.kind===1&&e.id%7===0&&len>16){
      // Mark exactly the same speed hump sampled by each wheel.
      const mid=len*.48;
@@ -540,9 +554,9 @@ function distant27(d,a,b,keys){
 function district(v,g){
  if(!v.district15){
    const group=new T.Group(),road=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.84,metalness:.08,color:0x8e949e,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-   road.userData.rain={value:0};
+   road.userData.rain={value:0};road.userData.clock31={value:0};
    road.onBeforeCompile=program=>{
-     program.uniforms.roadRain=road.userData.rain;
+     program.uniforms.roadRain=road.userData.rain;program.uniforms.clock31=road.userData.clock31;
      for(const key of ['sunDepth','lightFromWorld','shadowWeight','shadowPixel','probeMap','probeMix'])program.uniforms[key+'27']=R.rig[key];
      program.vertexShader='varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
        groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
@@ -574,7 +588,7 @@ function district(v,g){
        #endif
        #include <output_fragment>`);
 
-     program.fragmentShader='uniform float roadRain;\n'+program.fragmentShader.replace('#include <map_fragment>',`
+     program.fragmentShader='uniform float clock31,roadRain;\n'+program.fragmentShader.replace('#include <map_fragment>',`
        #ifdef USE_MAP
          vec3 sight15=normalize(vViewPosition)*mat3(viewMatrix);
          float depth15=texture2D(roughnessMap,vMapUv).g-.5;
@@ -593,6 +607,10 @@ function district(v,g){
          float nearby24=1.-smoothstep(3.,25.,length(vViewPosition));
          diffuseColor.rgb*=1.+nearby24*.24*(aggregate24-.34);
          float fresnel27=pow(1.-abs(sight15.y),4.);
+         vec2 rain31=vMapUv*11.;
+         float phase31=fract(clock31*1.65+fract(sin(dot(floor(rain31),vec2(51.3,27.7)))*312.22));
+         float ring31=1.-smoothstep(.009,.045,abs(length(fract(rain31)-.5)-.47*phase31));
+         diffuseColor.rgb+=vec3(.13,.15,.17)*puddle15*nearby24*ring31*(1.-phase31);
          float ripples27=smoothstep(.35,.92,grit20)*nearby24;
          diffuseColor.rgb+=vec3(.095,.123,.162)*puddle15*fresnel27*(1.-.4*ripples27);
        #endif
@@ -629,7 +647,7 @@ function district(v,g){
  }
  const elapsed=R.clamp(g.t-(m.rainAt22??g.t),0,.3);
  m.rainAt22=g.t;m.water22=Math.max(g.water14||0,g.wet?.76:0,(m.water22||0)-elapsed*.026);
- d.road.userData.rain.value=m.water22;d.road.roughness=.93-.69*m.water22;
+ d.road.userData.rain.value=m.water22;d.road.userData.clock31.value=g.t;d.road.roughness=.93-.69*m.water22;
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  for(const car of d.fleet)if(car)car.visible=false;
  m.traffic.forEach((e,j)=>{
