@@ -19,7 +19,7 @@ function create(){
 }
 assert.ok(N.roads29().size>1500);
 for(const e of N.roads29().values())assert.ok(N.points[N.stopNode(e.pin29)]);
-for(let line=0;line<4;line++){
+for(let line=0;line<12;line++){
  const a=create(),job=L.service29(line),m=a.world15;
  L.start(a,null,job);const j=m.shift;
  assert.equal(j.number29,31+line);assert.ok(j.price>0);
@@ -35,6 +35,19 @@ for(let line=0;line<4;line++){
  }
  assert.ok(j.paid);console.log('Line',j.number29,'completed');
 }
+for(const mode of ['1000 m','Night Rally','Rain Cup','Pursuit']){
+ const car=create();C.start(car,[mode,0,3,1]);
+ const m=car.world15,c=m.cup;
+ assert.equal(m.traffic.length,c.duel?1:7);
+ if(mode==='1000 m'){assert.equal(c.finish-c.cars[7].d,1000);assert.ok(c.length>1001)}
+ if(mode==='Pursuit')assert.equal(c.cars[6].d-c.cars[7].d,30);
+ c.time=1;car.step(1/30,{steer:0});
+ if(!c.duel)assert.ok(car.wet);
+}
+for(const ids of [[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12]]){
+ for(let i=1;i<ids.length;i++)assert.ok(Number.isFinite(N.route(ids[i]).cost[N.stops[ids[i-1]]]));
+}
+console.log('V30 races and directed tour links passed');
 for(const mode of ['800 m','Drift','Time Trial','Endurance']){
  const car=create(); C.start(car,[mode,0,3,1]);
  const m=car.world15,c=m.cup,r=c.cars[7];

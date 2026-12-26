@@ -184,13 +184,13 @@ function step(dt,i){
    i={...i,gas:g.v<target,throttle:.63,pressure:.42,brake:g.v>target+1,holdReverse:false,steer:clamp(diff*1.8,-1,1)};
  }
  i=R.gears(g,dt,i);g.t+=dt;R.work.sky(g);R.work.engage(g,i);
- g.braking=!!(i.brake||i.hand);g.gas=!!(i.gas&&!g.braking&&m.fuel>0);
+ g.braking=!!(i.brake||i.hand);g.gas=!!(i.gas&&!m.off30&&!g.braking&&m.fuel>0);
  g.boost=g.gas&&i.boost&&g.nitro>1;g.nitro=clamp(g.nitro+dt*(g.boost?-17:4),0,g.cap);
  V14.drive(g,dt,i);
  const dir=g.reverse?-1:1,steer=clamp(i.steer||0,-1,1);
  m.temp+=dt*((g.braking?g.v*.29:0)+Math.abs(m.slide)*.51-(m.temp-26)*.035);
  const grip=g.grip*tyres29(g)*(g.wet?.83:1)*(m.road.e.dirt?.86:1)*clamp(1-Math.max(0,m.temp-92)*.004,.64,1);
- const limit=g.reverse?7:g.car[2]*(g.boost?1.2:1),torque=.72+.28*Math.sin(g.rpm/7500*Math.PI);
+ const limit=g.reverse?7:g.car[2]*(g.boost?1.2:1)*(.69+.31*g.hp/g.maxHp)*(g.flat14?.62:1),torque=.72+.28*Math.sin(g.rpm/7500*Math.PI);
  const grade=(m.road.e.q[2]-m.road.e.p[2])/m.road.e.len*(Math.sin(m.a)*m.road.e.x-Math.cos(m.a)*m.road.e.z);
  const bus=(m.shift||m.fleet)?.kind==='bus',mass=bus?1.45+(m.shift?.count||0)*.004:1;
  // Progressive fade after sustained braking. Cool more quickly in moving air.
@@ -198,7 +198,7 @@ function step(dt,i){
  const fade=1-.22*Math.max(0,m.heat29-.55)/.45;
  const force=g.braking?-(i.hand?6.1:10.3*fade)*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*.97)*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
- m.fuel=Math.max(0,m.fuel-dt*(g.gas?.009+.0008*g.v:.001));
+ m.fuel=Math.max(0,m.fuel-(m.off30?0:dt)*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;
  g.steering+=(steer-g.steering)*(1-Math.exp(-dt*(bus?5.6:8)));
  g.skid=!!(i.hand&&g.v>6);
@@ -240,6 +240,9 @@ function step(dt,i){
  }
  if(m.remaining<12&&!m.arrived){m.arrived=true;if(m.assist)g.v=0;m.assist=false;m.autoPath=null;g.emit('perfect')}
  if(m.remaining>22)m.arrived=false;
+ if(m.arrived&&m.tour30?.length&&!m.shift){
+   m.target=m.tour30.shift();m.arrived=false;m.autoPath=null;gps(m);
+ }
  if(!m.lastFrame||g.t-m.lastFrame>.06){
    m.lastFrame=g.t;m.history.push([m.x,m.h,m.z,m.a,m.dist]);if(m.history.length>220)m.history.shift();
  }
@@ -261,7 +264,7 @@ function traffic(g,dt){
    const a=points[e.a],b=points[e.b],l=dist(a,b),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;
    e.x=a[0]+e.d*x-e.width*.48*z;e.z=a[1]+e.d*z+e.width*.48*x;e.y=a[2]+(b[2]-a[2])*e.d/l;e.yaw=Math.atan2(x,-z);
    const gap=Math.hypot(m.x-e.x,m.z-e.z),ahead=(m.x-e.x)*x+(m.z-e.z)*z;
-   const urgent=!e.rescue&&m.traffic.some(o=>o?.rescue&&Math.hypot(o.x-e.x,o.z-e.z)<25&&Math.cos(o.yaw-e.yaw)>.7&&(o.x-e.x)*x+(o.z-e.z)*z<0);
+   const urgent=!e.rescue&&((g.t<m.horn30&&ahead<0&&gap<17&&e.width>3.4)||m.traffic.some(o=>o?.rescue&&Math.hypot(o.x-e.x,o.z-e.z)<25&&Math.cos(o.yaw-e.yaw)>.7&&(o.x-e.x)*x+(o.z-e.z)*z<0));
    e.pull=(e.pull||0)+clamp((urgent?1:0)-(e.pull||0),-dt,dt);
    e.yield25=(e.yield25||0)+clamp((m.assist&&gap<27?Math.max(0,3.5-e.width*.48):0)-(e.yield25||0),-dt,dt*1.65);
    e.x-=z*(e.pull+e.yield25);e.z+=x*(e.pull+e.yield25);

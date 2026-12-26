@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   29',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   30',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -91,13 +91,14 @@ C.tools=v=>{
      }
      action('#tune29','Tyres • '+['Road','Wet','Sport'][config.tyres],0,()=>config.tyres=(config.tyres+1)%3);
      action('#tune29','Springs • '+['Comfort','Track','Gravel'][config.springs],0,()=>config.springs=(config.springs+1)%3);
+     if(v.hero?.userData.body?.userData.rearDoors30?.length)action('#tune29','Rear doors '+(state.rear30?'✓':''),0,()=>{state.rear30=!state.rear30});
      action('#service29','Test drive',0,()=>{
        L.close();L.demo29=idx;L.state().action('open15');
      });
      action('#service29','Wash',w.dirt>0?300:0,()=>w.dirt=0);
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
-     action('#service29','View • '+['Studio','Front','Rear','Side','Top'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%5;v.orbit=false});
+     action('#service29','View • '+['Studio','Front','Rear','Side','Top','Underbody'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%6;if(state.view29===5)state.up=true;v.orbit=false});
    };menu();
  });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
@@ -117,9 +118,9 @@ C.studio=(v,t)=>{
  person.pose(t,0,0,0,.8+.15*Math.sin(t*3));
  camera.aspect=v.camera.aspect;camera.position.set(0,2.36,7.28*s.zoom);
  if(s.view29){
-   const [x,y,z]=[[0,0,0],[2.1,1.64,-5.9],[-1.78,1.78,5.85],[5.9,1.36,.07],[.001,8,.05]][s.view29];
+   const [x,y,z]=[[0,0,0],[2.1,1.64,-5.9],[-1.78,1.78,5.85],[5.9,1.36,.07],[.001,8,.05],[1.4,.23,3.35]][s.view29];
    camera.position.set(x,y,z).multiplyScalar(s.zoom).applyAxisAngle(T.Object3D.DEFAULT_UP,v.angle);
-   camera.lookAt(0,.91+(s.up?.78:0),0);
+   camera.lookAt(0,s.view29===5?.94:.91+(s.up?.78:0),0);
  }else camera.lookAt(0,.88,0);
  camera.translateX(camera.position.length()*camera.aspect*.166);camera.updateProjectionMatrix();
  s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
@@ -134,9 +135,9 @@ C.studio=(v,t)=>{
  try{
   if(u.paint14){
    u.struts29?.();
-   for(const door of u.doors||[]){
+   for(const door of [...(u.doors||[]),...(u.rearDoors30||[])]){
     const side=Math.sign(door.position.x);
-    const open=v.doors&&(!s.solo||s.solo===side);
+    const open=(s.rear30&&u.rearDoors30?.includes(door))||v.doors&&(!s.solo||s.solo===side);
     door.userData.swing=(door.userData.swing||0)+((open?1:0)-(door.userData.swing||0))*.21;
     door.rotation.set(0,side*door.userData.swing*1.09,0);
    }

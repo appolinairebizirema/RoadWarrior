@@ -66,6 +66,10 @@ for(let i=0;i<12;i++){
  u.cabin18.update({steering:.5,v:11,rpm:2000});assert.ok(u.cabin18.wheel.rotation.z<0);
  assert.ok(u.optics17);u.setLights17({reverse:true,braking:true,steering:1},.1);assert.equal(u.optics17.reverse.color.getHex(),0xf5ffff);assert.equal(u.optics17.right.color.getHex(),0xffa315);assert.equal(u.wheels.length,4);assert.equal(u.doors.length,2);
  console.log(i,u.parts15.join(','));
+ if([1,2,6,9,10,11].includes(i)){
+   assert.equal(u.rearDoors30.length,2);
+   for(const door of u.rearDoors30)assert.ok(door.children[0].geometry.index.count>0);
+ }
  assert.ok(u.parts15.every(n=>n>0));
 }
 for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});

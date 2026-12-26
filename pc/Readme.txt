@@ -1,5 +1,13 @@
-Appo Kigali Rush V29.0.1 · Kigali Living World
+Appo Kigali Rush V30.0.0 · Kigali Living World
 Appolinaire Bizi-P
+
+V30 test guide
+- Free drive → M / Map → Kigali tours. Pick a tour, or select a road and press + Via for each intermediate stop (up to seven). Select a final destination, then Kurikira GPS. Pass within 12 m to advance. Always steer yourself.
+- Drive panel in city mode. I toggles ignition at rest. B toggles the belt. Q and E indicate turns, X flashes hazards, L cycles LED appearance, V cycles wipers, H sounds the horn. F enters or leaves a stationary unlocked car. Use ••• to access Drive on bus lines.
+- BUS 35–42 adds return services and cross-city routes. The countdown starts when leaving the platform. Earn 500 RWF extra for an on-time five-star journey with no fines or damage.
+- SIGANWA → 1000 m uses the winding streets of Nyabugogo. Pursuit starts 30 m behind a rival. Rain Cup and Night Rally have wet grip. Three sector splits compare your time with your own best.
+- Garage → Pro → View → Underbody. Six car bodies have hinged rear doors. Look inside the boot for the spare wheel and kit.
+
 
 - Map / M. Search named roads or stops, touch a road to place a pin, drag to pan and use + or − to zoom. Aho ndi centres on the driver. A paid job keeps its assigned destination.
 - Akazi → BUS. Select simulated service 31 Nyabugogo–Kimironko Market, 32 Downtown–Kanombe, 33 Nyamirambo–Remera or 34 Kicukiro Centre–Masaka. Service 27 retains multiple stops. Align with the painted bay and brake before opening. A bell and STOP indicate a passenger request.
@@ -11,7 +19,7 @@ Appolinaire Bizi-P
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android uses its own test package (appo29).
+Android uses its own test package (appo30).
 Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
 Align both ends within the yellow paint. Green means ready to board.
 Fungura inzugi → Funga inzugi → Erekana · Sohoka.

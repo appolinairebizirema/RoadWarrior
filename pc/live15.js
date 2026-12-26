@@ -3,7 +3,7 @@ const N=R.network15,P=N.points,cams=['CHASE','COCKPIT','BONNET','BUMPER','WHEEL'
 let state,board,mix;
 function choose(m,id){
  if(m.lesson29?.pass===null||m.shift&&m.shift.stage!=='done')return;
- m.target=id;m.assist=false;m.arrived=false;m.autoPath=null;N.gps(m);
+ m.tour30=null;m.target=id;m.assist=false;m.arrived=false;m.autoPath=null;N.gps(m);
 }
 function openMap(g){
  const m=g.world15;if(m.atlas||m.replay)return;
@@ -17,6 +17,7 @@ function openMap(g){
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
    <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
+   <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option></select><button id="add30">+ Via</button><button id="undo30">↶</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
    <div class="routeInfo" style="font:600 14px system-ui;color:#60f9d3"></div>
    <button class="goRoute" style="background:#55ebca;color:#092533">Kurikira GPS</button>
@@ -25,6 +26,17 @@ function openMap(g){
  const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
  let selected=m.target,zoom=1,cx=860,cz=350,transform,base;
  const roads=N.roads29();
+ let via=[];
+ const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12]];
+ if(m.shift||m.lesson29?.pass===null)$('#legs30').style.display='none';
+ $('#legs30 select').onchange=e=>{
+   const stops=presets[e.target.selectedIndex-1];
+   if(!stops)return;
+   via=stops.slice(0,-1);selected=stops.at(-1);center29(860,350,1);
+ };
+ $('#add30').onclick=()=>{if(via.length<7&&via.at(-1)!==selected)via.push(selected);drawMap()};
+ $('#undo30').onclick=()=>{via.pop();drawMap()};
+ function itinerary(){return via.at(-1)===selected?[...via]:[...via,selected]}
  input.placeholder='Shaka ahantu · '+roads.size+' streets';
  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
  const index=[...roads].map(([name,e])=>[name,e.pin29,norm(name)]);
@@ -54,9 +66,16 @@ function openMap(g){
      }
    }
    ctx.drawImage(base,0,0);
-   const path={target:selected,road:m.road};N.gps(path);
+   const ids=itinerary(),path={target:ids[0],road:m.road};N.gps(path);
    ctx.strokeStyle='#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
-   for(const n of path.path)ctx.lineTo(...xy(P[n]));ctx.stroke();
+   for(const n of path.path)ctx.lineTo(...xy(P[n]));
+   for(let i=1;i<ids.length;i++){
+     const {cost,next}=N.route(ids[i]);
+     let n=N.stopNode(ids[i-1]);path.remaining+=cost[n];
+     for(let j=0;j<P.length&&n!==-1;j++,n=next[n])ctx.lineTo(...xy(P[n]));
+   }
+   ctx.stroke();
+   $('.goRoute').disabled=!Number.isFinite(path.remaining);
    const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
    const used=[ [0,Math.min(560,w),40] ];
    for(const i of N.stops.keys())dot(location(i),'#55d4ff',7);
@@ -71,7 +90,8 @@ function openMap(g){
      ctx.fillStyle=i===selected?'#ffe270':'white';ctx.fillText(label,px,py);
    }
    dot([m.x,m.z],'white',11);
-   $('.routeInfo').textContent=N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km';
+   via.forEach((id,i)=>{const pt=location(id),[x,y]=xy(pt);dot(pt,'#ffe270',15);ctx.fillStyle='#102533';ctx.font='bold 20px system-ui';ctx.fillText(String(i+1),x-6,y+7)});
+   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km';
  }
  function list(){
    const el=$('.places');el.replaceChildren();
@@ -126,7 +146,7 @@ function openMap(g){
  input.oninput=list;
  $('.closeMap').onclick=close;
  if(m.lesson29?.pass===null||m.shift&&m.shift.stage!=='done')$('.goRoute').hidden=true;
- $('.goRoute').onclick=()=>{choose(m,selected);close()};
+ $('.goRoute').onclick=()=>{const ids=itinerary();choose(m,ids.shift());m.tour30=ids;close()};
  list();drawMap(true);input.focus();
 }
 // Place directional chevrons on the road itself, not on a straight line across corners.
@@ -331,7 +351,7 @@ function draw(v,g,t){
  hero.visible=!cab;hero.position.set(x,(m.replay?h:deck25)+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
  const lift=(m.lift27||0)*.6,tilt=(m.tilt27||0)*.5,bank=(m.bank27||0)*.45;
  body.position.y=g.ride.heave+lift;body.rotation.set(g.ride.pitch+tilt,0,g.ride.roll+bank);
- for(const leaf of u.doors||[])leaf.rotation.set(0,0,0);
+ for(const leaf of [...(u.doors||[]),...(u.rearDoors30||[])])leaf.rotation.set(0,0,0);
  for(const w of u.wheels){R.travel(body,w,g.ride);
    if(!w.userData.faceOnly)w.position.y+=(tilt*w.position.z*body.scale.z-bank*w.position.x*body.scale.x-lift)/body.scale.y;
    w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*(g.lock27??.48):0,0,'YXZ')}
@@ -355,7 +375,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-29-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-30-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

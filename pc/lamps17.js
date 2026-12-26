@@ -57,11 +57,11 @@
   }
   u.setLights17=(g,t)=>{
     const dark=g?.dark||0;
-    lamps.head.color.setHex(dark>.32||g?.wet?0xe4f8ff:0xb7c9d6);
+    lamps.head.color.setHex(g?.world15?.light30===2?0x39434a:g?.world15?.light30===1||dark>.32||g?.wet?0xe4f8ff:0xb7c9d6);
     lamps.tail.color.setHex(g?.braking?0xff4123:dark>.3?0xf30c19:0xbe0013);
     lamps.reverse.color.setHex(g?.reverse?0xf5ffff:0x54494b);
-    const flash=(t%1)<.48,steer=g?.steering||0;
-    lamps.left.color.setHex(flash&&steer<-.42?0xffa315:0x653620);
+    const flash=(t%1)<.48,steer=g?.world15?.signal30||g?.steering||0;
+    lamps.left.color.setHex(flash&&(steer===2||steer<-.42)?0xffa315:0x653620);
     lamps.right.color.setHex(flash&&steer>.42?0xffa315:0x653620);
   };
  };

@@ -135,7 +135,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    `);
  };
  const roof=geo.boundingBox.max.y,rad=[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id];
- const [f,r]=axles[id].map(k=>k*len),bins=Array.from({length:9},()=>[]);
+ const [f,r]=axles[id].map(k=>k*len),bins=Array.from({length:11},()=>[]);
  const back=[3,5,7,8].includes(id),waist=roof*.62;
  // Clip triangles against each panel plane and interpolate the source UVs and normals.
  const attrs=['position','normal','uv'],values=attrs.map(k=>Array.from(geo.attributes[k].array));
@@ -148,8 +148,10 @@ R.split15=function(body,id,len,mesh,rims=0){
    });
    return index;
  }
+ const four30=[1,2,6,9,10,11].includes(id),post30=four30?.095:.38,end30=r-rad-.048;
  const sections=[
-   ...[-1,1].map(q=>[q<0?5:6,[[0,q,.697],[2,1,f+.455],[2,-1,-.38],[1,1,.28],[1,-1,-roof*.908]]]),
+   ...(four30?[-1,1].map(q=>[q<0?9:10,[[0,q,.697],[2,1,post30],[2,-1,-end30],[1,1,.28],[1,-1,-roof*.908]]]):[]),
+   ...[-1,1].map(q=>[q<0?5:6,[[0,q,.697],[2,1,f+.455],[2,-1,-post30],[1,1,.28],[1,-1,-roof*.908]]]),
    [7,[[2,-1,.292*len],[1,1,roof*.395],[0,1,-.695],[0,-1,-.695]]],
    [8,[[2,1,.327*len],[1,1,roof*.45],[0,1,-.695],[0,-1,-.695]]]
  ];
@@ -195,7 +197,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    windowMesh.position.copy(piece.position);windowMesh.name='Panoramic glass';windowMesh.renderOrder=3;
    pivot.add(windowMesh);pivot.position.set(x,y,z);pivot.add(piece);body.add(pivot);return pivot;
  };
- part(0,0,0,0);u.doors=[];u.windows=[];u.rear=back;
+ part(0,0,0,0);u.doors=[];u.rearDoors30=[];u.windows=[];u.rear=back;
  for(const q of [-1,1]){
    for(const z of [f,r]){
      // These GLBs weld tyre vertices to the fender. Keep their outer skin
@@ -233,7 +235,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    }
    const bin=q<0?5:6,hx=hinge(bin,f+.455,0,q*.86);
    const door=part(bin,hx,waist,f+.455);u.doors.push(door);
-   const trim=new R.Batch(),w=.38-f-.455,inner=q*.754-hx;
+   const trim=new R.Batch(),w=post30-f-.455,inner=q*.754-hx;
    trim.box(0x1f2531,inner,.56-waist,w*.5,.06,.52,w-.05);
    trim.box(0x101723,inner-q*.048,.607-waist,w*.53,.095,.085,w*.53);
    trim.box(0xb9bcc0,inner-q*.052,.746-waist,w*.28,.047,.031,.174);
@@ -241,8 +243,8 @@ R.split15=function(body,id,len,mesh,rims=0){
      trim.box(0x687581,inner,h-waist,.037,.103,.07,.068);
      dark.box(0x3a4650,q*.756,h,f+.424,.108,.082,.065);
    }
-   dark.box(0x10141b,q*.724,.284,.38-w*.5,.079,.049,w);
-   for(const z of [f+.444,.388])dark.box(0x171b23,q*.73,.55,z,.07,.54,.043);
+   dark.box(0x10141b,q*.724,.284,post30-w*.5,.079,.049,w);
+   for(const z of [f+.444,post30+.008])dark.box(0x171b23,q*.73,.55,z,.07,.54,.043);
    // Recessed jambs and hinge barrels sit directly on the moving pivot.
    for(const h of [.39,.71]){
      trim.cyl(0xb6bfc5,0,h-waist,0,.022,.092);
@@ -250,13 +252,26 @@ R.split15=function(body,id,len,mesh,rims=0){
    }
    trim.box(0x202731,inner,.792-waist,w*.49,.063,.052,w-.04);
    trim.box(0x101720,inner-q*.039,.411-waist,w*.57,.048,.117,w*.52);
-   dark.box(0x939da1,q*.724,.318,.38-w*.5,.068,.015,w*.83);
+   dark.box(0x939da1,q*.724,.318,post30-w*.5,.068,.015,w*.83);
    // Inner seals, stitched insert, door speaker and side reflector follow the hinge.
    trim.box(0x0a111a,inner,.34-waist,w*.5,.064,.043,w*.94);
    for(let k=0;k<11;k++)trim.box(0xac8d67,inner-q*.034,.72-waist,w*(.12+k*.07),.008,.005,.028);
    trim.cyl(0x10151a,inner-q*.042,.49-waist,w*.16,.088,.024,0,0,Math.PI/2);
    trim.box(0xe63123,inner-q*.044,.371-waist,w*.88,.024,.032,.069);
    trim.add(door,R.solid);
+   if(four30){
+     const px=hinge(q<0?9:10,post30,0,q*.86),span=end30-post30;
+     const leaf=part(q<0?9:10,px,waist,post30),pad=new R.Batch(),ix=q*.756-px;
+     u.rearDoors30.push(leaf);
+     pad.box(0x202833,ix,.555-waist,span*.5,.063,.516,span-.035);
+     pad.box(0x121921,ix-q*.043,.613-waist,span*.56,.079,.069,span*.65);
+     pad.box(0xb9c6cf,ix-q*.047,.738-waist,span*.36,.05,.025,.148);
+     pad.box(0xcd3521,ix-q*.04,.39-waist,span*.89,.024,.031,.052);
+     for(const h of [.39,.71])pad.cyl(0xabbac3,0,h-waist,0,.021,.094);
+     pad.add(leaf,R.solid);
+     dark.box(0x161f27,q*.73,.286,post30+span*.5,.08,.057,span);
+     dark.box(0x161f27,q*.73,.56,end30,.071,.54,.05);
+   }
  }
  const front=part(7,0,hinge(7,-.292*len,1,waist),-.292*len),deck=part(8,0,hinge(8,.327*len,1,waist),.327*len);
  for(const lid of [front,deck]){
@@ -289,6 +304,12 @@ R.split15=function(body,id,len,mesh,rims=0){
  const floor29=waist*.59;
  dark.box(0x1c232c,0,floor29,hingeZ+end29*.073*len,1.235,.063,.146*len);
  for(let k=-9;k<=9;k++)dark.box(0x353e48,k*.058,floor29+.036,hingeZ+end29*.073*len,.017,.009,.121*len);
+ const spareZ=hingeZ+end29*.073*len,sy=floor29+.101;
+ for(const [col,rad,h] of [[0x161a20,.259,.104],[0x53606c,.172,.117],[0x1a2028,.129,.12],[0xa7b1be,.054,.131]])dark.cyl(col,-.22,sy,spareZ,rad,h);
+ for(let j=0;j<6;j++)dark.cyl(0xa1adbb,-.22+.09*Math.cos(j*Math.PI/3),sy+.065,spareZ+.09*Math.sin(j*Math.PI/3),.014,.016);
+ dark.box(0x922a20,.31,sy,spareZ,.31,.11,.18);
+ dark.box(0xe6e7eb,.31,sy+.058,spareZ,.12,.005,.032);
+ dark.box(0xe6e7eb,.31,sy+.058,spareZ,.032,.005,.12);
  dark.box(0xb5c1c9,0,waist*.856,hingeZ+end29*.139*len,.108,.023,.032);
  const sleeve=new T.CylinderGeometry(.018,.018,1,8),rod=new T.CylinderGeometry(.009,.009,1,8);
  const up29=new T.Vector3(0,1,0);

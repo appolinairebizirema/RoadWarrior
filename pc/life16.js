@@ -55,11 +55,11 @@ function busStop(from,to){
 const P16=i=>N.points[N.stops[i]];
 // Align platforms to incoming directed map segments.
 const line28=[5,14,6,3,1,10],bays28=new Map();
-const cityLines29=[[5,2],[6,34],[7,1],[43,49]];
+const cityLines29=[[5,2],[6,34],[7,1],[43,49],[2,5],[34,6],[1,7],[49,43],[9,4],[38,47],[30,10],[8,6]];
 function service29(i){
  const [from,to]=cityLines29[i],j=offer('bus',from,to);
  j.line27=[];j.number29=31+i;j.via=null;j.leave21=j.count;j.refill=0;
- j.d=routeLength(from,to);j.fare29=350+30*Math.ceil(j.d/500);
+ j.d=routeLength(from,to);j.budget30=Math.ceil(100+j.d/7.5);j.elapsed30=0;j.fare29=350+30*Math.ceil(j.d/500);
  j.tickets=j.tickets.map(()=>({stop:to,fare:j.fare29}));
  j.price=Math.round(j.count*j.fare29*(j.owned?1.1:1)*(level()>=8?1.2:1));
  return j;
@@ -158,9 +158,10 @@ function duration(j){
 function finish(g,j){
  if(j.paid)return;
  j.paid=true;j.stage='done';
- const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);
+ const loss=Math.max(0,j.startHP-g.hp);scoreTrip(j,loss);if(g.world15.unbelt30)j.score=Math.max(0,j.score-20);
  j.stars=Math.max(1,Math.ceil(j.score/20));
  j.reward=Math.round(j.price*(.75+.05*j.stars));
+ if(j.budget30&&j.elapsed30<=j.budget30&&j.stars===5&&!j.fines&&!loss){j.reward+=500;j.bonus30=true}
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
  const busy=['taxi','moto','bus','delivery'].indexOf(j.kind);
  j.dividend=wallet.staff.filter(id=>id!==busy).length*450;wallet.profit+=j.dividend;wallet.cash+=j.dividend;
@@ -171,7 +172,7 @@ function finish(g,j){
 }
 function step(g,dt){
  const m=g.world15,j=m.shift;
- m.hp17=g.hp;
+ m.hp17=g.hp;if(j?.budget30&&j.stage==='ride'&&!j.signal27)j.elapsed30+=dt;
  if(!j||m.atlas||m.replay)return false;
  if(j.stage==='done')return true;
  if(j.stage==='enter'||j.stage==='exit'){
@@ -247,7 +248,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　29</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　30</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  ${kind==='bus'?'<div class="pair"><select id="cityLine29">'+cityLines29.map(([a,b],i)=>'<option value="'+i+'">'+(31+i)+' · '+names[a]+' → '+names[b]+'</option>').join('')+'</select><button id="cityGo29">Tangira umurongo</button></div>':''}
@@ -351,10 +352,35 @@ function seatView(m){
  else if(m.shift?.kind==='bus'&&!m.close21)m.close21=true;
  else{m.close21=false;m.cam=0}
 }
+function drive30(g,k){
+ const m=g.world15,{say,snd,s}=state();
+ if(k==='f'){if(!m.lock29&&!m.cup&&g.v<.4)L.walk(g);return}
+ if(k==='h'){
+   m.horn30=g.t+1.8;
+   const c=snd?.ctx;
+   if(c&&s.sound)for(const hz of [364,455]){
+     const o=c.createOscillator(),amp=c.createGain();o.type='sawtooth';o.frequency.value=hz;
+     amp.gain.value=.045;amp.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.42);
+     o.connect(amp).connect(snd.gain);o.start();o.stop(c.currentTime+.43);
+   }
+   return;
+ }
+ if(k==='i'){if(g.v>.3)return say('Hagarara');m.off30=!m.off30;return say(m.off30?'Engine OFF':'Engine ON')}
+ if(k==='b'){m.unbelt30=!m.unbelt30;return say(m.unbelt30?'Belt OFF':'Belt ON')}
+ if(k==='v'){m.wipe30=((m.wipe30||0)+1)%3;return say(['Wipers AUTO','Wipers ON','Wipers OFF'][m.wipe30])}
+ if(k==='l'){m.light30=((m.light30||0)+1)%3;return say(['LED AUTO','LED ON','LED OFF'][m.light30])}
+ const signal={q:-1,e:1,x:2}[k];
+ m.signal30=m.signal30===signal?0:signal;
+ say(['←','Off','→','⚠'][1+m.signal30]);
+}
 function bind(get){
  state=get;L.state=get;L.raceButton=R.cup25.bind();bar=document.createElement('div');bar.className='lifeHUD';bar.hidden=true;document.body.append(bar);
  if(mobile)controls();
  window.addEventListener('keydown',e=>{
+   const {g,page}=get(),k=e.key.toLowerCase();
+   if(page==='play'&&g?.world15&&!g.world15.atlas&&!g.world15.cup&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')&&['i','b','l','q','e','x','v','h','f'].includes(k)){
+     e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)drive30(g,k);return;
+   }
    if(e.key!=='8'||get().page!=='play'||!get().g?.world15?.shift||document.querySelector('dialog[open]'))return;
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)seatView(get().g.world15);
  },true);
@@ -371,7 +397,7 @@ function hud(page,g){
  }
  document.body.classList.toggle('work16',!!j&&!!show);
  document.body.classList.toggle('inside16',!!show&&!!j&&(m.cam===6||j.stage==='enter'||j.stage==='exit'));
- L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&!!g.wet&&!m.foot&&!g.reverse);if(!show)return;
+ L.ambience(show?g:null);bar.hidden=!show;document.body.classList.toggle('rain17',!!show&&m.cam===1&&(m.wipe30===1||(!m.wipe30&&!!g.wet))&&!m.foot&&!g.reverse);if(!show)return;
  if(m.cup){
   const count=document.getElementById('count'),guide=document.getElementById('guide');
   if(count)count.textContent=m.cup.time<0?Math.ceil(-m.cup.time):m.cup.time<.8?'GO!':m.cup.result&&m.cup.rank===1?'🏆':'';
@@ -401,14 +427,19 @@ function hud(page,g){
    }
    lesson='<strong>'+(d.pass===null?'Test · Muhima · 50 km/h · Max '+Math.ceil(d.top):d.pass?'✓ Test passed':'Ongera · Max '+Math.ceil(d.top)+' km/h · −'+Math.ceil(d.hp-g.hp)+' HP')+'</strong>';
  }
- const content=lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
+ const time30=j?.budget30&&j.stage==='ride'?Math.ceil(j.budget30-j.elapsed30):null;
+ const dash30=(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
+ (time30!==null?'<strong>TIME '+(time30<0?'+':'')+Math.floor(Math.abs(time30)/60)+':'+String(Math.abs(time30)%60).padStart(2,'0')+'</strong>':j?.bonus30?'<strong>+500 RWF ✓</strong>':'');
+ const content=dash30+lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="lock29">'+(m.lock29?'Unlock':'Lock')+'</button><button id="walk17" '+(m.lock29?'disabled':'')+'>Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
- '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
+ '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button><button id="dash30">⚙ '+(m.off30?'OFF':m.signal30===2?'⚠':m.signal30===1?'→':m.signal30===-1?'←':'Drive')+'</button>'+(m.panel30?['I','B','L','Q','E','X','V','H'].map((k,i)=>'<button data-drive="'+k+'">'+['Engine','Belt','Lights','←','→','⚠','Wipers','Horn'][i]+'</button>').join(''):'')+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));
  if(content===previous&&bar.job27===j&&bar.map27===m)return;bar.job27=j;bar.map27=m;previous=content;bar.innerHTML=content;
  bar.onclick=e=>{
    const {g,action}=state(),m=g.world15;
+   if(e.target.dataset.drive)return drive30(g,e.target.dataset.drive.toLowerCase());
    switch(e.target.id){
+     case 'dash30':m.panel30=!m.panel30;break;
      case 'open27':if(!parking28(g))j.open27=true;break;
      case 'close27':if(j.ready27)j.close27=true;break;
      case 'signal27':j.signal27=false;m.blink27=g.t+5;checkpoint(m);break;
