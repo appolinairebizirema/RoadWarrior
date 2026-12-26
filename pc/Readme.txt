@@ -1,9 +1,10 @@
-Appo Kigali Rush V29 · Kigali Living World
+Appo Kigali Rush V29.0.1 · Kigali Living World
 Appolinaire Bizi-P
 
 - Map / M. Search named roads or stops, touch a road to place a pin, drag to pan and use + or − to zoom. Aho ndi centres on the driver. A paid job keeps its assigned destination.
 - Akazi → BUS. Select simulated service 31 Nyabugogo–Kimironko Market, 32 Downtown–Kanombe, 33 Nyamirambo–Remera or 34 Kicukiro Centre–Masaka. Service 27 retains multiple stops. Align with the painted bay and brake before opening. A bell and STOP indicate a passenger request.
 - SIGANWA. In addition to the original events, try the 800 m duel, Time Trial, Drift and Endurance. In Drift, slide through a bend at speed then regain control on the road to bank points. Endurance requires a three-second stop within 32 m of the first lap gate. Release the pedals while stopped. Watch fuel and PIT on the HUD.
+- Garage → Pro → Test drive. Drive the displayed vehicle from Nyabugogo to Muhima, stay under 50 km/h, avoid damage and stop within 6 m. This uses the game’s speed challenge, not an official driving test.
 - Garage → Pro. Fit wet or sport tyres and change springs for the selected car. Use View to inspect the front, rear, side or roof. Repair, wash and fuel use simulated fleet money. Akazi → Fleet offers five-job insurance and a workshop upgrade.
 - Walk → Lock to secure the vehicle, then Unlock and Enter near the car.
 

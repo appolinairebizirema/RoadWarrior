@@ -2,7 +2,7 @@
 const N=R.network15,P=N.points,cams=['CHASE','COCKPIT','BONNET','BUMPER','WHEEL','DRONE'];
 let state,board,mix;
 function choose(m,id){
- if(m.shift&&m.shift.stage!=='done')return;
+ if(m.lesson29?.pass===null||m.shift&&m.shift.stage!=='done')return;
  m.target=id;m.assist=false;m.arrived=false;m.autoPath=null;N.gps(m);
 }
 function openMap(g){
@@ -125,7 +125,7 @@ function openMap(g){
  dialog.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
  input.oninput=list;
  $('.closeMap').onclick=close;
- if(m.shift&&m.shift.stage!=='done')$('.goRoute').hidden=true;
+ if(m.lesson29?.pass===null||m.shift&&m.shift.stage!=='done')$('.goRoute').hidden=true;
  $('.goRoute').onclick=()=>{choose(m,selected);close()};
  list();drawMap(true);input.focus();
 }

@@ -66,7 +66,22 @@ L.speak=(g,now=false)=>{
  const m=g.world15;
  if(m.hide27||!W.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance||m.foot)return;
  if(!now&&g.t<(m.nextVoice||0))return;
- const text=R.live15.cue(m).replace('You have arrived at','Ugeze kuri').replace('Turn around','Hindukira').replace('Continue','Komeza').replace('Turn left','Katira ibumoso').replace('Turn right','Katira iburyo').replace(' towards ',' ugana ');m.nextVoice=g.t+5;
+ let text=R.live15.cue(m).replace('You have arrived at','Ugeze kuri').replace('Turn around','Hindukira').replace('Continue','Komeza').replace('Turn left','Katira ibumoso').replace('Turn right','Katira iburyo').replace(' towards ',' ugana ');m.nextVoice=g.t+5;
+ if(!m.arrived&&m.path?.length){
+   let prev=[m.x,m.z],d=0,yaw=m.a;
+   for(const n of m.path.slice(0,12)){
+     const point=N.points[n],len=N.dist(prev,point);
+     if(len<1){prev=point;continue}
+     const dir=Math.atan2(point[0]-prev[0],prev[1]-point[1]);
+     const delta=Math.atan2(Math.sin(dir-yaw),Math.cos(dir-yaw));
+     if(d>5&&d<110&&Math.abs(delta)>.68){
+       const range=d>70?100:d>35?50:20;
+       text='Nyuma ya metero '+range+', katira '+(delta>0?'iburyo':'ibumoso')+' ugana '+N.label(m.target);
+       break;
+     }
+     d+=len;prev=point;yaw=dir;if(d>110)break;
+   }
+ }
  if(!now&&m.lastVoice===text)return;
  m.lastVoice=text;
  try{const u=new SpeechSynthesisUtterance(text);u.lang='rw-RW';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}

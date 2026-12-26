@@ -114,7 +114,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    if(!mobile){
      await p.reload();await click('[data-act=garage]');await p.locator('.bay26').waitFor();await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
-     await click('#tune29 button');await click('#done29');
+     await click('#tune29 button');
+     await click('#service29 button');
+     await p.waitForFunction(()=>!!RW.life16.state().g?.world15?.lesson29);
+     assert.equal(await p.evaluate(()=>RW.life16.state().g.world15.target),14);
    }
    assert.deepEqual(errors,[]);await p.close();
  }

@@ -54,7 +54,15 @@ console.log('V29 services, street index, endurance pit and solo records passed')
 // Leaving an intermediate stop must not send a long coach straight
 // back down the same lane. Check both sides of each directed transfer.
 const line=[5,14,6,3,1,10];
-assert.equal(N.route(14).next[N.stops[5]],35261);
+for(const id of [2,14]){
+ const tree=N.route(id);
+ assert.equal(tree.next[N.stops[5]],35261);
+ assert.equal(tree.next[35261],35262);
+ assert.equal(tree.next[35262],60196);
+ const p=N.points[35260],q=N.points[35259];
+ const m={target:id,shift:{line27:[]},road:N.nearest(.95*p[0]+.05*q[0],.95*p[1]+.05*q[1])};
+ N.gps(m);assert.deepEqual(m.path.slice(0,4),[35260,35261,35262,60196]);
+}
 assert.equal(N.route(14).next[35261],35262);
 for(let i=1;i<line.length-1;i++){
  const tree=N.route(line[i]),end=N.stops[line[i]];
@@ -211,6 +219,7 @@ assert.ok(labels>0);
 console.log('Waiting areas and double-sided signs passed');
 const boards=Object.values(City19[6]).flat();
 for(const id of [14,6,3,1,10])assert.ok(boards.some(p=>p[4]===id));
+for(const n of [27,31,32,33,34])assert.ok(boards.some(row=>row[7]===n));
 for(const [x,y,z,yaw,id,turn,d] of boards){
  assert.ok([x,y,z,yaw,d].every(Number.isFinite)&&d>0);
  const road=N.nearest(x,z);

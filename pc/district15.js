@@ -442,14 +442,14 @@ function build(key,items,asphalt){
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
- for(const [x,y,z,yaw,id,turn,metres] of window.City19[6]?.[key]||[]){
+ for(const [x,y,z,yaw,id,turn,metres,number] of window.City19[6]?.[key]||[]){
    // A single front face keeps direction arrows out of the opposing lane.
-   const target=({14:'MUHIMA',6:'DOWNTOWN',3:'KIGALI CONVENTION',1:'REMERA',10:'BK ARENA'})[id];
+   const target=({14:'MUHIMA',6:'DOWNTOWN',3:'KIGALI CONVENTION',1:'REMERA',10:'BK ARENA',2:'KIMIRONKO',34:'KANOMBE',49:'MASAKA'})[id];
    const map=R.paintTexture(512,176,c=>{
      c.fillStyle='#064a43';c.fillRect(0,0,512,176);
      c.strokeStyle='#effbf3';c.lineWidth=5;c.strokeRect(5,5,502,166);
      c.fillStyle='#ffcb44';c.fillRect(21,22,82,58);
-     c.fillStyle='#172b32';c.font='bold 48px sans-serif';c.fillText('27',34,69);
+     c.fillStyle='#172b32';c.font='bold 48px sans-serif';c.fillText(String(number),34,69);
      c.fillStyle='#fff';c.font='bold 43px sans-serif';c.fillText(target,122,65,355);
      c.font='bold 40px sans-serif';c.fillText(metres<1000?metres+' m':(metres/1000).toFixed(1)+' km',122,138);
      c.font='bold 76px sans-serif';c.fillText(turn<0?'←':turn>0?'→':'↑',399,146);

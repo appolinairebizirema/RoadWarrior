@@ -279,6 +279,15 @@ function launch(j){
  order=j;close();state().action('open15');
 }
 function take(g,v){
+ if(Number.isInteger(L.demo29)){
+   const id=L.demo29;delete L.demo29;
+   const m=g.world15;
+   g.s={...g.s,car:id};g.car=R.cars[id];g.maxHp=g.hp=g.car[3]+g.s.up.armor*20;
+   v.setCar(id);
+   m.target=14;N.reset(m,5);
+   m.lesson29={hp:g.hp,top:0,pass:null};
+   return;
+ }
  if(!order){if(!g.s.mint14&&!g.s.hd13)L.free(g,v);return}
  if(!order)return;
  const j=order;order=null;start(g,v,j,j.resume);
@@ -383,7 +392,16 @@ function hud(page,g){
  const tools=j?.line27?'<button id="tools27">'+(m.tools27?'−':'•••')+'</button>':'';
  const site=j&&!m.foot&&g.v<.12&&!g.reverse&&['ride','pickup'].includes(j.stage)&&R.site27(m);
  const lookout=site?'<button id="look27">'+(m.look27===undefined?'Reba Kigali':'Subira')+'</button>':'';
- const content=door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
+ let lesson='';
+ if(m.lesson29){
+   const d=m.lesson29;
+   if(d.pass===null){
+     d.top=Math.max(d.top,g.v*3.6);
+     if(m.remaining<6&&g.v<.12&&!m.foot)d.pass=d.top<=50&&g.hp>=d.hp;
+   }
+   lesson='<strong>'+(d.pass===null?'Test · Muhima · 50 km/h · Max '+Math.ceil(d.top):d.pass?'✓ Test passed':'Ongera · Max '+Math.ceil(d.top)+' km/h · −'+Math.ceil(d.hp-g.hp)+' HP')+'</strong>';
+ }
+ const content=lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="lock29">'+(m.lock29?'Unlock':'Lock')+'</button><button id="walk17" '+(m.lock29?'disabled':'')+'>Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):
  '<button id="hide27">'+(m.hide27?'GPS +':'GPS −')+'</button><button id="cam16">Cam</button>'+tools+((!j?.line27||m.tools27)?'<button id="route16">Map</button>'+(j?'<button id="seat16">8 · Seat</button><button id="orbit22">360°</button><button id="drone24">Drone</button><button id="photo24">Photo</button>':'')+'<button id="walk17">Walk</button><button id="voice17">'+(wallet.voice&&!m.hide27?'Voice ✓':'Voice')+'</button>':'')));

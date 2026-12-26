@@ -212,10 +212,19 @@ function race(dt,i){
   if(o.yieldUntil26>c.time){
     speed=o.backUntil26>c.time?-Math.min(1.85,o.d/dt):0;lane=o.lane;
   }
+  // Apply a three-second service stop to rivals as well as the player.
+  if(c.type==='Endurance'&&!o.serviced){
+    const gap=c.length+21-o.j*7-o.d;
+    if(gap<85)speed=Math.min(speed,Math.sqrt(13*Math.max(0,gap)),Math.max(0,gap)/dt);
+    if(gap<.15){
+      speed=0;o.pit29=(o.pit29||0)+dt;
+      if(o.pit29>=3)o.serviced=true;
+    }
+  }
   const old={...o},blocked=()=>field.some(b=>b!==o&&!b.done&&Math.abs(o.y-b.y)<3&&
     C.overlap(o,b));
   // Back away under speed limits, check every step against the entire grid.
-  if(o.retreat28>c.time){
+  if(o.retreat28>c.time&&!(o.pit29&&!o.serviced)){
     speed=-Math.min(2.4,o.d/dt);
     lane=o.lane+clip(o.side*1.46-o.lane,-1.4*dt,1.4*dt);
   }

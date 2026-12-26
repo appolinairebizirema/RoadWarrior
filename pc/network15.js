@@ -87,7 +87,7 @@ function route(id){
  }
  // Through exit for the westbound platform at Nyabugogo. A shortest path
  // from the centre node would require reversing a long coach at the kerb.
- if(id===14&&stops[5]===35260&&next[35262]===60196){
+ if((id===14||id===2)&&stops[5]===35260&&next[35262]===60196){
    for(const n of [35261,35260]){
      const edge=adj[n].find(o=>o.to===n+1);
      if(!edge)throw Error('Nyabugogo access changed');
@@ -101,7 +101,7 @@ function gps(m){
  const {e,d}=m.road,{cost,next}=route(m.target);
  const a=e.one===1&&d>.1?Infinity:cost[e.a]+d,b=e.one===-1&&e.len-d>.1?Infinity:cost[e.b]+e.len-d;
  m.remaining=Math.min(a,b);m.path=[];
- if(m.target===14&&m.shift?.line27&&[35259,35260,35261].includes(e.a)&&Math.abs(e.b-e.a)===1&&Math.min(e.a,e.b)>=35259){
+ if((m.target===14||m.target===2)&&m.shift?.line27&&[35259,35260,35261].includes(e.a)&&Math.abs(e.b-e.a)===1&&Math.min(e.a,e.b)>=35259){
    const exit=Math.max(e.a,e.b);
    m.remaining=cost[exit]+(exit===e.b?e.len-d:d);
    for(let n=exit;n!==-1&&m.path.length<points.length;n=next[n])m.path.push(n);

@@ -91,6 +91,9 @@ C.tools=v=>{
      }
      action('#tune29','Tyres • '+['Road','Wet','Sport'][config.tyres],0,()=>config.tyres=(config.tyres+1)%3);
      action('#tune29','Springs • '+['Comfort','Track','Gravel'][config.springs],0,()=>config.springs=(config.springs+1)%3);
+     action('#service29','Test drive',0,()=>{
+       L.close();L.demo29=idx;L.state().action('open15');
+     });
      action('#service29','Wash',w.dirt>0?300:0,()=>w.dirt=0);
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);

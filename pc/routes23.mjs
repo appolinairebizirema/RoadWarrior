@@ -103,7 +103,8 @@ export default function extend(game,network){
  city[3]=city[3].filter(row=>!obstructs(row));
  city[5]=courses(N,points,stops);
  // Bake approach signs once, using the same directed path as the fare matrix.
- const itinerary=[5,14,6,3,1,10],boards={};
+ const boards={},placed=[];
+ for(const [number,...itinerary] of [[27,5,14,6,3,1,10],[31,5,2],[32,6,34],[33,7,1],[34,43,49]]){
  for(let k=1;k<itinerary.length;k++){
    const dest=itinerary[k],tree=N.route(dest);
    let n=stops[itinerary[k-1]],since=400;
@@ -121,9 +122,10 @@ export default function extend(game,network){
          const d=Math.min(length*.56,22),offset=width+2.58;
          const x=end[0]-dx*d-dz*offset,z=end[1]-dz*d+dx*offset;
          const nearby=N.near(x,z),road=N.nearest(x,z,nearby);
-         if(road&&road.gap>road.e.width+1.1&&stops.every(i=>Math.hypot(x-points[i][0],z-points[i][1])>16)){
+         if(road&&road.gap>road.e.width+1.1&&!placed.some(([a,b])=>Math.hypot(a-x,b-z)<12)&&stops.every(i=>Math.hypot(x-points[i][0],z-points[i][1])>16)){
            const tile=Math.floor(x/80)+','+Math.floor(z/80);
-           (boards[tile]??=[]).push([x,end[2]+(p[2]-end[2])*d/length,z,-angle,dest,turn?Math.sign(Math.sin(bend)):0,Math.round((tree.cost[q]+d)/10)*10]);
+           (boards[tile]??=[]).push([x,end[2]+(p[2]-end[2])*d/length,z,-angle,dest,turn?Math.sign(Math.sin(bend)):0,Math.max(10,Math.round((tree.cost[q]+d)/10)*10),number]);
+           placed.push([x,z]);
            since=0;
          }
        }
@@ -131,8 +133,9 @@ export default function extend(game,network){
      n=q;
    }
  }
+ }
  city[6]=boards;
- console.log('Route 27 approach signs',Object.values(boards).flat().length);
+ console.log('V29 directional bus signs',Object.values(boards).flat().length);
 
  console.log('V24',links.length,'links',names.length,'stops',city[3].length,'clear outlines');
  fs.writeFileSync(file,raw.slice(0,split)+'window.Kigali15='+JSON.stringify(map)+';\n// City footprints and routes © OpenStreetMap contributors, ODbL 1.0\nwindow.City19='+JSON.stringify(city)+';\n');
