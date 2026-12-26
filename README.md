@@ -1,7 +1,14 @@
-# Appo Kigali Rush V31.0.0 · Kigali Living World
+# Appo Kigali Rush V32.0.0 · Kigali Living World
 Appolinaire Bizi-P
 
-V31 test guide
+V32 test guide
+- Garage → Pro → Body. Cycle through three original 3D bodies and Factory for your current slot. Isaro GT, Inganji X and Imena S share the vehicle slot’s engine and the cabin system. Use Seats to change the trim. Turbo costs 3,200 simulated RWF once. ABS affects braking in rain. Use Walk and drag to inspect at eye level.
+- Free drive → Map. Cycle Shortest → Main → Less climb. The latter penalises ascent. Check the displayed elevation gain and zoom in for one-way directions. The offline OpenStreetMap road snapshot now has 294 selectable destinations. It covers part of Kigali. Bus services 43–48 are simulated.
+- Race → Grand Prix 12 or 16. Player steering stays manual. Team Racing scores the running order when you finish. Knockout 12 removes the last car at each distance threshold. Mountain Rally uses Rebero.
+- Try reverse camera and vehicle proximity estimates. Headlights illuminate the road in the dark. These are game effects.
+- The debug APK installs separately. No FPS guarantee or live navigation.
+
+Earlier controls
 - Free drive → M / Map. Switch between Shortest and Main. Main favours wider paved roads and still shows distance in metres or kilometres. Choose up to nine via points. The 56 extra destinations are from the existing OSM snapshot. Routes and bus stops are simulated.
 - Race on five additional routes. Set a Qualifying time, then select Grid Final for the same car, difficulty and route. Police Pursuit starts with a pursuing vehicle behind you. In Endurance Pro stop for three seconds at every lap gate except the finish. Replay → Cam changes the view.
 - Garage → Pro. Cycle Paint and Inspect. Close the dialog to see the selected panel. Wash runs a spray animation. Finish jobs cleanly to earn one-time promotions.
@@ -24,7 +31,7 @@ Earlier controls
 
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v31.0.0/Appo-Kigali-Rush-31.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v31.0.0/Appo-Kigali-Rush-31.0.0.apk)
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v32.0.0/Appo-Kigali-Rush-32.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v32.0.0/Appo-Kigali-Rush-32.0.0.apk)
 
 Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 

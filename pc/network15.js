@@ -9,7 +9,7 @@ const edges=links.map(([a,b,kind,street],id)=>{
  const width=[3.1,3.8,5.1,6.4][kind];
  const edge={width,kind,name:streets[street],a,b,p,q,len,x,z,id,angle:Math.atan2(x,-z)};
  edge.one=direction[id]||0;edge.dirt=dirt.has(id);edge.roundabout=rings.has(id);
- function link(u,v){adj[u].push({to:v,len,width});reverse[v].push({to:u,len,width,dirt:edge.dirt})}
+ function link(u,v){adj[u].push({to:v,len,width});reverse[v].push({to:u,len,width,dirt:edge.dirt,climb:Math.max(0,points[v][2]-points[u][2])})}
  if(edge.one>=0)link(a,b);
  if(edge.one<=0)link(b,a);
  const key=Math.floor((p[0]+q[0])/160)+','+Math.floor((p[1]+q[1])/160);
@@ -59,7 +59,7 @@ function label(id){
  const p=points[stopNode(id)];return nearest(p[0],p[1]).e.name||'Map pin';
 }
 function route(id,main=false){
- const key=main?'main'+id:id;
+ const key=main===2?'hill'+id:main?'main'+id:id;
  if(cache.has(key))return cache.get(key);
  const end=stopNode(id),cost=new Float64Array(points.length).fill(Infinity),next=new Int32Array(points.length).fill(-1);
  const heap=[end],prio=[0];cost[end]=0;
@@ -75,8 +75,8 @@ function route(id,main=false){
      heap[i]=last;prio[i]=tail;
    }
    if(value!==cost[u])continue;
-   for(const {to,len,width,dirt} of reverse[u]){
-     const v=value+len*(main?(dirt?5:width<3.5?1.8:width<4?1.35:1):1);if(cost[to]<=v)continue;
+   for(const {to,len,width,dirt,climb} of reverse[u]){
+     const v=value+(main===2?climb*12:0)+len*(main===2?1:main?(dirt?5:width<3.5?1.8:width<4?1.35:1):1);if(cost[to]<=v)continue;
      cost[to]=v;next[to]=u;
      let i=heap.length;
      while(i>0){
@@ -109,7 +109,7 @@ function route(id,main=false){
  const tree={cost,next};cache.set(key,tree);return tree;
 }
 function gps(m){
- const {e,d}=m.road,{cost,next}=route(m.target,m.main31&&!m.shift);
+ const {e,d}=m.road,{cost,next}=route(m.target,m.shift?false:m.main31);
  const a=e.one===1&&d>.1?Infinity:cost[e.a]+d,b=e.one===-1&&e.len-d>.1?Infinity:cost[e.b]+e.len-d;
  m.remaining=Math.min(a,b);m.path=[];
  if((m.target===14||m.target===2)&&m.shift?.line27&&[35259,35260,35261].includes(e.a)&&Math.abs(e.b-e.a)===1&&Math.min(e.a,e.b)>=35259){
@@ -207,13 +207,14 @@ function step(dt,i){
  const bus=(m.shift||m.fleet)?.kind==='bus',mass=bus?1.45+(m.shift?.count||0)*.004:1;
  // Progressive fade after sustained braking. Cool more quickly in moving air.
  m.heat29=clamp((m.heat29||0)+dt*((g.braking&&!i.hand?g.v*.007*mass:0)-.018-g.v*.00065),0,1);
+ const cfg32=setup29(g),turbo32=cfg32?.turbo32&&!bus;
  const fade=1-.22*Math.max(0,m.heat29-.55)/.45;
- const force=g.braking?-(i.hand?6.1:10.3*fade)*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*.97)*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
+ const force=g.braking?-(i.hand?6.1:10.3*fade*(cfg32?.noABS32&&g.wet&&g.v>5?.73:1))*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*(turbo32?1.098:.97))*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
  m.fuel=Math.max(0,m.fuel-(m.off30?0:dt)*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;
  g.steering+=(steer-g.steering)*(1-Math.exp(-dt*(bus?5.6:8)));
- g.skid=!!(i.hand&&g.v>6);
+ g.skid=!!((i.hand||cfg32?.noABS32&&g.braking&&g.wet)&&g.v>6);
  g.lock27=(bus?.64:.71)/(1+.041*g.v);
  const yaw=g.steering*dir*g.v*Math.tan(g.lock27)/(bus?5.3:2.68);
  const cap=10.6*grip/Math.max(1,g.v),actual=clamp(yaw,-cap,cap)*(g.skid?1.3:1);

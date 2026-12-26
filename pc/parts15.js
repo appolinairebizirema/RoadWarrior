@@ -1,12 +1,51 @@
 // Split the original indexed surfaces into independent pivots, keeping UVs and normal maps.
 (function(R,T){
 const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.302,.301],[-.308,.281],[-.277,.32],[-.278,.322],[-.3,.288],[-.313,.285],[-.321,.241]];
+// Original coachwork. Cross sections follow a belt line, wheel arches and a separate roof profile.
+R.styles32=['Factory','Isaro GT','Inganji X','Imena S'];
+R.shell32=(style,len)=>{
+ const id=[0,0,1,6][style],suv=style===2,gt=style===1;
+ const H=[0,1.42,1.91,1.57][style],rad=[0,.335,.405,.358][style];
+ const [f,r]=axles[id].map(x=>x*len);
+ const a=suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
+ const positions=[],indices=[],uv=[],steps=window.mobile16?88:132;
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ let stride;
+ for(let i=0;i<=steps;i++){
+   const t=i/steps,z=(t-.5)*len,end=clamp((Math.abs(t-.5)-.367)/.133);
+   const dx=Math.min(Math.abs(z-f),Math.abs(z-r)),arch=rad+.055;
+   const sill=suv?.255:.176;
+   const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill;
+   const flare=Math.exp(-dx*dx*4),w=(suv?.982:.939)+flare*.044-(suv?.057:.119)*end*end;
+   const belt=H*.68+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
+   const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
+   const top=belt+rise*(H-belt)*(1-.035*(z-.14)**2);
+   const shoulder=Math.max(bottom+.035,belt-.07);
+   const half=[[w-.067,bottom],[w-.015,bottom+.018],[w-.026,.55*bottom+.45*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.52,top-.009],[.29,top-.002]];
+   const line=[...half.map(([x,y])=>[-x,y]),[0,top],...half.slice().reverse()];
+   stride=line.length;
+   for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
+   if(i)for(let k=0;k<stride-1;k++){
+     const j=(i-1)*stride+k;indices.push(j,j+stride,j+1,j+1,j+stride,j+stride+1);
+   }
+ }
+ for(const end of [0,steps]){
+   const j=end*stride,mid=positions.length/3;
+   positions.push(0,H*.332,(end?.5:-.5)*len);uv.push(.5,.5);
+   for(let k=0;k<stride;k++){
+     const l=j+k,m=j+(k+1)%stride;
+     indices.push(mid,end?m:l,end?l:m);
+   }
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();return geo;
+};
 R.split15=function(body,id,len,mesh,rims=0){
  const u=body.userData,geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array;
  u.finish15={value:new T.Vector3(0,1,0)};
  // Side profiles measured on each centered Mint body, in a 234 x 112 reference frame.
  // bottom front, top front, top rear, bottom rear, belt line, header, B pillar, C pillar
- const [lo,hi,end,tail,belt,top,pillar,post]=[
+ const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20]][u.style32]:[
    [91,118,148,175,40,11,136,-20],[77,104,210,222,38,12,169,215],
    [79,107,158,177,39,11,136,-20],[82,109,140,167,43,12,161,-20],
    [48,64,207,211,46,16,123,-20],[95,120,146,164,36,11,161,-20],
@@ -15,7 +54,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    [75,100,203,219,40,12,172,215],[78,99,199,207,43,11,166,213]
  ][id];
  geo.computeBoundingBox();
- const size=geo.boundingBox.getSize(new T.Vector3());
+ const size=geo.boundingBox.getSize(new T.Vector3());if(u.style32)size.y=geo.boundingBox.max.y;
  const dye=mesh.material.color.clone();mesh.material.color.setHex(0xffffff);
  const wheelZ=axles[id].map(k=>k*len);
  u.surface17={
@@ -216,6 +255,14 @@ R.split15=function(body,id,len,mesh,rims=0){
        if(Math.hypot(pos.getY(j)-rad,pos.getZ(j)-z)<rad*.67)x=Math.max(x,q*pos.getX(j));
      }
      const wheel=new T.Group(),face=new T.Group();
+     if(u.style32){
+       x=.958;
+       const tyre=new T.Mesh(new T.CylinderGeometry(rad,rad,.236,40),liner);
+       tyre.rotation.z=Math.PI/2;tyre.position.x=-q*.126;wheel.add(tyre);
+       const brake=new R.Batch();
+       brake.box(0xd03922,q*.97,rad+.025,z+.129,.025,.145,.073);
+       brake.add(body,R.solid);
+     }
      wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=true;
      face.rotation.y=q*Math.PI/2;wheel.add(face);body.add(wheel);
      const radius=rad*(id===4?.55:.644);
@@ -350,6 +397,32 @@ R.split15=function(body,id,len,mesh,rims=0){
    dark.box(0x646b73,q*.296,.165,r,.235,.102,.42);
  }
  for(let j=-5;j<=5;j++)dark.box(0x454c53,0,.147,j*.067,.36,.032,.018);
+ if(u.style32){
+   const suv=u.style32===2,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
+   const strip=new R.Batch();
+   dark.box(0x111920,0,suv?.586:.414,nose-.012,1.15,suv?.38:.23,.044);
+   for(let i=-8;i<=8;i++)dark.box(0x58636e,i*.062,suv?.586:.414,nose-.037,.018,suv?.34:.19,.016);
+   dark.box(0x1a212b,0,suv?.29:.192,nose,1.76,.071,.178);
+   dark.box(0x141a22,0,suv?.31:.23,tailZ,1.68,.156,.122);
+   for(let k=-3;k<=3;k++)dark.box(0x29313a,k*.164,.19,tailZ,.025,.137,.207);
+   for(const q of [-1,1]){
+     dark.box(0x1b2229,q*.91,.219,0,.095,.082,2.09);
+     dark.cyl(0x8c939f,q*.661,.297,tailZ+.053,.077,.202,Math.PI/2);
+     dark.cyl(0x101419,q*.661,.297,tailZ+.157,.058,.012,Math.PI/2);
+     if(suv)dark.box(0x353c46,q*.54,roof+.016,.41,.063,.072,1.91);
+     if(gt)dark.box(0x192329,q*.46,roof*.751,tailZ-.24,.044,.186,.09);
+     const door=u.doors[q<0?0:1],detail=new R.Batch();
+     const X=door.position.x,Y=door.position.y,Z=door.position.z;
+     detail.box(0x192329,q*.996-X,roof*.672-Y,-.78-Z,.237,.075,.096);
+     detail.box(0x212835,q*1.104-X,roof*.705-Y,-.788-Z,.201,.119,.136);
+     detail.box(0xb8d1dc,q*1.104-X,roof*.705-Y,-.718-Z,.17,.088,.012);
+     detail.box(0xabb6bb,q*.949-X,roof*.556-Y,-.11-Z,.027,.032,.166);
+     detail.add(door,R.solid);
+   }
+   if(gt)dark.box(0x171b23,0,roof*.824,tailZ-.224,1.74,.054,.176);
+   strip.box(0xe82217,0,[0,.735,.955,.735][u.style32],tailZ+.012,1.52,.021,.024);
+   strip.add(body,R.light);
+ }
  dark.add(body,R.solid);
  R.cabin18(body,id,roof,len);
  const bay=new T.Group();body.add(bay);u.bay=bay;bay.visible=false;

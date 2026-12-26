@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-31-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-32-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -115,6 +115,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await p.reload();await click('[data-act=garage]');await p.locator('.bay26').waitFor();await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
      await click('#tune29 button');
+     await p.locator('#tune29 button').filter({hasText:'Body •'}).first().evaluate(el=>el.click());
+     assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),1);
+     await click('#done29');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(3700);await snap('ISARO');
+     await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
      await click('#service29 button');
      await p.waitForFunction(()=>!!RW.life16.state().g?.world15?.lesson29);
      assert.equal(await p.evaluate(()=>RW.life16.state().g.world15.target),14);

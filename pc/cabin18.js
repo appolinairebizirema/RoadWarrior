@@ -88,7 +88,7 @@ R.cabin18=(body,id,roof,len)=>{
  const interior=node(body),H=roof/1.89;
  interior.name=style+' • cabin';interior.scale.y=H;
  const b=new R.Batch(),lit=new R.Batch(),ink=0x171d25,edge=0x343945,metal=0xb3b7be;
- const hide=suv?0xa15a35:sport?0x822735:0xbfa889,insert=sport?0x38202a:suv?0x75432d:0x877665;
+ const hide=[null,0x985632,0xe4d9bf,0x802034][R.life16?.wallet?.parts29?.[u.slot32]?.trim32]||(suv?0xa15a35:sport?0x822735:0xbfa889),insert=sport?0x38202a:suv?0x75432d:0x877665;
  const strip=sport?0xfc584d:suv?0xffc37d:0x60ddfc;
  const back=sport?.37:.655,front=sport?-.31:-.48;
  const rearWall=sport?.82:suv?1.52:1.12;

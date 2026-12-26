@@ -73,6 +73,16 @@ export default function extend(game,network){
    if(seen.has(e.name)||stops.some(n=>distance(n,e.a)<240))continue;
    stops.push(e.a);names.push(e.name);seen.add(e.name);
  }
+ const remaining32=candidates.filter(e=>!e.one&&N.adj[e.a].length===2&&!seen.has(e.name));
+ // Append only, preserving every saved stop ID. Cover smaller neighbourhood cells.
+ const prior32=stops.length,areas32=new Set();
+ for(const e of remaining32.sort((a,b)=>b.len-a.len)){
+   const cell=e.p.slice(0,2).map(x=>Math.floor(x/620)).join(',');
+   if(areas32.has(cell)||seen.has(e.name)||stops.some(n=>distance(n,e.a)<205))continue;
+   areas32.add(cell);seen.add(e.name);names.push(e.name);stops.push(e.a);
+   if(stops.length-prior32===64)break;
+ }
+ console.log('V32 infill',stops.length-prior32);
  console.log('V31 new OSM locations',stops.length-before31,names.slice(before31).join(', '));
  console.log('Additional named roads',names.slice(61).join(', '));
  // Keep stable public stop IDs. Pick a through lane for each transfer
@@ -117,7 +127,7 @@ export default function extend(game,network){
  city[5]=courses(N,points,stops);
  // Bake approach signs once, using the same directed path as the fare matrix.
  const boards={},placed=[];
- for(const [number,...itinerary] of [[27,5,14,6,3,1,10],[31,5,2],[32,6,34],[33,7,1],[34,43,49],[35,2,5],[36,34,6],[37,1,7],[38,49,43],[39,9,4],[40,38,47],[41,30,10],[42,8,6]]){
+ for(const [number,...itinerary] of [[27,5,14,6,3,1,10],[31,5,2],[32,6,34],[33,7,1],[34,43,49],[35,2,5],[36,34,6],[37,1,7],[38,49,43],[39,9,4],[40,38,47],[41,30,10],[42,8,6],[43,5,7],[44,2,10],[45,3,0],[46,38,43],[47,43,47],[48,4,6]]){
  for(let k=1;k<itinerary.length;k++){
    const dest=itinerary[k],tree=N.route(dest);
    let n=stops[itinerary[k-1]],since=400;

@@ -26,9 +26,9 @@ function openMap(g){
  const $=q=>dialog.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),input=$('input');
  let selected=m.target,zoom=1,cx=860,cz=350,transform,base;
  const roads=N.roads29();
- let via=[],main31=!!m.main31;
- const mode31=()=>$('#main31').textContent=main31?'Main ✓':'Shortest';
- mode31();$('#main31').onclick=()=>{main31=!main31;mode31();drawMap()};
+ let via=[],main31=m.main31||0;
+ const mode31=()=>$('#main31').textContent=['Shortest','Main','Less climb'][+main31];
+ mode31();$('#main31').onclick=()=>{main31=(+main31+1)%3;mode31();drawMap()};
  const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12],[5,6,7,8,43,1,2,4,9,5],[47,45,43,49],[0,1,11,3,12,6]];
  if(m.shift||m.lesson29?.pass===null)$('#legs30').style.display='none';
  $('#legs30 select').onchange=e=>{
@@ -62,7 +62,11 @@ function openMap(g){
        for(const e of N.edges)if(e.kind===k){
          const [x,y]=xy(e.p);
          if(x< -100||x>w+100||y< -100||y>h+100)continue;
-         b.moveTo(x,y);b.lineTo(...xy(e.q));
+         const [ex,ey]=xy(e.q);b.moveTo(x,y);b.lineTo(ex,ey);
+         if(zoom>10&&e.one&&Math.hypot(ex-x,ey-y)>35){
+           const a=Math.atan2(ey-y,ex-x)+(e.one<0?Math.PI:0),X=(x+ex)/2,Y=(y+ey)/2;
+           for(const side of [-1,1]){b.moveTo(X,Y);b.lineTo(X-10*Math.cos(a+side*.53),Y-10*Math.sin(a+side*.53))}
+         }
        }
        b.stroke();
      }
@@ -70,11 +74,13 @@ function openMap(g){
    ctx.drawImage(base,0,0);
    const ids=itinerary(),path={target:ids[0],road:m.road,main31};N.gps(path);
    ctx.strokeStyle=main31?'#f9ae50':'#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
-   for(const n of path.path)ctx.lineTo(...xy(P[n]));
+   let climb32=0,h32=m.h;
+   const line32=n=>{const pt=P[n];climb32+=Math.max(0,pt[2]-h32);h32=pt[2];ctx.lineTo(...xy(pt))};
+   for(const n of path.path)line32(n);
    for(let i=1;i<ids.length;i++){
      const {cost,next}=N.route(ids[i],main31);
      let n=N.stopNode(ids[i-1]);path.remaining+=cost[n];
-     for(let j=0;j<P.length&&n!==-1;j++,n=next[n])ctx.lineTo(...xy(P[n]));
+     for(let j=0;j<P.length&&n!==-1;j++,n=next[n])line32(n);
    }
    ctx.stroke();
    $('.goRoute').disabled=!Number.isFinite(path.remaining);
@@ -93,7 +99,7 @@ function openMap(g){
    }
    dot([m.x,m.z],'white',11);
    via.forEach((id,i)=>{const pt=location(id),[x,y]=xy(pt);dot(pt,'#ffe270',15);ctx.fillStyle='#102533';ctx.font='bold 20px system-ui';ctx.fillText(String(i+1),x-6,y+7)});
-   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km';
+   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km · ↑ '+Math.round(climb32)+' m';
  }
  function list(){
    const el=$('.places');el.replaceChildren();
@@ -363,7 +369,7 @@ function draw(v,g,t){
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);
- if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[u.mint??g.s.car]?.finish31||0;
+ if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[u.slot32??u.mint??g.s.car]?.finish31||0;
  if(u.wet31)u.wet31.value=g.wet?1:0;
  const smoke31=g.hp<g.maxHp*.36&&!cab&&!m.foot&&!m.off30;
  if(smoke31&&!u.smoke31){
@@ -384,6 +390,12 @@ function draw(v,g,t){
  const dir=g.reverse?-1:1;
  cam.position.set(x-s*back*dir+c*right,h+height-back*dir*slope,z+c*back*dir+s*right);
  cam.lookAt(x+s*aim*dir,h+(id===0?1.02:1.16)+aim*dir*slope,z-c*aim*dir);
+ if(g.reverse&&!m.foot){
+   const reach=(m.shift||m.fleet)?.kind==='bus'?(window.mobile16?4.8:8.9):2.48;
+   cam.position.set(x-s*reach,h+1.26+reach*slope,z+c*reach);
+   cam.lookAt(x-s*(reach+8),h+.48+(reach+8)*slope,z+c*(reach+8));
+   hero.visible=false;
+ }
  cam.fov=fov+Math.min(7,g.v*.12);cam.updateProjectionMatrix();
  v.rain.visible=!!g.wet;v.rain.position.set(x,h-(t*14%7),z);
  v.cabin.update(cam,cab,g);v.spray.update(g,hero,!!g.wet&&!cab);
@@ -400,7 +412,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-31-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-32-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

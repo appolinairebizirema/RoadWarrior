@@ -19,7 +19,7 @@ function create(){
 }
 assert.ok(N.roads29().size>1500);
 for(const e of N.roads29().values())assert.ok(N.points[N.stopNode(e.pin29)]);
-for(let line=0;line<12;line++){
+for(let line=0;line<18;line++){
  const a=create(),job=L.service29(line),m=a.world15;
  L.start(a,null,job);const j=m.shift;
  assert.equal(j.number29,31+line);assert.ok(j.price>0);
@@ -111,7 +111,20 @@ for(const id of [5,14,6,3,1,10]){
 }
 assert.ok(j.paid&&j.reward>0);
 const cash=L.wallet.cash;step();assert.equal(cash,L.wallet.cash);
-assert.ok(N.stops.length>=225);
+assert.equal(N.stops.length,294);
+for(const size of [12,16]){
+ const a=create();C.start(a,['Grand Prix '+size,0,3,1]);
+ const m=a.world15,c=m.cup;assert.equal(c.cars.length,size);assert.equal(m.traffic.length,size-1);
+ c.time=1;
+ for(let j=0;j<140;j++)a.step(1/30,{steer:0});
+ assert.equal(c.cars[7].d,1.4);
+ assert.ok(c.cars.every(o=>Number.isFinite(o.x)&&Number.isFinite(o.y)));
+ assert.ok(c.cars[0].d>100);
+}
+for(const id of [5,0,49]){
+ const tree=N.route(id,2);assert.ok(tree.cost.every(Number.isFinite));
+}
+console.log('V32 extended starts and terrain-aware GPS passed');
 for(const id of [0,5,7,43,49]){
  const {next,cost}=N.route(id,true);let n=N.stops[6],d=0;
  for(let j=0;j<N.points.length&&n!==N.stops[id];j++){
@@ -139,7 +152,7 @@ for(const type of ['2000 m','Qualifying','Grid Final','Police Pursuit','Enduranc
  if(type==='Kigali Midnight')assert.equal(a.dark,1);
 }
 console.log('V31 main roads, qualifying grid, weather and four pit stops passed');
-for(let k=0;k<12;k++){
+for(let k=0;k<18;k++){
  const a=create();C.start(a,['Sprint',k,3,1]);const c=a.world15.cup;
  assert.ok(c.nodes.slice(1).every((n,i)=>N.adj[c.nodes[i]].some(e=>e.to===n)));
  const origin=c.cars[7].d;

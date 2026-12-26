@@ -554,19 +554,29 @@ function distant27(d,a,b,keys){
 function district(v,g){
  if(!v.district15){
    const group=new T.Group(),road=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.84,metalness:.08,color:0x8e949e,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-   road.userData.rain={value:0};road.userData.clock31={value:0};
+   road.userData.rain={value:0};road.userData.beam32={value:new T.Vector4()};road.userData.lamp32={value:new T.Vector3()};road.userData.clock31={value:0};
    road.onBeforeCompile=program=>{
-     program.uniforms.roadRain=road.userData.rain;program.uniforms.clock31=road.userData.clock31;
+     program.uniforms.roadRain=road.userData.rain;program.uniforms.beam32=road.userData.beam32;program.uniforms.lamp32=road.userData.lamp32;program.uniforms.clock31=road.userData.clock31;
      for(const key of ['sunDepth','lightFromWorld','shadowWeight','shadowPixel','probeMap','probeMix'])program.uniforms[key+'27']=R.rig[key];
      program.vertexShader='varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
        groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
      program.fragmentShader=`
        varying vec3 groundPos27;
+       uniform vec4 beam32;
+       uniform vec3 lamp32;
        uniform sampler2D sunDepth27;
        uniform mat4 lightFromWorld27;
        uniform float shadowWeight27,shadowPixel27,probeMix27;
        uniform samplerCube probeMap27;
      `+program.fragmentShader.replace('#include <output_fragment>',`
+       vec2 delta32=groundPos27.xz-beam32.xy;
+       float ahead32=dot(delta32,beam32.zw);
+       float side32=abs(dot(delta32,vec2(-beam32.w,beam32.z)));
+       float beams32=1.-smoothstep(.16,.72,abs(side32-.68)/max(1.,ahead32*.43));
+       float throw32=smoothstep(1.45,3.2,ahead32)*(1.-smoothstep(6.,37.,ahead32));
+       outgoingLight+=lamp32.x*vec3(.48,.52,.57)*beams32*throw32*(.43+.57*roadRain);
+       outgoingLight+=lamp32.y*vec3(.41,.012,.003)*exp(-1.6*abs(side32-.71)-.93*abs(ahead32+2.52));
+       outgoingLight*=1.-.36*(1.-smoothstep(.61,1.4,side32))*(1.-smoothstep(1.22,2.73,abs(ahead32)))*lamp32.z;
        if(shadowWeight27>.005){
          vec3 coord27=(lightFromWorld27*vec4(groundPos27,1.)).xyz*.5+.5;
          float border27=.5-max(abs(coord27.x-.5),abs(coord27.y-.5));
@@ -647,6 +657,9 @@ function district(v,g){
  }
  const elapsed=R.clamp(g.t-(m.rainAt22??g.t),0,.3);
  m.rainAt22=g.t;m.water22=Math.max(g.water14||0,g.wet?.76:0,(m.water22||0)-elapsed*.026);
+ const on32=!m.foot&&m.light30!==2&&(m.light30===1||g.wet||g.dark>.33);
+ d.road.userData.beam32.value.set(m.x,m.z,Math.sin(m.a),-Math.cos(m.a));
+ d.road.userData.lamp32.value.set(on32?.36+.64*(g.dark||0):0,!m.foot&&g.braking?.5+.5*m.water22:0,m.foot?0:1);
  d.road.userData.rain.value=m.water22;d.road.userData.clock31.value=g.t;d.road.roughness=.93-.69*m.water22;
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  for(const car of d.fleet)if(car)car.visible=false;

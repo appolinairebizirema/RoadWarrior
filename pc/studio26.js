@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   31',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   32',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -81,7 +81,7 @@ C.tools=v=>{
    const L=R.life16,w=L.wallet,card=L.modal(),idx=v.carId??0;
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    const menu=()=>{
-     card.innerHTML='<header><h2>'+V14.names[idx]+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      function action(id,label,price,fn){
        const el=document.createElement('button');el.textContent=label+(price?' · '+price+' RWF':'');
@@ -100,11 +100,29 @@ C.tools=v=>{
        state.panel31=((state.panel31||0)+1)%(v.hero?.userData.body?.userData.rearDoors30?.length?5:3);
        v.doors=false;state.rear30=false;state.solo=0;
      });
+     action('#tune29','Body • '+R.styles32[config.style32||0],0,()=>{
+       config.style32=((config.style32||0)+1)%4;
+       state.panel31=0;state.rear30=false;v.doors=false;
+       v.s.mint14=true;v.s.hd13=false;v.setCar(idx);
+       if(!config.style32&&!v.hero.userData.body.userData.paint14)V14.request(idx).then(()=>{
+          if(v.carId===idx&&!config.style32&&L.state().page==='garage')v.setCar(idx)
+       }).catch(()=>L.state().say('Standard'));
+     });
+     action('#tune29','Seats • '+['Original','Cognac','Ivory','Crimson'][config.trim32||0],0,()=>{
+       config.trim32=((config.trim32||0)+1)%4;v.setCar(idx);
+     });
+     action('#tune29','Turbo '+(config.turbo32?'✓':''),config.turbo32||config.paid32?0:3200,()=>{
+       config.turbo32=!config.turbo32;config.paid32=true;
+     });
+     action('#tune29','ABS '+(config.noABS32?'OFF':'ON'),0,()=>config.noABS32=!config.noABS32);
      action('#service29','Wash',w.dirt>0?300:0,()=>{w.dirt=0;state.wash31=performance.now();L.close()});
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
      action('#service29','View • '+['Studio','Front','Rear','Side','Top','Underbody'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%6;if(state.view29===5)state.up=true;v.orbit=false});
    };menu();
+ });
+ option('Walk',el=>{
+   state.walk32=!state.walk32;el.textContent=state.walk32?'Exit':'Walk';v.orbit=false;state.view29=0;
  });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
@@ -127,6 +145,11 @@ C.studio=(v,t)=>{
    camera.position.set(x,y,z).multiplyScalar(s.zoom).applyAxisAngle(T.Object3D.DEFAULT_UP,v.angle);
    camera.lookAt(0,s.view29===5?.94:.91+(s.up?.78:0),0);
  }else camera.lookAt(0,.88,0);
+ if(s.walk32){
+   const d=4.25*s.zoom;
+   camera.position.set(Math.sin(-v.angle*.23)*d,1.58,Math.cos(-v.angle*.23)*d);
+   camera.lookAt(0,1,0);
+ }
  camera.translateX(camera.position.length()*camera.aspect*.166);camera.updateProjectionMatrix();
  s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
  s.lift.rotation.y=v.angle;

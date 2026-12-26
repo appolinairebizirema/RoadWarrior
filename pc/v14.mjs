@@ -25,7 +25,7 @@ export default function build(game,pc,prepared=false){
    }
    $&`]);
  edit('view',['const offset=ride?',`const travel=ride?.travel14?.[(w.x>0?2:0)+(w.z>0?1:0)]||0;
- const offset=ride?travel+`],['if(this.carId!==id)this.s.hd13=false;', 'if(this.carId!==id)this.s.hd13=this.s.mint14=false;'],['(this.s.hd13&&R.concept','(this.s.mint14&&V14.car(id,this.s))||$&']);
+ const offset=ride?travel+`],['if(this.carId!==id)this.s.hd13=false;', 'if(this.carId!==id)this.s.hd13=this.s.mint14=false;if(R.life16?.wallet?.parts29?.[id]?.style32){this.s.mint14=true;this.s.hd13=false;}'],['(this.s.hd13&&R.concept','(this.s.mint14&&V14.car(id,this.s))||$&']);
  edit('app',[/V13 tutorial/g,'V14 tutorial'],[/Uko V13/g,'Uko V14'],[/Guide V13/g,'Guide V14'],[/Appo · V13/g,'Appo · V14'],[/13\.0/g,'14.0'],
  ['V13.bind(', 'V14.bind(()=>({s,page,g,view,say}));$&'],['V13.hud(page,g);','$&V14.hud(page,g);'],
  ["Garage · J = GLB","Garage · Reality"],['<button data-act="boot">','<button data-act="mint">M · GLB</button>$&'],

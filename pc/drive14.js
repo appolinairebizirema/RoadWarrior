@@ -39,13 +39,16 @@ function receive(id,encoded){
  models[id]={geo,map:texture(0,true),normalMap:texture(2),roughnessMap:mr,metalnessMap:mr};
 }
 function car(id,s){
- const model=models[id];if(!model)return null;
+ const slot32=id,style32=s.mint14&&RW.life16?.wallet?.parts29?.[id]?.style32||0;
+ if(style32)id=[0,0,1,6][style32];
+ const model=style32?{geo:RW.shell32(style32,lengths[id])}:models[id];if(!model)return null;
  const {geo,...maps}=model,hero=new T.Group(),body=new T.Group();
  hero.add(body);hero.userData={body,realistic:true};
  const mat=new T.MeshStandardMaterial({...maps,metalness:.74,roughness:.84,envMapIntensity:.8});
  if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.38);
+ if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex([0,0x117c95,0xc07b39,0x831c39][style32])}
  const mesh=new T.Mesh(geo,mat);body.add(mesh);mesh.name='Mint';
- const u=body.userData;Object.assign(u,{mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
+ const u=body.userData;Object.assign(u,{slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
  RW.glow(hero,0,.048,0,4.26,7.84,.89,true).material.blending=T.NormalBlending;
  for(const q of [-1,1])u.brakes.push(RW.glow(body,0xff2315,.68*q,.73,lengths[id]/2,.52,.23,.19));
  // Raycast the actual shell to avoid placing lamps and plates in mid-air.

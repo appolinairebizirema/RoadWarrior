@@ -72,6 +72,15 @@ for(let i=0;i<12;i++){
  }
  assert.ok(u.parts15.every(n=>n>0));
 }
+for(let style32=1;style32<=3;style32++){
+ RW.life16.wallet.parts29={0:{style32}};
+ const hero=V14.car(0,{...RW.load(),mint14:true}),u=hero.userData.body.userData;
+ assert.equal(u.style32,style32);assert.equal(u.wheels.length,4);
+ assert.ok(u.cabin18&&u.boot&&u.lid&&u.doors.length===2);
+ hero.traverse(o=>{if(o.geometry)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))});
+ console.log('V32 body',RW.styles32[style32],u.parts15.join(','));
+}
+delete RW.life16.wallet.parts29;
 for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 global.innerWidth=1200;global.innerHeight=720;global.devicePixelRatio=1;
 document.head={append:noop};document.body={classList:{add:noop,remove:noop}};
