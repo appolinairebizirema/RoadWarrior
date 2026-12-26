@@ -200,7 +200,11 @@ for(const type of ['400 m','Sprint','Circuit','Elimination','Championship']){
    }
    const delta=Math.atan2(p.x-r.x,r.z-p.z)-r.yaw;
    const steer=RW.clamp(2.75*Math.atan2(Math.sin(delta),Math.cos(delta)),-1,1);
-   game.step(1/30,{steer,gas:r.v<7,brake:r.v>8});
+   // Brake for tight turns, as in the seven-course regression driver.
+   // Keep the same time limit, finish requirement and manual input path.
+   const turn=Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)));
+   const target=turn>.46?3.2:7;
+   game.step(1/30,{steer,gas:r.v<target,brake:r.v>target+1});
    if(i===110||i===140){
      const rivals=c.cars.slice(0,7).filter(o=>!o.out);
      assert.equal(rivals.length,type==='400 m'?1:7);
