@@ -53,6 +53,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      for(const p of pages)await p.evaluate(()=>new MutationObserver(()=>console.log('Rush36 status',document.querySelector('#msg36')?.textContent?.replace(/ROOM CODE.*/, 'room ready'))).observe(document.querySelector('#msg36'),{childList:true}));
      await a.locator('#name36').fill('Keza');await b.locator('#name36').fill('Gisa');
      if(!quick){
+       await a.locator('#contact37').evaluate(el=>el.click());
        await click(a,'#create36');
        await until(a,()=>document.querySelector('#msg36')?.textContent.startsWith('ROOM CODE'),50000);
        const code=(await a.locator('#msg36').textContent()).slice(-8);
@@ -63,8 +64,15 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        await click(b,'#quick36');
      }
      await wait(()=>RW.life16.state().g?.world15?.cup?.online36&&document.querySelector('#live36')?.textContent.includes(' ms '));
+     assert.equal(await b.evaluate(()=>RW.life16.state().g.world15.touch37),!quick);
      assert.equal(await a.evaluate(()=>RW.life16.state().g.world15.rival36.name),'Gisa');
      assert.equal(await b.evaluate(()=>RW.life16.state().g.world15.rival36.name),'Keza');
+     await wait(()=>!!RW.life16.state().g.world15.visual37);
+     await click(a,'#chat37');
+     await a.locator('dialog[open] input').last().fill('Muraho');
+     await a.locator('dialog[open] form button').last().evaluate(el=>el.click());
+     await until(b,()=>document.querySelector('#live36 small')?.textContent.includes('Muraho'));
+     console.log('V37 both opponent models visible and chat verified');
      await a.keyboard.down('ArrowUp');
      await until(b,()=>RW.life16.state().g.world15.rival36.d>3);
      await a.keyboard.up('ArrowUp');await b.keyboard.down('ArrowUp');

@@ -1,21 +1,27 @@
-# Appo Kigali Rush V36.0.1 · Kigali Realism
+# Appo Kigali Rush V37.0.0 · Kigali Realism
 Appolinaire Bizi-P
+
+V37 • Rush Link for two players
+Both players must run V37. Games are friendly matches. Select Siganwa → Rush Link. Quick Match pairs two players at Nyabugogo. Create Room lets the host enable contact on private races. Contact pauses on stale updates. The following camera is available after finishing. Chat, horn and rematch controls sit below the track. Championship runs three races. Police wins by staying within five metres for 1.5 seconds after the initial head start.
+WebRTC shares your nickname, displayed plate, vehicle settings, messages, position and potentially IP address. Use fictional names and plates. Results are stored locally. No global rankings.
+Garage → Pro → Body includes Lamborghini Huracan and BMW X5 M inspired variants. Vehicle names identify visual references only. These are approximate, unofficial designs without manufacturer endorsement. Service vehicles may use simplified traffic models. 
+Grand Prix 32, Rain Extreme 24, tyre pressures and glass tint. Extra OSM outlines and searchable shops and sports venues. Coverage is partial.
 
 V36 • Rush Link
 - Both players open Siganwa → Rush Link. Choose Quick Match on both screens for a public Nyabugogo duel, or Create Room and send the eight-character code privately to a friend who chooses Join Room. Wait for countdown. Tap ↻ on both screens to rematch or × to leave.
 - PeerJS Cloud does signalling. WebRTC shares race state, nickname and possibly IP addresses with the opponent. Local profile only. Use a nickname. Rooms are for friendly play, with no trusted referee, prizes or physical collisions between peers. Networks blocking WebRTC may prevent matching. Use fresh codes if disconnected.
 - Taxi and bus modes are sprints. Police gives the escape car a head start. Convoy shows spacing. Traffic in free drive is simulated locally. Opponents use proxy models. Offline play needs no network.
-- Offline Grand Prix 30. Garage → Pro → Body for Umurabyo GT and Akagera 4x4. Matte paint and day/night studio lighting.
+- Offline Grand Prix 30. Garage → Pro → Body for McLaren 720S and Land Rover Defender. Matte paint and day/night studio lighting.
 - Source builds need npm install --no-save peerjs@1.5.5 before pc/build.mjs. Distributed ZIP runs offline via Play.html.
 
 V35 features
-- Garage → Pro → Body. Cycle past Intare GT for Virunga V8, Inyoni RS and Kivu Executive. Original procedural designs. Try Carbon paint, lamp and steering checks.
+- Garage → Pro → Body. Cycle past Ford Mustang GT for Toyota Land Cruiser 300, Porsche 911 GT3 and Mercedes-Benz S-Class. Original procedural designs. Try Carbon paint, lamp and steering checks.
 - Use GPS categories for nearby services ordered by straight-line distance. Time estimates use route geometry, junctions, road width and rain. Pins use nearby road nodes. Map and access coverage are incomplete.
 - Grand Prix 24, Rain Masters 16 and Elimination 24 use manual steering. Reverse displays distance to nearby traffic only.
 - Earn 1200 RWF every third consecutive trip scoring 90 or better without fines or damage.
 
 V34 features
-- Pro → Body → Intare GT. Check the custom plate in the garage. Close resets the panels and lift.
+- Pro → Body → Ford Mustang GT. Check the custom plate in the garage. Close resets the panels and lift.
 - Grand Prix 20 has 19 rivals. Steer and brake manually.
 - Search local places offline. Pins approximate nearby road nodes. Times assume 30 km/h. Coverage varies, including building heights, access lanes and terrain.
 - Map additions © OpenStreetMap contributors (ODbL), Rwanda extract via Geofabrik. See https://www.openstreetmap.org/copyright and pc/osm34.py for processing.
@@ -58,7 +64,7 @@ Earlier controls
 
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.1/Appo-Kigali-Rush-36.0.1-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.1/Appo-Kigali-Rush-36.0.1.apk)
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v37.0.0/Appo-Kigali-Rush-37.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v37.0.0/Appo-Kigali-Rush-37.0.0.apk)
 
 Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 

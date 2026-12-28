@@ -1,7 +1,7 @@
 // Rush Link. PeerJS handles signalling and WebRTC. State packets are display-only.
 (function(R){
 'use strict';
-const modes=['Race 1v1','Drag 400 m','Free Drive','Convoy','Drift Battle','Police vs Thief','Taxi Sprint','Bus Sprint'];
+const modes=['Race 1v1','Drag 400 m','Free Drive','Convoy','Drift Battle','Police vs Thief','Taxi Sprint','Bus Sprint','Car Meet','Championship • 3 races','Hide and Seek'];
 const tracks=['Nyabugogo','Airport Express','Arena Night','Mountain Challenge','Kigali Grand Prix','City Tower'];
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 const clean=s=>String(s||'').replace(/[^a-zA-Z0-9 _-]/g,'').trim().slice(0,16)||'Driver';
@@ -35,21 +35,22 @@ function menu(message=''){
  <select id="track36">${tracks.map(m=>'<option>'+m+'</option>').join('')}</select>
  <button id="create36">Create Room</button></div>
  <div class="row36"><input id="code36" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters"><button id="join36">Join Room</button></div>
- <div id="msg36"></div><small>Quick Match · Nyabugogo 1v1. Create Room · choose mode and track. PeerJS / WebRTC shares your nickname, game state and potentially your IP with your opponent. Use a nickname.</small>`;
+ <label><input type="checkbox" id="contact37"> Contact · private races</label>
+ <div id="msg36"></div><small>Quick Match · Nyabugogo 1v1. Create Room · choose mode and track. PeerJS / WebRTC shares your nickname, vehicle plate, messages, game state and potentially your IP with your opponent. Use a nickname.</small>`;
  const q=id=>box.querySelector('#'+id+'36');
  q('name').value=L().wallet.player36||'Driver '+token().slice(0,3);
  q('mode').onchange=()=>{q('track').disabled=q('mode').selectedIndex===1;if(q('track').disabled)q('track').selectedIndex=0};
  q('exit').onclick=()=>end();box.oncancel=e=>{e.preventDefault();end()};
- show(message||'Wins '+(L().wallet.wins36||0)+' · Races '+(L().wallet.games36||0));
+ show(message||'Losses '+(L().wallet.losses37||0)+' · Wins '+(L().wallet.wins36||0)+' · Races '+(L().wallet.games36||0));
  for(const type of ['quick','create','join'])q(type).onclick=()=>{
    const code=type==='create'?token():q('code').value.trim().toUpperCase();
    if(type==='join'&&!/^[A-Z2-9]{8}$/.test(code))return show('Andika code y’inyuguti 8');
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={name,quick,code,room:'appokr36-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={name,quick,code,contact:!quick&&q('contact37').checked,points:[0,0],room:'appokr37-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
-   s.timer=setInterval(()=>tick(s),80);connect(s,type!=='join');
+   s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
 }
 function connect(s,host){
@@ -87,7 +88,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr36-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr37-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -114,14 +115,14 @@ function send(s,p){
 
 function greet(s){
  s.helloAt=now();
- send(s,{k:'hello',name:s.name,mode:s.mode,track:s.track,resume:s.resume});
+ send(s,{k:'hello',contact:s.contact,name:s.name,mode:s.mode,track:s.track,resume:s.resume});
 }
 function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr36-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
-     s.mode=p.mode;s.track=p.track;s.resume=p.resume;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr37-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
    if(!s.host){greet(s);return}
@@ -141,19 +142,33 @@ function receive(s,p){
    send(s,{k:'go',round:s.round});s.go=now()+3500;return
  }
  if(p.k==='go'&&!s.host&&!s.go){s.go=now()+3500;return}
+ if(p.k==='caught'&&s.mode===5&&!s.host){s.caught=true;return}
+ if(p.k==='chat'&&typeof p.msg==='string'&&(!s.chatAt||now()-s.chatAt>700)){
+   s.chatAt=now();note(s,s.other+' · '+p.msg.slice(0,64));return
+ }
  if(p.k==='again'){s.request=true;if(s.again&&s.host)start(s);return}
  if(p.k!=='state'||![p.x,p.z,p.y,p.a,p.v,p.d,p.score,p.time].every(v=>Number.isFinite(v)&&Math.abs(v)<1e6)||Math.abs(p.x)>25000||Math.abs(p.z)>25000||Math.abs(p.y)>4000||Math.abs(p.v)>200)return;
  const o=s.world.rival36;
+ if(!o.spec37&&p.spec){
+   const a=p.spec;
+   const num=(x,n,other=0)=>Number.isInteger(x)&&x>=0&&x<n?x:other;
+   o.spec37={id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
+ }
+ o.at37=now();o.signal37=[-1,0,1,2].includes(p.signal)?p.signal:0;o.light37=[1,2].includes(p.light)?p.light:0;
+ o.reverse37=!!p.rev;o.steer37=Number.isFinite(p.steer)?R.clamp(p.steer,-1,1):0;
+ if(p.horn&&!o.horn37)o.sound37=true;o.horn37=!!p.horn;
  Object.assign(o,{x:p.x,z:p.z,y:p.y,yaw:p.a,d:p.d,v:p.v,braking:!!p.b});
  s.seen=true;s.otherScore=p.score;
- if(p.time>0&&!s.otherTime)s.otherTime=p.time;
+ if(p.time>0&&!s.otherTime){s.otherTime=p.time;o.finished37=true}
 }
 function start(s){
  send(s,{k:'start',round:s.round+1});launch(s)
 }
 function launch(s){
- const free=s.mode===2||s.mode===3;
- s.round++;Object.assign(s,{request:false,again:false,otherScore:0,otherTime:0,go:0,seen:false,scored:false});
+ const free=[2,3,8,10].includes(s.mode);
+ if(s.mode===9&&s.round){s.track=(s.track+1)%tracks.length;if(s.round%3===0)s.points=[0,0]}
+ if(s.mode===10)s.hideUntil=now()+30000;
+ s.round++;Object.assign(s,{caught:false,capture:undefined,request:false,again:false,otherScore:0,otherTime:0,go:0,seen:false,scored:false});
  if(box?.open)L().close();box=null;
  if(free)L().state().action('open15');else R.cup25.online36(s);
  const g=L().state().g,m=s.world=g.world15;
@@ -165,16 +180,30 @@ function launch(s){
  }
  if(s.mode===6||s.mode===7)L().free(g,L().state().view,s.mode===7?2:0);
  const o=m.rival36=m.cup?.cars[6]||{kind:'sedan',variant:1,v:0,x:m.x,z:m.z,y:m.h,yaw:m.a};
- o.name=s.other;
+ o.name=s.other;m.touch37=s.contact;m.host37=s.host;m.mode37=s.mode;
  if(s.mode===6)o.kind='taxi';
  if(s.mode===7)o.kind='bus';
  if(s.mode===5&&!s.host)o.rescue=true;
  hud?.remove();hud=document.createElement('div');hud.id='live36';
  hud.style.cssText='position:fixed;bottom:6%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;z-index:90;font:700 12px system-ui;background:#031824e8;color:#69ffd7;padding:6px;border-radius:9px;max-width:60vw';
- hud.innerHTML='<span></span><button id="again36">↻</button><button id="leave36">×</button>';
+ hud.innerHTML='<span></span><button id="chat37">Chat</button><button id="horn37">Horn</button><button id="watch37" hidden>Cam</button><button id="replay37" hidden>Replay</button><button id="again36">↻</button><button id="leave36">×</button>';
  document.body.append(hud);
+ hud.style.flexWrap='wrap';hud.style.justifyContent='center';
+ const msg=document.createElement('small');msg.style.cssText='position:absolute;bottom:102%;background:#082435;padding:5px;color:white;overflow-wrap:anywhere';msg.hidden=true;hud.append(msg);s.note=msg;
+ hud.querySelector('#horn37').onclick=()=>s.hornUntil=now()+380;
+ hud.querySelector('#watch37').onclick=()=>m.watch37=!m.watch37;
+ hud.querySelector('#replay37').onclick=()=>{m.watch37=false;m.cup.playback=m.cup.playback?null:{start:now(),i:0}};
+ hud.querySelector('#chat37').onclick=()=>{
+   const d=L().modal();d.innerHTML='<header>Rush Link<button>×</button></header><form><input maxlength="64" placeholder="Message" style="font:16px system-ui;width:72%;padding:10px"><button>Send</button></form>';
+   const input=d.querySelector('input');d.querySelector('button').onclick=L().close;
+   d.querySelector('form').onsubmit=e=>{e.preventDefault();const msg=input.value.trim();if(msg){send(s,{k:'chat',msg,round:s.round});note(s,'You · '+msg)}L().close()};input.focus();
+ };
  hud.querySelector('#leave36').onclick=()=>{send(s,{k:'leave'});end(true)};
  hud.querySelector('#again36').onclick=()=>{s.again=true;send(s,{k:'again',round:s.round});if(s.host&&s.request)start(s)};
+}
+function note(s,text){
+ const el=s.note;if(!el)return;el.textContent=text;el.hidden=false;
+ clearTimeout(s.noteTimer);s.noteTimer=setTimeout(()=>el.hidden=true,4500);
 }
 function tick(s){
  if(S!==s)return;
@@ -207,22 +236,46 @@ function tick(s){
  if(page==='home'||g?.world15!==m){send(s,{k:'leave'});end();return}
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);
  const score=Math.round((c?.score||0)+(c?.chain||0));
- send(s,{k:'state',round:s.round,x:m.x,z:m.z,y:m.h,a:m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
+ const id=g.s?.car??0,parts=L().wallet.parts29?.[id]||{};
+ const spec={id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
+ if(!c?.playback)send(s,{k:'state',spec,signal:m.signal30,light:m.light30,horn:g.horn||t<s.hornUntil,rev:g.reverse,steer:g.steering,round:s.round,x:r?.x??m.x,z:r?.z??m.z,y:r?.y??m.h,a:r?.yaw??m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
  const both=!!(r?.time&&s.otherTime);
+ hud.querySelector('#watch37').hidden=!(r?.time&&!both);
+ hud.querySelector('#replay37').hidden=!both;
+ if(both)m.watch37=false;
  let label=distance.toFixed(0)+' m';
+ if(s.mode===10){
+   m.hide37=s.host&&t<s.hideUntil;
+   label=t<s.hideUntil?(s.host?'Wait ':'Hide ')+Math.ceil((s.hideUntil-t)/1000):distance<8?'FOUND':s.host?'Find · '+label:'Run · '+label;
+ }
  if(s.mode===3)label=distance<35?'Together · '+label:'Regroup · '+label;
  if(s.mode===4)label='Drift '+score+' / '+s.otherScore;
- if(s.mode===5)label=(s.host?'Police':'Escape')+' · '+label;
+ if(s.mode===5){
+   label=(s.host?'Police':'Escape')+' · '+label;
+   if(s.host&&c.time>3&&distance<5&&o.at37>t-350&&!r.time&&!s.otherTime){
+     s.capture??=t;
+     if(t-s.capture>1500&&!s.caught){
+       s.caught=true;send(s,{k:'caught',round:s.round});
+     }
+   }else s.capture=0;
+   if(!s.capture)s.capture=undefined;
+   if(s.caught){label='CAUGHT · Police win';c.result='CAUGHT';g.v=0}
+ }
  if(r?.time&&!both)label='Finish · waiting…';
  if(both){
    const delta=s.mode===4?s.otherScore-score:r.time-s.otherTime;
    label=(delta<0?'WIN':delta>0?'P2':'TIE')+' · '+r.time.toFixed(2)+' / '+s.otherTime.toFixed(2)+' s';
    if(!s.scored){
      s.scored=true;const w=L().wallet;
+     if(delta!==0)s.points[delta<0?0:1]++;
+     w.last37={player:s.other,mode:modes[s.mode],gap:Math.abs(delta),win:delta<0};
+     if(delta>0)w.losses37=(w.losses37||0)+1;
      w.games36=(w.games36||0)+1;if(delta<0)w.wins36=(w.wins36||0)+1;
      L().save();
    }
  }
+ if(both)label+=(s.mode===4?' · '+score+' vs '+s.otherScore:' · Δ '+Math.abs(r.time-s.otherTime).toFixed(2)+'s');
+ if(s.mode===9)label+=' · '+(1+(s.round-1)%3)+'/3 · '+s.points.join('–');
  hud.firstChild.textContent=s.lost||s.other+' · '+s.ping+' ms · '+(!s.go?'Sync…':s.again?'Rematch requested':s.request?'Rematch?':label);
 }
 api.menu=menu;

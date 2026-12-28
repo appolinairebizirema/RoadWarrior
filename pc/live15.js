@@ -15,7 +15,7 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket">Markets</option></select>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
    <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
@@ -320,6 +320,14 @@ function sound(m){
   mix={o,p,g,tone,side,siren,ambient:ambience27(c,snd.gain)};
  }
  mix.ambient(m);
+ if(m.rival36?.sound37){
+   m.rival36.sound37=false;
+   const o=m.rival36,level=.082/(1+Math.hypot(o.x-m.x,o.z-m.z)/12);
+   for(const hz of [370,465]){
+     const horn=c.createOscillator(),amp=c.createGain();horn.type='triangle';horn.frequency.value=hz;horn.connect(amp).connect(snd.gain);
+     amp.gain.setValueAtTime(level,c.currentTime);amp.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.45);horn.start();horn.stop(c.currentTime+.46)
+   }
+ }
  const vehicle=m.traffic.find(e=>e?.rescue);
  const range=vehicle?Math.hypot(vehicle.x-m.x,vehicle.z-m.z):Infinity;
  mix.siren.gain.setTargetAtTime(.057*Math.max(0,1-range/65)**2,c.currentTime,.12);
@@ -374,8 +382,8 @@ function hud(page,g){
  if(dest){
    c.strokeStyle='#ffcf51';c.lineWidth=2;c.beginPath();c.arc(...pt(dest),7,0,Math.PI*2);c.stroke();
  }
- c.fillStyle='#ffa849';for(const e of m.traffic)if(e)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
- if(m.rival36){c.fillStyle='#35ffff';c.beginPath();c.arc(m.rival36.x-m.x,m.rival36.z-m.z,6,0,Math.PI*2);c.fill()}
+ c.fillStyle='#ffa849';for(const e of m.traffic)if(e&&!e.remote36)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
+ if(m.rival36&&!m.hide37){c.fillStyle='#35ffff';c.beginPath();c.arc(m.rival36.x-m.x,m.rival36.z-m.z,6,0,Math.PI*2);c.fill()}
  c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
@@ -457,12 +465,28 @@ function draw(v,g,t){
    if(m.cup.angle31===3)cam.position.set(x-4*s,h+24,z+4*c);
    cam.lookAt(x,h+1,z);hero.visible=true;v.cabin.root.visible=false;
  }
+ if(m.watch37&&m.rival36){
+   const o=m.rival36;cam.position.set(o.x-7*Math.sin(o.yaw),o.y+3.1,o.z+7*Math.cos(o.yaw));cam.lookAt(o.x,o.y+.8,o.z);v.cabin.root.visible=false;
+ }
+ if(!v.tag37){
+   v.tag37=document.createElement('div');v.tag37.style.cssText='position:fixed;z-index:19;pointer-events:none;color:#b6fff3;background:#03212de3;padding:4px 8px;border-radius:6px;font:bold 12px system-ui;transform:translate(-50%,-100%)';document.body.append(v.tag37);
+ }
+ v.tag37.hidden=true;
+ if(m.rival36&&!m.hide37&&!m.cup?.playback){
+   const o=m.rival36;
+   cam.updateMatrixWorld();
+   const pos=new T.Vector3(o.x,o.y+(o.kind==='bus'?3.65:2.35),o.z).project(cam);
+   if(Math.abs(pos.x)<.94&&Math.abs(pos.y)<.92&&Math.abs(pos.z)<1&&Math.hypot(o.x-m.x,o.z-m.z)<165){
+     v.tag37.textContent=o.name+' · '+Math.round(o.v*3.6)+' km/h';
+     v.tag37.style.left=(50+50*pos.x)+'%';v.tag37.style.top=(50-50*pos.y)+'%';v.tag37.hidden=false;
+   }
+ }
  v.effects.before(v,g,t,hero,cab);v.effects.lens.draw(v,g,t,false);
  if(m.photo24){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-36-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-37-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

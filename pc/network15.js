@@ -179,7 +179,9 @@ function follow(m,distance){
 function setup29(g){return R.life16?.wallet?.parts29?.[g.s?.car]}
 function tyres29(g){
  const set=setup29(g)?.tyres;
- return set===1?(g.wet?1.14:.97):set===2?(g.wet?.91:1.075):1;
+ const psi=setup29(g)?.psi37;
+ const grip=psi===1?(g.world15?.road?.e?.dirt?1.08:.958):psi===2?(g.wet?.915:.982):1;
+ return grip*(set===1?(g.wet?1.14:.97):set===2?(g.wet?.91:1.075):1);
 }
 function springs27(g,dt){
  const m=g.world15,{e}=m.road,kind=(m.shift||m.fleet)?.kind,bus=kind==='bus';

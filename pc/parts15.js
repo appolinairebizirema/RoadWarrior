@@ -2,12 +2,12 @@
 (function(R,T){
 const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.302,.301],[-.308,.281],[-.277,.32],[-.278,.322],[-.3,.288],[-.313,.285],[-.321,.241]];
 // Original coachwork. Cross sections follow a belt line, wheel arches and a separate roof profile.
-R.styles32=['Factory','Isaro GT','Inganji X','Imena S','Inkuba XR','Intare GT','Virunga V8','Inyoni RS','Kivu Executive','Umurabyo GT','Akagera 4x4'];
+R.styles32=['Factory','Toyota GR Supra','Lexus LX 600','Mercedes-AMG C 63','Porsche Cayenne','Ford Mustang GT','Toyota Land Cruiser 300','Porsche 911 GT3','Mercedes-Benz S-Class','McLaren 720S','Land Rover Defender','Lamborghini Huracan','BMW X5 M'];
 R.shell32=(style,len)=>{
- const id=[0,0,1,6,9,0,1,0,6,0,1][style],xr=style===4,suv=style===2||style===6||style===10,gt=style===1;
- const H=[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405][style];
+ const id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style],xr=style===4,suv=style===2||style===6||style===10,gt=style===1;
+ const H=[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92,1.32,1.76][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405,.335,.387][style];
  const [f,r]=axles[id].map(x=>x*len);
- const a=style===9?[-1.48,-.61,.31,1.76]:style===10?[-1.35,-.63,1.6,2.14]:style===6?[-1.4,-.85,1.83,2.22]:style===7?[-1.42,-.44,.38,1.89]:style===8?[-1.35,-.48,1.16,1.85]:style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
+ const a=style===11?[-1.6,-.42,.29,1.65]:style===12?[-1.37,-.56,1.27,1.99]:style===9?[-1.48,-.61,.31,1.76]:style===10?[-1.35,-.63,1.6,2.14]:style===6?[-1.4,-.85,1.83,2.22]:style===7?[-1.42,-.44,.38,1.89]:style===8?[-1.35,-.48,1.16,1.85]:style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
  const positions=[],indices=[],uv=[],steps=window.mobile16?88:132;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let stride;
@@ -16,7 +16,7 @@ R.shell32=(style,len)=>{
    const dx=Math.min(Math.abs(z-f),Math.abs(z-r)),arch=rad+.055;
    const sill=suv?.255:.176;
    const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill;
-   const flare=Math.exp(-dx*dx*4),w=(style===9?.993:style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
+   const flare=Math.exp(-dx*dx*4),w=(style===11?.988:style===12?.977:style===9?.993:style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
    const belt=H*(style===7?.655:xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
    const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+rise*(H-belt)*(1-.035*(z-.14)**2);
@@ -45,7 +45,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  u.finish15={value:new T.Vector3(0,1,0)};
  // Side profiles measured on each centered Mint body, in a 234 x 112 reference frame.
  // bottom front, top front, top rear, bottom rear, belt line, header, B pillar, C pillar
- const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20],[56,92,170,210,45,12,125,169],[57,96,148,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[57,98,147,197,41,11,129,-20],[59,95,164,197,41,11,125,-20],[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182]][u.style32]:[
+ const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20],[56,92,170,210,45,12,125,169],[57,96,148,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[57,98,147,197,41,11,129,-20],[59,95,164,197,41,11,125,-20],[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[57,98,147,197,41,11,129,-20],[56,92,170,210,45,12,125,169]][u.style32]:[
    [91,118,148,175,40,11,136,-20],[77,104,210,222,38,12,169,215],
    [79,107,158,177,39,11,136,-20],[82,109,140,167,43,12,161,-20],
    [48,64,207,211,46,16,123,-20],[95,120,146,164,36,11,161,-20],
@@ -431,6 +431,23 @@ R.split15=function(body,id,len,mesh,rims=0){
    if(u.style32>=6){
      const truck=u.style32===6||u.style32===10,race=u.style32===7||u.style32===9;
      for(const q of [-1,1]){
+       if(u.style32===11){
+         dark.box(0x101319,q*.97,.223,.06,.094,.089,1.8);
+         dark.box(0x14161c,q*.65,.394,nose-.026,.371,.238,.079);
+         for(let i=0;i<6;i++){
+           strip.box(0xfaffff,q*(.46+i*.058),.59+i*.019,nose-.04,.065,.034,.019);
+           strip.box(0xff150d,q*(.43+i*.065),.643-i*.018,tailZ+.043,.073,.032,.023);
+         }
+         dark.box(0x17191e,q*.43,.826,tailZ-.13,.054,.145,.085);
+         dark.box(0x17191e,q*.417,.912,tailZ-.13,.846,.051,.183);
+       }
+       if(u.style32===12){
+         dark.box(0x151821,q*.22,.579,nose-.048,.39,.373,.052);
+         for(let j=0;j<6;j++)dark.box(0x697381,q*(.069+j*.059),.579,nose-.079,.018,.31,.019);
+         strip.box(0xf3fbff,q*.636,.766,nose-.063,.35,.026,.026);
+         strip.box(0xff3016,q*.591,.831,tailZ+.025,.441,.032,.02);
+         dark.box(0x24282d,q*.567,roof-.022,.384,.062,.056,1.48);
+       }
        if(u.style32===9){
          for(let n=0;n<4;n++){
            dark.box(0x12191f,q*(.36+n*.087),.35,nose-.079,.038,.245,.073);
@@ -497,7 +514,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      dark.box(0x171b23,0,roof-.036,1.065,1.392,.046,.24);
    }
    if(gt)dark.box(0x171b23,0,roof*.824,tailZ-.224,1.74,.054,.176);
-   strip.box(0xe82217,0,[0,.735,.955,.735,.875,.765,1.01,.694,.81,.738,1.02][u.style32],tailZ+.012,1.52,.021,.024);
+   strip.box(0xe82217,0,[0,.735,.955,.735,.875,.765,1.01,.694,.81,.738,1.02,.708,.895][u.style32],tailZ+.012,1.52,.021,.024);
    strip.add(body,R.light);
  }
  dark.add(body,R.solid);

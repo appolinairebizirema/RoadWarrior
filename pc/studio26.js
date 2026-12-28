@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   36',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   37',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -82,7 +82,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Inspired model</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -118,6 +118,8 @@ C.tools=v=>{
      action('#tune29','Turbo '+(config.turbo32?'✓':''),config.turbo32||config.paid32?0:3200,()=>{
        config.turbo32=!config.turbo32;config.paid32=true;
      });
+     action('#tune29','Pressure • '+[32,28,36][config.psi37||0]+' PSI',0,()=>config.psi37=((config.psi37||0)+1)%3);
+     action('#tune29','Glass • '+['Light','Clear','Dark'][config.glass37||0],0,()=>config.glass37=((config.glass37||0)+1)%3);
      action('#tune29','ABS '+(config.noABS32?'OFF':'ON'),0,()=>config.noABS32=!config.noABS32);
      action('#service29','Save plate',0,()=>{
        draft35=config.plate33=plate.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim();
@@ -202,6 +204,7 @@ C.studio=(v,t)=>{
  try{
   if(u.paint14){
    u.struts29?.();
+   if(u.glass18)u.glass18.uniforms.tint18.value=[.23,.085,.44][R.life16.wallet.parts29?.[v.carId??0]?.glass37||0];
    if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[v.carId??0]?.finish31||0;
    const washing=performance.now()-(s.wash31??-10000);
    if(u.wet31)u.wet31.value=R.clamp(2-washing/2800,0,1);

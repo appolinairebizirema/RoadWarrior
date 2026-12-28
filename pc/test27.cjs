@@ -123,7 +123,7 @@ for(const type of ['Kigali 24H','Taxi Cup','Street Masters','Police Pursuit Pro'
  assert.ok(c.cars.every(o=>Number.isFinite(o.x)&&Number.isFinite(o.v)));
 }
 console.log('V33 race grids and junction index passed',junctions.length);
-for(const size of [12,16,20,24,30]){
+for(const size of [12,16,20,24,30,32]){
  const a=create();C.start(a,['Grand Prix '+size,0,3,1]);
  const m=a.world15,c=m.cup;assert.equal(c.cars.length,size);assert.equal(m.traffic.length,size-1);
  c.time=1;

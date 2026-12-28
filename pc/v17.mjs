@@ -43,7 +43,7 @@ export default function build(game,pc){
  ['u.setLights17?.(g,t);',`u.setLights17?.(g,t);
    if(u.cabin18){
      u.cabin18.update(g);
-     u.glass18.uniforms.tint18.value=.17+.055*(v.s.tint||0);
+     u.glass18.uniforms.tint18.value=[.17+.055*(v.s.tint||0),.085,.44][RW.life16.wallet.parts29?.[u.slot32??v.carId]?.glass37||0];
      u.glass18.uniforms.sky18.value=1-.86*(g?.dark||0);
    }`]);
  patch('js/live15.js',

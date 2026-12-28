@@ -39,14 +39,14 @@ function receive(id,encoded){
  models[id]={geo,map:texture(0,true),normalMap:texture(2),roughnessMap:mr,metalnessMap:mr};
 }
 function car(id,s){
- const slot32=id,style32=s.mint14&&RW.life16?.wallet?.parts29?.[id]?.style32||0;
- if(style32)id=[0,0,1,6,9,0,1,0,6,0,1][style32];
+ const slot32=id,style32=s.peer37?s.peer37.style:(s.mint14&&RW.life16?.wallet?.parts29?.[id]?.style32||0);
+ if(style32)id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style32];
  const model=style32?{geo:RW.shell32(style32,lengths[id])}:models[id];if(!model)return null;
  const {geo,...maps}=model,hero=new T.Group(),body=new T.Group();
  hero.add(body);hero.userData={body,realistic:true};
  const mat=new T.MeshStandardMaterial({...maps,metalness:.74,roughness:.84,envMapIntensity:.8});
  if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.38);
- if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex([0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051][style32])}
+ if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex([0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051,0xeaaa1a,0x32466b][style32])}
  const mesh=new T.Mesh(geo,mat);body.add(mesh);mesh.name='Mint';
  const u=body.userData;Object.assign(u,{slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
  RW.glow(hero,0,.048,0,4.26,7.84,.89,true).material.blending=T.NormalBlending;
@@ -60,7 +60,7 @@ function car(id,s){
  const plate=RW.paintTexture(512,118,c=>{
    c.fillStyle='#e8a826';c.fillRect(0,0,512,118);c.fillStyle='#0a4784';c.fillRect(0,0,57,118);
    c.fillStyle='white';c.font='bold 28px sans-serif';c.fillText('RW',6,70);
-   c.textAlign='center';c.fillStyle='#181818';c.font='900 76px sans-serif';c.fillText(RW.life16?.wallet?.parts29?.[slot32]?.plate33||s.plate||'RAG 012 A',282,87,431);
+   c.textAlign='center';c.fillStyle='#181818';c.font='900 76px sans-serif';c.fillText(s.peer37?s.peer37.plate:(RW.life16?.wallet?.parts29?.[slot32]?.plate33||s.plate||'RAG 012 A'),282,87,431);
  });
  plate.userData.plate=true;
  const tag=new T.Mesh(new T.PlaneGeometry(.556,.128),new T.MeshBasicMaterial({map:plate}));
