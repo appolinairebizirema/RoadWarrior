@@ -182,7 +182,7 @@ assert.ok(stop(true)>stop(false));
 console.log('V27 stop handling, directed routes, stationary starts and braking passed');
 for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 global.innerWidth=1200;global.innerHeight=720;global.devicePixelRatio=1;
-document.head={append:noop};document.body={classList:{add:noop,remove:noop}};
+document.head={append:noop};document.body={append:noop,classList:{add:noop,remove:noop}};
 const events={};global.addEventListener=(k,f)=>events[k]=f;
 THREE.WebGLRenderer=class{constructor(){return new Proxy({extensions:{has:noop},capabilities:{isWebGL2:true,getMaxAnisotropy:()=>4},xr:{},shadowMap:{},getSize:v=>v.set(1200,720),getDrawingBufferSize:v=>v.set(1200,720)},{get:(t,k)=>t[k]??noop})}};
 vm.runInThisContext(fs.readFileSync('js/live15.js','utf8'));
