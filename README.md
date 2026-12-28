@@ -4,7 +4,7 @@ Appolinaire Bizi-P
 PC · Extract everything and open Play.html. Android · Install the separate V39 test APK.
 Siganwa → Rush Link → Group sprint / Free drive.
 Quick Group uses one public PeerJS lobby. The first player starts it when 2–16 drivers join. Private groups use Host group or Host Free Drive. Guests enter the eight characters above and press Join group. Group cars are simplified and non-contact. A host leaving ends the group. A stalled join times out after 45 seconds.
-WebRTC can expose IP addresses to peers. Use nicknames, fictional plates and non-sensitive chat. Optional TURN accepts temporary credentials for your own provider, kept in memory. A trusted WSS relay can handle private groups. No hosted relay, global accounts or verified leaderboard. Personal bests cover the last 20 group finishes.
+Private 1v1 rooms offer optional voice. Both drivers must enable the microphone. Disable it to hang up. No group voice. WebRTC can expose IP addresses to peers. Use nicknames, fictional plates and non-sensitive chat. Optional TURN accepts temporary credentials for your own provider, kept in memory. A trusted WSS relay can handle private groups. No hosted relay, global accounts or verified leaderboard. Personal bests cover the last 20 group finishes.
 Garage → Pro opens 41 inspired styles and Factory. Individual glass, wheels and trim are assembled in Three.js around original body shells. New designs are approximations, not official models.
 Siganwa → Career offers 20 stages. GPS includes nearby mapped crossings and services. Zoom in to see points. Coverage is partial and traffic signals are map markers, not live traffic data. OpenStreetMap contributors, ODbL.
  

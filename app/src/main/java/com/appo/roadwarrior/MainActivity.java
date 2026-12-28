@@ -22,6 +22,22 @@ import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private android.webkit.PermissionRequest mic39;
+    private boolean gameOrigin39(android.webkit.PermissionRequest request) {
+        return "file:///android_asset/index.html".equals(web.getUrl()) &&
+            "file".equals(request.getOrigin().getScheme()) &&
+            request.getResources().length == 1 &&
+            android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(request.getResources()[0]);
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants) {
+        super.onRequestPermissionsResult(code,names,grants);
+        if(code==390 && mic39!=null){
+            android.webkit.PermissionRequest r=mic39;mic39=null;
+            if(grants.length==1 && grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED && gameOrigin39(r))
+                r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else r.deny();
+        }
+    }
     private LaunchCover cover;
     private Wheel wheel;
     private boolean resumed;
@@ -91,8 +107,17 @@ public class MainActivity extends Activity {
         }
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(6, 16, 39));
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        {
             web.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {
+                    if(mic39!=null||!gameOrigin39(r)){r.deny();return;}
+                    if(Build.VERSION.SDK_INT>=23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                        mic39=r;requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},390);
+                    }else r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                }
+                @Override public void onPermissionRequestCanceled(android.webkit.PermissionRequest r){
+                    if(mic39==r)mic39=null;
+                }
                 @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage line) {
                     if (line.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
                         android.util.Log.e("RushWeb", "line " + line.lineNumber() + " " + line.message());
@@ -317,3 +342,4 @@ public class MainActivity extends Activity {
         });
     }
 }
+

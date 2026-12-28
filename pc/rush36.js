@@ -9,7 +9,45 @@ const L=()=>R.life16,now=()=>performance.now();
 let S=null,box,hud;
 const api=R.rush36={};
 const show=t=>{if(box?.open)box.querySelector('#msg36').textContent=t};
+function stopVoice(s,notify=true){
+ if(!s)return;
+ s.voiceSession=(s.voiceSession||0)+1;
+ const media=s.call39;s.call39=null;media?.close();
+ s.mic?.getTracks().forEach(track=>track.stop());s.mic=null;
+ if(s.audio39){s.audio39.srcObject=null;s.audio39.remove();s.audio39=null}
+ if(s.voiceButton)s.voiceButton.textContent='Mic off';
+ if(notify&&s.world)send(s,{k:'mic',on:false,round:s.round});
+}
+function bindVoice(s,call){
+ if(!call)return;
+ s.call39=call;
+ call.on('stream',stream=>{
+   if(S!==s||s.call39!==call||!s.mic)return;
+   const audio=s.audio39??=document.createElement('audio');
+   audio.autoplay=true;audio.srcObject=stream;document.body.append(audio);
+   audio.play().catch(()=>note(s,'Tap mic off and on to allow playback'));
+   s.voiceButton.textContent='Mic live';
+ });
+ const finish=()=>{if(s.call39===call)stopVoice(s)};
+ call.on('close',finish);call.on('error',finish);
+}
+function dial(s){
+ if(s.host&&s.mic&&s.remoteMic&&!s.call39&&!s.quick&&s.conn?.open)bindVoice(s,s.peer.call(s.conn.peer,s.mic));
+}
+async function mic(s){
+ if(s.mic)return stopVoice(s);
+ const id=s.voiceSession=(s.voiceSession||0)+1;
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+   if(S!==s||id!==s.voiceSession||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
+   s.mic=stream;s.voiceButton.textContent='Mic on';
+   send(s,{k:'mic',on:true,round:s.round});dial(s);
+   if(!s.remoteMic)note(s,'Waiting for the other driver to enable voice');
+ }catch{if(S===s)note(s,'Microphone unavailable or permission denied')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S?.mic)stopVoice(S)});
 function end(home=false){
+ stopVoice(S,false);
  R.grid38?.close();
  const s=S;S=null;
  if(s){clearInterval(s.timer);s.conn?.close();s.peer?.destroy()}
@@ -97,6 +135,10 @@ function connect(s,host){
  s.host=host;s.since=now();s.waiting=false;
  show(s.quick?'Quick Match…':'Connecting…');
  const peer=s.peer=new Peer(host?s.room:undefined,s.ice);
+ peer.on('call',call=>{
+   if(S!==s||s.quick||host||s.peer!==peer||!s.mic||s.call39||call.peer!==s.conn?.peer){call.close();return}
+   bindVoice(s,call);call.answer(s.mic);
+ });
  peer.on('error',e=>{
    if(S!==s||s.peer!==peer||s.conn?.open)return;
    if(s.recover){s.peer=null;peer.destroy();s.retryAt=now()+2200;return}
@@ -151,6 +193,7 @@ function attach(s,c){
  c.on('close',drop);c.on('error',drop);
 }
 function recover(s){
+ stopVoice(s,false);s.remoteMic=false;
  if(!s.resume||!s.world)return;
  s.lost='Reconnecting…';s.recover=now();
  const old=s.conn;s.conn=null;old?.close();s.room=s.resume;
@@ -184,7 +227,7 @@ function receive(s,p){
  }
  if(p.k==='ping')return send(s,{k:'pong',t:p.t});
  if(p.k==='pong'&&Number.isFinite(p.t)){s.ping=Math.round(now()-p.t);return}
- if(p.k==='leave'){s.left=true;s.lost='Player left';return}
+ if(p.k==='leave'){stopVoice(s,false);s.left=true;s.lost='Player left';return}
  if(p.k==='start'&&!s.host&&s.other&&p.round===s.round+1&&(!s.world||s.again)){
    launch(s);send(s,{k:'ready',round:s.round});return
  }
@@ -194,6 +237,11 @@ function receive(s,p){
  }
  if(p.k==='go'&&!s.host&&!s.go){s.go=now()+3500;return}
  if(p.k==='caught'&&s.mode===5&&!s.host){s.caught=true;return}
+ if(p.k==='mic'&&!s.quick){
+   s.remoteMic=p.on===true;
+   if(s.remoteMic)dial(s);else if(s.call39)stopVoice(s,false);
+   return;
+ }
  if(p.k==='chat'&&typeof p.msg==='string'&&(!s.chatAt||now()-s.chatAt>700)){
    s.chatAt=now();note(s,s.other+' · '+p.msg.slice(0,64));return
  }
@@ -216,6 +264,7 @@ function start(s){
  send(s,{k:'start',round:s.round+1});launch(s)
 }
 function launch(s){
+ stopVoice(s,false);s.remoteMic=false;
  const free=[2,3,8,10].includes(s.mode);
  if(s.mode===9&&s.round){s.track=(s.track+1)%tracks.length;if(s.round%3===0)s.points=[0,0]}
  if(s.mode===10)s.hideUntil=now()+30000;
@@ -237,10 +286,12 @@ function launch(s){
  if(s.mode===5&&!s.host)o.rescue=true;
  hud?.remove();hud=document.createElement('div');hud.id='live36';
  hud.style.cssText='position:fixed;bottom:6%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;z-index:90;font:700 12px system-ui;background:#031824e8;color:#69ffd7;padding:6px;border-radius:9px;max-width:60vw';
- hud.innerHTML='<span></span><button id="chat37">Chat</button><button id="horn37">Horn</button><button id="watch37" hidden>Cam</button><button id="replay37" hidden>Replay</button><button id="again36">↻</button><button id="leave36">×</button>';
+ hud.innerHTML='<span></span><button id="chat37">Chat</button><button id="mic39" hidden>Mic off</button><button id="horn37">Horn</button><button id="watch37" hidden>Cam</button><button id="replay37" hidden>Replay</button><button id="again36">↻</button><button id="leave36">×</button>';
  document.body.append(hud);
  hud.style.flexWrap='wrap';hud.style.justifyContent='center';
  const msg=document.createElement('small');msg.style.cssText='position:absolute;bottom:102%;background:#082435;padding:5px;color:white;overflow-wrap:anywhere';msg.hidden=true;hud.append(msg);s.note=msg;
+ s.voiceButton=hud.querySelector('#mic39');s.voiceButton.hidden=s.quick;
+ s.voiceButton.onclick=()=>mic(s);
  hud.querySelector('#horn37').onclick=()=>s.hornUntil=now()+380;
  hud.querySelector('#watch37').onclick=()=>m.watch37=!m.watch37;
  hud.querySelector('#replay37').onclick=()=>{m.watch37=false;m.cup.playback=m.cup.playback?null:{start:now(),i:0}};
