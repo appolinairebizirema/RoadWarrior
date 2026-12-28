@@ -1,7 +1,14 @@
-Appo Kigali Rush V35.0.0 · Kigali Realism
+Appo Kigali Rush V36.0.0 · Kigali Realism
 Appolinaire Bizi-P
 
-V35 test guide
+V36 • Rush Link
+- Both players open Siganwa → Rush Link. Choose Quick Match on both screens for a public Nyabugogo duel, or Create Room and send the eight-character code privately to a friend who chooses Join Room. Wait for countdown. Tap ↻ on both screens to rematch or × to leave.
+- PeerJS Cloud does signalling. WebRTC shares race state, nickname and possibly IP addresses with the opponent. Local profile only. Use a nickname. Rooms are for friendly play, with no trusted referee, prizes or physical collisions between peers. Networks blocking WebRTC may prevent matching. Use fresh codes if disconnected.
+- Taxi and bus modes are sprints. Police gives the escape car a head start. Convoy shows spacing. Traffic in free drive is simulated locally. Opponents use proxy models. Offline play needs no network.
+- Offline Grand Prix 30. Garage → Pro → Body for Umurabyo GT and Akagera 4x4. Matte paint and day/night studio lighting.
+- Source builds need npm install --no-save peerjs@1.5.5 before pc/build.mjs. Distributed ZIP runs offline via Play.html.
+
+V35 features
 - Garage → Pro → Body. Cycle past Intare GT for Virunga V8, Inyoni RS and Kivu Executive. Original procedural designs. Try Carbon paint, lamp and steering checks.
 - Use GPS categories for nearby services ordered by straight-line distance. Time estimates use route geometry, junctions, road width and rain. Pins use nearby road nodes. Map and access coverage are incomplete.
 - Grand Prix 24, Rain Masters 16 and Elimination 24 use manual steering. Reverse displays distance to nearby traffic only.

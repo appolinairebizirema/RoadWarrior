@@ -32,7 +32,7 @@ poi=[]
 degree=defaultdict(int)
 class Kigali(osmium.SimpleHandler):
     def node(self,n):
-        if n.tags.get('amenity') in ('hospital','school','fuel','bus_station','marketplace','parking','university','bank','clinic','pharmacy','restaurant','cafe','police','bus_stop','college','hospital','doctors','library','taxi','charging_station','fast_food','place_of_worship','atm') or n.tags.get('tourism')=='hotel':
+        if n.tags.get('amenity') in ('hospital','school','fuel','bus_station','marketplace','parking','university','bank','clinic','pharmacy','restaurant','cafe','police','bus_stop','college','hospital','doctors','library','taxi','charging_station','fast_food','place_of_worship','atm','bus_stop','bicycle_parking','cinema','courthouse','community_centre','theatre','arts_centre','car_wash','car_rental') or n.tags.get('tourism')=='hotel':
             label=n.tags.get('name')
             if label and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
                 poi.append((label[:64],n.location.lon,n.location.lat,n.tags.get('amenity','hotel')))
@@ -90,9 +90,9 @@ for poly,level in buildings:
     q=project(poly);center=q.mean(0);x,z=center
     if not (-13000<x<14700 and -11200<z<11900):continue
     size=np.ptp(q,axis=0)
-    if min(size)<7 or max(size)>55:continue
+    if min(size)<6 or max(size)>68:continue
     blocks[int(x//160),int(z//160)].append((size.prod(),len(blocks[int(x//160),int(z//160)]),[round(x),round(z),level,-1,*np.round(q-np.round(center),1).flatten().tolist()]))
-shells=[row[2] for rows in blocks.values() for row in sorted(rows,reverse=True)[:2]]
+shells=[row[2] for rows in blocks.values() for row in sorted(rows,reverse=True)[:3]]
 # Only attach genuinely missing dead ends at an existing junction. No changes to through routing.
 extras=[]
 samples=np.vstack([xy,(xy[np.array(links)[:,0]]+xy[np.array(links)[:,1]])/2])
@@ -135,7 +135,7 @@ for ids,label in ways:
         if not pts[1:] or any(g<7 and min(math.dist(p,q[0]),math.dist(p,q[-1]))>14 for p,g in zip(pts[1:],road.query(pts[1:])[0])):continue
         seen.add(key35)
         bridges.append([i,label,np.round(pts[1:],1).tolist(),j])
-print('V35 through connections',len(bridges))
+print('V36 through connections',len(bridges))
 extras.extend(bridges)
-print('V35 OSM additions',len(extras),len(shells),len(places))
+print('V36 OSM additions',len(extras),len(shells),len(places))
 Path('build/kigali34.json').write_text(json.dumps([extras,shells,places]))

@@ -259,7 +259,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　35</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　36</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  ${kind==='bus'?'<div class="pair"><select id="cityLine29">'+cityLines29.map(([a,b],i)=>'<option value="'+i+'">'+(31+i)+' · '+names[a]+' → '+names[b]+'</option>').join('')+'</select><button id="cityGo29">Tangira umurongo</button></div>':''}
@@ -413,7 +413,7 @@ function hud(page,g){
  if(m.cup){
   const count=document.getElementById('count'),guide=document.getElementById('guide');
   if(count)count.textContent=m.cup.time<0?Math.ceil(-m.cup.time):m.cup.time<.8?'GO!':m.cup.result&&m.cup.rank===1?'🏆':'';
-  if(guide)guide.textContent=m.cup.playback?'REPLAY':m.cup.title;
+  if(guide)guide.textContent=m.cup.playback?'REPLAY':m.cup.online36?'RUSH LINK':"";
   return R.cup25.hud(bar,g);
  }
  L.ui(g);
@@ -442,7 +442,7 @@ function hud(page,g){
  const time30=j?.budget30&&j.stage==='ride'?Math.ceil(j.budget30-j.elapsed30):null;
  const dash30=(j?.rent33&&j.stage==='done'?'<strong>Parking +'+fmt(j.rent33)+'</strong>':'')+(j?.stage==='done'&&j.promotion31?'<strong>↑ '+titles24[level()]+' +'+fmt(j.promotion31)+'</strong>':'')+(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
  (time30!==null?'<strong>TIME '+(time30<0?'+':'')+Math.floor(Math.abs(time30)/60)+':'+String(Math.abs(time30)%60).padStart(2,'0')+'</strong>':j?.bonus30?'<strong>+500 RWF ✓</strong>':'');
- const space32=g.reverse?Math.min(10,...m.traffic.filter(Boolean).map(o=>R.cup25.clearance({...R.cup25.body(m),yaw:m.a+Math.PI},o)).filter(x=>Number.isFinite(x))):10;
+ const space32=g.reverse?Math.min(10,...m.traffic.filter(Boolean).map(o=>R.cup25.rear36(m,o))):10;
  const content=(g.reverse?'<strong>R · '+(space32<10?Math.max(0,space32).toFixed(1)+' m':'10+ m')+'</strong>':'')+dash30+lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+
  (j?.stage==='done'?'<button id="again16">Akazi →</button>':
  (m.foot?'<button id="lock29">'+(m.lock29?'Unlock':'Lock')+'</button><button id="walk17" '+(m.lock29?'disabled':'')+'>Enter</button><button id="cam16">Cam</button>'+(!j?'<button id="fleet17">Fleet</button>':''):

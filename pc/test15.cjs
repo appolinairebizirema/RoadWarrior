@@ -72,7 +72,7 @@ for(let i=0;i<12;i++){
  }
  assert.ok(u.parts15.every(n=>n>0));
 }
-for(let style32=1;style32<=8;style32++){
+for(let style32=1;style32<=10;style32++){
  RW.life16.wallet.parts29={0:{style32}};
  const hero=V14.car(0,{...RW.load(),mint14:true}),u=hero.userData.body.userData;
  assert.equal(u.style32,style32);assert.equal(u.wheels.length,4);

@@ -677,7 +677,7 @@ function district(v,g){
  d.road.userData.rain.value=m.water22;d.road.userData.clock31.value=g.t;d.road.roughness=.93-.69*m.water22;
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  for(const car of d.fleet)if(car)car.visible=false;
- m.traffic.forEach((e,j)=>{
+ (m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
    let o=d.fleet[j];if(o&&o.userData.shape25!==e.kind){o.removeFromParent();o=null}if(!o){o=d.fleet[j]=R.fleet(m.cup?2:j%6,e.kind);o.userData.shape25=e.kind;d.group.add(o)}
    const [pitch,ground]=R.cup25.surface(e.x,e.z,e.y,e.yaw,e.kind,false);

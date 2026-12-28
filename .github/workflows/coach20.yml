@@ -1,4 +1,4 @@
-name: Kigali Rush 35 PC and Android tests
+name: Kigali Rush 36 PC and Android tests
 on:
   push:
     branches: [kigali-rush-v36]
@@ -6,16 +6,81 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-35.0.0-PC.zip
-  APK: Appo-Kigali-Rush-35.0.0.apk
+  PC: Appo-Kigali-Rush-36.0.0-PC.zip
+  APK: Appo-Kigali-Rush-36.0.0.apk
 jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare both editions
+        run: |
+          if ! command -v convert >/dev/null; then sudo apt-get update && sudo apt-get install -y imagemagick; fi
+          curl --fail --location --retry 2 --max-time 100 -O "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/Appo-Kigali-Rush-20-PC.zip"
+          curl --fail --location --retry 2 --max-time 30 -o sums20.txt "https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v20/SHA256SUMS.txt"
+          grep 'Appo-Kigali-Rush-20-PC.zip' sums20.txt | sha256sum -c -
+          node pc/cache21.mjs
+          mkdir -p build
+          curl -fLsS --retry 2 --max-time 150 -o build/rwanda.osm.pbf https://download.geofabrik.de/africa/rwanda-latest.osm.pbf
+          sha256sum build/rwanda.osm.pbf
+          pip install osmium==4.4.0 numpy==2.5.5 scipy==1.18.1
+          python pc/osm34.py build/rwanda.osm.pbf
+          cp build/kigali34.json pc/kigali34.json
+          npm install --ignore-scripts --no-audit --no-fund --no-save peerjs@1.5.5
+          APPO_CACHED21=1 node pc/build.mjs
+          node pc/android16.mjs
+          test -s build/mobile16/index.html
+          test -s build/PC/Play.html
+          test -s build/PC/Game/models/body11.js
+      - name: Verify trips, cameras, boarding, earnings and destinations
+        run: |
+          set -e
+          node pc/test27.cjs build/PC/Game --races &
+          race_pc=$!
+          node pc/test27.cjs build/mobile16 --races &
+          race_android=$!
+          node pc/test15.cjs &
+          drive_pc=$!
+          node pc/test15.cjs build/mobile16 &
+          drive_android=$!
+          wait "$race_pc"
+          wait "$race_android"
+          wait "$drive_pc"
+          wait "$drive_android"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web36
+          path: build/mobile16
+          compression-level: 1
+      - name: Package PC
+        run: |
+          cd build/PC
+          zip -q -3 -r "$GITHUB_WORKSPACE/$PC" Play.html Game Readme.txt
+          unzip -tq "$GITHUB_WORKSPACE/$PC"
+          cd "$GITHUB_WORKSPACE"
+          sha256sum "$PC" > PC-SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc36
+          path: |
+            Appo-Kigali-Rush-36.0.0-PC.zip
+            PC-SHA256.txt
+          compression-level: 0
   chrome:
+    needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        edition: [pc]
+        edition: [pc, mobile]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,14 +88,168 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download released V35
+      - uses: actions/download-artifact@v4
+        if: matrix.edition == 'mobile'
+        with:
+          name: web36
+          path: build/mobile16
+      - uses: actions/download-artifact@v4
+        if: matrix.edition == 'pc'
+        with:
+          name: pc36
+      - name: Check and unpack the PC ZIP
+        if: matrix.edition == 'pc'
         run: |
-          base=https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v35.0.0
-          curl -fsSL --retry 3 -O "$base/$PC"
-          curl -fsSL --retry 3 "$base/SHA256SUMS.txt" | grep 'PC.zip' | sha256sum -c -
+          sha256sum -c PC-SHA256.txt
           mkdir -p build/PC
           unzip -q "$PC" -d build/PC
       - name: Drive taxi, bus and manual race in Chrome and open garage
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs "${{ matrix.edition }}"
+  pair:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc36
+      - uses: actions/download-artifact@v4
+        with:
+          name: web36
+          path: build/mobile16
+      - name: Two Chrome clients, PC ZIP vs Android assets
+        run: |
+          mkdir -p build/PC
+          unzip -q "$PC" -d build/PC
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0 peer@1.0.2
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)"
+          if ! node pc/pair36.cjs; then
+            echo 'Rush36 cloud attempt failed, testing local signalling'
+            "$NODE_PATH/.bin/peerjs" --port 9011 --path / &
+            server=$!
+            trap 'kill "$server" || true' EXIT
+            sleep 3
+            node pc/pair36.cjs --local
+          fi
+  apk:
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: web36
+          path: build/mobile16
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Assemble and verify Android test build
+        run: |
+          cmp build/mobile16/js/world25.js pc/world25.js
+          grep -F 'C.queueSpace(g,m.traffic,g.t)' build/mobile16/js/network15.js
+          grep -F 'R.life16.step(g,dt)' build/mobile16/js/network15.js
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          "$aapt" dump badging "$APK" > apk-badging.txt
+          grep -Fm1 'Appo Kigali Rush 36' apk-badging.txt
+          grep -F "versionName='36.0.0'" apk-badging.txt
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose "$APK"
+          unzip -tq "$APK"
+          unzip -p "$APK" assets/js/network15.js | cmp - build/mobile16/js/network15.js
+          unzip -p "$APK" assets/js/world25.js | cmp - pc/world25.js
+          unzip -p "$APK" assets/js/people21.js | cmp - pc/people21.js
+          unzip -p "$APK" assets/index.html | grep -F mobile16
+          sha256sum "$APK" > APK-SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk36
+          path: |
+            Appo-Kigali-Rush-36.0.0.apk
+            APK-SHA256.txt
+          compression-level: 0
+  emulator:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk36
+      - name: Launch the packaged offline game in an Android 14 WebView
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          test -c /dev/kvm
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n rush36 -k "system-images;android-34;google_apis;x86_64" --device pixel_4
+          emulator -list-avds | grep -Fx rush36
+          emulator -avd rush36 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none > emulator.log 2>&1 &
+          pid=$!
+          trap 'adb emu kill || true; tail -20 emulator.log' EXIT
+          sleep 6
+          kill -0 "$pid"
+          timeout 120 adb wait-for-device
+          for n in {1..100}; do
+            if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell getprop sys.boot_completed | grep 1
+          adb shell input keyevent 82
+          adb shell wm size 720x1280
+          adb shell wm density 300
+          adb install -t "$APK"
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb logcat -c
+          adb shell am start -W -n com.appo.roadwarrior.kigalirush.appo36/com.appo.roadwarrior.MainActivity
+          for n in {1..90}; do
+            adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
+            if grep -Fq 'Menu ready' app.log; then break; fi
+            sleep 2
+          done
+          sleep 5
+          adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
+          cat app.log
+          grep -Fq 'Menu ready' app.log
+          adb shell pidof com.appo.roadwarrior.kigalirush.appo36
+          if grep -Eq 'FATAL EXCEPTION|Uncaught|WebGL initialization failed' app.log; then exit 1; fi
+
+  release:
+    needs: [chrome, emulator, pair]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc36
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk36
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat PC-SHA256.txt APK-SHA256.txt > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release create kigali-v36.0.0 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V36.0.0 · Kigali Realism" --notes "Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. Friendly matches with ghost contact. Try Grand Prix 30 offline.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease

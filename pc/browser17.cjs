@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-35-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-36-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -119,11 +119,11 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),1);
      for(let j=0;j<5;j++)await p.locator('#tune29 button').filter({hasText:'Body •'}).first().evaluate(el=>el.click());
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),6);
-     await p.locator('#plate33').fill('RWA 035 A');
+     await p.locator('#plate33').fill('RWA 036 A');
      await click('#tune29 button');
-     assert.equal(await p.locator('#plate33').inputValue(),'RWA 035 A');
+     assert.equal(await p.locator('#plate33').inputValue(),'RWA 036 A');
      await p.locator('#service29 button').filter({hasText:'Save plate'}).first().evaluate(el=>el.click());
-     await click('#done29');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(3700);assert.equal(await p.locator('.garage [data-act=plate]').first().textContent(),'RWA 035 A');await snap('VIRUNGA');
+     await click('#done29');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(3700);assert.equal(await p.locator('.garage [data-act=plate]').first().textContent(),'RWA 036 A');await snap('VIRUNGA');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
      await click('#service29 button');
      await p.waitForFunction(()=>!!RW.life16.state().g?.world15?.lesson29);
