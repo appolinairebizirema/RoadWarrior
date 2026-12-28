@@ -21,6 +21,14 @@ jobs:
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v33.0.0"
           curl -fLsS --retry 3 -O "$base/Appo-Kigali-Rush-33.0.0-PC.zip"
           curl -fLsS --retry 3 "$base/SHA256SUMS.txt" | grep 'PC.zip' | sha256sum -c -
+          mkdir -p build/PC
           unzip -q Appo-Kigali-Rush-33.0.0-PC.zip -d build/PC
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs pc
+  map:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          curl -fLsS --max-time 100 -o rwanda.osm.pbf https://download.geofabrik.de/africa/rwanda-latest.osm.pbf
+          ls -l rwanda.osm.pbf
+          pip install osmium numpy scipy
