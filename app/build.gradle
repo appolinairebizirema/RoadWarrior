@@ -12,7 +12,7 @@ android {
         applicationId "com.appo.roadwarrior.kigalirush.appo38"
         minSdk 21
         targetSdk 34
-        versionCode 3800
-        versionName "38.0.0"
+        versionCode 3801
+        versionName "38.0.1"
     }
 }

@@ -4,7 +4,7 @@ const L=()=>R.life16;
 let active;
 function close(){
  const s=active;active=null;if(!s)return;
- clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
+ clearTimeout(s.deadline);clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
  if(s.m&&L().state().g?.world15===s.m)L().state().action('home');
 }
 function open(dialog,host,code,name,track,server){
@@ -17,10 +17,11 @@ function open(dialog,host,code,name,track,server){
    if(active!==s)return;
    close();R.rush36.menu(msg);
  };
+ s.deadline=setTimeout(()=>fail('Group timed out · Try another network or a trusted relay'),45000);
  const rx=p=>{
    if(active!==s||!p)return;
    if(p.k==='error')return fail(String(p.reason||'Room unavailable').slice(0,90));
-   if(p.k==='id')s.id=p.id;
+   if(p.k==='id'){clearTimeout(s.deadline);s.id=p.id}
    if(p.k==='list'&&Array.isArray(p.names)&&!s.m){
      label.textContent='GROUP '+code+' · '+p.names.length+'/8 · '+p.names.join(' / ').slice(0,150);
      start.hidden=!host;start.disabled=p.names.length<2;
@@ -57,12 +58,12 @@ function open(dialog,host,code,name,track,server){
    try{s.ws=new WebSocket(server)}catch{return fail('Invalid relay address')}
    s.send=p=>{if(s.ws.readyState===1)s.ws.send(JSON.stringify(p))};
    s.ws.onopen=()=>s.send({k:'join',host,code,track,name});
-   s.ws.onmessage=e=>{if(e.data.length<10000)rx(JSON.parse(e.data))};
+   s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
  const roomId='appokr38-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,{debug:1});
- peer.on('error',e=>{if(!s.m||!host)fail('Group · '+e.type)});
+ peer.on('error',e=>{if(!host||!s.room)fail('Group · '+e.type)});
  peer.on('open',()=>{
    if(active!==s)return;
    if(host){
@@ -77,7 +78,7 @@ function open(dialog,host,code,name,track,server){
    }else{
      const c=peer.connect(roomId,{reliable:true,serialization:'json'});
      s.send=p=>{if(c.open&&c.bufferSize<8)c.send(p)};
-     c.on('open',()=>s.send({k:'name',name}));c.on('data',rx);c.on('close',()=>fail('Host disconnected'));
+     c.on('open',()=>s.send({k:'name',name}));c.on('data',p=>{rx(p);if(p?.k==='id')s.send({k:'name',name})});c.on('close',()=>fail('Host disconnected'));
    }
  });
 }

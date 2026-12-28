@@ -3,7 +3,7 @@
 'use strict';
 function room(track,clock=Date.now){
  const members=new Map();
- let go=0;
+ let roomFinish=0,go=0;
  function sendAll(p){for(const m of members.values())m.send(p)}
  function list(){
    sendAll({k:'list',names:[...members.values()].map(m=>m.name),track});
@@ -25,7 +25,9 @@ function room(track,clock=Date.now){
    if(p.k!=='drive'||t-m.last<40||m.time)return;
    if(![p.x,p.z,p.y,p.a,p.v,p.d,p.finish].every(Number.isFinite)||Math.abs(p.x)>25000||Math.abs(p.z)>25000||Math.abs(p.y)>4000||Math.abs(p.a)>1e4||Math.abs(p.v)>160||p.d<0||p.d>200000||p.finish<100||p.finish>200000)return;
    if(p.d>15+Math.max(0,t-go)*.16||p.d>m.d+18+Math.max(0,t-(m.last||go))*.16)return;
-   if(!m.finish)m.finish=p.finish;
+   if(m.owner&&!roomFinish)roomFinish=p.finish;
+   if(!roomFinish||Math.abs(roomFinish-p.finish)>2)return;
+   m.finish=roomFinish;
    m.last=t;m.d=p.d;
    if(p.done&&p.d>=m.finish-4&&t>go)m.time=(t-go)/1000;
    m.car={id,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
