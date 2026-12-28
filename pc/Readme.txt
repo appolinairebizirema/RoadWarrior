@@ -1,7 +1,13 @@
-Appo Kigali Rush V33.0.0 · Kigali Living World
+Appo Kigali Rush V34.0.0 · Kigali Living World
 Appolinaire Bizi-P
 
-V33 test guide
+V34 test guide
+- Pro → Body → Intare GT. Check the custom plate in the garage. Close resets the panels and lift.
+- Grand Prix 20 has 19 rivals. Steer and brake manually.
+- Search local places offline. Pins approximate nearby road nodes. Times assume 30 km/h. Coverage varies, including building heights, access lanes and terrain.
+- Map additions © OpenStreetMap contributors (ODbL), Rwanda extract via Geofabrik. See https://www.openstreetmap.org/copyright and pc/osm34.py for processing.
+
+V33 features
 - Garage → Pro → Body → Inkuba XR. Enter up to 10 letters, numbers and spaces and select Save plate. In Walk use A/D to circle and W/S to approach or back away.
 - Map. Enter + to browse nearby intersections or separate two street names with +. Use the star to save up to 20 stops or pins. This uses the existing offline OSM extract.
 - Reverse in city driving to see projected steering guidelines. These are visual estimates.

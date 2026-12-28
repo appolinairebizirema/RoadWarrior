@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   33',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   34',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -143,6 +143,7 @@ C.tools=v=>{
  });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
+ option('Close',()=>{state.solo=0;state.panel31=0;state.rear30=false;v.doors=false;v.boot=false;state.up=false;state.view29=0;state.zoom=1});
  option('Lift',el=>{state.up=!state.up;el.textContent=state.up?'Lower':'Lift'});
  option('LED',()=>state.lamps=!state.lamps);
  option('−',()=>state.zoom=Math.min(1.24,state.zoom+.09));
@@ -156,7 +157,14 @@ C.studio=(v,t)=>{
  const s=v.studio26??=build(),{room,camera,shadow,mirror,person}=s;
  const h=v.hero,b=h.userData.body,u=b.userData,old=h.parent,p=h.position.clone(),q=h.quaternion.clone(),y=b.position.y;
  person.pose(t,0,0,0,.8+.15*Math.sin(t*3));
- camera.aspect=v.camera.aspect;camera.position.set(0,2.36,7.28*s.zoom);
+ const plate34=document.querySelector('.garage [data-act=plate]');
+ const custom34=R.life16.wallet.parts29?.[v.carId]?.plate33;
+ if(plate34){
+   plate34.dataset.base??=plate34.textContent;
+   const val=custom34||plate34.dataset.base;
+   if(plate34.textContent!==val)plate34.textContent=val;
+ }
+ camera.aspect=v.camera.aspect;camera.position.set(0,2.36,8.58*Math.max(1,1.48/camera.aspect)*s.zoom);
  if(s.view29){
    const [x,y,z]=[[0,0,0],[2.1,1.64,-5.9],[-1.78,1.78,5.85],[5.9,1.36,.07],[.001,8,.05],[1.4,.23,3.35]][s.view29];
    camera.position.set(x,y,z).multiplyScalar(s.zoom).applyAxisAngle(T.Object3D.DEFAULT_UP,v.angle);
@@ -171,7 +179,7 @@ C.studio=(v,t)=>{
    camera.position.set(Math.sin(s.angle33)*d,1.58,Math.cos(s.angle33)*d);
    camera.lookAt(0,1,0);
  }
- camera.translateX(camera.position.length()*camera.aspect*.166);camera.updateProjectionMatrix();
+ camera.translateX(camera.position.length()*camera.aspect*.131);camera.updateProjectionMatrix();
  s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
  s.lift.rotation.y=v.angle;
  for(const ram of s.legs){

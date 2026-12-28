@@ -19,7 +19,7 @@ export default function extend(game,network){
  stops[5]=35260; // Nyabugogo service lane, off KN 1
  const R={clamp:(x,a,b)=>Math.max(a,Math.min(x,b))};
  new Function('RW','Kigali15','window',network)(R,map,{City19:city});
- const N=R.network15;
+ let N=R.network15;
  // Pick well-spaced named street nodes, keeping the first 61 IDs stable.
  const seen=new Set(names),anchor=stops.slice(0,53);
  const candidates=N.edges.filter(e=>!e.dirt&&!e.roundabout&&e.kind>=1&&e.len>16&&/^(KN|KG|KK) [0-9]/.test(e.name));
@@ -90,6 +90,51 @@ export default function extend(game,network){
  stops[14]=31872; // Muhima, KN 11
  stops[3]=55192;  // KCC, KG 644
  stops[1]=60430;  // Remera, KG 109
+ // Add cul-de-sacs after the legacy stop selection so save IDs remain stable.
+ const source34='pc/kigali34.json';
+ if(fs.existsSync(source34)){
+   const [lanes,outlines,places]=JSON.parse(fs.readFileSync(source34,'utf8'));
+   const oldCount=links.length;
+   const endPins=[];
+   for(const [anchor,name,path34] of lanes){
+     if(stops.includes(anchor)||!path34.length)continue;
+     const label=name||'Local access '+(endPins.length+1);
+     let streetId=streets.indexOf(label);
+     if(streetId<0)streetId=streets.push(label)-1;
+     let from=anchor;
+     for(const [x,z] of path34){
+       const p=points[from],length=Math.hypot(x-p[0],z-p[1]);
+       if(length<1)continue;
+       const h=N.nearest(x,z,N.near(x,z,4))?.h??p[2];
+       const to=points.push([x,z,p[2]+R.clamp(h-p[2],-length*.12,length*.12)])-1;
+       links.push([from,to,1,streetId]);from=to;
+     }
+     if(from!==anchor)endPins.push([label,from]);
+   }
+   // Reject duplicate or overlapping building rectangles before lane clearance checks.
+   const occupied=new Map();
+   function reserve(row,existing){
+     const [x,z,,, ...outline]=row;
+     const X=outline.filter((_,i)=>i%2===0),Z=outline.filter((_,i)=>i%2);
+     const l=x+Math.min(...X),r=x+Math.max(...X),t=z+Math.min(...Z),b=z+Math.max(...Z);
+     const cells=[];
+     for(let i=Math.floor(l/50);i<=Math.floor(r/50);i++)for(let j=Math.floor(t/50);j<=Math.floor(b/50);j++){
+       const key=i+','+j;
+       if(!occupied.has(key))occupied.set(key,[]);
+       const entries=occupied.get(key);
+       if(!existing&&entries.some(a=>a[0]<r&&a[1]>l&&a[2]<b&&a[3]>t))return false;
+       cells.push(entries);
+     }
+     for(const cell of cells)cell.push([l,r,t,b]);
+     return true;
+   }
+   for(const row of city[3])reserve(row,true);
+   for(const row of outlines)if(reserve(row,false))city[3].push(row);
+   city[7]=[...endPins,...places];city[8]=[oldCount,endPins.length];
+   new Function('RW','Kigali15','window',network)(R,map,{City19:city});
+   N=R.network15;
+   console.log('V34 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
+ }
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){
    const tree=N.route(i);

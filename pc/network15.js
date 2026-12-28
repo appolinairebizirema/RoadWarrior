@@ -73,7 +73,9 @@ function crossings33(){
  }
  return junctions33;
 }
+const labels34=new Map((window.City19[7]||[]).map(([name,i])=>[-1-i,name.replace(/[<>&]/g,'')]));
 function label(id){
+ if(labels34.has(id))return labels34.get(id);
  if(id>=0)return names[id];
  if(markers29.has(id))return markers29.get(id);
  const p=points[stopNode(id)];return nearest(p[0],p[1]).e.name||'Map pin';

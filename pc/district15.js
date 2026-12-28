@@ -577,7 +577,9 @@ function district(v,g){
        float throw32=smoothstep(1.45,3.2,ahead32)*(1.-smoothstep(6.,37.,ahead32));
        outgoingLight+=lamp32.x*vec3(.48,.52,.57)*beams32*throw32*(.43+.57*roadRain);
        outgoingLight+=lamp32.y*vec3(.41,.012,.003)*exp(-1.6*abs(side32-.71)-.93*abs(ahead32+2.52));
-       outgoingLight*=1.-.36*(1.-smoothstep(.61,1.4,side32))*(1.-smoothstep(1.22,2.73,abs(ahead32)))*lamp32.z;
+       float trail34=exp(-3.7*abs(side32-.73)-.36*abs(ahead32+3.55));
+       outgoingLight+=roadRain*lamp32.y*vec3(.57,.016,.005)*trail34;
+       outgoingLight*=1.-.46*(1.-smoothstep(.61,1.4,side32))*(1.-smoothstep(1.22,2.73,abs(ahead32)))*lamp32.z;
        if(turn33.x>.5){
          float travel33=-ahead32-turn33.z;
          if(travel33>0.&&travel33<5.2){

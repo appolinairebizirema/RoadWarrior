@@ -42,9 +42,10 @@ function openMap(g){
  input.placeholder='Shaka ahantu · '+roads.size+' streets';
  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
  const index=[...roads].map(([name,e])=>[name,e.pin29,norm(name)]);
+ for(const [title,node] of window.City19[7]||[])index.push([title,-1-node,norm(title)]);
  const junctions=N.crossings33().map(([title,id])=>[title,id,norm(title)]);
  const wallet=R.life16.wallet,stars=wallet.stars33??=[];
- input.placeholder='KN 1 + KN 3 · '+junctions.length+' junctions';
+ input.placeholder='KN 1 + KN 3 · '+(window.City19[7]||[]).length+' places';
  $('#star33').onclick=()=>{
    const k=stars.indexOf(selected);
    if(k>=0)stars.splice(k,1);else{stars.unshift(selected);stars.splice(20)}
@@ -108,14 +109,14 @@ function openMap(g){
    }
    dot([m.x,m.z],'white',11);
    via.forEach((id,i)=>{const pt=location(id),[x,y]=xy(pt);dot(pt,'#ffe270',15);ctx.fillStyle='#102533';ctx.font='bold 20px system-ui';ctx.fillText(String(i+1),x-6,y+7)});
-   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km · ↑ '+Math.round(climb32)+' m';
+   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km · ~'+Math.ceil(path.remaining/500)+' min (30 km/h) · ↑ '+Math.round(climb32)+' m';
  }
  function list(){
    const el=$('.places');el.replaceChildren();
    $('#star33').textContent=stars.includes(selected)?'★':'☆';
    const terms=input.value.split(/[+×]/).map(norm).filter(Boolean);
    if(input.value.includes('+')||input.value.includes('×')){
-     const hits=junctions.filter(([title])=>terms.every(t=>title.split(' × ').some(name=>norm(name).includes(t))));
+     const hits=junctions.filter(([title])=>{const names=title.split(' × ').map(norm);return terms.length<2?terms.every(t=>names.some(n=>n.includes(t))):terms.length===2&&names.some((a,i)=>a.includes(terms[0])&&names.some((b,j)=>j!==i&&b.includes(terms[1])))});
      hits.sort((a,b)=>N.dist(location(a[1]),[m.x,m.z])-N.dist(location(b[1]),[m.x,m.z]));
      for(const [title,id] of hits.slice(0,80)){
        const btn=document.createElement('button');btn.textContent=title;btn.style.width='100%';
@@ -434,7 +435,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-33-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-34-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }
