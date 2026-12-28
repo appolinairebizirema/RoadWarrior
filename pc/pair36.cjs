@@ -6,7 +6,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const pages=await Promise.all([false,true].map(async mobile=>{
      const p=await browser.newPage({bypassCSP:local,viewport:{width:660,height:384},hasTouch:mobile,isMobile:mobile});
      p.setDefaultTimeout(120000);
-     p.on('console',m=>{if(m.text().startsWith('Rush36')||m.text().includes('Refused to connect'))console.log(m.text().slice(0,150))});
+     p.on('console',m=>{if(m.text().startsWith('Rush36')||m.type()==='error')console.log(m.text().slice(0,150))});
      p.on('pageerror',e=>console.log('Client error',e.stack?.slice(0,460)));
      await p.addInitScript(({key,local})=>{
        localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)}));
@@ -19,6 +19,24 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      return p;
    }));
    const [a,b]=pages;
+   for(const p of pages)await p.evaluate(()=>{
+     const old=window.Peer;
+     window.Peer=class extends old{
+       constructor(...args){
+         super(...args);
+         this.on('error',e=>console.log('Rush36 peer error',e.type));
+         this.on('open',()=>console.log('Rush36 signalling open'));
+         this.on('connection',c=>this.check(c));
+       }
+       connect(...args){const c=super.connect(...args);this.check(c);return c}
+       check(c){
+         c.on('open',()=>console.log('Rush36 channel open'));
+         c.on('close',()=>console.log('Rush36 channel closed'));
+         const seen=new Set();
+         c.on('data',p=>{if(!seen.has(p.k)){seen.add(p.k);console.log('Rush36 received',p.k)}});
+       }
+     };
+   });
    const click=(p,q)=>p.locator(q).first().evaluate(el=>el.click());
    const both=fn=>Promise.all(pages.map(fn));
    const until=async(p,fn,timeout=150000)=>{
@@ -37,7 +55,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      if(!quick){
        await click(a,'#create36');
        await until(a,()=>document.querySelector('#msg36')?.textContent.startsWith('ROOM CODE'),50000);
-       const code=(await a.locator('#msg36').innerText()).slice(-8);
+       const code=(await a.locator('#msg36').textContent()).slice(-8);
        await b.locator('#code36').fill(code);await click(b,'#join36');
      }else{
        await click(a,'#quick36');

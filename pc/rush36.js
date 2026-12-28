@@ -57,7 +57,7 @@ function connect(s,host){
  const old=s.peer;s.peer=null;old?.destroy();
  s.host=host;s.since=now();s.waiting=false;
  show(s.quick?'Quick Match…':'Connecting…');
- const peer=s.peer=new Peer(host?s.room:undefined,{debug:0});
+ const peer=s.peer=new Peer(host?s.room:undefined,{debug:1});
  peer.on('error',e=>{
    if(S!==s||s.peer!==peer||s.conn?.open)return;
    if(s.recover){s.peer=null;peer.destroy();s.retryAt=now()+2200;return}
@@ -88,7 +88,9 @@ function attach(s,c){
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
    if(s.host)s.resume??='appokr36-rejoin-'+token()+token();
-   c.send({k:'hello',name:s.name,mode:s.mode,track:s.track,resume:s.host?s.resume:null});
+   s.helloAt=0;
+   if(!s.world)show('Connected · syncing…');
+   if(s.host)greet(s);
  });
  c.on('data',p=>{if(S===s&&s.conn===c&&p&&typeof p==='object')receive(s,p)});
  const drop=()=>{
@@ -110,6 +112,10 @@ function send(s,p){
  if(s.conn?.open&&s.conn.bufferSize<12)try{s.conn.send(p)}catch{}
 }
 
+function greet(s){
+ s.helloAt=now();
+ send(s,{k:'hello',name:s.name,mode:s.mode,track:s.track,resume:s.resume});
+}
 function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
@@ -118,13 +124,15 @@ function receive(s,p){
      s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
-   if(!s.world&&s.host)start(s);
+   if(!s.host){greet(s);return}
+   if(p.resume!==s.resume)return;
+   if(!s.world)start(s);
    else if(s.again)send(s,{k:'again',round:s.round});
    return;
  }
  if(p.k==='ping')return send(s,{k:'pong',t:p.t});
  if(p.k==='pong'&&Number.isFinite(p.t)){s.ping=Math.round(now()-p.t);return}
- if(p.k==='leave'){s.left=true;s.lost='Player left';s.lost='Player left';return}
+ if(p.k==='leave'){s.left=true;s.lost='Player left';return}
  if(p.k==='start'&&!s.host&&s.other&&p.round===s.round+1&&(!s.world||s.again)){
    launch(s);send(s,{k:'ready',round:s.round});return
  }
@@ -149,7 +157,7 @@ function launch(s){
  if(box?.open)L().close();box=null;
  if(free)L().state().action('open15');else R.cup25.online36(s);
  const g=L().state().g,m=s.world=g.world15;
- s.last=now();m.round36=s.round;
+ s.startAt=s.last=now();m.round36=s.round;
  if(free){
    m.target=14;R.network15.reset(m,5);
    const pos=R.network15.points[m.path.find(i=>i!==R.network15.stops[5])];
@@ -186,7 +194,15 @@ function tick(s){
  // A slow WebGL frame can stall both event loops while packets queue.
  if(t-s.last>90000){if(s.world)recover(s);else error(s,'Connection lost');return}
  if(!s.lastPing||t-s.lastPing>1600){s.lastPing=t;send(s,{k:'ping',t})}
- if(!s.world)return;
+ if(!s.world){
+   if(s.host&&t-s.helloAt>1200)greet(s);
+   return
+ }
+ if(!s.go&&t-(s.startAt||0)>1400){
+   s.startAt=t;
+   if(s.host)send(s,{k:'start',round:s.round});
+   else send(s,{k:'ready',round:s.round});
+ }
  const {page,g}=L().state(),m=s.world,c=m.cup;
  if(page==='home'||g?.world15!==m){send(s,{k:'leave'});end();return}
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);

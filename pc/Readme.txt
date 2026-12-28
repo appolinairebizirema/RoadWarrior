@@ -1,4 +1,4 @@
-Appo Kigali Rush V36.0.0 · Kigali Realism
+Appo Kigali Rush V36.0.1 · Kigali Realism
 Appolinaire Bizi-P
 
 V36 • Rush Link

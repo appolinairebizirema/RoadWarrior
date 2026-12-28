@@ -1,4 +1,4 @@
-# Appo Kigali Rush V36.0.0 · Kigali Realism
+# Appo Kigali Rush V36.0.1 · Kigali Realism
 Appolinaire Bizi-P
 
 V36 • Rush Link
@@ -58,7 +58,7 @@ Earlier controls
 
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.0/Appo-Kigali-Rush-36.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.0/Appo-Kigali-Rush-36.0.0.apk)
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.1/Appo-Kigali-Rush-36.0.1-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v36.0.1/Appo-Kigali-Rush-36.0.1.apk)
 
 Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 
