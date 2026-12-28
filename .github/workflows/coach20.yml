@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-39.0.0-PC.zip
-  APK: Appo-Kigali-Rush-39.0.0.apk
+  PC: Appo-Kigali-Rush-39.0.1-PC.zip
+  APK: Appo-Kigali-Rush-39.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -29,10 +29,8 @@ jobs:
           node pc/check38.cjs
           node pc/cache21.mjs
           mkdir -p build
-          curl -fLsS --retry 7 --retry-all-errors --retry-delay 8 --connect-timeout 16 --max-time 115 -o build/rwanda.osm.pbf https://download.geofabrik.de/africa/rwanda-latest.osm.pbf
-          sha256sum build/rwanda.osm.pbf
-          pip install osmium==4.4.0 numpy==2.5.5 scipy==1.18.1
-          python pc/osm34.py build/rwanda.osm.pbf
+          gzip -dc pc/kigali39.json.gz > build/kigali34.json
+          echo 'e222549307eac9473bf16b0d5ec5d21d1ea2bed2b2487c4cfd4ff4f94ffac223  build/kigali34.json' | sha256sum -c -
           cp build/kigali34.json pc/kigali34.json
           npm install --ignore-scripts --no-audit --no-fund --no-save peerjs@1.5.5 ws@8.18.3
           node pc/relaytest38.cjs
@@ -59,7 +57,7 @@ jobs:
         with:
           name: pc39
           path: |
-            Appo-Kigali-Rush-39.0.0-PC.zip
+            Appo-Kigali-Rush-39.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
   chrome:
@@ -183,7 +181,7 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$aapt" dump badging "$APK" > apk-badging.txt
           grep -Fm1 'Appo Kigali Rush 39' apk-badging.txt
-          grep -F "versionName='39.0.0'" apk-badging.txt
+          grep -F "versionName='39.0.1'" apk-badging.txt
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
@@ -196,7 +194,7 @@ jobs:
         with:
           name: apk39
           path: |
-            Appo-Kigali-Rush-39.0.0.apk
+            Appo-Kigali-Rush-39.0.1.apk
             APK-SHA256.txt
           compression-level: 0
   emulator:
@@ -268,4 +266,4 @@ jobs:
         run: |
           cat PC-SHA256.txt APK-SHA256.txt > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          gh release create kigali-v39.0.0 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V39.0.0 · Kigali Online Evolution" --notes "Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V39. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 17 new original GLB body shells, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease
+          gh release create kigali-v39.0.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V39.0.1 · Kigali Online Evolution" --notes "Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V39. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 17 new original GLB body shells, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease

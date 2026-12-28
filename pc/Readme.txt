@@ -1,4 +1,4 @@
-Appo Kigali Rush V39.0.0 · Kigali Online Evolution
+Appo Kigali Rush V39.0.1 · Kigali Online Evolution
 Appolinaire Bizi-P
 
 PC · Extract everything and open Play.html. Android · Install the separate V39 test APK.
@@ -8,6 +8,8 @@ Private 1v1 rooms offer optional voice. Both drivers must enable the microphone.
 Garage → Pro opens 41 inspired styles and Factory. Individual glass, wheels and trim are assembled in Three.js around original body shells. New designs are approximations, not official models.
 Siganwa → Career offers 20 stages. GPS includes nearby mapped crossings and services. Zoom in to see points. Coverage is partial and traffic signals are map markers, not live traffic data. OpenStreetMap contributors, ODbL.
  
+V39.0.1 ships a reproducible Kigali extract, pc/kigali39.json.gz (gzip JSON, ODbL 1.0, © OpenStreetMap contributors, https://www.openstreetmap.org/copyright). Source: Geofabrik Rwanda, 2026-12-28 download SHA256 2a7110f67189b36e069534511b4fc627266e0f2771bfdc4cec5ac9a7b3e399fa. Refresh via pc/osm34.py with the Rwanda PBF, recompress build/kigali34.json and update the workflow digest.
+
 Earlier notes
 Appo Kigali Rush V38.0.0 · Ultimate Kigali Edition
 Appolinaire Bizi-P
