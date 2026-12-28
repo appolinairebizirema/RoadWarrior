@@ -461,7 +461,7 @@ function hud(page,g){
      case 'lock29':m.lock29=!m.lock29;break;
      case 'walk17':if(!m.lock29)L.walk(g);break;
      case 'fleet17':L.fleet(g,state().view);break;
-     case 'voice17':wallet.voice=!wallet.voice;save();if(wallet.voice){m.hide27=false;L.speak(g,true)}else window.speechSynthesis?.cancel();break;
+     case 'voice17':wallet.voice38=false;wallet.voice=!wallet.voice;save();if(wallet.voice){m.hide27=false;L.speak(g,true)}else window.speechSynthesis?.cancel();break;
      case 'look27':
        if(m.look27!==undefined)delete m.look27;
        else if(g.v<.12&&R.site27(m)){m.orbit22=false;m.cam=0;m.look27=R.site27(m)[0]}

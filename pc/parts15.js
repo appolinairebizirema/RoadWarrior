@@ -112,13 +112,13 @@ R.split15=function(body,id,len,mesh,rims=0){
  });
  glazing.forceSinglePass=true;u.glass18=glazing;
  mesh.material.side=T.DoubleSide;
- u.paint31={value:0};u.wet31={value:0};
+ u.damage38={value:0};u.paint31={value:0};u.wet31={value:0};
  mesh.material.onBeforeCompile=program=>{
    Object.assign(program.uniforms,u.surface17);
-   program.uniforms.finish15=u.finish15;program.uniforms.paint31=u.paint31;program.uniforms.wet31=u.wet31;
+   program.uniforms.damage38=u.damage38;program.uniforms.finish15=u.finish15;program.uniforms.paint31=u.paint31;program.uniforms.wet31=u.wet31;
    program.uniforms.liveCube16=R.rig.probeMap;
    program.uniforms.liveMix16=R.rig.probeMix;
-   const header='uniform float paint31,wet31;uniform vec3 finish15; varying vec3 shell15;\n';
+   const header='uniform float paint31,wet31,damage38;uniform vec3 finish15; varying vec3 shell15;\n';
    program.vertexShader=header+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      shell15=position;
      float impact15=smoothstep(.62,.88,position.x*finish15.y)*exp(-pow(abs(position.z+.38),2.)*2.);
@@ -184,6 +184,15 @@ R.split15=function(body,id,len,mesh,rims=0){
      float finish31=paint31<.5?.215:paint31<1.5?.48:paint31>3.5?.73:.115;
      roughnessFactor=mix(roughnessFactor,finish31,panel17*.88);
      roughnessFactor=mix(roughnessFactor,.055,drops31*panel17);
+     if(damage38>.015){
+       vec2 scuff38=vec2(coord17.z,coord17.y);
+       float scrape38=sin(scuff38.x*31.)*.009+scuff38.y+scuff38.x*.17;
+       float hit38=1.-smoothstep(.012,.04+damage38*.12,abs(scrape38-.39));
+       float chips38=fract(sin(dot(floor(scuff38*vec2(44.,355.)),vec2(7.63,41.27)))*3245.72);
+       float mark38=hit38*side17*panel17*smoothstep(.97-damage38*.54,1.,chips38);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.27,.24),mark38);
+       roughnessFactor=mix(roughnessFactor,.89,mark38);
+     }
      roughnessFactor=mix(mix(roughnessFactor,.09,glass17),.84,rubber17);
      metalnessFactor=mix(metalnessFactor,paint31>1.5?.63:.34,panel17)*(1.-glass17)*(1.-rubber17);
      #include <lights_physical_fragment>

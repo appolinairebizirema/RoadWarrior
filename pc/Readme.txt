@@ -10,6 +10,8 @@ Extract the PC ZIP and open Play.html. On Android install the test APK. Use V38 
 • GPS → Neighbourhoods, public services, car shops or fitness. Voice uses device speech support and English cues. Map data © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright . Coverage, positions, building shapes, access and routing are approximate. For play only.
 • Optional relay for operators. Install ws 8 and run node pc/relay38.cjs behind a TLS reverse proxy to 127.0.0.1:8038. Enter the same wss:// address on all devices. No hosted relay is bundled.
  
+• Siganwa → Career. Seven stages, from a Nyabugogo sprint to a 32-car Grand Prix. Earn stage bonuses by meeting the target position. Repair damage in Garage. Use Voice EN in the map for English, or Voice GPS in the car for Kinyarwanda where supported.
+
 Earlier version notes follow.
 
 Appo Kigali Rush V37.0.0 · Kigali Realism

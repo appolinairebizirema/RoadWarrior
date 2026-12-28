@@ -139,7 +139,7 @@ function bind(get){
      e.preventDefault();
      if(g?.world15){
        const life=RW.life16,m=g.world15;
-       life.wallet.voice=m.hide27||!life.wallet.voice;
+       life.wallet.voice=m.hide27||!life.wallet.voice;life.wallet.voice38=false;
        if(life.wallet.voice){m.hide27=false;life.speak(g,true)}
        else window.speechSynthesis?.cancel();
        life.save();say(life.wallet.voice?'Voice GPS • On':'Voice GPS • Off');return;
@@ -222,6 +222,7 @@ function setup(v,g,t,hero,cockpit){
    v.camera.rotateX(g.ride.pitch*.22+Math.min(1,g.v/28)*.0019*Math.sin(39*t));
    v.camera.rotateZ(-g.ride.roll*.22);
  }
+ if(u.damage38)u.damage38.value=Math.min(1,Math.max((RW.life16?.wallet?.wear||0)/100,g?.maxHp?1-g.hp/g.maxHp:0));
  if(u.paint14){
    u.lamps14.color.setHex(g?.braking?0xff6848:0xc41528);
    const tex=V13.maps.pano13.value;

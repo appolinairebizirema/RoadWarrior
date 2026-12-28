@@ -222,6 +222,7 @@ C.studio=(v,t)=>{
    if(u.glass18)u.glass18.uniforms.tint18.value=[.23,.085,.44][R.life16.wallet.parts29?.[v.carId??0]?.glass37||0];
    if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[v.carId??0]?.finish31||0;
    const washing=performance.now()-(s.wash31??-10000);
+   if(u.damage38)u.damage38.value=(R.life16.wallet.wear||0)/100;
    if(u.wet31)u.wet31.value=R.clamp(2-washing/2800,0,1);
    if(!s.water31&&washing<5600){
      const positions=new Float32Array(3*450);

@@ -30,11 +30,11 @@ function openMap(g){
  const mode31=()=>$('#main31').textContent=['Shortest','Main','Less climb'][+main31];
  mode31();$('#main31').onclick=()=>{main31=(+main31+1)%3;mode31();drawMap()};
  const voice=$('#voice38');
- voice.textContent=window.speechSynthesis?(R.life16.wallet.voice38?'Voice ✓':'Voice'):'No voice';
+ voice.textContent=window.speechSynthesis?(R.life16.wallet.voice38?'EN ✓':'Voice EN'):'No voice';
  voice.disabled=!window.speechSynthesis;
  voice.onclick=()=>{
-   const w=R.life16.wallet;w.voice38=!w.voice38;R.life16.save();
-   voice.textContent=w.voice38?'Voice ✓':'Voice';
+   const w=R.life16.wallet;w.voice38=!w.voice38;if(w.voice38){w.voice=false;m.hide27=false}R.life16.save();
+   voice.textContent=w.voice38?'EN ✓':'Voice EN';
    speechSynthesis.cancel();if(w.voice38)speechSynthesis.speak(new SpeechSynthesisUtterance('Navigation on'));
  };
  const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12],[5,6,7,8,43,1,2,4,9,5],[47,45,43,49],[0,1,11,3,12,6]];
@@ -413,7 +413,7 @@ function guidance38(m,t){
  m.next38=t+.4;m.cue38='';
  const say=(key,msg)=>{
    m.cue38=msg;
-   if(!R.life16?.wallet?.voice38||!window.speechSynthesis||m.spoken38===key||speechSynthesis.speaking)return;
+   if(m.hide27||m.foot||!window.SpeechSynthesisUtterance||!R.life16?.wallet?.voice38||!window.speechSynthesis||m.spoken38===key||speechSynthesis.speaking)return;
    m.spoken38=key;const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';speechSynthesis.speak(u);
  };
  if(m.arrived)return say('end'+m.target,'Destination reached');

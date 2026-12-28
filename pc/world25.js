@@ -2,6 +2,8 @@
 'use strict';
 const N=R.network15,P=N.points,L=R.life16,C=R.cup25={},clip=R.clamp;
 let config=['Sprint',0,3,1],series=null;
+const career38=[['Sprint',0,8],['400 m',0,1],['Street Masters',1,5],['Mountain Rally',3,4],['Rain Cup',2,3],['Grand Prix 12',4,3],['Grand Prix 32',5,1]];
+let careerStart=false;
 const tours=[["Nyabugogo Challenge", 5, 14, 6], ["Airport Express", 34, 1, 3], ["Arena Night Race", 10, 11, 1], ["Mountain Challenge", 7, 8], ["Kigali Grand Prix", 3, 27, 4], ["City Tower Sprint", 6, 22, 27], ["Kigali Marathon", 5, 14, 6, 22, 27, 3, 1, 11, 10, 2, 4, 9, 5],["Airport Challenge",0,1,3],["Nyamirambo Street Race",7,18,17],["Gahanga Run",43,45,47],["Gisozi – Nyarutarama",9,4,30],["Gikondo – Masaka",38,43,49],["Nyabugogo – Nyamirambo",5,7],["Kimironko – BK Arena",2,10],["KCC – Airport",3,0],["Kacyiru – Downtown",4,6],["Kicukiro – Gahanga",43,47],["Masaka – Gikondo",49,43,38]];
 C.bind=()=>{
  const b=document.createElement('button');b.id='cup25';b.hidden=true;b.textContent='🏁  SIGANWA   ·   MANUAL';document.body.append(b);
@@ -14,7 +16,17 @@ C.bind=()=>{
   <label>Urwego<select><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label></div>
   <p>← → Yobora　 ↑ Umuriro　 ↓ Feri / Reverse<br>Kurikira imyambi. Gabanya umuvuduko mbere y’ikoni. GPS ntikuyoborera.</p>
   <button id="online36" style="width:100%;background:#65f6cc;color:#042235;font-weight:800;margin-bottom:6px">RUSH LINK · ONLINE 1v1 / GROUP</button>
+  <button id="career38" style="width:100%;margin-bottom:6px;background:#19374a;color:#ffdf89"></button>
   <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>`;
+  const career=box.querySelector('#career38'),stage=L.wallet.career38||0;
+  const task=career38[stage];
+  career.textContent=task?'CAREER '+(stage+1)+'/7 · '+task[0]+' · Top '+task[2]:'CAREER ✓ · 7/7';
+  career.disabled=!task;
+  career.onclick=()=>{
+    if(!task)return;
+    config=[task[0],task[1],3,1];series=null;L.close();careerStart=true;
+    try{L.state().action('run25')}finally{careerStart=false}
+  };
   const fields=[...box.querySelectorAll('select')];
   fields.forEach((f,i)=>f.value=config[i]);
   (fields[0].onchange=()=>{fields[1].disabled=['Championship','400 m','800 m','1000 m','2000 m'].includes(fields[0].value);fields[2].disabled=!['Circuit','Endurance Pro'].includes(fields[0].value);
@@ -134,6 +146,7 @@ C.online36=s=>{
 };
 C.start=(g,args=config)=>{
  const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,['400 m','800 m','1000 m','2000 m'].includes(type)?0:series?series.round:route);
+ if(careerStart)c.stage38=L.wallet.career38||0;
  Object.assign(c,{hitAt:0,warn:0,reverseHold:0,rev:false,series,frames:[],record:0});
  Object.assign(c,{type,level,time:-3,laps:type==='Kigali 24H'?4:type==='Endurance Pro'?(count===10?10:5):type==='Endurance'?2:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
  const duel=['Pursuit','Police Pursuit'].includes(type)||['400 m','800 m','1000 m','2000 m'].includes(type);
@@ -366,6 +379,10 @@ function race(dt,i){
      if(series)L.wallet.cup27=series.round===6?null:{round:series.round+1,points:[...series.points]};
      if(c.rank===1&&!c.solo)L.wallet.trophies27=(L.wallet.trophies27||0)+1;
      c.podium=[...c.cars].filter(o=>!o.out).sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d).slice(0,3).map((o,i)=>['🥇','🥈','🥉'][i]+o.name).join(' ');
+     if(c.stage38!=null&&c.stage38===(L.wallet.career38||0)&&c.rank<=career38[c.stage38][2]){
+        L.wallet.career38=c.stage38+1;c.prize+=1000*(1+c.stage38);
+        c.podium='CAREER ✓ '+(c.stage38+1)+'/7 · '+c.podium;
+     }
      L.wallet.cash+=c.prize;L.save();
    }
  }

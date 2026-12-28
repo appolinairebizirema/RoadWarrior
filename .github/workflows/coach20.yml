@@ -34,7 +34,8 @@ jobs:
           pip install osmium==4.4.0 numpy==2.5.5 scipy==1.18.1
           python pc/osm34.py build/rwanda.osm.pbf
           cp build/kigali34.json pc/kigali34.json
-          npm install --ignore-scripts --no-audit --no-fund --no-save peerjs@1.5.5
+          npm install --ignore-scripts --no-audit --no-fund --no-save peerjs@1.5.5 ws@8.18.3
+          node pc/relaytest38.cjs
           APPO_CACHED21=1 node pc/build.mjs
           node pc/android16.mjs
           test -s build/mobile16/index.html
