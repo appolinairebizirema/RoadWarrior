@@ -1,34 +1,19 @@
-name: V33 baseline
+name: Kigali OSM preflight
 on:
   push:
     branches: [kigali-rush-v34]
 permissions:
   contents: read
 jobs:
-  chrome:
-    name: chrome (pc)
+  map:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Verify published V33 and play taxi, bus, race and garage
-        run: |
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/kigali-v33.0.0"
-          curl -fLsS --retry 3 -O "$base/Appo-Kigali-Rush-33.0.0-PC.zip"
-          curl -fLsS --retry 3 "$base/SHA256SUMS.txt" | grep 'PC.zip' | sha256sum -c -
-          mkdir -p build/PC
-          unzip -q Appo-Kigali-Rush-33.0.0-PC.zip -d build/PC
-          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
-          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(which google-chrome)" node pc/browser17.cjs pc
-  map:
-    runs-on: ubuntu-24.04
-    steps:
       - run: |
-          curl -fLsS --max-time 100 -o rwanda.osm.pbf https://download.geofabrik.de/africa/rwanda-latest.osm.pbf
-          ls -l rwanda.osm.pbf
-          pip install osmium numpy scipy
+          mkdir -p build
+          curl -fLsS --retry 2 --max-time 150 -o build/rwanda.osm.pbf https://download.geofabrik.de/africa/rwanda-latest.osm.pbf
+          sha256sum build/rwanda.osm.pbf
+          pip install osmium==4.4.0 numpy==2.5.5 scipy==1.18.1
+          python pc/osm34.py build/rwanda.osm.pbf
