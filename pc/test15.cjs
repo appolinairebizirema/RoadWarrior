@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 process.chdir(process.argv[2]||'build/PC/Game');
 global.window=global;if(fs.existsSync('js/mobile16.js'))global.mobile16=true;
 const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>()=>ctx});
-global.document={getElementById:noop,createElement:()=>({getContext:()=>ctx})};
+global.document={getElementById:noop,createElement:()=>({style:{},getContext:()=>ctx})};
 global.addEventListener=noop;
 global.localStorage={getItem:()=>null,setItem:noop};
 for(const file of ['vendor/three.min','js/routes13','js/drive13','js/heights14','js/drive14','js/race','js/models','js/concept','js/street','js/optics','js/landscape','js/view','js/city','js/cityview','js/work','js/coachwork','js/tour12']){
@@ -83,7 +83,7 @@ for(let style32=1;style32<=12;style32++){
 delete RW.life16.wallet.parts29;
 for(const name of ['ridge','lens','lighting','detail','verge','citylife'])vm.runInThisContext(fs.readFileSync('js/'+name+'.js','utf8'),{filename:name});
 global.innerWidth=1200;global.innerHeight=720;global.devicePixelRatio=1;
-document.head={append:noop};document.body={classList:{add:noop,remove:noop}};
+document.head={append:noop};document.body={append:noop,classList:{add:noop,remove:noop}};
 const events={};global.addEventListener=(k,f)=>events[k]=f;
 THREE.WebGLRenderer=class{constructor(){return new Proxy({extensions:{has:noop},capabilities:{isWebGL2:true,getMaxAnisotropy:()=>4},xr:{},shadowMap:{},getSize:v=>v.set(1200,720),getDrawingBufferSize:v=>v.set(1200,720)},{get:(t,k)=>t[k]??noop})}};
 vm.runInThisContext(fs.readFileSync('js/live15.js','utf8'));
