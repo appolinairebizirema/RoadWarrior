@@ -1,7 +1,13 @@
-# Appo Kigali Rush V34.0.0 · Kigali Living World
+# Appo Kigali Rush V35.0.0 · Kigali Realism
 Appolinaire Bizi-P
 
-V34 test guide
+V35 test guide
+- Garage → Pro → Body. Cycle past Intare GT for Virunga V8, Inyoni RS and Kivu Executive. Original procedural designs. Try Carbon paint, lamp and steering checks.
+- Use GPS categories for nearby services ordered by straight-line distance. Time estimates use route geometry, junctions, road width and rain. Pins use nearby road nodes. Map and access coverage are incomplete.
+- Grand Prix 24, Rain Masters 16 and Elimination 24 use manual steering. Reverse displays distance to nearby traffic only.
+- Earn 1200 RWF every third consecutive trip scoring 90 or better without fines or damage.
+
+V34 features
 - Pro → Body → Intare GT. Check the custom plate in the garage. Close resets the panels and lift.
 - Grand Prix 20 has 19 rivals. Steer and brake manually.
 - Search local places offline. Pins approximate nearby road nodes. Times assume 30 km/h. Coverage varies, including building heights, access lanes and terrain.
@@ -45,7 +51,7 @@ Earlier controls
 
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
-[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v34.0.0/Appo-Kigali-Rush-34.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v34.0.0/Appo-Kigali-Rush-34.0.0.apk)
+[PC ZIP](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v35.0.0/Appo-Kigali-Rush-35.0.0-PC.zip) · [Android test APK](https://github.com/appolinairebizirema/RoadWarrior/releases/download/kigali-v35.0.0/Appo-Kigali-Rush-35.0.0.apk)
 
 Extract the complete ZIP and open Play.html. The Android package is separate from V28.
 

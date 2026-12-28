@@ -1,7 +1,13 @@
-Appo Kigali Rush V34.0.0 · Kigali Living World
+Appo Kigali Rush V35.0.0 · Kigali Realism
 Appolinaire Bizi-P
 
-V34 test guide
+V35 test guide
+- Garage → Pro → Body. Cycle past Intare GT for Virunga V8, Inyoni RS and Kivu Executive. Original procedural designs. Try Carbon paint, lamp and steering checks.
+- Use GPS categories for nearby services ordered by straight-line distance. Time estimates use route geometry, junctions, road width and rain. Pins use nearby road nodes. Map and access coverage are incomplete.
+- Grand Prix 24, Rain Masters 16 and Elimination 24 use manual steering. Reverse displays distance to nearby traffic only.
+- Earn 1200 RWF every third consecutive trip scoring 90 or better without fines or damage.
+
+V34 features
 - Pro → Body → Intare GT. Check the custom plate in the garage. Close resets the panels and lift.
 - Grand Prix 20 has 19 rivals. Steer and brake manually.
 - Search local places offline. Pins approximate nearby road nodes. Times assume 30 km/h. Coverage varies, including building heights, access lanes and terrain.

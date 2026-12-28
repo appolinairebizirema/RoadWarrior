@@ -96,19 +96,27 @@ export default function extend(game,network){
    const [lanes,outlines,places]=JSON.parse(fs.readFileSync(source34,'utf8'));
    const oldCount=links.length;
    const endPins=[];
-   for(const [anchor,name,path34] of lanes){
-     if(stops.includes(anchor)||!path34.length)continue;
-     const label=name||'Local access '+(endPins.length+1);
+   for(const [anchor,name,path34,exit35] of lanes){
+     if(stops.includes(anchor)||stops.includes(exit35)||!path34.length)continue;
+     const label=name.replace(/[<>&]/g,'')||'Local access '+(endPins.length+1);
      let streetId=streets.indexOf(label);
      if(streetId<0)streetId=streets.push(label)-1;
      let from=anchor;
+     let distance35=0,total35=0;
+     if(exit35!=null){
+       let last=points[anchor];
+       for(const pt of [...path34,points[exit35]]){total35+=N.dist(last,pt);last=pt}
+       if(Math.abs(points[exit35][2]-points[anchor][2])>total35*.12)continue;
+     }
      for(const [x,z] of path34){
        const p=points[from],length=Math.hypot(x-p[0],z-p[1]);
        if(length<1)continue;
-       const h=N.nearest(x,z,N.near(x,z,4))?.h??p[2];
+       distance35+=length;
+       const h=exit35!=null?points[anchor][2]+(points[exit35][2]-points[anchor][2])*distance35/total35:(N.nearest(x,z,N.near(x,z,4))?.h??p[2]);
        const to=points.push([x,z,p[2]+R.clamp(h-p[2],-length*.12,length*.12)])-1;
        links.push([from,to,1,streetId]);from=to;
      }
+     if(exit35!=null&&from!==anchor)links.push([from,exit35,1,streetId]);
      if(from!==anchor)endPins.push([label,from]);
    }
    // Reject duplicate or overlapping building rectangles before lane clearance checks.
@@ -133,7 +141,7 @@ export default function extend(game,network){
    city[7]=[...endPins,...places];city[8]=[oldCount,endPins.length];
    new Function('RW','Kigali15','window',network)(R,map,{City19:city});
    N=R.network15;
-   console.log('V34 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
+   console.log('V35 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
  }
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){

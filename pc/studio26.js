@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   34',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   35',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -80,10 +80,11 @@ C.tools=v=>{
  option('Pro',()=>{
    const L=R.life16,w=L.wallet,card=L.modal(),idx=v.carId??0;
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
+   let draft35=config.plate33||'';
    const menu=()=>{
      card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
-     const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=config.plate33||'';
+     const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
      card.querySelector('#note29').before(plate);
      function action(id,label,price,fn){
@@ -98,7 +99,7 @@ C.tools=v=>{
      action('#service29','Test drive',0,()=>{
        L.close();L.demo29=idx;L.state().action('open15');
      });
-     action('#tune29','Paint • '+['Pearl','Satin','Metallic'][config.finish31||0],0,()=>config.finish31=((config.finish31||0)+1)%3);
+     action('#tune29','Paint • '+['Pearl','Satin','Metallic','Carbon'][config.finish31||0],0,()=>config.finish31=((config.finish31||0)+1)%4);
      action('#tune29','Inspect • '+['Off','Front L','Front R','Rear L','Rear R'][state.panel31||0],0,()=>{
        state.panel31=((state.panel31||0)+1)%(v.hero?.userData.body?.userData.rearDoors30?.length?5:3);
        v.doors=false;state.rear30=false;state.solo=0;
@@ -119,9 +120,11 @@ C.tools=v=>{
      });
      action('#tune29','ABS '+(config.noABS32?'OFF':'ON'),0,()=>config.noABS32=!config.noABS32);
      action('#service29','Save plate',0,()=>{
-       config.plate33=plate.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim();
+       draft35=config.plate33=plate.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim();
        v.setCar(idx);
      });
+     action('#service29','Lamp test • '+['Off','Left','Right','Brake','Reverse'][state.light35||0],0,()=>{state.light35=((state.light35||0)+1)%5});
+     action('#service29','Steering • '+['Centre','Left','Right'][state.steer35||0],0,()=>{state.steer35=((state.steer35||0)+1)%3});
      action('#service29','Wash',w.dirt>0?300:0,()=>{w.dirt=0;state.wash31=performance.now();L.close()});
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
@@ -143,7 +146,8 @@ C.tools=v=>{
  });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
- option('Close',()=>{state.solo=0;state.panel31=0;state.rear30=false;v.doors=false;v.boot=false;state.up=false;state.view29=0;state.zoom=1});
+ option('Close',()=>{state.walk32=false;state.steer35=0;state.light35=0;state.lower=0;v.keys33.clear();v.orbit=false;
+   for(const el of group.children)if(['Exit','Lower','Low'].includes(el.textContent))el.textContent=({Exit:'Walk',Lower:'Lift',Low:'Ride'})[el.textContent];state.solo=0;state.panel31=0;state.rear30=false;v.doors=false;v.boot=false;state.up=false;state.view29=0;state.zoom=1});
  option('Lift',el=>{state.up=!state.up;el.textContent=state.up?'Lower':'Lift'});
  option('LED',()=>state.lamps=!state.lamps);
  option('−',()=>state.zoom=Math.min(1.24,state.zoom+.09));
@@ -164,7 +168,7 @@ C.studio=(v,t)=>{
    const val=custom34||plate34.dataset.base;
    if(plate34.textContent!==val)plate34.textContent=val;
  }
- camera.aspect=v.camera.aspect;camera.position.set(0,2.36,8.58*Math.max(1,1.48/camera.aspect)*s.zoom);
+ camera.aspect=v.camera.aspect;camera.position.set(0,2.36,9.94*Math.max(1,1.5/camera.aspect)*s.zoom);
  if(s.view29){
    const [x,y,z]=[[0,0,0],[2.1,1.64,-5.9],[-1.78,1.78,5.85],[5.9,1.36,.07],[.001,8,.05],[1.4,.23,3.35]][s.view29];
    camera.position.set(x,y,z).multiplyScalar(s.zoom).applyAxisAngle(T.Object3D.DEFAULT_UP,v.angle);
@@ -179,7 +183,7 @@ C.studio=(v,t)=>{
    camera.position.set(Math.sin(s.angle33)*d,1.58,Math.cos(s.angle33)*d);
    camera.lookAt(0,1,0);
  }
- camera.translateX(camera.position.length()*camera.aspect*.131);camera.updateProjectionMatrix();
+ camera.translateX(camera.position.length()*camera.aspect*(s.walk32?.122:.155));camera.updateProjectionMatrix();
  s.lift.position.y+=((s.up?.85:-.12)-s.lift.position.y)*.084;
  s.lift.rotation.y=v.angle;
  for(const ram of s.legs){
@@ -213,7 +217,10 @@ C.studio=(v,t)=>{
     door.userData.swing=(door.userData.swing||0)+((open?1:0)-(door.userData.swing||0))*.21;
     door.rotation.set(0,side*door.userData.swing*1.09,0);
    }
-   u.setLights17?.({lights:s.lamps,braking:s.lamps,steering:0,reverse:false},t);
+   const steer35=[0,-1,1][s.steer35||0];
+    if(u.cabin18?.wheel)u.cabin18.wheel.rotation.z=-steer35*2.22;
+    for(const wheel of u.wheels||[])if(wheel.position.z<0&&!wheel.userData.faceOnly)wheel.rotation.y=-steer35*.46;
+    u.setLights17?.({lights:s.lamps,braking:s.light35===3,steering:[0,-1,1,0,0][s.light35||0],reverse:s.light35===4},t);
   }
   if(s.last!==h){
     mirror.clear();s.last=h;

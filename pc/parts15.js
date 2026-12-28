@@ -2,12 +2,12 @@
 (function(R,T){
 const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.302,.301],[-.308,.281],[-.277,.32],[-.278,.322],[-.3,.288],[-.313,.285],[-.321,.241]];
 // Original coachwork. Cross sections follow a belt line, wheel arches and a separate roof profile.
-R.styles32=['Factory','Isaro GT','Inganji X','Imena S','Inkuba XR','Intare GT'];
+R.styles32=['Factory','Isaro GT','Inganji X','Imena S','Inkuba XR','Intare GT','Virunga V8','Inyoni RS','Kivu Executive'];
 R.shell32=(style,len)=>{
- const id=[0,0,1,6,9,0][style],xr=style===4,suv=style===2,gt=style===1;
- const H=[0,1.42,1.91,1.57,1.74,1.39][style],rad=[0,.335,.405,.358,.387,.335][style];
+ const id=[0,0,1,6,9,0,1,0,6][style],xr=style===4,suv=style===2||style===6,gt=style===1;
+ const H=[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358][style];
  const [f,r]=axles[id].map(x=>x*len);
- const a=style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
+ const a=style===6?[-1.4,-.85,1.83,2.22]:style===7?[-1.42,-.44,.38,1.89]:style===8?[-1.35,-.48,1.16,1.85]:style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
  const positions=[],indices=[],uv=[],steps=window.mobile16?88:132;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let stride;
@@ -16,8 +16,8 @@ R.shell32=(style,len)=>{
    const dx=Math.min(Math.abs(z-f),Math.abs(z-r)),arch=rad+.055;
    const sill=suv?.255:.176;
    const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill;
-   const flare=Math.exp(-dx*dx*4),w=(style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(suv?.057:.119)*end*end;
-   const belt=H*(xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
+   const flare=Math.exp(-dx*dx*4),w=(style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
+   const belt=H*(style===7?.655:xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
    const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+rise*(H-belt)*(1-.035*(z-.14)**2);
    const shoulder=Math.max(bottom+.035,belt-.07);
@@ -45,7 +45,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  u.finish15={value:new T.Vector3(0,1,0)};
  // Side profiles measured on each centered Mint body, in a 234 x 112 reference frame.
  // bottom front, top front, top rear, bottom rear, belt line, header, B pillar, C pillar
- const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20],[56,92,170,210,45,12,125,169],[57,96,148,197,41,11,129,-20]][u.style32]:[
+ const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20],[56,92,170,210,45,12,125,169],[57,96,148,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[57,98,147,197,41,11,129,-20],[59,95,164,197,41,11,125,-20]][u.style32]:[
    [91,118,148,175,40,11,136,-20],[77,104,210,222,38,12,169,215],
    [79,107,158,177,39,11,136,-20],[82,109,140,167,43,12,161,-20],
    [48,64,207,211,46,16,123,-20],[95,120,146,164,36,11,161,-20],
@@ -129,7 +129,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        float f16=pow(1.-clamp(dot(v16,normal),0.,1.),3.);
        outgoingLight=mix(outgoingLight,textureCube(liveCube16,ray16).rgb,liveMix16*(.046+.39*f16+.21*glass17)*(1.-rubber17)*(1.-roughnessFactor*.65));
      }
-     float edge31=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+     float edge31=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
      outgoingLight+=panel17*(vec3(.036,.052,.069)*edge31+vec3(.18,.22,.26)*drops31);
      if(!gl_FrontFacing)outgoingLight=vec3(.014,.018,.025);
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
@@ -139,11 +139,18 @@ R.split15=function(body,id,len,mesh,rims=0){
      float rubber17=(1.-smoothstep(.94,1.055,radius17))*smoothstep(.59,.72,radius17)*side17;
      float luma17=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
      vec2 tile31=vec2(shell15.x+shell15.y*.73,shell15.z+shell15.y*.33)*97.;
-     vec2 bead31=fract(tile31)-.5;
+     vec2 seed35=floor(tile31);
+     vec2 bead31=fract(tile31)-.5+.53*(fract(sin(vec2(dot(seed35,vec2(13.1,41.7)),dot(seed35,vec2(47.2,19.4))))*3758.3)-.5);
      float drops31=wet31*(1.-smoothstep(.035,.16,length(bead31)))*(1.-smoothstep(3.,10.,length(vViewPosition)));
      float panel17=smoothstep(.014,.065,luma17)*(1.-glass17)*(1.-rubber17)*smoothstep(.09,.24,coord17.y);
      vec3 enamel17=color17*(.32+.78*sqrt(luma17));
      diffuseColor.rgb=mix(diffuseColor.rgb,enamel17,panel17*coat17.x);
+     if(paint31>2.5){
+       vec2 weave35=(shell15.xz+shell15.y*vec2(.71,.34))*109.;
+       float weaveMask35=step(.5,fract((floor(weave35.x)+floor(weave35.y))*.5));
+       float twill35=sin(6.283*mix(weave35.x,weave35.y,weaveMask35));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.036,.042,.049)*(.91+.28*twill35+.28*weaveMask35),panel17*(1.-smoothstep(2.,6.,length(vViewPosition))*.56));
+     }
      // Apply the livery in rest coordinates so the stripe follows the opening door.
      if(coat17.y>.5){
        // Pearl clearcoat and a thin contrasting sill along the taxi doors.
@@ -398,7 +405,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  }
  for(let j=-5;j<=5;j++)dark.box(0x454c53,0,.147,j*.067,.36,.032,.018);
  if(u.style32){
-   const suv=u.style32===2,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
+   const suv=u.style32===2||u.style32===6,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
    const strip=new R.Batch();
    dark.box(0x111920,0,suv?.586:.414,nose-.012,1.15,suv?.38:.23,.044);
    for(let i=-8;i<=8;i++)dark.box(0x58636e,i*.062,suv?.586:.414,nose-.037,.018,suv?.34:.19,.016);
@@ -418,6 +425,33 @@ R.split15=function(body,id,len,mesh,rims=0){
      detail.box(0xb8d1dc,q*1.104-X,roof*.705-Y,-.718-Z,.17,.088,.012);
      detail.box(0xabb6bb,q*.949-X,roof*.556-Y,-.11-Z,.027,.032,.166);
      detail.add(door,R.solid);
+   }
+   if(u.style32>=6){
+     const truck=u.style32===6,race=u.style32===7;
+     for(const q of [-1,1]){
+       if(truck){
+         dark.box(0x182027,q*.635,roof+.014,.44,.057,.065,1.98);
+         dark.box(0x33393b,q*.997,.239,0,.153,.063,2.09);
+         dark.box(0x15191e,q*.716,.682,nose-.022,.329,.39,.089);
+         strip.box(0xff3010,q*.78,.822,tailZ+.042,.099,.36,.043);
+         for(let j=0;j<3;j++)strip.box(0xe8fdff,q*.71,.59+j*.095,nose-.079,.252,.03,.02);
+       }else if(race){
+         dark.box(0x15181e,q*.53,.866,tailZ-.26,.05,.32,.109);
+         dark.box(0x18191b,q*.873,1.026,tailZ-.26,.037,.133,.28);
+         dark.box(0x1c252c,q*.672,.389,nose-.043,.34,.23,.073);
+         strip.box(0xedffff,q*.65,.611,nose-.052,.413,.028,.03);
+         for(let i=0;i<5;i++)dark.box(0x232534,q*(.23+i*.1),.22,tailZ,.04,.18,.32);
+       }else{
+         dark.box(0xbac2c8,q*.943,.372,0,.021,.039,2.02);
+         strip.box(0xff240e,q*.63,.73,tailZ+.042,.411,.046,.02);
+         strip.box(0xdbfaff,q*.612,.716,nose-.048,.429,.047,.032);
+       }
+     }
+     if(race){
+       dark.box(0x171c24,0,1.013,tailZ-.26,1.77,.048,.244);
+       dark.box(0x15181f,0,.174,nose-.058,1.81,.045,.21);
+     }
+     if(truck)for(let j=-2;j<=2;j++)dark.box(0x262d32,0,roof+.035,.45+j*.42,1.27,.042,.062);
    }
    if(u.style32===5){
      dark.box(0x13171d,0,.178,nose-.025,1.8,.062,.17);
@@ -448,7 +482,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      dark.box(0x171b23,0,roof-.036,1.065,1.392,.046,.24);
    }
    if(gt)dark.box(0x171b23,0,roof*.824,tailZ-.224,1.74,.054,.176);
-   strip.box(0xe82217,0,[0,.735,.955,.735,.875,.765][u.style32],tailZ+.012,1.52,.021,.024);
+   strip.box(0xe82217,0,[0,.735,.955,.735,.875,.765,1.01,.694,.81][u.style32],tailZ+.012,1.52,.021,.024);
    strip.add(body,R.light);
  }
  dark.add(body,R.solid);

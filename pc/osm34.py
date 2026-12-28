@@ -32,10 +32,10 @@ poi=[]
 degree=defaultdict(int)
 class Kigali(osmium.SimpleHandler):
     def node(self,n):
-        if n.tags.get('amenity') in ('hospital','school','fuel','bus_station','marketplace','parking','university','bank','clinic','pharmacy','restaurant') or n.tags.get('tourism')=='hotel':
+        if n.tags.get('amenity') in ('hospital','school','fuel','bus_station','marketplace','parking','university','bank','clinic','pharmacy','restaurant','cafe','police','bus_stop','college','hospital','doctors','library','taxi','charging_station','fast_food','place_of_worship','atm') or n.tags.get('tourism')=='hotel':
             label=n.tags.get('name')
             if label and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
-                poi.append((label[:64],n.location.lon,n.location.lat))
+                poi.append((label[:64],n.location.lon,n.location.lat,n.tags.get('amenity','hotel')))
     def way(self,w):
         t=w.tags;h=t.get('highway')
         if not h and not t.get('building'):return
@@ -43,6 +43,8 @@ class Kigali(osmium.SimpleHandler):
         first=w.nodes[0].location
         if not first.valid() or not (29.9<first.lon<30.3 and -2.1<first.lat<-1.8):return
         if not h:
+            if t.get('name') and any(k in t for k in ('amenity','tourism','shop','leisure')):
+                poi.append((t['name'][:64],first.lon,first.lat,next(t[k] for k in ('amenity','tourism','shop','leisure') if k in t)))
             if 5<=len(w.nodes)<=14 and w.is_closed() and t.get('building') not in ('no','roof','shed','garage'):
                 level=t.get('building:levels','')
                 buildings.append(([ (n.lon,n.lat) for n in w.nodes if n.location.valid()][:-1],min(24,int(level)) if re.fullmatch(r'\d{1,2}',level) else 0))
@@ -76,9 +78,11 @@ for radius in [500,100,25,8,4,3]:
 assert 105000<scale[0]<115000 and -115000<scale[1]<-105000
 tree=cKDTree(xy)
 places=[]
-for label,x,y in poi:
+used35=set()
+for label,x,y,category in poi:
     d,i=tree.query(project([x,y]))
-    if d<70 and not re.search('[<>&]',label):places.append([label,int(i)])
+    if d<70 and not re.search('[<>&]',label) and int(i) not in used35:
+        places.append([label,int(i),category]);used35.add(int(i))
 # Spread the building budget over 160 m cells. Larger outlines get priority.
 blocks=defaultdict(list)
 for poly,level in buildings:
@@ -88,7 +92,7 @@ for poly,level in buildings:
     size=np.ptp(q,axis=0)
     if min(size)<7 or max(size)>55:continue
     blocks[int(x//160),int(z//160)].append((size.prod(),len(blocks[int(x//160),int(z//160)]),[round(x),round(z),level,-1,*np.round(q-np.round(center),1).flatten().tolist()]))
-shells=[max(rows)[2] for rows in blocks.values()]
+shells=[row[2] for rows in blocks.values() for row in sorted(rows,reverse=True)[:2]]
 # Only attach genuinely missing dead ends at an existing junction. No changes to through routing.
 extras=[]
 samples=np.vstack([xy,(xy[np.array(links)[:,0]]+xy[np.array(links)[:,1]])/2])
@@ -106,5 +110,32 @@ for ids,label in ways:
             if np.linalg.norm(pt-(pts[-1] if pts else q[0]))>2:pts.append(pt)
     if not pts or any(dist<8 and math.dist(pt,q[0])>15 for dist,pt in zip(road.query(pts)[0],pts)):continue
     extras.append([int(i),label,np.round(pts,1).tolist()])
-print('V34 OSM additions',len(extras),len(shells),len(places))
+# Match junctions at BOTH ends before accepting missing through streets.
+bridges=[]
+seen=set()
+for ids,label in ways:
+    cuts=[j for j,node in enumerate(ids) if degree[node]>2 or j in (0,len(ids)-1)]
+    for start,end in zip(cuts,cuts[1:]):
+        if end-start<2:continue
+        q=project([loc[n] for n in ids[start:end+1]])
+        d,idx=tree.query(q[[0,-1]])
+        i,j=map(int,idx)
+        key35=tuple(sorted([i,j]))
+        if max(d)>1.7 or i==j or key35 in seen or math.dist(xy[i],xy[j])<30:continue
+        if road.query(q[1:-1])[0].max()<13:continue
+        q[0],q[-1]=xy[i],xy[j]
+        lengths=np.linalg.norm(np.diff(q,axis=0),axis=1)
+        total=lengths.sum()
+        if total>450 or abs(nodes[i][2]-nodes[j][2])>total*.12:continue
+        pts=[q[0]]
+        for u,v,d in zip(q,q[1:],lengths):
+            for p in np.linspace(u,v,max(2,math.ceil(d/14)+1))[1:]:
+                if math.dist(p,pts[-1])>=2:pts.append(p)
+        if math.dist(pts[-1],q[-1])<2:pts.pop()
+        if not pts[1:] or any(g<7 and min(math.dist(p,q[0]),math.dist(p,q[-1]))>14 for p,g in zip(pts[1:],road.query(pts[1:])[0])):continue
+        seen.add(key35)
+        bridges.append([i,label,np.round(pts[1:],1).tolist(),j])
+print('V35 through connections',len(bridges))
+extras.extend(bridges)
+print('V35 OSM additions',len(extras),len(shells),len(places))
 Path('build/kigali34.json').write_text(json.dumps([extras,shells,places]))

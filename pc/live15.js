@@ -15,7 +15,7 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket">Markets</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
    <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
@@ -40,7 +40,7 @@ function openMap(g){
  $('#undo30').onclick=()=>{via.pop();drawMap()};
  function itinerary(){return via.at(-1)===selected?[...via]:[...via,selected]}
  input.placeholder='Shaka ahantu · '+roads.size+' streets';
- const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const norm=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
  const index=[...roads].map(([name,e])=>[name,e.pin29,norm(name)]);
  for(const [title,node] of window.City19[7]||[])index.push([title,-1-node,norm(title)]);
  const junctions=N.crossings33().map(([title,id])=>[title,id,norm(title)]);
@@ -51,6 +51,7 @@ function openMap(g){
    if(k>=0)stars.splice(k,1);else{stars.unshift(selected);stars.splice(20)}
    R.life16.save();list();drawMap();
  };
+ $('#near35').onchange=()=>{input.value='';list()};
  function center29(x,z,k){cx=x;cz=z;zoom=R.clamp(k,1,72);drawMap(true)}
  $('#here29').onclick=()=>center29(m.x,m.z,24);
  $('#all29').onclick=()=>center29(860,350,1);
@@ -83,8 +84,13 @@ function openMap(g){
    ctx.drawImage(base,0,0);
    const ids=itinerary(),path={target:ids[0],road:m.road,main31};N.gps(path);
    ctx.strokeStyle=main31?'#f9ae50':'#45ffca';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...xy([m.x,m.z]));
-   let climb32=0,h32=m.h;
-   const line32=n=>{const pt=P[n];climb32+=Math.max(0,pt[2]-h32);h32=pt[2];ctx.lineTo(...xy(pt))};
+   let climb32=0,h32=m.h,last35=null,seconds35=0;
+   const line32=n=>{const pt=P[n];
+     const edge=last35===null?m.road.e:N.adj[last35].find(a=>a.to===n);
+     const width=edge?.width||3.5;
+     const speed=(width>=6?48:width>=5?40:width>=3.8?29:20)*(g.wet?.78:1);
+     seconds35+=N.dist(last35===null?[m.x,m.z]:P[last35],pt)*3.6/speed+(N.adj[n].length>2?3:0);
+     last35=n;climb32+=Math.max(0,pt[2]-h32);h32=pt[2];ctx.lineTo(...xy(pt))};
    for(const n of path.path)line32(n);
    for(let i=1;i<ids.length;i++){
      const {cost,next}=N.route(ids[i],main31);
@@ -109,7 +115,7 @@ function openMap(g){
    }
    dot([m.x,m.z],'white',11);
    via.forEach((id,i)=>{const pt=location(id),[x,y]=xy(pt);dot(pt,'#ffe270',15);ctx.fillStyle='#102533';ctx.font='bold 20px system-ui';ctx.fillText(String(i+1),x-6,y+7)});
-   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km · ~'+Math.ceil(path.remaining/500)+' min (30 km/h) · ↑ '+Math.round(climb32)+' m';
+   $('.routeInfo').textContent=(via.length?via.length+' via · ':'')+N.label(selected)+' · '+(path.remaining/1000).toFixed(2)+' km · ~'+Math.ceil(seconds35/60)+' min · ↑ '+Math.round(climb32)+' m';
  }
  function list(){
    const el=$('.places');el.replaceChildren();
@@ -126,6 +132,18 @@ function openMap(g){
      return;
    }
    const query=norm(input.value);
+   const category=$('#near35').value;
+   if(category){
+     const kinds=new Set(category.split('|'));
+     const near=(window.City19[7]||[]).filter(([name,n,k])=>kinds.has(k)&&norm(name).includes(query)).map(([name,n])=>[name,-1-n,N.dist(P[n],[m.x,m.z])]).sort((a,b)=>a[2]-b[2]);
+     for(const [name,id,d] of near.slice(0,60)){
+       const b=document.createElement('button');b.style.cssText='width:100%;padding:8px;margin-bottom:3px;text-align:left';
+       b.textContent=name+' · ↗ '+(d/1000).toFixed(1)+' km';
+       b.onclick=()=>{selected=id;center29(...location(id).slice(0,2),22)};el.append(b)
+     }
+     if(!near.length)el.textContent='Nta hantu habonetse';
+     return;
+   }
    let rows=N.names.map((n,i)=>[n,i,norm(n)]).filter(r=>r[2].includes(query));
    if(!query)rows.unshift(...stars.filter(i=>location(i)).map(i=>['★ '+N.label(i),i]));
    if(query)rows=rows.concat(index.filter(r=>r[2].includes(query))).sort((a,b)=>a[2].indexOf(query)-b[2].indexOf(query)||a[2].length-b[2].length).slice(0,160);
@@ -362,6 +380,16 @@ function hud(page,g){
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
  c.fillStyle='#fff';c.fillText(m.heat29>.7?'FERI ZIRASHYUSHYE':m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay',16,321,450);
+ if(g.reverse&&!m.foot){
+   const self=R.cup25.body(m),shift=self.kind==='bus'&&!window.mobile16?3.52:0;
+   self.x-=shift*Math.sin(m.a);self.z+=shift*Math.cos(m.a);self.yaw+=Math.PI;self.hero=false;
+   let space=Infinity;
+   for(const o of m.traffic)if(o&&!o.out&&Number.isFinite(o.yaw))space=Math.min(space,R.cup25.clearance(self,o));
+   if(space<12){
+     c.fillStyle=space<2?'#a51420':'#17273a';c.fillRect(0,169,480,49);
+     c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText('REVERSE   '+(space<.5?'STOP':space.toFixed(1)+' m'),24,204);
+   }
+ }
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
 }
 function draw(v,g,t){
@@ -435,7 +463,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-34-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-35-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }
