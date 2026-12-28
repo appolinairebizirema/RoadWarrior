@@ -48,7 +48,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={name,quick,code,contact:!quick&&q('contact37').checked,points:[0,0],room:'appokr37-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr37-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
