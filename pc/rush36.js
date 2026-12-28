@@ -86,7 +86,7 @@ function attach(s,c){
  c.on('open',()=>{
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
-   if(s.host&&s.quick&&!s.world)s.peer.disconnect();
+   if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
    if(s.host)s.resume??='appokr36-rejoin-'+token()+token();
    c.send({k:'hello',name:s.name,mode:s.mode,track:s.track,resume:s.host?s.resume:null});
  });
@@ -119,6 +119,7 @@ function receive(s,p){
    }
    s.other=clean(p.name);
    if(!s.world&&s.host)start(s);
+   else if(s.again)send(s,{k:'again',round:s.round});
    return;
  }
  if(p.k==='ping')return send(s,{k:'pong',t:p.t});
@@ -148,6 +149,7 @@ function launch(s){
  if(box?.open)L().close();box=null;
  if(free)L().state().action('open15');else R.cup25.online36(s);
  const g=L().state().g,m=s.world=g.world15;
+ s.last=now();m.round36=s.round;
  if(free){
    m.target=14;R.network15.reset(m,5);
    const pos=R.network15.points[m.path.find(i=>i!==R.network15.stops[5])];
@@ -181,7 +183,8 @@ function tick(s){
    if(!s.waiting&&t-s.since>25000)error(s,'Connection timed out');
    return;
  }
- if(t-s.last>14000){if(s.world)recover(s);else error(s,'Connection lost');return}
+ // A slow WebGL frame can stall both event loops while packets queue.
+ if(t-s.last>90000){if(s.world)recover(s);else error(s,'Connection lost');return}
  if(!s.lastPing||t-s.lastPing>1600){s.lastPing=t;send(s,{k:'ping',t})}
  if(!s.world)return;
  const {page,g}=L().state(),m=s.world,c=m.cup;

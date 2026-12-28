@@ -126,7 +126,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await click('#done29');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(3700);assert.equal(await p.locator('.garage [data-act=plate]').first().textContent(),'RWA 036 A');await snap('VIRUNGA');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
      await click('#service29 button');
-     await p.waitForFunction(()=>!!RW.life16.state().g?.world15?.lesson29);
+     for(let i=0;i<60&&!await p.evaluate(()=>!!RW.life16.state().g?.world15?.lesson29);i++)await p.waitForTimeout(500);
+     assert.ok(await p.evaluate(()=>!!RW.life16.state().g?.world15?.lesson29));
      assert.equal(await p.evaluate(()=>RW.life16.state().g.world15.target),14);
    }
    assert.deepEqual(errors,[]);await p.close();
