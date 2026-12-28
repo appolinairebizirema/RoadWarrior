@@ -1,7 +1,15 @@
-Appo Kigali Rush V32.0.0 · Kigali Living World
+Appo Kigali Rush V33.0.0 · Kigali Living World
 Appolinaire Bizi-P
 
-V32 test guide
+V33 test guide
+- Garage → Pro → Body → Inkuba XR. Enter up to 10 letters, numbers and spaces and select Save plate. In Walk use A/D to circle and W/S to approach or back away.
+- Map. Enter + to browse nearby intersections or separate two street names with +. Use the star to save up to 20 stops or pins. This uses the existing offline OSM extract.
+- Reverse in city driving to see projected steering guidelines. These are visual estimates.
+- Kigali 24H compresses a day into four laps. Pit each lap before the finish. Taxi Cup uses taxi rivals. Police Pursuit Pro has three pursuing cars. Street Masters drivers use a finite boost on clear straights. Toggle 1× or ¼× for replay.
+- Fleet parking pays simulated rent after completed jobs.
+- This offline preview uses Three.js. It has no new external vehicle licences, updated city survey or internet matchmaking.
+
+Earlier controls
 - Garage → Pro → Body. Cycle through three original 3D bodies and Factory for your current slot. Isaro GT, Inganji X and Imena S share the vehicle slot’s engine and the cabin system. Use Seats to change the trim. Turbo costs 3,200 simulated RWF once. ABS affects braking in rain. Use Walk and drag to inspect at eye level.
 - Free drive → Map. Cycle Shortest → Main → Less climb. The latter penalises ascent. Check the displayed elevation gain and zoom in for one-way directions. The offline OpenStreetMap road snapshot now has 294 selectable destinations. It covers part of Kigali. Bus services 43–48 are simulated.
 - Race → Grand Prix 12 or 16. Player steering stays manual. Team Racing scores the running order when you finish. Knockout 12 removes the last car at each distance threshold. Mountain Rally uses Rebero.
@@ -32,7 +40,7 @@ Earlier controls
 The road graph is an offline OSM snapshot with partial coverage. Street searches use a representative segment. The hubs, district scenes, bus lines, driving physics and traffic are simulations. Existing GLB and CC0 models have new detail and variants. No claim of exact buildings, official routes or measured frame rates.
 
 PC  ·  Extract All, then open Play.html with Chrome or Edge.
-Android uses its own test package (appo32).
+Android uses its own test package (appo33).
 Akazi → BUS → 27. Drive the last 14 m into the bay. Stop within 3.6 m.
 Align both ends within the yellow paint. Green means ready to board.
 Fungura inzugi → Funga inzugi → Erekana · Sohoka.

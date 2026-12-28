@@ -171,6 +171,9 @@ function finish(g,j){
  wallet.stars=(wallet.stars*wallet.trips+j.stars)/(wallet.trips+1);
  const busy=['taxi','moto','bus','delivery'].indexOf(j.kind);
  j.dividend=wallet.staff.filter(id=>id!==busy).length*450;wallet.profit+=j.dividend;wallet.cash+=j.dividend;
+ if(wallet.bays33){
+   j.rent33=wallet.bays33*250;wallet.cash+=j.rent33;wallet.profit+=j.rent33;
+ }
  wallet.trips++;wallet.cash+=j.reward;wallet.wear=clamp(wallet.wear+loss*(wallet.cover29?.25:1),0,95);
  if(wallet.cover29)wallet.cover29--;
  if(j.score>=90&&!j.fines&&!loss)wallet.safe29=(wallet.safe29||0)+1;
@@ -254,7 +257,7 @@ function modal(){
 function close(){if(dialog){dialog.close();dialog.remove();dialog=null}}
 function offers(kind='taxi',bike=0){
  const box=modal(),j=dispatch(kind,bike),rank=level(),{from,to}=j;
- box.innerHTML=`<header><div><small>APPO　/　KIGALI　32</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
+ box.innerHTML=`<header><div><small>APPO　/　KIGALI　33</small><h2>${titles24[rank]} · ${rank+1}/10</h2></div><button id="dismiss">✕</button></header>
  <div class="lifeTabs">${types.map(k=>'<button class="'+(kind===k?'active':'')+'" data-type="'+k+'">'+k.toUpperCase()+'</button>').join('')}</div>
   ${kind==='bus'?'<button class="active" id="express27">27　Nyabugogo → Muhima → Downtown → KCC → Remera → BK Arena</button>':''}
  ${kind==='bus'?'<div class="pair"><select id="cityLine29">'+cityLines29.map(([a,b],i)=>'<option value="'+i+'">'+(31+i)+' · '+names[a]+' → '+names[b]+'</option>').join('')+'</select><button id="cityGo29">Tangira umurongo</button></div>':''}
@@ -316,6 +319,7 @@ function account(back){
  box.querySelector('#withdraw').onclick=()=>{if(wallet.bank>=1000){wallet.cash+=1000;wallet.bank-=1000;save();refresh()}};
  pay('Fuel '+Math.floor(wallet.fuel)+'%',wallet.fuel<1?0:Math.ceil(100-wallet.fuel)*18,()=>wallet.fuel=100);
  if(!wallet.cover29)pay('Assurance · 5 trips · −75% wear',750,()=>wallet.cover29=5);
+ if(!(wallet.bays33>=4))pay('Parking '+((wallet.bays33||0)+1)+' · +250 RWF / trip',5000,()=>wallet.bays33=(wallet.bays33||0)+1);
  if(!wallet.garage29)pay('Workshop · −50% repair',4500,()=>wallet.garage29=true);
  const stats=document.createElement('small');
  stats.textContent='Ingendo nziza '+(wallet.safe29||0)+' · Assurance '+(wallet.cover29||0)+' · '+(wallet.garage29?'Workshop ✓':'');
@@ -434,7 +438,7 @@ function hud(page,g){
    lesson='<strong>'+(d.pass===null?'Test · Muhima · 50 km/h · Max '+Math.ceil(d.top):d.pass?'✓ Test passed':'Ongera · Max '+Math.ceil(d.top)+' km/h · −'+Math.ceil(d.hp-g.hp)+' HP')+'</strong>';
  }
  const time30=j?.budget30&&j.stage==='ride'?Math.ceil(j.budget30-j.elapsed30):null;
- const dash30=(j?.stage==='done'&&j.promotion31?'<strong>↑ '+titles24[level()]+' +'+fmt(j.promotion31)+'</strong>':'')+(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
+ const dash30=(j?.rent33&&j.stage==='done'?'<strong>Parking +'+fmt(j.rent33)+'</strong>':'')+(j?.stage==='done'&&j.promotion31?'<strong>↑ '+titles24[level()]+' +'+fmt(j.promotion31)+'</strong>':'')+(m.tour30?.length?'<strong>→ '+N.label(m.target)+' · +'+m.tour30.length+'</strong>':'')+
  (time30!==null?'<strong>TIME '+(time30<0?'+':'')+Math.floor(Math.abs(time30)/60)+':'+String(Math.abs(time30)%60).padStart(2,'0')+'</strong>':j?.bonus30?'<strong>+500 RWF ✓</strong>':'');
  const space32=g.reverse?Math.min(10,...m.traffic.filter(Boolean).map(o=>R.cup25.clearance({...R.cup25.body(m),yaw:m.a+Math.PI},o)).filter(x=>Number.isFinite(x))):10;
  const content=(g.reverse?'<strong>R · '+(space32<10?Math.max(0,space32).toFixed(1)+' m':'10+ m')+'</strong>':'')+dash30+lesson+door+(guide28?'<strong>'+guide28+'</strong>':'')+lookout+(station&&(!j?.line27||m.fuel<35||m.tools27)&&!m.foot&&g.v<.45&&j?.stage!=='done'?'<button id="pump17">Fuel · '+station+'</button>':'')+(status?'<strong>'+status+'</strong>':'')+

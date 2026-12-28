@@ -2,12 +2,12 @@
 (function(R,T){
 const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.302,.301],[-.308,.281],[-.277,.32],[-.278,.322],[-.3,.288],[-.313,.285],[-.321,.241]];
 // Original coachwork. Cross sections follow a belt line, wheel arches and a separate roof profile.
-R.styles32=['Factory','Isaro GT','Inganji X','Imena S'];
+R.styles32=['Factory','Isaro GT','Inganji X','Imena S','Inkuba XR'];
 R.shell32=(style,len)=>{
- const id=[0,0,1,6][style],suv=style===2,gt=style===1;
- const H=[0,1.42,1.91,1.57][style],rad=[0,.335,.405,.358][style];
+ const id=[0,0,1,6,9][style],xr=style===4,suv=style===2,gt=style===1;
+ const H=[0,1.42,1.91,1.57,1.74][style],rad=[0,.335,.405,.358,.387][style];
  const [f,r]=axles[id].map(x=>x*len);
- const a=suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
+ const a=xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
  const positions=[],indices=[],uv=[],steps=window.mobile16?88:132;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let stride;
@@ -16,10 +16,10 @@ R.shell32=(style,len)=>{
    const dx=Math.min(Math.abs(z-f),Math.abs(z-r)),arch=rad+.055;
    const sill=suv?.255:.176;
    const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill;
-   const flare=Math.exp(-dx*dx*4),w=(suv?.982:.939)+flare*.044-(suv?.057:.119)*end*end;
-   const belt=H*.68+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
+   const flare=Math.exp(-dx*dx*4),w=(xr?.975:suv?.982:.939)+flare*.044-(suv?.057:.119)*end*end;
+   const belt=H*(xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
-   const top=belt+rise*(H-belt)*(1-.035*(z-.14)**2);
+   const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+rise*(H-belt)*(1-.035*(z-.14)**2);
    const shoulder=Math.max(bottom+.035,belt-.07);
    const half=[[w-.067,bottom],[w-.015,bottom+.018],[w-.026,.55*bottom+.45*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.52,top-.009],[.29,top-.002]];
    const line=[...half.map(([x,y])=>[-x,y]),[0,top],...half.slice().reverse()];
@@ -45,7 +45,7 @@ R.split15=function(body,id,len,mesh,rims=0){
  u.finish15={value:new T.Vector3(0,1,0)};
  // Side profiles measured on each centered Mint body, in a 234 x 112 reference frame.
  // bottom front, top front, top rear, bottom rear, belt line, header, B pillar, C pillar
- const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20]][u.style32]:[
+ const [lo,hi,end,tail,belt,top,pillar,post]=u.style32?[null,[57,98,147,197,41,11,129,-20],[59,88,196,218,41,13,125,182],[59,95,164,197,41,11,125,-20],[56,92,170,210,45,12,125,169]][u.style32]:[
    [91,118,148,175,40,11,136,-20],[77,104,210,222,38,12,169,215],
    [79,107,158,177,39,11,136,-20],[82,109,140,167,43,12,161,-20],
    [48,64,207,211,46,16,123,-20],[95,120,146,164,36,11,161,-20],
@@ -419,8 +419,22 @@ R.split15=function(body,id,len,mesh,rims=0){
      detail.box(0xabb6bb,q*.949-X,roof*.556-Y,-.11-Z,.027,.032,.166);
      detail.add(door,R.solid);
    }
+   if(u.style32===4){
+     // Twin roof rails, split diffuser and satin grille.
+     for(const side of [-1,1]){
+       dark.box(0x28303a,side*.56,roof-.009,.19,.062,.055,1.23);
+       dark.box(0x151a23,side*.92,.215,0,.108,.11,1.98);
+       dark.box(0x1b2028,side*.653,.491,nose-.024,.35,.28,.044);
+       for(let i=0;i<4;i++)dark.box(0x51565f,side*.65,.398+i*.052,nose-.05,.31,.018,.026);
+       strip.box(0xff2819,side*.713,.813,tailZ+.021,.081,.146,.034);
+       strip.box(0xe8fcff,side*.69,.795,nose-.014,.344,.022,.029);
+       dark.box(0x1a2028,side*.604,.45,tailZ+.029,.455,.113,.066);
+       for(let i=0;i<2;i++)dark.cyl(0x9ca3ad,side*(.55+i*.134),.31,tailZ+.048,.053,.183,Math.PI/2);
+     }
+     dark.box(0x171b23,0,roof-.036,1.065,1.392,.046,.24);
+   }
    if(gt)dark.box(0x171b23,0,roof*.824,tailZ-.224,1.74,.054,.176);
-   strip.box(0xe82217,0,[0,.735,.955,.735][u.style32],tailZ+.012,1.52,.021,.024);
+   strip.box(0xe82217,0,[0,.735,.955,.735,.875][u.style32],tailZ+.012,1.52,.021,.024);
    strip.add(body,R.light);
  }
  dark.add(body,R.solid);

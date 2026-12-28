@@ -112,6 +112,17 @@ for(const id of [5,14,6,3,1,10]){
 assert.ok(j.paid&&j.reward>0);
 const cash=L.wallet.cash;step();assert.equal(cash,L.wallet.cash);
 assert.equal(N.stops.length,294);
+const junctions=N.crossings33();assert.ok(junctions.length>0);
+for(const [label,id] of junctions)assert.ok(label.includes(' × ')&&N.points[N.stopNode(id)]);
+for(const type of ['Kigali 24H','Taxi Cup','Street Masters','Police Pursuit Pro']){
+ const a=create();C.start(a,[type,0,3,1]);const m=a.world15,c=m.cup;
+ if(type==='Kigali 24H')assert.ok(c.laps===4&&c.endurance31);
+ if(type==='Police Pursuit Pro')assert.ok(m.traffic.length===3&&m.traffic.every(o=>o.rescue));
+ if(type==='Taxi Cup')assert.ok(m.traffic.every(o=>o.kind==='taxi'));
+ c.time=1;for(let i=0;i<150;i++)a.step(1/30,{steer:0});
+ assert.ok(c.cars.every(o=>Number.isFinite(o.x)&&Number.isFinite(o.v)));
+}
+console.log('V33 race grids and junction index passed',junctions.length);
 for(const size of [12,16]){
  const a=create();C.start(a,['Grand Prix '+size,0,3,1]);
  const m=a.world15,c=m.cup;assert.equal(c.cars.length,size);assert.equal(m.traffic.length,size-1);

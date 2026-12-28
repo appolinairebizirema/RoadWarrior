@@ -53,6 +53,26 @@ function roads29(){
  }
  return street29;
 }
+let junctions33;
+function crossings33(){
+ if(junctions33)return junctions33;
+ const byNode=new Map();junctions33=[];
+ for(const e of edges){
+   if(!e.name?.trim())continue;
+   for(const n of [e.a,e.b]){
+     if(adj[n].length+reverse[n].length<3)continue;
+     let set=byNode.get(n);
+     if(!set)byNode.set(n,set=new Set());
+     set.add(e.name.trim());
+   }
+ }
+ for(const [node,set] of byNode)if(set.size>1){
+   const label=[...set].sort().join(' × '),id=-1-node;
+   junctions33.push([label,id]);
+   if(!markers29.has(id))markers29.set(id,label);
+ }
+ return junctions33;
+}
 function label(id){
  if(id>=0)return names[id];
  if(markers29.has(id))return markers29.get(id);
@@ -329,5 +349,5 @@ function traffic(g,dt){
    }
  }
 }
-R.network15={tyres29,roads29,springs27,buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
+R.network15={crossings33,tyres29,roads29,springs27,buildings,distances,reverse,stopNode,label,points,edges,adj,stops,names,buckets,dist,near,nearest,route,start,reset,gps,steerTo};
 })(RW);

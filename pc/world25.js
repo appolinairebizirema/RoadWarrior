@@ -8,7 +8,7 @@ C.bind=()=>{
  b.onclick=()=>{
   const box=L.modal();
   box.innerHTML=`<header>KIGALI　 /　 STREET CUP · ${(L.wallet.cup27?.round||0)+1}/7 <button>×</button></header>
-  <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Grand Prix 12</option><option>Grand Prix 16</option><option>Team Racing</option><option>Mountain Rally</option><option>Knockout 12</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option><option>800 m</option><option>1000 m</option><option>2000 m</option><option>Qualifying</option><option>Grid Final</option><option>Police Pursuit</option><option>Endurance Pro</option><option>Kigali Midnight</option><option>Rain Championship</option><option>Night Rally</option><option>Rain Cup</option><option>Pursuit</option><option>Time Trial</option><option>Drift</option><option>Endurance</option></select></label>
+  <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Kigali 24H</option><option>Police Pursuit Pro</option><option>Taxi Cup</option><option>Street Masters</option><option>Grand Prix 12</option><option>Grand Prix 16</option><option>Team Racing</option><option>Mountain Rally</option><option>Knockout 12</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option><option>800 m</option><option>1000 m</option><option>2000 m</option><option>Qualifying</option><option>Grid Final</option><option>Police Pursuit</option><option>Endurance Pro</option><option>Kigali Midnight</option><option>Rain Championship</option><option>Night Rally</option><option>Rain Cup</option><option>Pursuit</option><option>Time Trial</option><option>Drift</option><option>Endurance</option></select></label>
   <label>Urugendo<select>${tours.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label></div>
   <div class="pair"><label>Inshuro<select><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
   <label>Urwego<select><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label></div>
@@ -20,8 +20,8 @@ C.bind=()=>{
     const mode=fields[0].value;
     if(mode==='Mountain Rally'){fields[1].value='3';fields[1].disabled=true}
     if(mode==='Endurance Pro'&&+fields[2].value<5)fields[2].value=5;
-    box.querySelector('p').textContent=mode==='Team Racing'?'Amakipe abiri · Wowe n’abo mukinana mufite ikimenyetso ◆. Amanota y’itsinda aterwa n’imyanya.':mode==='Mountain Rally'?'Nyamirambo → Rebero · Igihu n’imvura.':mode==='Knockout 12'?'Buri gice cy’urugendo havamo uwa nyuma.':mode==='Qualifying'?'Shaka igihe cyiza. Grid Final ikoresha igihe cyawe kuri uru rugendo.':mode==='Grid Final'?'Umwanya wo gutangiriraho ugenwa na Qualifying.':mode==='Police Pursuit'?'Siga imodoka ya polisi kugeza ku murongo wa nyuma.':mode==='Endurance Pro'?'5 / 10 laps · Hagarara kuri PIT buri lap uhamare amasegonda 3.':mode==='Pursuit'?'Uwo mukurikirana arakubanza metero 30. Musige mbere y’umurongo wa nyuma.':mode==='Night Rally'?'Ijoro · Imvura · Ibice 3. Gabanya umuvuduko mbere y’ikoni.':mode==='Rain Cup'?'Imvura · Gerageza amapine ya Wet muri Garage.':mode==='Endurance'?'2 laps · Hagurara kuri PIT amasegonda 3 kugira ngo wongeremo lisansi.':mode==='Drift'?'Fata handbrake mu ikoni. Rekura ukomeze mu muhanda ubone amanota.':mode==='Time Trial'?'Siganwa n’ibihe byawe. Igihe cyiza kirabikwa.':'← → Yobora   ↑ Umuriro   ↓ Feri / Reverse   ·   Gabanya umuvuduko mu ikoni';
-    box.querySelector('#grid25').textContent=['Time Trial','Drift','Qualifying'].includes(mode)?'TANGIRA   /   SOLO':(mode==='Police Pursuit'||mode==='Pursuit'||['400 m','800 m','1000 m','2000 m'].includes(mode))?'TANGIRA　 /　 1 vs 1':'TANGIRA　 /　 '+(mode.endsWith('16')?16:mode.endsWith('12')?12:8)+' RACERS'})();
+    box.querySelector('p').textContent=mode==='Kigali 24H'?'Inshuro 4 · Umunsi umwe wihutishijwe · PIT buri ruziga.':mode==='Police Pursuit Pro'?'Siga imodoka eshatu za polisi.':mode==='Taxi Cup'?'Siganwa n’abashoferi barindwi ba taxi.':mode==='Street Masters'?'Abandi bashobora gukoresha nitro ku mihanda igororotse.':mode==='Team Racing'?'Amakipe abiri · Wowe n’abo mukinana mufite ikimenyetso ◆. Amanota y’itsinda aterwa n’imyanya.':mode==='Mountain Rally'?'Nyamirambo → Rebero · Igihu n’imvura.':mode==='Knockout 12'?'Buri gice cy’urugendo havamo uwa nyuma.':mode==='Qualifying'?'Shaka igihe cyiza. Grid Final ikoresha igihe cyawe kuri uru rugendo.':mode==='Grid Final'?'Umwanya wo gutangiriraho ugenwa na Qualifying.':mode==='Police Pursuit'?'Siga imodoka ya polisi kugeza ku murongo wa nyuma.':mode==='Endurance Pro'?'5 / 10 laps · Hagarara kuri PIT buri lap uhamare amasegonda 3.':mode==='Pursuit'?'Uwo mukurikirana arakubanza metero 30. Musige mbere y’umurongo wa nyuma.':mode==='Night Rally'?'Ijoro · Imvura · Ibice 3. Gabanya umuvuduko mbere y’ikoni.':mode==='Rain Cup'?'Imvura · Gerageza amapine ya Wet muri Garage.':mode==='Endurance'?'2 laps · Hagurara kuri PIT amasegonda 3 kugira ngo wongeremo lisansi.':mode==='Drift'?'Fata handbrake mu ikoni. Rekura ukomeze mu muhanda ubone amanota.':mode==='Time Trial'?'Siganwa n’ibihe byawe. Igihe cyiza kirabikwa.':'← → Yobora   ↑ Umuriro   ↓ Feri / Reverse   ·   Gabanya umuvuduko mu ikoni';
+    box.querySelector('#grid25').textContent=mode==='Police Pursuit Pro'?'TANGIRA / 4 RACERS':['Time Trial','Drift','Qualifying'].includes(mode)?'TANGIRA   /   SOLO':(mode==='Police Pursuit'||mode==='Pursuit'||['400 m','800 m','1000 m','2000 m'].includes(mode))?'TANGIRA　 /　 1 vs 1':'TANGIRA　 /　 '+(mode.endsWith('16')?16:mode.endsWith('12')?12:8)+' RACERS'})();
   box.querySelector('header button').onclick=L.close;
   box.querySelector('#grid25').onclick=()=>{
     config=fields.map((f,i)=>i?+f.value:f.value);
@@ -33,7 +33,7 @@ C.bind=()=>{
 };
 function course(type,index){
  const [title,origin,...via]=tours[index],start=origin===5?60197:N.stops[origin];
- const circuit=['Circuit','Elimination','Endurance','Endurance Pro'].includes(type);
+ const circuit=['Circuit','Elimination','Endurance','Endurance Pro','Kigali 24H'].includes(type);
  const {nodes:route,split}=window.City19[5][index];
  const nodes=route.slice(0,circuit?route.length:split),ds=[0];
  const widths=[0];
@@ -128,13 +128,13 @@ function place(c,r,d,lane){
 C.start=(g,args=config)=>{
  const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,['400 m','800 m','1000 m','2000 m'].includes(type)?0:series?series.round:route);
  Object.assign(c,{hitAt:0,warn:0,reverseHold:0,rev:false,series,frames:[],record:0});
- Object.assign(c,{type,level,time:-3,laps:type==='Endurance Pro'?(count===10?10:5):type==='Endurance'?2:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
+ Object.assign(c,{type,level,time:-3,laps:type==='Kigali 24H'?4:type==='Endurance Pro'?(count===10?10:5):type==='Endurance'?2:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
  const duel=['Pursuit','Police Pursuit'].includes(type)||['400 m','800 m','1000 m','2000 m'].includes(type);
  c.solo=['Time Trial','Drift','Qualifying'].includes(type);
  c.duel=duel;c.score=0;c.chain=0;c.pit=0;c.fuel=100;c.lastD=1.4;
  c.key29=type+'/'+c.index+'/'+level+'/'+c.laps+'/'+(g.s?.car||0);
  c.best=L.wallet.records29?.[c.key29];
- c.endurance31=type.startsWith('Endurance');c.pitAt31=c.length;c.wear31=0;
+ c.endurance31=type==='Kigali 24H'||type.startsWith('Endurance');c.pitAt31=c.length;c.wear31=0;
  const qt=L.wallet.records29?.['Qualifying/'+c.index+'/'+level+'/1/'+(g.s?.car||0)];
  c.grid31=type==='Grid Final'&&qt?clip(Math.round((qt/c.length*(15+level*3)-.72)*9),0,7):7;
  if(duel&&!type.includes('Pursuit'))c.title='Nyabugogo · '+type;
@@ -147,9 +147,15 @@ C.start=(g,args=config)=>{
    r.out=c.solo?j<7:duel&&j<6;
    const slot=size>8?(j===7?size-1:j>7?j-1:j):j===7?c.grid31:j>=c.grid31?j+1:j;
    r.side=slot%2?1:-1;
+   r.reserve33=5+(j%3);r.attack33=0;
+   if(type==='Taxi Cup'&&j!==7)r.kind='taxi';
+   if(type==='Police Pursuit Pro'){
+     r.out=j<4;
+     if(j<7){r.rescue=true;r.name='POLICE '+(j-3)}
+   }
    if(type==='Police Pursuit'&&j===6){r.rescue=true;r.name='POLICE'}
    r.pitAt31=c.length;
-   place(c,r,type==='Police Pursuit'&&j===7?31.4:type==='Pursuit'&&j===6?31.4:duel?1.4:1.4+(size-1-slot)*(size>8?6.45:5.15),r.side*1.42);return r;
+   place(c,r,type==='Police Pursuit Pro'?1.4+Math.max(0,j-4)*9:type==='Police Pursuit'&&j===7?31.4:type==='Pursuit'&&j===6?31.4:duel?1.4:1.4+(size-1-slot)*(size>8?6.45:5.15),r.side*1.42);return r;
  });
  m.target=c.target;m.traffic=c.cars.filter(o=>o.j!==7).filter(o=>!o.out);g.step=race;sync(m);
 };
@@ -165,6 +171,12 @@ function race(dt,i){
  c.time+=dt;if(c.time<0)return;
  g.t+=dt;g.hurt=Math.max(0,g.hurt-dt);R.work.sky(g);if(c.type==='Kigali Midnight'){g.dark=1;g.sky=1;g.wet=false}else if(c.index===2||c.type==='Night Rally'){g.dark=1;g.sky=2}
  if(c.type==='Rain Championship'||c.type==='Rain Cup'||c.type==='Night Rally'){g.wet=1;g.sky=2;if(c.type==='Rain Cup')g.dark=.18;if(c.type==='Rain Championship'){g.sky=3;g.dark=.5+.35*Math.sin(g.t*.025)}}
+ if(c.type==='Kigali 24H'){
+   const phase=r.d/c.finish;
+   c.clock33=(6+phase*24)%24;
+   g.dark=.5-.5*Math.cos(phase*Math.PI*2-Math.PI/2);
+   g.wet=phase>.28&&phase<.53;g.sky=g.wet?2:g.dark>.7?1:0;
+ }
  if(c.type==='Mountain Rally'){g.sky=4;g.wet=true;g.dark=.42}
  g.reverse=c.rev;g.braking=!!(i.hand||i.brake);g.gas=!!(i.gas&&!g.braking);
  g.boost=g.gas&&i.boost&&g.nitro>1;g.nitro=clip(g.nitro+dt*(g.boost?-17:4),0,g.cap);
@@ -216,8 +228,12 @@ function race(dt,i){
    lane=o.lane+clip(o.side*1.42-o.lane,-dt*3,dt*3);
    const lapse=Math.sin(c.time*(.31+.023*o.j)+o.j*3.8)>.986;
    const hairpin32=c.cars.length>8?1-Math.cos(angle(pt(14),pt(32))-angle(pt(32),pt(55))):0;
-   const goal=(1/(1+hairpin32*.83))*(o.rescue?1.23:1)*(g.wet&&['Rain Cup','Night Rally','Rain Championship'].includes(c.type)?.83:1)*(lapse?.69:1)*(18+6*c.level-(o.j%8)*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*(o.j%8)));
-   speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*dt);
+   const pro33=['Street Masters','Kigali 24H','Police Pursuit Pro','Taxi Cup'].includes(c.type);
+   const boost33=pro33&&o.reserve33>0&&!ahead&&bend<.004&&o.v>10&&c.time>o.attack33&&Math.sin(c.time*.78+o.j)>.55;
+   if(boost33)o.reserve33=Math.max(0,o.reserve33-dt);
+   if(pro33&&bend>.05)o.attack33=c.time+1.4;
+   const goal=(boost33?1.28:1)*(1/(1+hairpin32*.83))*(o.rescue?1.23:1)*(g.wet&&['Rain Cup','Night Rally','Rain Championship'].includes(c.type)?.83:1)*(lapse?.69:1)*(18+6*c.level-(o.j%8)*.66+2*Math.sin(o.d*.018+o.j))/(1+bend*(4.6-.22*(o.j%8)));
+   speed=o.v+clip(goal-o.v,-16*dt,(6+c.level+.24*o.j)*(boost33?1.65:1)*dt);
   }
   // Queue before a sharp bend instead of running side by side through it.
    const leader=field.findLast(b=>b!==o&&!b.done&&b.d>o.d&&b.d-o.d<35);
@@ -307,7 +323,7 @@ function race(dt,i){
  if(c.result){
    g.v=0;g.gas=false;g.emit('perfect');
    if(!r.out&&c.result==='FINISH'){
-     c.prize=(c.duel?3-c.rank:c.solo?2:c.cars.length+1-c.rank)*450*(1+c.level);
+     c.prize=(c.duel?3-c.rank:c.solo?2:c.type==='Police Pursuit Pro'?5-c.rank:c.cars.length+1-c.rank)*450*(1+c.level);
      if(c.team32){
        const order=[...c.cars].sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d);
        c.teamPoints32=order.reduce((sum,o,k)=>sum+(o.j%2?8-k:0),0);
@@ -340,14 +356,20 @@ C.hud=(bar,g)=>{
  c.endurance31?'TYRE '+Math.round(100-100*c.wear31)+'% · FUEL '+Math.round(c.fuel)+'% · '+(c.serviced?'PIT ✓':Math.abs(c.cars[7].d-c.pitAt31)<32?'STOP '+Math.max(0,3-c.pit).toFixed(1)+'s':'PIT '+Math.round(c.pitAt31-c.cars[7].d)+' m'):'';
  const label=c.result||(c.time<0?N.names[c.origin]+'  ·  '+Math.ceil(-c.time):c.time<1?'GO!':c.type);
  const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':c.corner27||'';
- const result=c.result?'<strong>'+(c.podium||'')+' 🏆'+(L.wallet.trophies27||0)+' +'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<6?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="angle31">Cam</button><button id="end25">Home</button>':'';
- const html=(special?'<strong>'+(c.record29?'★ ':'')+special+'</strong>':'')+'<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
+ const result=c.result?'<strong>'+(c.podium||'')+' 🏆'+(L.wallet.trophies27||0)+' +'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<6?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="slow33">'+(c.slow33?'¼×':'1×')+'</button><button id="angle31">Cam</button><button id="end25">Home</button>':'';
+ const clock33=c.type==='Kigali 24H'?'<strong>'+String(Math.floor(c.clock33??6)).padStart(2,'0')+':'+String(Math.floor(((c.clock33??6)%1)*60)).padStart(2,'0')+'</strong>':'';
+ const html=clock33+(special?'<strong>'+(c.record29?'★ ':'')+special+'</strong>':'')+'<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
  if(bar.key26!==html||!bar.firstElementChild){
    bar.key26=html;bar.innerHTML=html;
    if(c.result){
     bar.querySelector('#again25').onclick=()=>{if(series){if(series.round<6)series.round++;else series={round:0,points:Array(8).fill(0)}}L.state().action('run25')};
     bar.querySelector('#end25').onclick=()=>L.state().action('home');
     bar.querySelector('#angle31').onclick=()=>c.angle31=((c.angle31||0)+1)%4;
+    bar.querySelector('#slow33').onclick=()=>{
+      const now=performance.now(),run=c.playback;
+      if(run)run.start=now-(now-run.start)*(c.slow33?.25:4);
+      c.slow33=!c.slow33;
+    };
     bar.querySelector('#film26').onclick=()=>{c.playback=c.playback?null:{start:performance.now(),i:0}};
    }
  }
@@ -356,11 +378,19 @@ C.film=m=>{
  const c=m.cup;if(!c?.result)return;
  const run=c.playback,frames=c.frames;
  if(run){
-  const time=(performance.now()-run.start)/1000;
+  const time=(performance.now()-run.start)/(c.slow33?4000:1000);
   while(run.i<frames.length-1&&frames[run.i+1][0]<=time)run.i++;
   if(time>=c.time)c.playback=null;
  }
- const frame=frames[run?run.i:frames.length-1],p=frame[8];
+ let frame=frames[run?run.i:frames.length-1];
+ if(run&&run.i<frames.length-1){
+   const next=frames[run.i+1],now=(performance.now()-run.start)/(c.slow33?4000:1000),q=clip((now-frame[0])/(next[0]-frame[0]||1),0,1);
+   frame=frame.map((row,i)=>!i?row:row.map((a,k)=>{
+     if(k===5)return a;
+     const d=next[i][k]-a;return a+q*(k===3?Math.atan2(Math.sin(d),Math.cos(d)):d);
+   }));
+ }
+ const p=frame[8];
  [m.x,m.h,m.z,m.a,m.dist]=p;m.road=N.nearest(m.x,m.z);
  m.traffic=frame.slice(1).map(([x,y,z,yaw,d,off],j)=>off?null:{...c.cars[j],x,y,z,yaw,d}).filter((o,j)=>j!==7);
 };

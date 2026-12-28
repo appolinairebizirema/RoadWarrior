@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   32',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   33',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -83,6 +83,9 @@ C.tools=v=>{
    const menu=()=>{
      card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Workshop</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
+     const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=config.plate33||'';
+     plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
+     card.querySelector('#note29').before(plate);
      function action(id,label,price,fn){
        const el=document.createElement('button');el.textContent=label+(price?' · '+price+' RWF':'');
        el.onclick=()=>{if(price>w.cash){card.querySelector('#note29').textContent='Amafaranga ntahagije';return}
@@ -101,7 +104,7 @@ C.tools=v=>{
        v.doors=false;state.rear30=false;state.solo=0;
      });
      action('#tune29','Body • '+R.styles32[config.style32||0],0,()=>{
-       config.style32=((config.style32||0)+1)%4;
+       config.style32=((config.style32||0)+1)%R.styles32.length;
        state.panel31=0;state.rear30=false;v.doors=false;
        v.s.mint14=true;v.s.hd13=false;v.setCar(idx);
        if(!config.style32&&!v.hero.userData.body.userData.paint14)V14.request(idx).then(()=>{
@@ -115,14 +118,28 @@ C.tools=v=>{
        config.turbo32=!config.turbo32;config.paid32=true;
      });
      action('#tune29','ABS '+(config.noABS32?'OFF':'ON'),0,()=>config.noABS32=!config.noABS32);
+     action('#service29','Save plate',0,()=>{
+       config.plate33=plate.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim();
+       v.setCar(idx);
+     });
      action('#service29','Wash',w.dirt>0?300:0,()=>{w.dirt=0;state.wash31=performance.now();L.close()});
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
      action('#service29','View • '+['Studio','Front','Rear','Side','Top','Underbody'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%6;if(state.view29===5)state.up=true;v.orbit=false});
    };menu();
  });
+ const keys33=new Set();
+ if(!v.keys33){
+   v.keys33=keys33;
+   window.addEventListener('keydown',e=>{
+     if(!v.studio26?.walk32||R.life16.state().page!=='garage'||document.querySelector('dialog[open]'))return;
+     if(['KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();keys33.add(e.code)}
+   },true);
+   window.addEventListener('keyup',e=>keys33.delete(e.code));
+   window.addEventListener('blur',()=>keys33.clear());
+ }
  option('Walk',el=>{
-   state.walk32=!state.walk32;el.textContent=state.walk32?'Exit':'Walk';v.orbit=false;state.view29=0;
+   v.keys33.clear();state.distance33=4.25;state.angle33=0;state.walk32=!state.walk32;el.textContent=state.walk32?'Exit':'Walk';v.orbit=false;state.view29=0;
  });
  option('L',()=>{state.solo=state.solo===-1?0:-1;v.doors=!!state.solo});
  option('R',()=>{state.solo=state.solo===1?0:1;v.doors=!!state.solo});
@@ -146,8 +163,12 @@ C.studio=(v,t)=>{
    camera.lookAt(0,s.view29===5?.94:.91+(s.up?.78:0),0);
  }else camera.lookAt(0,.88,0);
  if(s.walk32){
-   const d=4.25*s.zoom;
-   camera.position.set(Math.sin(-v.angle*.23)*d,1.58,Math.cos(-v.angle*.23)*d);
+   const now=performance.now(),dt=Math.min(.06,(now-(s.last33??now))/1000);s.last33=now;
+   const key=k=>Number(v.keys33?.has('Key'+k)||false);
+   s.angle33+=(key('D')-key('A'))*dt*1.48;
+   s.distance33=R.clamp(s.distance33+dt*(key('S')-key('W'))*2.5,2.8,6.1);
+   const d=Math.max(2.75,s.distance33*s.zoom);
+   camera.position.set(Math.sin(s.angle33)*d,1.58,Math.cos(s.angle33)*d);
    camera.lookAt(0,1,0);
  }
  camera.translateX(camera.position.length()*camera.aspect*.166);camera.updateProjectionMatrix();

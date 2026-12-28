@@ -12,7 +12,7 @@ function openMap(g){
  dialog.style.cssText='box-sizing:border-box;width:min(96vw,1100px);max-width:none;height:90vh;max-height:none;margin:auto;padding:16px;border:1px solid #407174;border-radius:16px;background:#081924;color:#edf9ff;overflow:hidden';
  dialog.innerHTML=`<div style="display:grid;grid-template-columns:1fr minmax(195px,29%);height:100%;gap:14px">
    <div style="min-width:0;position:relative;background:#0e2931;border-radius:10px;overflow:hidden"><canvas style="width:100%;height:100%;cursor:crosshair;touch-action:none"></canvas>
-   <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button></div>
+   <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
    <strong style="font:700 18px system-ui">KIGALI　/　GPS</strong>
@@ -42,6 +42,14 @@ function openMap(g){
  input.placeholder='Shaka ahantu · '+roads.size+' streets';
  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
  const index=[...roads].map(([name,e])=>[name,e.pin29,norm(name)]);
+ const junctions=N.crossings33().map(([title,id])=>[title,id,norm(title)]);
+ const wallet=R.life16.wallet,stars=wallet.stars33??=[];
+ input.placeholder='KN 1 + KN 3 · '+junctions.length+' junctions';
+ $('#star33').onclick=()=>{
+   const k=stars.indexOf(selected);
+   if(k>=0)stars.splice(k,1);else{stars.unshift(selected);stars.splice(20)}
+   R.life16.save();list();drawMap();
+ };
  function center29(x,z,k){cx=x;cz=z;zoom=R.clamp(k,1,72);drawMap(true)}
  $('#here29').onclick=()=>center29(m.x,m.z,24);
  $('#all29').onclick=()=>center29(860,350,1);
@@ -87,6 +95,7 @@ function openMap(g){
    const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
    const used=[ [0,Math.min(560,w),40] ];
    for(const i of N.stops.keys())dot(location(i),'#55d4ff',7);
+   for(const id of stars)if(location(id))dot(location(id),'#ff8348',10);
    dot(location(selected),'#ffe270',13);
    for(const i of [selected,...N.stops.keys()]){
      const p=location(i),[x,y]=xy(p);if(x<0||x>w||y<0||y>h)continue;
@@ -103,8 +112,21 @@ function openMap(g){
  }
  function list(){
    const el=$('.places');el.replaceChildren();
+   $('#star33').textContent=stars.includes(selected)?'★':'☆';
+   const terms=input.value.split(/[+×]/).map(norm).filter(Boolean);
+   if(input.value.includes('+')||input.value.includes('×')){
+     const hits=junctions.filter(([title])=>terms.every(t=>title.split(' × ').some(name=>norm(name).includes(t))));
+     hits.sort((a,b)=>N.dist(location(a[1]),[m.x,m.z])-N.dist(location(b[1]),[m.x,m.z]));
+     for(const [title,id] of hits.slice(0,80)){
+       const btn=document.createElement('button');btn.textContent=title;btn.style.width='100%';
+       btn.onclick=()=>{selected=id;list();center29(...location(id).slice(0,2),35)};el.append(btn);
+     }
+     if(!hits.length)el.textContent='Nta sangano ryabonetse';
+     return;
+   }
    const query=norm(input.value);
    let rows=N.names.map((n,i)=>[n,i,norm(n)]).filter(r=>r[2].includes(query));
+   if(!query)rows.unshift(...stars.filter(i=>location(i)).map(i=>['★ '+N.label(i),i]));
    if(query)rows=rows.concat(index.filter(r=>r[2].includes(query))).sort((a,b)=>a[2].indexOf(query)-b[2].indexOf(query)||a[2].length-b[2].length).slice(0,160);
    for(const [name,i] of rows){
      const b=document.createElement('button');b.textContent=name;b.style.cssText='width:100%;justify-content:flex-start;min-height:34px;font:14px system-ui;padding:7px;margin:1px 0;border-radius:4px;background:'+(selected===i?'#167465':'#132f3d');
@@ -412,7 +434,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-32-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-33-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }
