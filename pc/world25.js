@@ -13,7 +13,7 @@ C.bind=()=>{
   <div class="pair"><label>Inshuro<select><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
   <label>Urwego<select><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label></div>
   <p>← → Yobora　 ↑ Umuriro　 ↓ Feri / Reverse<br>Kurikira imyambi. Gabanya umuvuduko mbere y’ikoni. GPS ntikuyoborera.</p>
-  <button id="online36" style="width:100%;background:#65f6cc;color:#042235;font-weight:800;margin-bottom:6px">RUSH LINK · ONLINE 1v1</button>
+  <button id="online36" style="width:100%;background:#65f6cc;color:#042235;font-weight:800;margin-bottom:6px">RUSH LINK · ONLINE 1v1 / GROUP</button>
   <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>`;
   const fields=[...box.querySelectorAll('select')];
   fields.forEach((f,i)=>f.value=config[i]);
@@ -74,7 +74,7 @@ function manual(g,c,r,field,dt,i){
  const old={...r},grip=(1-.26*c.wear31)*N.tyres29(g)*(g.wet?.72:1)*clip(g.grip||1,.76,1.2);
  const limit=g.car[2]*(g.boost?1.16:1)*(.72+.28*g.hp/g.maxHp);
  const cfg32=L.wallet.parts29?.[g.s?.car];
- const accel=g.gas&&!g.detached&&r.v<g.gearCap?g.ratio*(g.boost?17:g.car[4]*(cfg32?.turbo32?1.12:1))*(i.throttle??1)*(1-.62*r.v/limit):-1.15-.001*r.v*r.v;
+ const accel=g.gas&&!g.detached&&r.v<g.gearCap?g.ratio*(g.boost?(cfg32?.nos38?19:17):g.car[4]*([1,1.04,1.09,1.14][cfg32?.engine38||0]||1)*(cfg32?.turbo32?1.12:1))*(i.throttle??1)*(1-.62*r.v/limit):-1.15-.001*r.v*r.v;
  c.reverseHold=g.braking&&!i.hand&&r.v<.2?c.reverseHold+dt:0;
  if(g.gas&&c.rev){if(r.v<.2)c.rev=false;else g.braking=true}
  if(c.reverseHold>.5)c.rev=true;
@@ -381,7 +381,7 @@ C.hud=(bar,g)=>{
  const hint=c.time<c.warn?c.message:g.skid?'SLIP':g.reverse?'REVERSE':c.corner27||'';
  const result=c.result&&!c.online36?'<strong>'+(c.podium||'')+' 🏆'+(L.wallet.trophies27||0)+' +'+(c.prize||0)+' RWF'+(c.series?' · '+c.series.points[7]+' pts':'')+'</strong><button id="again25">'+(c.series&&c.series.round<6?'Next →':'↻ Ongera')+'</button><button id="film26">Replay</button><button id="slow33">'+(c.slow33?'¼×':'1×')+'</button><button id="angle31">Cam</button><button id="end25">Home</button>':'';
  const clock33=c.type==='Kigali 24H'?'<strong>'+String(Math.floor(c.clock33??6)).padStart(2,'0')+':'+String(Math.floor(((c.clock33??6)%1)*60)).padStart(2,'0')+'</strong>':'';
- const html=clock33+(special?'<strong>'+(c.record29?'★ ':'')+special+'</strong>':'')+'<strong>'+label+'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
+ const html=clock33+(special?'<strong>'+(c.record29?'★ ':'')+special+'</strong>':'')+'<strong>'+label+(m.group38?' · GROUP':'　 P'+c.rank+' / '+(c.cars.filter(o=>!o.out).length+(c.cars[7].out?1:0)))+'</strong><strong>LAP '+c.lap+'/'+c.laps+'　 '+Math.max(0,c.time).toFixed(1)+' s</strong>'+(hint?'<strong>'+hint+'</strong>':'')+result;
  if(bar.key26!==html||!bar.firstElementChild){
    bar.key26=html;bar.innerHTML=html;
    if(c.result&&!c.online36){
@@ -401,7 +401,7 @@ C.film=m=>{
  const c=m.cup;if(!c?.result)return;
  if(c.online36&&!c.playback){
    const r=c.cars[7];
-   m.traffic=[m.rival36];m.x=r.x;m.h=r.y;m.z=r.z;m.a=r.yaw;m.dist=r.d;return
+   m.traffic=m.group38||[m.rival36];m.x=r.x;m.h=r.y;m.z=r.z;m.a=r.yaw;m.dist=r.d;return
  }
  const run=c.playback,frames=c.frames;
  if(run){

@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),room=require('./room38.js');
+let time=1000;const r=room(2,()=>time),inbox=Array.from({length:9},()=>[]);
+for(let i=0;i<9;i++){
+ assert.equal(r.add(i,p=>inbox[i].push(p),i===0),i<8);
+ r.input(i,{k:'name',name:'Driver'+i});
+}
+assert.equal(r.size(),8);r.input(7,{k:'start'});assert.equal(inbox[1].at(-1).k,'list');
+r.input(0,{k:'start'});assert.equal(inbox[7].at(-1).track,2);
+time=7000;
+for(let i=0;i<8;i++)r.input(i,{k:'drive',d:20+i,x:2,y:2,z:2,v:23,a:1,finish:400});
+r.frame();assert.equal(inbox[0].at(-1).cars.length,8);
+time+=100;r.input(1,{k:'drive',d:400,x:2,y:2,z:2,v:23,a:1,finish:400,done:true});r.frame();
+assert.equal(inbox[0].at(-1).cars[1].time,0);
+time+=9000;r.input(1,{k:'drive',d:400,x:2,y:2,z:2,v:23,a:1,finish:400,done:true});r.frame();
+assert.equal(inbox[0].at(-1).cars[1].time,10.1);
+r.drop(2);r.frame();assert.equal(inbox[0].at(-1).cars.length,7);
+console.log('Group: capacity, owner start, clock, progress limits, finish and disconnect OK');

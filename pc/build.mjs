@@ -52,4 +52,6 @@ fs.copyFileSync(path.join(peer36,'dist/peerjs.min.js'),path.join(game,'js/peer36
 const license=fs.readdirSync(peer36).find(f=>/^license/i.test(f));
 if(license)fs.copyFileSync(path.join(peer36,license),path.join(game,'PeerJS-LICENSE.txt'));
 fs.copyFileSync(path.join(pc,'rush36.js'),path.join(game,'js/rush36.js'));
-patch('index.html',['connect-src https:', 'connect-src https: wss://0.peerjs.com wss://*.peerjs.com'],['</body>', '<script defer src="js/peer36.js"></script><script defer src="js/rush36.js"></script></body>']);
+patch('index.html',['connect-src https:', 'connect-src https: wss:'],['</body>', '<script defer src="js/peer36.js"></script><script defer src="js/room38.js"></script><script defer src="js/group38.js"></script><script defer src="js/rush36.js"></script></body>']);
+
+for(const f of ['room38.js','group38.js'])fs.copyFileSync(path.join(pc,f),path.join(game,'js',f));

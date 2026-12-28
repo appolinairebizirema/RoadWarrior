@@ -15,9 +15,9 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
-   <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
+   <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="voice38">Voice</button><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
    <div class="routeInfo" style="font:600 14px system-ui;color:#60f9d3"></div>
    <button class="goRoute" style="background:#55ebca;color:#092533">Kurikira GPS</button>
@@ -29,6 +29,14 @@ function openMap(g){
  let via=[],main31=m.main31||0;
  const mode31=()=>$('#main31').textContent=['Shortest','Main','Less climb'][+main31];
  mode31();$('#main31').onclick=()=>{main31=(+main31+1)%3;mode31();drawMap()};
+ const voice=$('#voice38');
+ voice.textContent=window.speechSynthesis?(R.life16.wallet.voice38?'Voice ✓':'Voice'):'No voice';
+ voice.disabled=!window.speechSynthesis;
+ voice.onclick=()=>{
+   const w=R.life16.wallet;w.voice38=!w.voice38;R.life16.save();
+   voice.textContent=w.voice38?'Voice ✓':'Voice';
+   speechSynthesis.cancel();if(w.voice38)speechSynthesis.speak(new SpeechSynthesisUtterance('Navigation on'));
+ };
  const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12],[5,6,7,8,43,1,2,4,9,5],[47,45,43,49],[0,1,11,3,12,6]];
  if(m.shift||m.lesson29?.pass===null)$('#legs30').style.display='none';
  $('#legs30 select').onchange=e=>{
@@ -383,12 +391,13 @@ function hud(page,g){
    c.strokeStyle='#ffcf51';c.lineWidth=2;c.beginPath();c.arc(...pt(dest),7,0,Math.PI*2);c.stroke();
  }
  c.fillStyle='#ffa849';for(const e of m.traffic)if(e&&!e.remote36)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
+ if(m.group38)for(const o of m.group38){c.fillStyle='#49f5be';c.beginPath();c.arc(o.x-m.x,o.z-m.z,6,0,Math.PI*2);c.fill()}
  if(m.rival36&&!m.hide37){c.fillStyle='#35ffff';c.beginPath();c.arc(m.rival36.x-m.x,m.rival36.z-m.z,6,0,Math.PI*2);c.fill()}
  c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
- c.fillStyle='#fff';c.fillText(m.heat29>.7?'FERI ZIRASHYUSHYE':m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay',16,321,450);
+ c.fillStyle='#fff';c.fillText(m.cue38|| (m.heat29>.7?'FERI ZIRASHYUSHYE':m.cup?'← → STEER    ↓ BRAKE    C CAM':'M Map   Tab GPS   C Cam   7 Replay'),16,321,450);
  if(g.reverse&&!m.foot){
    let space=Infinity;
    for(const o of m.traffic)if(o&&!o.out&&Number.isFinite(o.yaw))space=Math.min(space,R.cup25.rear36(m,o));
@@ -398,6 +407,29 @@ function hud(page,g){
    }
  }
  c.font='16px sans-serif';c.fillStyle='#acc4d7';c.fillText('© OpenStreetMap contributors  •  ODbL',16,346);
+}
+function guidance38(m,t){
+ if(m.cup||!m.path||t<(m.next38||0))return;
+ m.next38=t+.4;m.cue38='';
+ const say=(key,msg)=>{
+   m.cue38=msg;
+   if(!R.life16?.wallet?.voice38||!window.speechSynthesis||m.spoken38===key||speechSynthesis.speaking)return;
+   m.spoken38=key;const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';speechSynthesis.speak(u);
+ };
+ if(m.arrived)return say('end'+m.target,'Destination reached');
+ let dist=0,last=[m.x,m.z],bearing=m.a;
+ for(let i=0;i<Math.min(30,m.path.length-1);i++){
+   const n=m.path[i],p=P[n],q=P[m.path[i+1]];
+   const step=N.dist(last,p);dist+=step;if(dist>105)break;
+   if(step>3)bearing=Math.atan2(p[0]-last[0],last[1]-p[1]);
+   const yaw=Math.atan2(q[0]-p[0],p[1]-q[1])-bearing;
+   const angle=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+   if(N.adj[n].length>=3&&Math.abs(angle)>.58){
+     const dir=Math.abs(angle)>2.65?'Make a U turn':angle>0?'Turn right':'Turn left';
+     return say(m.target+':'+n+':'+(dist<24),dir+(dist<24?' now':' in '+Math.round(dist/10)*10+' metres'));
+   }
+   last=p;
+ }
 }
 function draw(v,g,t){
  if(g.world15.atlas)return;
@@ -468,6 +500,7 @@ function draw(v,g,t){
  if(m.watch37&&m.rival36){
    const o=m.rival36;cam.position.set(o.x-7*Math.sin(o.yaw),o.y+3.1,o.z+7*Math.cos(o.yaw));cam.lookAt(o.x,o.y+.8,o.z);v.cabin.root.visible=false;
  }
+ if(!m.cup)guidance38(m,g.t);
  if(!v.tag37){
    v.tag37=document.createElement('div');v.tag37.style.cssText='position:fixed;z-index:19;pointer-events:none;color:#b6fff3;background:#03212de3;padding:4px 8px;border-radius:6px;font:bold 12px system-ui;transform:translate(-50%,-100%)';document.body.append(v.tag37);
  }
@@ -486,7 +519,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-37-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-38-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

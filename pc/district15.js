@@ -678,7 +678,7 @@ function district(v,g){
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  if(d.peer37)d.peer37.visible=false;
  for(const car of d.fleet)if(car)car.visible=false;
- (m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
+ (m.group38?m.group38:m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
    const online=e===m.rival36||e.remote36;
    if(online&&m.hide37)return;

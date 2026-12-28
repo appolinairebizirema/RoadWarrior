@@ -104,6 +104,18 @@ C.tools=v=>{
        state.panel31=((state.panel31||0)+1)%(v.hero?.userData.body?.userData.rearDoors30?.length?5:3);
        v.doors=false;state.rear30=false;state.solo=0;
      });
+     const catalog=document.createElement('select');
+     catalog.id='catalog38';catalog.setAttribute('aria-label','Vehicle design');
+     catalog.style.cssText='width:100%;font:bold 16px system-ui;color:#9bf7db;background:#112f41;padding:10px;border:1px solid #388885;border-radius:10px;margin:6px 0';
+     R.styles32.forEach((name,i)=>catalog.add(new Option(name,i,false,i===(config.style32||0))));
+     catalog.onchange=()=>{config.style32=Number(catalog.value);refreshCar();L.save();menu()};
+     card.querySelector('#tune29').before(catalog);
+     function refreshCar(){
+       state.panel31=0;state.rear30=false;v.doors=false;v.s.mint14=true;v.s.hd13=false;v.setCar(idx);
+       if(!config.style32&&!v.hero.userData.body.userData.paint14)V14.request(idx).then(()=>{
+         if(v.carId===idx&&!config.style32&&L.state().page==='garage')v.setCar(idx)
+       }).catch(()=>L.state().say('Standard'));
+     }
      action('#tune29','Body • '+R.styles32[config.style32||0],0,()=>{
        config.style32=((config.style32||0)+1)%R.styles32.length;
        state.panel31=0;state.rear30=false;v.doors=false;
@@ -118,6 +130,9 @@ C.tools=v=>{
      action('#tune29','Turbo '+(config.turbo32?'✓':''),config.turbo32||config.paid32?0:3200,()=>{
        config.turbo32=!config.turbo32;config.paid32=true;
      });
+     action('#tune29','Engine • '+['Stock','V6','V8','V12'][config.engine38||0],config.swap38?0:5000,()=>{config.swap38=true;config.engine38=((config.engine38||0)+1)%4});
+     action('#tune29','Nitro • '+(config.nos38?'Race':'Stock'),config.nosPaid38?0:2200,()=>{config.nosPaid38=true;config.nos38=!config.nos38});
+     action('#tune29','Aero kit '+(config.aero38?'ON':'OFF'),config.kitPaid38?0:1500,()=>{config.kitPaid38=true;config.aero38=!config.aero38;v.setCar(idx)});
      action('#tune29','Pressure • '+[32,28,36][config.psi37||0]+' PSI',0,()=>config.psi37=((config.psi37||0)+1)%3);
      action('#tune29','Glass • '+['Light','Clear','Dark'][config.glass37||0],0,()=>config.glass37=((config.glass37||0)+1)%3);
      action('#tune29','ABS '+(config.noABS32?'OFF':'ON'),0,()=>config.noABS32=!config.noABS32);

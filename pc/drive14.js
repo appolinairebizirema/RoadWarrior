@@ -40,13 +40,23 @@ function receive(id,encoded){
 }
 function car(id,s){
  const slot32=id,style32=s.peer37?s.peer37.style:(s.mint14&&RW.life16?.wallet?.parts29?.[id]?.style32||0);
- if(style32)id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style32];
+ if(style32)id=[0,0,1,6,9,0,1,0,6,0,1,0,9][RW.coach38[style32-13]?.[1]??style32];
  const model=style32?{geo:RW.shell32(style32,lengths[id])}:models[id];if(!model)return null;
  const {geo,...maps}=model,hero=new T.Group(),body=new T.Group();
- hero.add(body);hero.userData={body,realistic:true};
+ hero.add(body);
+ const kit38=s.peer37?s.peer37.kit:RW.life16?.wallet?.parts29?.[slot32]?.aero38;
+ if(kit38){
+   const kit=new RW.Batch(),z=lengths[id]*.45;
+   for(const sign of [-1,1]){
+     kit.box(0x182028,sign*.93,.174,0,.116,.062,2.16);
+     kit.box(0x141920,sign*.51,.86,z,.051,.37,.115);
+   }
+   kit.box(0x162031,0,1.05,z,1.9,.062,.26);
+   kit.box(0x151920,0,.179,-z-.19,1.85,.054,.239);kit.add(body,RW.solid);
+ }hero.userData={body,realistic:true};
  const mat=new T.MeshStandardMaterial({...maps,metalness:.74,roughness:.84,envMapIntensity:.8});
  if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.38);
- if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex([0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051,0xeaaa1a,0x32466b][style32])}
+ if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex(RW.coach38[style32-13]?.[8]??[0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051,0xeaaa1a,0x32466b][style32])}
  const mesh=new T.Mesh(geo,mat);body.add(mesh);mesh.name='Mint';
  const u=body.userData;Object.assign(u,{slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
  RW.glow(hero,0,.048,0,4.26,7.84,.89,true).material.blending=T.NormalBlending;

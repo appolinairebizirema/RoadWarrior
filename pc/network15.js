@@ -233,7 +233,7 @@ function step(dt,i){
  m.heat29=clamp((m.heat29||0)+dt*((g.braking&&!i.hand?g.v*.007*mass:0)-.018-g.v*.00065),0,1);
  const cfg32=setup29(g),turbo32=cfg32?.turbo32&&!bus;
  const fade=1-.22*Math.max(0,m.heat29-.55)/.45;
- const force=g.braking?-(i.hand?6.1:10.3*fade*(cfg32?.noABS32&&g.wet&&g.v>5?.73:1))*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?19:g.car[4]*(turbo32?1.098:.97))*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
+ const force=g.braking?-(i.hand?6.1:10.3*fade*(cfg32?.noABS32&&g.wet&&g.v>5?.73:1))*grip/mass*(i.hand?1:i.pressure??1):g.gas&&!g.detached&&g.v<g.gearCap?(bus?4:g.boost?(cfg32?.nos38?21:19):g.car[4]*([1,1.04,1.09,1.14][cfg32?.engine38||0]||1)*(turbo32?1.098:.97))*torque*grip*g.ratio*(i.throttle??1)*(1-.8*g.v/limit)*(g.shift>0?.55:1): -2.2-.002*g.v*g.v;
  g.v=clamp(g.v+dt*(force-(g.v>.5&&!g.braking?9.81*grade*dir:0)),0,limit);
  m.fuel=Math.max(0,m.fuel-(m.off30?0:dt)*(g.gas?.009+.0008*g.v:.001));
  if(!m.fuel&&g.v<.1)m.fuel=12;

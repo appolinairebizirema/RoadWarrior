@@ -1,3 +1,17 @@
+# Appo Kigali Rush V38.0.0 · Ultimate Kigali Edition
+Appolinaire Bizi-P
+
+Extract the PC ZIP and open Play.html. On Android install the test APK. Use V38 on every device.
+ 
+• Siganwa → Rush Link → Quick Match or Create Room / Join Room. Use Share code to invite a friend. Stars save local nicknames, not verified accounts.
+• Group sprint (experimental) → Host group. Choose a track before hosting. Others type the group code above and press Join group. Start with 2–8 players. Times use the host clock. Non-contact cars use simplified models, with ranks in the group bar. The group ends if the host leaves. Restart if disconnected.
+• PeerJS Cloud provides signalling. Players may learn network addresses. Use fictional names and plates. A trusted optional WSS relay sees names, race positions and timing. Friendly matches only. No official rankings or prizes.
+• Garage → Pro → select one of 24 inspired body styles or Factory. Engine and nitro upgrades change acceleration. Aero is visual. These are independent, approximate Three.js models. They are not manufacturer GLB files.
+• GPS → Neighbourhoods, public services, car shops or fitness. Voice uses device speech support and English cues. Map data © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright . Coverage, positions, building shapes, access and routing are approximate. For play only.
+• Optional relay for operators. Install ws 8 and run node pc/relay38.cjs behind a TLS reverse proxy to 127.0.0.1:8038. Enter the same wss:// address on all devices. No hosted relay is bundled.
+ 
+Earlier version notes follow.
+
 # Appo Kigali Rush V37.0.0 · Kigali Realism
 Appolinaire Bizi-P
 

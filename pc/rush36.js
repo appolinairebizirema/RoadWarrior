@@ -10,6 +10,7 @@ let S=null,box,hud;
 const api=R.rush36={};
 const show=t=>{if(box?.open)box.querySelector('#msg36').textContent=t};
 function end(home=false){
+ R.grid38?.close();
  const s=S;S=null;
  if(s){clearInterval(s.timer);s.conn?.close();s.peer?.destroy()}
  hud?.remove();hud=null;
@@ -29,17 +30,37 @@ function menu(message=''){
  #rush36 .row36>*{min-width:0;flex:1;padding:10px 6px;border:1px solid #325263;background:#112f41;color:white;border-radius:8px;font:bold 14px system-ui}
  #rush36 #quick36{background:#5ef5c6;color:#051c22}
  #msg36{color:#71ffdc;font:700 17px system-ui;min-height:24px;user-select:text}
- </style><header>RUSH LINK　/　2 PLAYERS<button id="exit36">×</button></header>
+ </style><header>RUSH LINK　/　2–8 PLAYERS<button id="exit36">×</button></header>
  <div class="row36"><input id="name36" maxlength="16" aria-label="Driver"><button id="quick36">Quick Match</button></div>
  <div class="row36"><select id="mode36">${modes.map(m=>'<option>'+m+'</option>').join('')}</select>
  <select id="track36">${tracks.map(m=>'<option>'+m+'</option>').join('')}</select>
  <button id="create36">Create Room</button></div>
  <div class="row36"><input id="code36" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters"><button id="join36">Join Room</button></div>
  <label><input type="checkbox" id="contact37"> Contact · private races</label>
+ <details><summary style="padding:9px;color:#8dffe2;cursor:pointer">Group sprint · 2–8 drivers</summary>
+ <small>Choose a track above. Share the group code. Guests enter it above. The host starts the race. Group cars are non-contact. Leave the relay blank to host via PeerJS.</small>
+ <div class="row36"><button id="host38">Host group</button><button id="join38">Join group</button><button hidden id="start38">Start race</button></div>
+ <input style="width:96%;padding:6px" id="relay38" placeholder="Optional trusted wss:// relay">
+ </details>
  <div id="msg36"></div><small>Quick Match · Nyabugogo 1v1. Create Room · choose mode and track. PeerJS / WebRTC shares your nickname, vehicle plate, messages, game state and potentially your IP with your opponent. Use a nickname.</small>`;
  const q=id=>box.querySelector('#'+id+'36');
+ for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
+   const code=host?token():q('code').value.trim().toUpperCase();
+   if(!/^[A-Z2-9]{8}$/.test(code))return show('Enter the 8-character group code');
+   R.grid38.open(box,host,code,clean(q('name').value),q('track').selectedIndex,box.querySelector('#relay38').value.trim());
+ };
  q('name').value=L().wallet.player36||'Driver '+token().slice(0,3);
  q('mode').onchange=()=>{q('track').disabled=q('mode').selectedIndex===1;if(q('track').disabled)q('track').selectedIndex=0};
+ const recent=L().wallet.recent38||[];
+ if(recent.length){
+   const saved=L().wallet.friends38??=[];
+   const list=document.createElement('details');list.innerHTML='<summary>Recent drivers · ★ Friends</summary>';
+   for(const n of new Set([...saved,...recent])){
+     const b=document.createElement('button'),paint=()=>b.textContent=(saved.includes(n)?'★ ':'☆ ')+n;
+     paint();b.onclick=()=>{if(saved.includes(n))saved.splice(saved.indexOf(n),1);else saved.unshift(n);L().save();paint()};list.append(b);
+   }
+   box.append(list);
+ }
  q('exit').onclick=()=>end();box.oncancel=e=>{e.preventDefault();end()};
  show(message||'Losses '+(L().wallet.losses37||0)+' · Wins '+(L().wallet.wins36||0)+' · Races '+(L().wallet.games36||0));
  for(const type of ['quick','create','join'])q(type).onclick=()=>{
@@ -48,7 +69,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr37-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr38-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -70,7 +91,16 @@ function connect(s,host){
    if(S!==s||s.peer!==peer)return;
    if(host){
      s.waiting=true;
-     if(!s.world)show(s.quick?'Waiting for a second player…':'ROOM CODE · '+s.code);
+     if(!s.world){
+       show(s.quick?'Waiting for a second player…':'ROOM CODE · '+s.code);
+       if(!s.quick&&!box.querySelector('#invite38')){
+         const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
+         invite.onclick=async()=>{try{
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V38 · Join Room '+s.code});
+           else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
+         }catch{invite.textContent=s.code}};
+       }
+     }
    }else attach(s,peer.connect(s.room,{reliable:true,serialization:'json'}));
  });
  peer.on('connection',c=>{
@@ -88,7 +118,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr37-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr38-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -121,10 +151,14 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr37-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr38-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
+   if(!s.remembered38){
+     s.remembered38=true;const w=L().wallet;
+     w.recent38=[s.other,...(w.recent38||[]).filter(n=>n!==s.other)].slice(0,10);L().save();
+   }
    if(!s.host){greet(s);return}
    if(p.resume!==s.resume)return;
    if(!s.world)start(s);
@@ -152,7 +186,7 @@ function receive(s,p){
  if(!o.spec37&&p.spec){
    const a=p.spec;
    const num=(x,n,other=0)=>Number.isInteger(x)&&x>=0&&x<n?x:other;
-   o.spec37={id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
+   o.spec37={kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
  }
  o.at37=now();o.signal37=[-1,0,1,2].includes(p.signal)?p.signal:0;o.light37=[1,2].includes(p.light)?p.light:0;
  o.reverse37=!!p.rev;o.steer37=Number.isFinite(p.steer)?R.clamp(p.steer,-1,1):0;
@@ -237,7 +271,7 @@ function tick(s){
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);
  const score=Math.round((c?.score||0)+(c?.chain||0));
  const id=g.s?.car??0,parts=L().wallet.parts29?.[id]||{};
- const spec={id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
+ const spec={kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
  if(!c?.playback)send(s,{k:'state',spec,signal:m.signal30,light:m.light30,horn:g.horn||t<s.hornUntil,rev:g.reverse,steer:g.steering,round:s.round,x:r?.x??m.x,z:r?.z??m.z,y:r?.y??m.h,a:r?.yaw??m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
  const both=!!(r?.time&&s.otherTime);
  hud.querySelector('#watch37').hidden=!(r?.time&&!both);
@@ -280,6 +314,7 @@ function tick(s){
 }
 api.menu=menu;
 api.ready=m=>{
+ const group=R.grid38?.ready(m);if(group!=null)return group;
  if(S?.world!==m||!S.go||S.lost)return false;
  if(now()<S.go){m.cup.time=(now()-S.go)/1000;return false}
  m.cup.go36=S.go;if(m.cup.time<0)m.cup.time=0;
