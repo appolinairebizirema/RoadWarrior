@@ -2,7 +2,7 @@
 'use strict';
 const N=R.network15,P=N.points,L=R.life16,C=R.cup25={},clip=R.clamp;
 let config=['Sprint',0,3,1],series=null;
-const career38=[['Sprint',0,8],['400 m',0,1],['Street Masters',1,5],['Mountain Rally',3,4],['Rain Cup',2,3],['Grand Prix 12',4,3],['Grand Prix 32',5,1]];
+const career38=[['Sprint',0,8],['400 m',0,1],['Street Masters',1,5],['Mountain Rally',3,4],['Rain Cup',2,3],['Grand Prix 12',4,3],['Grand Prix 32',5,1],['800 m',0,1],['Taxi Cup',1,4],['Kigali Midnight',2,3],['Police Pursuit',3,1],['Circuit',4,4],['Rain Masters 16',5,6],['1000 m',0,1],['Grand Prix 20',1,5],['Night Rally',2,3],['Endurance',3,3],['Grand Prix 24',4,3],['Rain Extreme 24',5,2],['Kigali 24H',4,1]];
 let careerStart=false;
 const tours=[["Nyabugogo Challenge", 5, 14, 6], ["Airport Express", 34, 1, 3], ["Arena Night Race", 10, 11, 1], ["Mountain Challenge", 7, 8], ["Kigali Grand Prix", 3, 27, 4], ["City Tower Sprint", 6, 22, 27], ["Kigali Marathon", 5, 14, 6, 22, 27, 3, 1, 11, 10, 2, 4, 9, 5],["Airport Challenge",0,1,3],["Nyamirambo Street Race",7,18,17],["Gahanga Run",43,45,47],["Gisozi – Nyarutarama",9,4,30],["Gikondo – Masaka",38,43,49],["Nyabugogo – Nyamirambo",5,7],["Kimironko – BK Arena",2,10],["KCC – Airport",3,0],["Kacyiru – Downtown",4,6],["Kicukiro – Gahanga",43,47],["Masaka – Gikondo",49,43,38]];
 C.bind=()=>{
@@ -20,11 +20,11 @@ C.bind=()=>{
   <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>`;
   const career=box.querySelector('#career38'),stage=L.wallet.career38||0;
   const task=career38[stage];
-  career.textContent=task?'CAREER '+(stage+1)+'/7 · '+task[0]+' · Top '+task[2]:'CAREER ✓ · 7/7';
+  career.textContent=task?'CAREER '+(stage+1)+'/20 · '+task[0]+' · Top '+task[2]:'CAREER ✓ · 20/20';
   career.disabled=!task;
   career.onclick=()=>{
     if(!task)return;
-    config=[task[0],task[1],3,1];series=null;L.close();careerStart=true;
+    config=[task[0],task[1],4,stage>=13?2:1];series=null;L.close();careerStart=true;
     try{L.state().action('run25')}finally{careerStart=false}
   };
   const fields=[...box.querySelectorAll('select')];
@@ -381,7 +381,7 @@ function race(dt,i){
      c.podium=[...c.cars].filter(o=>!o.out).sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)||b.d-a.d).slice(0,3).map((o,i)=>['🥇','🥈','🥉'][i]+o.name).join(' ');
      if(c.stage38!=null&&c.stage38===(L.wallet.career38||0)&&c.rank<=career38[c.stage38][2]){
         L.wallet.career38=c.stage38+1;c.prize+=1000*(1+c.stage38);
-        c.podium='CAREER ✓ '+(c.stage38+1)+'/7 · '+c.podium;
+        c.podium='CAREER ✓ '+(c.stage38+1)+'/20 · '+c.podium;
      }
      L.wallet.cash+=c.prize;L.save();
    }

@@ -7,7 +7,7 @@ function close(){
  clearTimeout(s.deadline);clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
  if(s.m&&L().state().g?.world15===s.m)L().state().action('home');
 }
-function open(dialog,host,code,name,track,server){
+function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
  close();
  const s=active={host,code,name,track},label=dialog.querySelector('#msg36');
  const start=dialog.querySelector('#start38');
@@ -20,28 +20,45 @@ function open(dialog,host,code,name,track,server){
  s.deadline=setTimeout(()=>fail('Group timed out · Try another network or a trusted relay'),45000);
  const rx=p=>{
    if(active!==s||!p)return;
+   if(p.k==='pong'&&Number.isFinite(p.t))s.ping=Math.max(0,Math.round(performance.now()-p.t));
+   if(p.k==='chat'&&s.bar){s.note=String(p.name).slice(0,16)+' · '+String(p.text).slice(0,48);s.until=performance.now()+3500}
    if(p.k==='error')return fail(String(p.reason||'Room unavailable').slice(0,90));
    if(p.k==='id'){clearTimeout(s.deadline);s.id=p.id}
    if(p.k==='list'&&Array.isArray(p.names)&&!s.m){
-     label.textContent='GROUP '+code+' · '+p.names.length+'/8 · '+p.names.join(' / ').slice(0,150);
+     label.textContent='GROUP '+code+' · '+p.names.length+'/16 · '+p.names.join(' / ').slice(0,150);
+     start.textContent=p.track===6?'Start free drive':'Start race';
      start.hidden=!host;start.disabled=p.names.length<2;
    }
-   if(p.k==='start'&&!s.m&&Number.isInteger(p.track)&&p.track>=0&&p.track<6){
-     L().close();R.cup25.online36({name,track:p.track,mode:0,host});
+   if(p.k==='start'&&!s.m&&Number.isInteger(p.track)&&p.track>=0&&p.track<=6){
+     L().close();s.track=p.track;s.free=p.track===6;
+     if(auto&&host)s.peer.disconnect();
+     if(s.free)L().state().action('open15');else R.cup25.online36({name,track:p.track,mode:0,host});
      const m=s.m=L().state().g.world15;
      s.go=performance.now()+5000;
-     m.cup.cars[6].out=true;m.traffic=[];m.group38=[];
+     if(s.free){m.target=14;R.network15.reset(m,5)}
+     else {m.cup.cars[6].out=true;m.traffic=[]}
+     m.group38=[];
      const bar=s.bar=document.createElement('div');
-     bar.style.cssText='position:fixed;bottom:5%;left:50%;transform:translateX(-50%);color:white;background:#071d2dea;padding:8px 14px;border-radius:10px;z-index:95;font:bold 14px system-ui;max-width:70vw';
-     bar.innerHTML='<span>Group grid</span> <button>Exit</button>';
+     bar.style.cssText='position:fixed;bottom:5%;left:50%;transform:translateX(-50%);color:white;background:#071d2dea;padding:8px 14px;border-radius:10px;z-index:95;font:bold 14px system-ui;max-width:76vw;max-height:24vh;overflow:auto';
+     bar.innerHTML='<span>Group grid</span><button>Chat</button> <button>Exit</button>';
      document.body.append(bar);bar.lastChild.onclick=close;
+     bar.querySelector('button').onclick=()=>{
+       const d=L().modal();d.innerHTML='<header>Group chat<button>×</button></header><form><input maxlength="48" placeholder="Message"><button>Send</button></form>';
+       d.querySelector('button').onclick=L().close;
+       d.querySelector('form').onsubmit=e=>{e.preventDefault();const text=d.querySelector('input').value.trim();if(text)s.send({k:'chat',text});L().close()};
+     };
    }
    if(p.k==='cars'&&s.m&&Array.isArray(p.cars)){
-     const cars=p.cars.slice(0,8).filter(o=>o&&[o.x,o.y,o.z,o.v,o.a,o.d,o.time].every(Number.isFinite)&&Math.abs(o.x)<25000&&Math.abs(o.z)<25000);
+     const cars=p.cars.slice(0,16).filter(o=>o&&[o.x,o.y,o.z,o.v,o.a,o.d,o.time].every(Number.isFinite)&&Math.abs(o.x)<25000&&Math.abs(o.z)<25000);
      cars.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:b.d-a.d);
-     s.m.group38=cars.filter(o=>o.id!==s.id).map(o=>({...o,yaw:o.a,kind:'sedan',variant:0,remote36:true}));
+     s.m.group38=cars.filter(o=>o.id!==s.id).map(o=>({...o,yaw:o.a,braking:!!o.brake,kind:'sedan',variant:0,remote36:true}));
      const remaining=Math.ceil((s.go-performance.now())/1000);
-     s.bar.firstChild.textContent=remaining>0?'START · '+remaining:cars.map((o,i)=>(i+1)+' '+(o.id===s.id?'YOU':String(o.name).slice(0,16))+' '+(o.time?o.time.toFixed(2)+'s':Math.floor(o.d)+'m')).join('  /  ');
+     const me=cars.find(o=>o.id===s.id);
+     if(me?.time&&!s.saved){
+       s.saved=true;const w=L().wallet;
+       w.results39=[{track:s.track,time:me.time},...(w.results39||[])].slice(0,20);L().save();
+     }
+     s.bar.firstChild.textContent=performance.now()<s.until?s.note:(s.ping||0)+' ms · '+(s.free?'Convoy · '+cars.length+' drivers':remaining>0?'START · '+remaining:cars.map((o,i)=>(i+1)+' '+(o.id===s.id?'YOU':String(o.name).slice(0,16))+' '+(o.time?o.time.toFixed(2)+'s':Math.floor(o.d)+'m')).join('  /  '));
    }
  };
  start.onclick=()=>s.send?.({k:'start'});
@@ -49,8 +66,9 @@ function open(dialog,host,code,name,track,server){
    if(!s.m)return;
    const {g,page}=L().state();
    if(page==='home'||g?.world15!==s.m)return close();
-   const c=s.m.cup,r=c.cars[7];
-   s.send({k:'drive',x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,finish:c.finish,done:!!r.time});
+   if(!s.nextPing||performance.now()>s.nextPing){s.nextPing=performance.now()+2500;s.send({k:'ping',t:performance.now()})}
+   const c=s.m.cup,r=s.free?{x:s.m.x,y:s.m.h,z:s.m.z,yaw:s.m.a,d:0,v:g.v}:c.cars[7];
+   s.send({k:'drive',x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
    s.room?.frame();
  },100);
  if(server){
@@ -61,9 +79,11 @@ function open(dialog,host,code,name,track,server){
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr38-grid-'+code;
- const peer=s.peer=new Peer(host?roomId:undefined,{debug:1});
- peer.on('error',e=>{if(!host||!s.room)fail('Group · '+e.type)});
+ const roomId='appokr39-grid-'+code;
+ const peer=s.peer=new Peer(host?roomId:undefined,ice);
+ peer.on('error',e=>{if(active!==s)return;
+   if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);
+   if(!host||!s.room)fail('Group · '+e.type)});
  peer.on('open',()=>{
    if(active!==s)return;
    if(host){
@@ -83,7 +103,7 @@ function open(dialog,host,code,name,track,server){
  });
 }
 R.grid38={open,close,ready(m){
- if(!active||active.m!==m)return null;
+ if(!active||active.free||active.m!==m)return null;
  m.cup.go36=active.go;
  if(performance.now()<active.go){m.cup.time=(performance.now()-active.go)/1000;return false}
  if(m.cup.time<0)m.cup.time=0;

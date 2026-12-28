@@ -4,7 +4,10 @@ const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.
 // Original coachwork. Cross sections follow a belt line, wheel arches and a separate roof profile.
 R.styles32=['Factory','Toyota GR Supra','Lexus LX 600','Mercedes-AMG C 63','Porsche Cayenne','Ford Mustang GT','Toyota Land Cruiser 300','Porsche 911 GT3','Mercedes-Benz S-Class','McLaren 720S','Land Rover Defender','Lamborghini Huracan','BMW X5 M',"Lamborghini Aventador","Ferrari SF90","Bugatti Chiron","Nissan GT-R","Range Rover Sport","BMW X6 M","Toyota Land Cruiser Prado","Mercedes-Benz G-Class","BMW 7 Series","Audi A8","Rolls-Royce Phantom","Bentley Continental GT"];
 R.coach38=[["Lamborghini Aventador",11,1.28,1.01,-1.67,-0.45,0.28,1.77,16737291],["Ferrari SF90",9,1.29,0.988,-1.51,-0.51,0.42,1.58,15077395],["Bugatti Chiron",7,1.32,1.008,-1.45,-0.52,0.55,1.91,1328812],["Nissan GT-R",5,1.43,0.96,-1.26,-0.46,0.69,1.86,7833496],["Range Rover Sport",6,1.88,1,-1.39,-0.68,1.33,2.12,6448727],["BMW X6 M",12,1.72,0.98,-1.43,-0.57,0.83,1.92,3495310],["Toyota Land Cruiser Prado",6,1.93,0.97,-1.3,-0.71,1.62,2.11,14470570],["Mercedes-Benz G-Class",10,1.99,0.97,-1.23,-0.91,1.9,2.16,3355439],["BMW 7 Series",8,1.54,0.957,-1.41,-0.51,1.28,1.83,2831416],["Audi A8",8,1.51,0.962,-1.4,-0.54,1.21,1.86,6648442],["Rolls-Royce Phantom",8,1.64,0.994,-1.26,-0.68,1.41,1.92,3351097],["Bentley Continental GT",3,1.43,0.981,-1.33,-0.52,0.62,1.81,1458230]];
+const cars39=[["Lamborghini Revuelto", 11, 1.25, 1.018, -1.63, -0.53, 0.33, 1.81, 16609549], ["Bugatti Tourbillon", 9, 1.24, 1.02, -1.52, -0.55, 0.52, 1.94, 1927101], ["Ferrari 296 GTB", 7, 1.29, 0.976, -1.5, -0.5, 0.35, 1.73, 11797769], ["McLaren P1", 9, 1.23, 0.997, -1.62, -0.54, 0.41, 1.78, 16757004], ["Porsche 911 Turbo S", 7, 1.34, 0.96, -1.33, -0.47, 0.49, 2.02, 7903139], ["Nissan GT-R R35", 5, 1.42, 0.955, -1.24, -0.45, 0.75, 1.89, 12434877], ["Range Rover SV", 6, 1.89, 1.01, -1.43, -0.69, 1.63, 2.13, 3558980], ["BMW XM", 12, 1.76, 1.01, -1.41, -0.58, 1.15, 2.03, 2238774], ["Toyota Prado 250", 10, 1.93, 0.98, -1.4, -0.81, 1.72, 2.12, 9996400], ["Lexus LX 600 F Sport", 6, 1.9, 0.99, -1.43, -0.68, 1.51, 2.06, 15459545], ["Mercedes-AMG G 63", 10, 1.98, 0.968, -1.2, -0.93, 1.91, 2.18, 1711908], ["Toyota RAV4", 12, 1.69, 0.93, -1.38, -0.56, 1.3, 1.96, 7706781], ["Rolls-Royce Spectre", 8, 1.56, 1, -1.42, -0.56, 0.81, 1.91, 4397634], ["Mercedes-Maybach S 680", 8, 1.54, 0.97, -1.33, -0.52, 1.39, 1.9, 2896712], ["BMW i7", 8, 1.55, 0.988, -1.35, -0.51, 1.21, 1.93, 3225144], ["Audi RS 7", 3, 1.43, 0.974, -1.4, -0.45, 0.85, 2, 5730691], ["Tesla Model S", 3, 1.44, 0.96, -1.52, -0.54, 0.92, 1.99, 15658717]];
+R.coach38.push(...cars39);R.styles32.push(...cars39.map(c=>c[0]));
 R.shell32=(style,len)=>{
+ if(style>=25&&R.readBody39)return R.readBody39(style);
  const design=R.coach38[style-13];if(design)style=design[1];
  const id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style],xr=style===4,suv=style===2||style===6||style===10,gt=style===1;
  const H=design?.[2]??[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92,1.32,1.76][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405,.335,.387][style];
@@ -443,13 +446,13 @@ R.split15=function(body,id,len,mesh,rims=0){
      const truck=u.style32===6||u.style32===10,race=u.style32===7||u.style32===9;
      for(const q of [-1,1]){
        if(design){
-         const n=u.style32, sport=n<=16||n===24, luxury=n>=21;
+         const n=u.style32, sport=n<=16||n===24||n>=25&&n<=30||n===40, luxury=n>=21&&n<=24||n>=37;
          const h=design[2]*.47;
          const chrome=luxury||n===20?0xc7d2de:0x263339;
          const grille=n===15?.21:n===23?.36:n===21||n===18?.415:.54;
          dark.box(0x0b1016,q*grille*.5,h-.153,nose-.052,grille-.02,luxury?.43:.32,.08);
          for(let i=0;i<8;i++)dark.box(chrome,q*(.03+grille*i/8),h-.154,nose-.1,.013,luxury?.41:.266,.017);
-         if(n===20||n===24){
+         if(n===20||n===24||n===35||n===29){
            for(let j=0;j<(n===24?2:1);j++){
              const x=q*(.704-j*.194);
              dark.cyl(chrome,x,h-.061,nose-.08,.116-j*.03,.098,Math.PI/2);
@@ -460,17 +463,29 @@ R.split15=function(body,id,len,mesh,rims=0){
            strip.box(0xe4faff,q*(.46+.055*i),y,nose-.093,.061,n===21?.02:.041,.029);
            if(n===21||n===18||n===19)strip.box(0xc1eaff,q*(.46+.055*i),y-.079,nose-.09,.058,.027,.018);
          }
-         if(n===16||n===14)for(let i=0;i<2;i++)strip.cyl(0xff2513,q*(.48+.24*i),h+.07,tailZ+.032,.088,.044,Math.PI/2);
+         if(n===16||n===14||n===30||n===27)for(let i=0;i<2;i++)strip.cyl(0xff2513,q*(.48+.24*i),h+.07,tailZ+.032,.088,.044,Math.PI/2);
          else for(let i=0;i<5;i++)strip.box(0xff170c,q*(.42+i*.09),h+.04+(n%3)*.015*i,tailZ+.046,.084,.047,.032);
          if(sport){
            dark.box(0x111820,q*.947,.209,0,.107,.08,2.19);
            dark.box(0x151921,q*.693,.311,nose-.049,.368,.163,.106);
-           if(n===13||n===16){
+           if(n===13||n===16||n===28||n===30){
              dark.box(0x191e26,q*.54,h+.19,tailZ-.14,.04,.22,.08);
              dark.box(0x182027,q*.425,h+.3,tailZ-.14,.85,.051,.213);
            }
          }else dark.box(chrome,q*.94,suv?.31:.217,.13,.106,.047,2.34);
-         if(n===20)dark.box(0x1a2026,q*.51,1.98,.53,.054,.073,2.39);
+         if(n>=25){
+           const electric=[37,39,41].includes(n);
+           if(n===25||n===28)for(let j=0;j<5;j++)strip.box(0xecfdff,q*(.55+.048*j),h-.035*j,nose-.1,.06,.031,.028);
+           if(suv){
+             dark.box(chrome,q*.91,.32,.14,.21,.069,2.27);
+             if(n===33||n===35)dark.box(0x14191d,q*.942,.34,1.44,.105,.29,.61);
+           }
+           if(n===32||n===39)dark.box(0xb29869,q*.434,h-.15,nose-.118,.018,.448,.02);
+           if(electric)dark.box(0x1a232b,q*.24,h-.133,nose-.121,.48,.27,.017);
+           if(sport)for(let j=0;j<4;j++)dark.box(0x11161d,q*(.42+j*.084),.257,tailZ+.068,.025,.16,.28);
+           if(n===26||n===37||n===40)strip.box(0xf32d17,q*.39,h+.099,tailZ+.074,.78,.026,.015);
+         }
+         if(n===20||n===35)dark.box(0x1a2026,q*.51,1.98,.53,.054,.073,2.39);
        }
        if(u.style32===11){
          dark.box(0x101319,q*.97,.223,.06,.094,.089,1.8);

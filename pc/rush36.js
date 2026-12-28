@@ -30,27 +30,44 @@ function menu(message=''){
  #rush36 .row36>*{min-width:0;flex:1;padding:10px 6px;border:1px solid #325263;background:#112f41;color:white;border-radius:8px;font:bold 14px system-ui}
  #rush36 #quick36{background:#5ef5c6;color:#051c22}
  #msg36{color:#71ffdc;font:700 17px system-ui;min-height:24px;user-select:text}
- </style><header>RUSH LINK　/　2–8 PLAYERS<button id="exit36">×</button></header>
+ </style><header>RUSH LINK　/　2–16 PLAYERS<button id="exit36">×</button></header>
  <div class="row36"><input id="name36" maxlength="16" aria-label="Driver"><button id="quick36">Quick Match</button></div>
  <div class="row36"><select id="mode36">${modes.map(m=>'<option>'+m+'</option>').join('')}</select>
  <select id="track36">${tracks.map(m=>'<option>'+m+'</option>').join('')}</select>
  <button id="create36">Create Room</button></div>
  <div class="row36"><input id="code36" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters"><button id="join36">Join Room</button></div>
  <label><input type="checkbox" id="contact37"> Contact · private races</label>
- <details><summary style="padding:9px;color:#8dffe2;cursor:pointer">Group sprint · 2–8 drivers</summary>
+ <details><summary style="padding:9px;color:#8dffe2;cursor:pointer">Group sprint / Free drive · 2–16 drivers</summary>
  <small>Choose a track above. Share the group code. Guests enter it above. The host starts the race. Group cars are non-contact. Leave the relay blank to host via PeerJS.</small>
  <div class="row36"><button id="host38">Host group</button><button id="join38">Join group</button><button hidden id="start38">Start race</button></div>
+ <div class="row36"><button id="public39">Quick Group</button><button id="free39">Host Free Drive</button></div>
+ <small>Quick Group uses a public lobby. First driver starts. Host Free Drive uses a private group code.</small>
  <input style="width:96%;padding:6px" id="relay38" placeholder="Optional trusted wss:// relay">
+ <details><summary>Optional TURN for restricted networks</summary>
+ <input id="turn39" placeholder="turns:your-host:5349"><input id="user39" placeholder="Username"><input id="pass39" type="password" placeholder="Temporary credential"></details>
  </details>
  <div id="msg36"></div><small>Quick Match · Nyabugogo 1v1. Create Room · choose mode and track. PeerJS / WebRTC shares your nickname, vehicle plate, messages, game state and potentially your IP with your opponent. Use a nickname.</small>`;
+ const options=()=>{
+   const url=box.querySelector('#turn39').value.trim();
+   return /^turns?:[^ ]+$/i.test(url)?{debug:1,config:{iceServers:[{urls:url,username:box.querySelector('#user39').value,credential:box.querySelector('#pass39').value}]}}:{debug:1};
+ };
  const q=id=>box.querySelector('#'+id+'36');
+ box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC39',clean(q('name').value),0,'',options(),true);
+ box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
    const code=host?token():q('code').value.trim().toUpperCase();
    if(!/^[A-Z2-9]{8}$/.test(code))return show('Enter the 8-character group code');
-   R.grid38.open(box,host,code,clean(q('name').value),q('track').selectedIndex,box.querySelector('#relay38').value.trim());
+   R.grid38.open(box,host,code,clean(q('name').value),q('track').selectedIndex,box.querySelector('#relay38').value.trim(),options());
  };
  q('name').value=L().wallet.player36||'Driver '+token().slice(0,3);
  q('mode').onchange=()=>{q('track').disabled=q('mode').selectedIndex===1;if(q('track').disabled)q('track').selectedIndex=0};
+ const stats=L().wallet.results39||[];
+ if(stats.length){
+   const scores=document.createElement('details');scores.innerHTML='<summary>Group · personal bests</summary>';
+   tracks.forEach((name,i)=>{const times=stats.filter(x=>x.track===i).map(x=>x.time);
+     if(times.length){const line=document.createElement('div');line.textContent=name+' · '+Math.min(...times).toFixed(2)+'s';scores.append(line)}});
+   box.append(scores);
+ }
  const recent=L().wallet.recent38||[];
  if(recent.length){
    const saved=L().wallet.friends38??=[];
@@ -69,7 +86,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr38-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr39-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -79,7 +96,7 @@ function connect(s,host){
  const old=s.peer;s.peer=null;old?.destroy();
  s.host=host;s.since=now();s.waiting=false;
  show(s.quick?'Quick Match…':'Connecting…');
- const peer=s.peer=new Peer(host?s.room:undefined,{debug:1});
+ const peer=s.peer=new Peer(host?s.room:undefined,s.ice);
  peer.on('error',e=>{
    if(S!==s||s.peer!==peer||s.conn?.open)return;
    if(s.recover){s.peer=null;peer.destroy();s.retryAt=now()+2200;return}
@@ -96,7 +113,7 @@ function connect(s,host){
        if(!s.quick&&!box.querySelector('#invite38')){
          const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
          invite.onclick=async()=>{try{
-           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V38 · Join Room '+s.code});
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V39 · Join Room '+s.code});
            else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
          }catch{invite.textContent=s.code}};
        }
@@ -118,7 +135,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr38-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr39-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -151,7 +168,7 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr38-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr39-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
@@ -186,7 +203,7 @@ function receive(s,p){
  if(!o.spec37&&p.spec){
    const a=p.spec;
    const num=(x,n,other=0)=>Number.isInteger(x)&&x>=0&&x<n?x:other;
-   o.spec37={kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
+   o.spec37={pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
  }
  o.at37=now();o.signal37=[-1,0,1,2].includes(p.signal)?p.signal:0;o.light37=[1,2].includes(p.light)?p.light:0;
  o.reverse37=!!p.rev;o.steer37=Number.isFinite(p.steer)?R.clamp(p.steer,-1,1):0;
@@ -271,7 +288,7 @@ function tick(s){
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);
  const score=Math.round((c?.score||0)+(c?.chain||0));
  const id=g.s?.car??0,parts=L().wallet.parts29?.[id]||{};
- const spec={kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
+ const spec={pipe39:parts.pipe39,wing39:parts.wing39,kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
  if(!c?.playback)send(s,{k:'state',spec,signal:m.signal30,light:m.light30,horn:g.horn||t<s.hornUntil,rev:g.reverse,steer:g.steering,round:s.round,x:r?.x??m.x,z:r?.z??m.z,y:r?.y??m.h,a:r?.yaw??m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
  const both=!!(r?.time&&s.otherTime);
  hud.querySelector('#watch37').hidden=!(r?.time&&!both);

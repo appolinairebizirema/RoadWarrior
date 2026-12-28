@@ -45,6 +45,24 @@ function car(id,s){
  const {geo,...maps}=model,hero=new T.Group(),body=new T.Group();
  hero.add(body);
  const kit38=s.peer37?s.peer37.kit:RW.life16?.wallet?.parts29?.[slot32]?.aero38;
+ const spec39=s.peer37||RW.life16?.wallet?.parts29?.[slot32]||{};
+ if(spec39.pipe39||spec39.wing39){
+   const trim=new RW.Batch(),z=lengths[id]/2;
+   for(const side of [-1,1]){
+     for(let j=0;j<(spec39.pipe39||0);j++){
+       const x=side*(.715-j*.155);
+       trim.cyl(0xadb4bf,x,.245,z+.073,.076,.19,Math.PI/2);
+       trim.cyl(0x11141b,x,.245,z+.17,.061,.01,Math.PI/2);
+     }
+     if(spec39.wing39){
+       const y=.86+spec39.wing39*.16;
+       trim.box(0x182027,side*.51,(y+.65)/2,z-.22,.051,y-.65,.11);
+       trim.box(0x16191c,side*.445,y,z-.22,.89,.049,.24);
+       trim.box(0x2c343e,side*.887,y,z-.22,.02,.12,.27);
+     }
+   }
+   trim.add(body,RW.solid);
+ }
  if(kit38){
    const kit=new RW.Batch(),z=lengths[id]*.45;
    for(const sign of [-1,1]){

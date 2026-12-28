@@ -9,13 +9,17 @@ function room(track,clock=Date.now){
    sendAll({k:'list',names:[...members.values()].map(m=>m.name),track});
  }
  function add(id,send,owner=false){
-   if(go||members.size===8||members.has(id)){send({k:'error',reason:'Room full or already racing'});return false}
+   if(go||members.size>=16||members.has(id)){send({k:'error',reason:'Room full or already racing'});return false}
    const m={send,owner,name:'Driver',last:0,d:0,time:0};members.set(id,m);
    send({k:'id',id});return true;
  }
  function drop(id){members.delete(id);if(!go)list()}
  function input(id,p){
    const m=members.get(id);if(!m||!p)return;
+   if(p.k==='ping'&&Number.isFinite(p.t)){m.send({k:'pong',t:p.t});return}
+   if(p.k==='chat'&&typeof p.text==='string'&&clock()-(m.chat||-Infinity)>1000){
+     m.chat=clock();sendAll({k:'chat',name:m.name,text:p.text.slice(0,48)});return
+   }
    if(!go){
      if(p.k==='name'){m.name=String(p.name).replace(/[^a-z0-9 _-]/gi,'').slice(0,16)||'Driver';list()}
      if(p.k==='start'&&m.owner&&members.size>=2){go=clock()+5000;sendAll({k:'start',track})}
@@ -30,7 +34,7 @@ function room(track,clock=Date.now){
    m.finish=roomFinish;
    m.last=t;m.d=p.d;
    if(p.done&&p.d>=m.finish-4&&t>go)m.time=(t-go)/1000;
-   m.car={id,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
+   m.car={id,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
  }
  function frame(){
    if(go)sendAll({k:'cars',cars:[...members.values()].map(m=>m.car).filter(Boolean)});

@@ -141,7 +141,7 @@ export default function extend(game,network){
    city[7]=[...endPins,...places];city[8]=[oldCount,endPins.length];
    new Function('RW','Kigali15','window',network)(R,map,{City19:city});
    N=R.network15;
-   console.log('V38 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
+   console.log('V39 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
  }
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){

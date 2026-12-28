@@ -130,6 +130,8 @@ C.tools=v=>{
      action('#tune29','Turbo '+(config.turbo32?'✓':''),config.turbo32||config.paid32?0:3200,()=>{
        config.turbo32=!config.turbo32;config.paid32=true;
      });
+     action('#tune29','Exhaust • '+['Standard','Dual','Quad'][config.pipe39||0],0,()=>{config.pipe39=((config.pipe39||0)+1)%3;v.setCar(idx)});
+     action('#tune29','Wing • '+['Stock','Sport','GT'][config.wing39||0],0,()=>{config.wing39=((config.wing39||0)+1)%3;v.setCar(idx)});
      action('#tune29','Engine • '+['Stock','V6','V8','V12'][config.engine38||0],config.swap38?0:5000,()=>{config.swap38=true;config.engine38=((config.engine38||0)+1)%4});
      action('#tune29','Nitro • '+(config.nos38?'Race':'Stock'),config.nosPaid38?0:2200,()=>{config.nosPaid38=true;config.nos38=!config.nos38});
      action('#tune29','Aero kit '+(config.aero38?'ON':'OFF'),config.kitPaid38?0:1500,()=>{config.kitPaid38=true;config.aero38=!config.aero38;v.setCar(idx)});

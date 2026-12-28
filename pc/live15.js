@@ -15,7 +15,7 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="traffic_signals|crossing|mini_roundabout">Signals & crossings</option><option value="office|craft">Offices & workshops</option><option value="historic|public_transport|aeroway">Landmarks & transport</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
    <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="voice38">Voice</button><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
@@ -59,7 +59,7 @@ function openMap(g){
    if(k>=0)stars.splice(k,1);else{stars.unshift(selected);stars.splice(20)}
    R.life16.save();list();drawMap();
  };
- $('#near35').onchange=()=>{input.value='';list()};
+ $('#near35').onchange=()=>{input.value='';list();drawMap()};
  function center29(x,z,k){cx=x;cz=z;zoom=R.clamp(k,1,72);drawMap(true)}
  $('#here29').onclick=()=>center29(m.x,m.z,24);
  $('#all29').onclick=()=>center29(860,350,1);
@@ -109,6 +109,18 @@ function openMap(g){
    $('.goRoute').disabled=!Number.isFinite(path.remaining);
    const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
    const used=[ [0,Math.min(560,w),40] ];
+   if(zoom>4){
+     const colors={traffic_signals:'#ff8262',crossing:'#fff5c4',mini_roundabout:'#b18ef3',fuel:'#69f2be',hospital:'#fd719c',bus_station:'#6dc8ff'};
+     const filter=$('#near35').value.split('|');
+     for(const [name,node,kind] of window.City19[7]||[]){
+       if(!P[node])continue;
+       const color=filter[0]?(filter.includes(kind)?'#72ffbb':null):Object.hasOwn(colors,kind)?colors[kind]:null;
+       if(!color)continue;
+       const [x,y]=xy(P[node]);if(x<0||x>w||y<0||y>h)continue;
+       dot(P[node],color,zoom>14?8:5);
+       if(zoom>24&&filter[0]){ctx.font='bold 17px system-ui';ctx.fillStyle='white';ctx.fillText(name,x+10,y-8,215)}
+     }
+   }
    for(const i of N.stops.keys())dot(location(i),'#55d4ff',7);
    for(const id of stars)if(location(id))dot(location(id),'#ff8348',10);
    dot(location(selected),'#ffe270',13);
@@ -519,7 +531,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-38-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-39-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

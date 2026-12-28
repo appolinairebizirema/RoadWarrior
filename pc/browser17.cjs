@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-38-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-39-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -119,7 +119,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),1);
      for(let j=0;j<10;j++)await p.locator('#tune29 button').filter({hasText:'Body •'}).first().evaluate(el=>el.click());
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),11);
-   for(let i=13;i<=24;i++){
+   for(let i=13;i<=41;i++){
      await p.locator('#catalog38').selectOption(String(i));
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),i);
    }

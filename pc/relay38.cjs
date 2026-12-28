@@ -11,7 +11,7 @@ server.on('connection',socket=>{
    let p;try{p=JSON.parse(data)}catch{return socket.close()}
    if(!p||++count>200)return socket.close();
    if(active)return active.room.input(id,p);
-   if(p.k!=='join'||typeof p.code!=='string'||!/^[A-Z2-9]{8}$/.test(p.code)||!Number.isInteger(p.track)||p.track<0||p.track>5)return reject();
+   if(p.k!=='join'||typeof p.code!=='string'||!/^[A-Z2-9]{8}$/.test(p.code)||!Number.isInteger(p.track)||p.track<0||p.track>6)return reject();
    code=p.code;owner=p.host===true;
    if(owner){
      if(rooms.has(code)||rooms.size>=200){owner=false;return reject()}

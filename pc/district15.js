@@ -634,12 +634,16 @@ function district(v,g){
          float phase31=fract(clock31*1.65+fract(sin(dot(floor(rain31),vec2(51.3,27.7)))*312.22));
          float ring31=1.-smoothstep(.009,.045,abs(length(fract(rain31)-.5)-.47*phase31));
          diffuseColor.rgb+=vec3(.13,.15,.17)*puddle15*nearby24*ring31*(1.-phase31);
+         float streak39=smoothstep(.54,.79,texture2D(roughnessMap,vMapUv*vec2(2.8,.33)).g);
+         float spray39=puddle15*nearby24*streak39;
+         diffuseColor.rgb*=1.-.11*spray39;
+         diffuseColor.rgb+=vec3(.16,.20,.24)*spray39*fresnel27;
          float ripples27=smoothstep(.35,.92,grit20)*nearby24;
          diffuseColor.rgb+=vec3(.095,.123,.162)*puddle15*fresnel27*(1.-.4*ripples27);
        #endif
      `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        #ifdef USE_MAP
-         roughnessFactor=mix(roughnessFactor,.068+.12*ripples27,puddle15);
+         roughnessFactor=mix(roughnessFactor,.053+.12*ripples27+.045*streak39,puddle15);
        #endif
      `);
    };
@@ -678,7 +682,7 @@ function district(v,g){
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  if(d.peer37)d.peer37.visible=false;
  for(const car of d.fleet)if(car)car.visible=false;
- (m.group38?m.group38:m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
+ (m.group38?(m.cup?m.group38:[...m.traffic,...m.group38]):m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
    const online=e===m.rival36||e.remote36;
    if(online&&m.hide37)return;

@@ -32,20 +32,27 @@ poi=[]
 degree=defaultdict(int)
 class Kigali(osmium.SimpleHandler):
     def node(self,n):
+        kind=n.tags.get('highway')
+        if kind in ('crossing','traffic_signals','mini_roundabout') and n.location.valid() and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
+            poi.append(({'crossing':'Crossing','traffic_signals':'Traffic signal','mini_roundabout':'Roundabout'}[kind],n.location.lon,n.location.lat,kind))
+        if n.tags.get('name') and n.location.valid() and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
+            for k in ('office','craft','historic','public_transport','aeroway'):
+                if n.tags.get(k):
+                    poi.append((n.tags['name'][:64],n.location.lon,n.location.lat,k));break
         if n.tags.get('amenity') in ('hospital','school','fuel','bus_station','marketplace','parking','university','bank','clinic','pharmacy','restaurant','cafe','police','bus_stop','college','hospital','doctors','library','taxi','charging_station','fast_food','place_of_worship','atm','bus_stop','bicycle_parking','cinema','courthouse','community_centre','theatre','arts_centre','car_wash','car_rental','post_office','townhall','embassy','fire_station','bus_station','parking_entrance','veterinary','dentist','kindergarten') or n.tags.get('tourism') in ('hotel','museum','attraction','guest_house','viewpoint') or n.tags.get('highway')=='bus_stop' or n.tags.get('shop') in ('mall','supermarket','convenience','bakery','clothes','electronics','car','car_repair','tyres','motorcycle','hardware','mobile_phone','furniture','pharmacy','books','beauty','butcher') or n.tags.get('leisure') in ('stadium','park','sports_centre','swimming_pool','fitness_centre','pitch') or n.tags.get('place') in ('suburb','quarter','neighbourhood','village','locality'):
             label=n.tags.get('name')
             if label and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
                 poi.append((label[:64],n.location.lon,n.location.lat,next(n.tags[k] for k in ('amenity','tourism','shop','leisure','place','highway') if k in n.tags)))
     def way(self,w):
         t=w.tags;h=t.get('highway')
-        if not h and not t.get('building') and not t.get('leisure'):return
+        if not h and not any(k in t for k in ('building','leisure','tourism','amenity','shop')):return
         if not 2<=len(w.nodes)<=180:return
         first=w.nodes[0].location
         if not first.valid() or not (29.9<first.lon<30.3 and -2.1<first.lat<-1.8):return
         if not h:
             if t.get('name') and any(k in t for k in ('amenity','tourism','shop','leisure')):
                 poi.append((t['name'][:64],first.lon,first.lat,next(t[k] for k in ('amenity','tourism','shop','leisure') if k in t)))
-            if 5<=len(w.nodes)<=20 and w.is_closed() and t.get('building') not in ('no','roof','shed','garage'):
+            if 5<=len(w.nodes)<=28 and w.is_closed() and t.get('building') and t.get('building') not in ('no','roof','shed','garage'):
                 level=t.get('building:levels','')
                 buildings.append(([ (n.lon,n.lat) for n in w.nodes if n.location.valid()][:-1],min(24,int(level)) if re.fullmatch(r'\d{1,2}',level) else 0))
             return
@@ -57,8 +64,8 @@ class Kigali(osmium.SimpleHandler):
             loc[n.ref]=(n.lon,n.lat);ids.append(n.ref)
             if tag:cross[n.ref].add(tag)
         for a,b in zip(ids,ids[1:]):degree[a]+=1;degree[b]+=1
-        if h not in ('residential','living_street','unclassified','service','tertiary_link','secondary_link','primary_link'):return
-        if h=='service' and (t.get('access','yes')!='yes' or t.get('service') in ('driveway','parking_aisle','emergency_access') or not label):return
+        if h not in ('tertiary','secondary','residential','living_street','unclassified','service','tertiary_link','secondary_link','primary_link'):return
+        if h=='service' and (t.get('access','yes')!='yes' or t.get('service') in ('driveway','parking_aisle','emergency_access') or (not label and t.get('access')!='yes')):return
         if t.get('area')=='yes' or t.get('construction'):return
         if any(t.get(k,'yes') not in ('yes','permissive','designated') for k in ('access','motor_vehicle','vehicle','motorcar')):return
         if t.get('oneway','no') not in ('no','0') or any(k in t for k in ('junction','bridge','tunnel')):return
@@ -83,8 +90,8 @@ places=[]
 used35=set()
 for label,x,y,category in poi:
     d,i=tree.query(project([x,y]))
-    if d<(180 if category in ('neighbourhood','suburb','quarter','village','locality','stadium','park') else 70) and not re.search('[<>&]',label) and int(i) not in used35:
-        places.append([label,int(i),category]);used35.add(int(i))
+    if d<(180 if category in ('neighbourhood','suburb','quarter','village','locality','stadium','park') else 70) and not re.search('[<>&]',label) and (int(i),label.casefold()) not in used35 and (category not in ('crossing','traffic_signals','mini_roundabout') or d<10):
+        places.append([label,int(i),category]);used35.add((int(i),label.casefold()))
 # Spread the building budget over 160 m cells. Larger outlines get priority.
 blocks=defaultdict(list)
 for poly,level in buildings:
@@ -94,7 +101,7 @@ for poly,level in buildings:
     size=np.ptp(q,axis=0)
     if min(size)<6 or max(size)>68:continue
     blocks[int(x//160),int(z//160)].append((size.prod(),len(blocks[int(x//160),int(z//160)]),[round(x),round(z),level,-1,*np.round(q-np.round(center),1).flatten().tolist()]))
-shells=[row[2] for rows in blocks.values() for row in sorted(rows,reverse=True)[:6]]
+shells=[row[2] for rows in blocks.values() for row in sorted(rows,reverse=True)[:7]]
 # Only attach genuinely missing dead ends at an existing junction. No changes to through routing.
 extras=[]
 samples=np.vstack([xy,(xy[np.array(links)[:,0]]+xy[np.array(links)[:,1]])/2])
@@ -105,7 +112,7 @@ for ids,label in ways:
     q=project([loc[n] for n in ids]);d,i=tree.query(q[0])
     if d>1.8 or road.query(q[-1])[0]<20:continue
     q[0]=xy[i]
-    if np.linalg.norm(np.diff(q,axis=0),axis=1).sum()>500:continue
+    if np.linalg.norm(np.diff(q,axis=0),axis=1).sum()>650:continue
     pts=[]
     for u,v in zip(q,q[1:]):
         for pt in np.linspace(u,v,max(2,math.ceil(math.dist(u,v)/16)+1))[1:]:
@@ -131,7 +138,7 @@ for ids,label in ways:
         q[0],q[-1]=xy[i],xy[j]
         lengths=np.linalg.norm(np.diff(q,axis=0),axis=1)
         total=lengths.sum()
-        if total>600 or abs(nodes[i][2]-nodes[j][2])>total*.12:continue
+        if total>800 or abs(nodes[i][2]-nodes[j][2])>total*.12:continue
         pts=[q[0]]
         for u,v,d in zip(q,q[1:],lengths):
             for p in np.linspace(u,v,max(2,math.ceil(d/14)+1))[1:]:
@@ -140,7 +147,7 @@ for ids,label in ways:
         if not pts[1:] or any(g<7 and min(math.dist(p,q[0]),math.dist(p,q[-1]))>14 for p,g in zip(pts[1:],road.query(pts[1:])[0])):continue
         seen.add(key35)
         bridges.append([i,label,np.round(pts[1:],1).tolist(),j])
-print('V38 through connections',len(bridges))
+print('V39 through connections',len(bridges))
 extras.extend(bridges)
-print('V38 OSM additions',len(extras),len(shells),len(places))
+print('V39 OSM additions',len(extras),len(shells),len(places))
 Path('build/kigali34.json').write_text(json.dumps([extras,shells,places]))
