@@ -378,7 +378,7 @@ function build(key,items,asphalt){
    }
    for(const t of [0,len]){
      const center=at(t,0,0);
-     const arc=k=>[center[0]+W*Math.cos(k*pi/10),center[1],center[2]+W*Math.sin(k*pi/10)];
+     const arc=k=>[center[0]+W*Math.cos(k*pi/10),center[1]-.19*W,center[2]+W*Math.sin(k*pi/10)];
      for(let k=0;k<20;k++)tri(center,arc(k),arc(k+1));
    }
    const start=adj[e.a].length>2?W:0,end=len-(adj[e.b].length>2?W:0);

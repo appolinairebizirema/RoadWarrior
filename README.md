@@ -1,8 +1,8 @@
-Appo Kigali Rush V41.0.0 · Kigali Next Generation
+Appo Kigali Rush V41.0.1 · Kigali Next Generation
 Appolinaire Bizi-P
 
 SIGANWA MANUAL • Pick a race family and route. Classic opens the highway tracks from the former Events tile. Rush Link is now also available directly on Home.
-Online • Use V41 on every device. In Group Sprint each driver gets a separate grid position. Tap Standings for live positions and elapsed finish times. Group rooms support up to 16 connections. Voice is limited to private duels. Drivers connect using PeerJS or your own secure WebSocket relay. There is no always-on hosted relay. Use fictional names. Network addresses may be visible to peers.
+Online • Use V41 on every device. In Group Sprint each driver gets a separate grid position. Select Public Free Drive for an open city convoy. Tap Standings for live positions and elapsed finish times. Group rooms support up to 16 connections. Voice is limited to private duels. Drivers connect using PeerJS or your own secure WebSocket relay. There is no always-on hosted relay. Use fictional names. Network addresses may be visible to peers.
 Garage • Search 44 original GLB body designs. The models approximate real vehicles. The PC version uses clearcoat paint, reshaped arches and rounded tyre edges. Suspension and road height checks run in both editions.
 PC • Extract all files, open Play.html and press F11. Android • Install the separate V41 debug APK. Progress is stored locally and may not carry over.
 Map • Data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright . Run node pc/map41.cjs after creating build/ to combine the base data and OSM delta. This is a partial simulation. Elevations and access roads may differ from reality. Do not use for navigation.

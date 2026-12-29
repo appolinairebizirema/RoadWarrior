@@ -9,3 +9,4 @@ edit('app',"title(tr('Hitamo','Events','Épreuves'))","title('Classic · Highway
 edit('app',"html+=btn('club','Rush Link · Online','card urbanEntry');","html+=btn('back41','← SIGANWA · MANUAL','card urbanEntry');");
 edit('app',"if(['home','garage','settings','scores','events'","if(id==='back41'){change('home');document.getElementById('cup25').click();return}if(['home','garage','settings','scores','events'");
 edit('drive14','clearcoat:.32,clearcoatRoughness:.27,...maps','clearcoat:style32?.82:.32,clearcoatRoughness:style32?.115:.27,...maps');
+edit('app',"<small>'+R.cars[selected][0]+'</small>","<small>Base · '+R.cars[selected][0]+'</small>");

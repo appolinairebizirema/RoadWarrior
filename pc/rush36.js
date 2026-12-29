@@ -79,7 +79,8 @@ function menu(message=''){
  <small>Choose a track above. Share the group code. Guests enter it above. The host starts the race. Group cars are non-contact. Leave the relay blank to host via PeerJS.</small>
  <div class="row36"><button id="host38">Host group</button><button id="join38">Join group</button><button hidden id="start38">Start race</button></div>
  <div class="row36"><button id="public39">Quick Group</button><button id="free39">Host Free Drive</button></div>
- <small>Quick Group uses a public lobby. First driver starts. Host Free Drive uses a private group code.</small>
+ <div class="row36"><button id="convoy41">Public Free Drive</button></div>
+ <small>Quick Group · public sprint. Public Free Drive · city cruise. The first driver starts the session. Host Free Drive creates a private room.</small>
  <input style="width:96%;padding:6px" id="relay38" placeholder="Optional trusted wss:// relay">
  <details><summary>Optional TURN for restricted networks</summary>
  <input id="turn39" placeholder="turns:your-host:5349"><input id="user39" placeholder="Username"><input id="pass39" type="password" placeholder="Temporary credential"></details>
@@ -90,6 +91,7 @@ function menu(message=''){
    return /^turns?:[^ ]+$/i.test(url)?{debug:1,config:{iceServers:[{urls:url,username:box.querySelector('#user39').value,credential:box.querySelector('#pass39').value}]}}:{debug:1};
  };
  const q=id=>box.querySelector('#'+id+'36');
+ box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4A',clean(q('name').value),6,'',options(),true);
  box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC41',clean(q('name').value),0,'',options(),true);
  box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{

@@ -534,7 +534,15 @@ C.surface=(x,z,h,a,kind,hero)=>{
    let top=-Infinity;
    for(const e of pool){
      const dx=X-e.p[0],dz=Z-e.p[1],u=dx*e.x+dz*e.z;
-     if(u<-.12||u>e.len+.12||Math.abs(dx*e.z-dz*e.x)>e.width+.025)continue;
+     const side=dx*e.z-dz*e.x;
+     if(Math.abs(side)>e.width+.025)continue;
+     if(u<0||u>e.len){
+       const end=u<0?0:1,offset=u-end*e.len;
+       if(offset*offset+side*side>e.width*e.width)continue;
+       const rim=(end?e.q:e.p)[2]-.19*Math.hypot(offset,side);
+       if(rim<=base+2.35+.34*Math.abs(d))top=Math.max(top,rim);
+       continue;
+     }
      const y=e.p[2]+(e.q[2]-e.p[2])*clip(u/e.len,0,1);
      if(y<=base+2.35+.34*Math.abs(d))top=Math.max(top,y);
    }
@@ -544,7 +552,9 @@ C.surface=(x,z,h,a,kind,hero)=>{
  const mid=Math.max(base,axle(0)),f=axle(front),b=axle(-back);
  const grade=clip(((Number.isFinite(f)?f:mid)-(Number.isFinite(b)?b:mid))/(front+back),-.34,.34);
  let deck=Math.max(mid,f-front*grade,b+back*grade);
- if(hero||bus)deck=Math.max(deck,axle(front*.55)-front*.55*grade,axle(-back*.55)+back*.55*grade);
+ // Protect the axle contact patches even when the bumper is over a different road.
+ if(!bus)deck=Math.max(deck,axle(1.42)-1.42*grade,axle(-1.42)+1.42*grade);
+ if(bus)deck=Math.max(deck,axle(front*.55)-front*.55*grade,axle(-back*.55)+back*.55*grade);
  return [Math.atan(grade),deck];
 };
 const base=P[N.stops[5]],rot=-L.bay28(5).a-Math.PI/2,co=Math.cos(rot),si=Math.sin(rot);

@@ -6,8 +6,8 @@ permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-41.0.0-PC.zip
-  APK: Appo-Kigali-Rush-41.0.0.apk
+  PC: Appo-Kigali-Rush-41.0.1-PC.zip
+  APK: Appo-Kigali-Rush-41.0.1.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -37,6 +37,7 @@ jobs:
           node pc/relaytest38.cjs
           APPO_CACHED21=1 node pc/build.mjs
           node pc/menu41.cjs build/PC/Game
+          node pc/surface41.cjs
           node pc/android16.mjs
           node pc/splash40.cjs
           node pc/glb39.cjs build/PC/Game
@@ -60,7 +61,7 @@ jobs:
         with:
           name: pc41
           path: |
-            Appo-Kigali-Rush-41.0.0-PC.zip
+            Appo-Kigali-Rush-41.0.1-PC.zip
             PC-SHA256.txt
           compression-level: 0
   chrome:
@@ -184,7 +185,7 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$aapt" dump badging "$APK" > apk-badging.txt
           grep -Fm1 'Appo Kigali Rush 41' apk-badging.txt
-          grep -F "versionName='41.0.0'" apk-badging.txt
+          grep -F "versionName='41.0.1'" apk-badging.txt
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
@@ -197,7 +198,7 @@ jobs:
         with:
           name: apk41
           path: |
-            Appo-Kigali-Rush-41.0.0.apk
+            Appo-Kigali-Rush-41.0.1.apk
             APK-SHA256.txt
           compression-level: 0
   emulator:
@@ -269,4 +270,4 @@ jobs:
         run: |
           cat PC-SHA256.txt APK-SHA256.txt > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          gh release create kigali-v41.0.0 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V41.0.0 · Ultimate Driving Simulator" --notes "Manual race hub, Classic highway submenu, live group standings, staggered grid and improved road contact. Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V40. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 44 original GLB body shells and upgraded group cars, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease
+          gh release create kigali-v41.0.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V41.0.1 · Ultimate Driving Simulator" --notes "Junction surface fix, Public Free Drive, manual race hub, Classic highway submenu, live group standings, staggered grid and improved road contact. Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V40. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 44 original GLB body shells and upgraded group cars, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease

@@ -36,7 +36,21 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
      if(s.free)L().state().action('open15');else R.cup25.online36({name,track:p.track,mode:0,host,grid41:{index:Number.isInteger(p.index)?R.clamp(p.index,0,15):0}});
      const m=s.m=L().state().g.world15;
      s.last=performance.now();s.go=s.last+5000-Math.min(300,(s.ping||0)*.5);
-     if(s.free){m.target=14;R.network15.reset(m,5)}
+     if(s.free){
+       m.target=14;R.network15.reset(m,5);
+       // Offset convoy cars along a connected street instead of stacking them.
+       const net=R.network15;
+       let node=net.stops[5],prev=-1,remain=Number.isInteger(p.index)?R.clamp(p.index,0,15)*6:0;
+       for(let hop=0;remain>0&&hop<60;hop++){
+         const next=net.adj[node]?.filter(e=>e.to!==prev&&e.len>0).sort((a,b)=>b.width-a.width||b.len-a.len)[0];
+         if(!next)break;
+         const a=net.points[node],b=net.points[next.to],k=Math.min(1,remain/next.len);
+         m.x=a[0]+(b[0]-a[0])*k;m.z=a[1]+(b[1]-a[1])*k;m.h=a[2]+(b[2]-a[2])*k;
+         m.a=Math.atan2(b[0]-a[0],a[1]-b[1]);m.road=net.nearest(m.x,m.z);
+         prev=node;node=next.to;remain-=next.len;
+       }
+       net.gps(m);
+     }
      else {m.cup.cars[6].out=true;m.traffic=[]}
      m.group38=[];
      const bar=s.bar=document.createElement('div');bar.id='group40';
