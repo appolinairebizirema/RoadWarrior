@@ -22,13 +22,18 @@ function room(track,clock=Date.now){
    }
    if(!go){
      if(p.k==='name'){m.name=String(p.name).replace(/[^a-z0-9 _-]/gi,'').slice(0,16)||'Driver';list()}
-     if(p.k==='start'&&m.owner&&members.size>=2){go=clock()+5000;sendAll({k:'start',track})}
+     if(p.k==='start'&&m.owner&&members.size>=2){go=clock()+5000;let index=0;
+       for(const driver of members.values()){
+         driver.grid41=index++;
+         driver.send({k:'start',track,index:driver.grid41,count:members.size});
+       }}
      return;
    }
    const t=clock();
    if(p.k!=='drive'||t-m.last<40||m.time)return;
    if(![p.x,p.z,p.y,p.a,p.v,p.d,p.finish].every(Number.isFinite)||Math.abs(p.x)>25000||Math.abs(p.z)>25000||Math.abs(p.y)>4000||Math.abs(p.a)>1e4||Math.abs(p.v)>160||p.d<0||p.d>200000||p.finish<100||p.finish>200000)return;
-   if(p.d>15+Math.max(0,t-go)*.16||p.d>m.d+18+Math.max(0,t-(m.last||go))*.16)return;
+   const offset=track===6?0:Math.floor(m.grid41/2)*6.2;
+   if(p.d>offset+15+Math.max(0,t-go)*.16||p.d>(m.last?m.d:offset)+18+Math.max(0,t-(m.last||go))*.16)return;
    if(m.owner&&!roomFinish)roomFinish=p.finish;
    if(!roomFinish||Math.abs(roomFinish-p.finish)>2)return;
    m.finish=roomFinish;
@@ -36,7 +41,7 @@ function room(track,clock=Date.now){
    if(p.done&&p.d>=m.finish-4&&t>go)m.time=(t-go)/1000;
    if(!m.spec&&p.spec){
      const a=p.spec,num=(x,n)=>Number.isInteger(x)&&x>=0&&x<n?x:0;
-     m.spec={id:num(a.id,12),style:num(a.style,42),kit:a.kit===true,pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),ride40:num(a.ride40,3),glass:num(a.glass,3),finish:num(a.finish,5),rims:num(a.rims,4),paint:Number.isInteger(a.paint)&&a.paint>=0&&a.paint<64?a.paint:-1,plate:'RUSH 40'};
+     m.spec={id:num(a.id,12),style:num(a.style,45),kit:a.kit===true,pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),ride40:num(a.ride40,3),glass:num(a.glass,3),finish:num(a.finish,5),rims:num(a.rims,4),paint:Number.isInteger(a.paint)&&a.paint>=0&&a.paint<64?a.paint:-1,plate:'RUSH 41'};
    }
    m.car={id,spec:m.spec,steer:Number.isFinite(p.steer)?Math.max(-1,Math.min(1,p.steer)):0,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
  }

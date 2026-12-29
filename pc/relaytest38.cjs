@@ -14,7 +14,8 @@ async function waitFor(fn){for(let i=0;i<100;i++){if(fn())return;await delay(60)
    }
    sessions[0].ws.send(JSON.stringify({k:'start'}));
    await waitFor(()=>sessions.every(s=>s.messages.some(p=>p.k==='start')));
-   for(const [i,s] of sessions.entries())s.ws.send(JSON.stringify({k:'drive',x:1+i,z:20,y:1,v:0,d:1.4,a:0,finish:400}));
+   assert.deepEqual(sessions.map(s=>s.messages.find(p=>p.k==='start').index),Array.from({length:16},(_,i)=>i));
+   for(const [i,s] of sessions.entries())s.ws.send(JSON.stringify({k:'drive',x:1+i,z:20,y:1,v:0,d:1.4+6.2*Math.floor(i/2),a:0,finish:400}));
    await waitFor(()=>sessions.every(s=>s.messages.some(p=>p.cars?.length===16)));
    console.log('16 clients received the group grid');
  }finally{for(const s of sessions)s.ws.close();relay.kill()}

@@ -9,7 +9,7 @@ C.bind=()=>{
  const b=document.createElement('button');b.id='cup25';b.hidden=true;b.textContent='🏁  SIGANWA   ·   MANUAL';document.body.append(b);
  b.onclick=()=>{
   const box=L.modal();
-  box.innerHTML=`<header>KIGALI　 /　 STREET CUP · ${(L.wallet.cup27?.round||0)+1}/7 <button>×</button></header>
+  box.innerHTML=`<header>SIGANWA　 /　 KIGALI · ${(L.wallet.cup27?.round||0)+1}/7 <button>×</button></header>
   <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Kigali GP 5</option><option>Kigali 24H</option><option>Police Pursuit Pro</option><option>Taxi Cup</option><option>Street Masters</option><option>Grand Prix 12</option><option>Grand Prix 16</option><option>Grand Prix 20</option><option>Grand Prix 24</option><option>Grand Prix 30</option><option>Grand Prix 32</option><option>Rain Extreme 24</option><option>Rain Masters 16</option><option>Elimination 24</option><option>Team Racing</option><option>Mountain Rally</option><option>Knockout 12</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option><option>800 m</option><option>1000 m</option><option>2000 m</option><option>Qualifying</option><option>Grid Final</option><option>Police Pursuit</option><option>Endurance Pro</option><option>Kigali Midnight</option><option>Rain Championship</option><option>Night Rally</option><option>Rain Cup</option><option>Pursuit</option><option>Time Trial</option><option>Drift</option><option>Endurance</option></select></label>
   <label>Urugendo<select>${tours.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label></div>
   <div class="pair"><label>Inshuro<select><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
@@ -17,7 +17,9 @@ C.bind=()=>{
   <p>← → Yobora　 ↑ Umuriro　 ↓ Feri / Reverse<br>Kurikira imyambi. Gabanya umuvuduko mbere y’ikoni. GPS ntikuyoborera.</p>
   <button id="online36" style="width:100%;background:#65f6cc;color:#042235;font-weight:800;margin-bottom:6px">RUSH LINK · ONLINE 1v1 / GROUP</button>
   <button id="career38" style="width:100%;margin-bottom:6px;background:#19374a;color:#ffdf89"></button>
-  <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>`;
+  <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>
+  <button id="classic41" style="width:100%;margin-top:8px;background:#182c3b;color:#abbfcb">Classic · Highway tracks ↗</button>`;
+  box.querySelector('#classic41').onclick=()=>{L.close();L.state().action('events')};
   const career=box.querySelector('#career38'),stage=L.wallet.career38||0;
   const task=career38[stage];
   career.textContent=task?'CAREER '+(stage+1)+'/20 · '+task[0]+' · Top '+task[2]:'CAREER ✓ · 20/20';
@@ -29,6 +31,13 @@ C.bind=()=>{
   };
   const fields=[...box.querySelectorAll('select')];
   fields.forEach((f,i)=>f.value=config[i]);
+  const modes=fields[0];
+  for(const [name,pattern] of [['Kigali · Street',/^(Sprint|Street Masters|Taxi Cup|Kigali Midnight|Team Racing)$/],['Circuits & championships',/Grand Prix|GP 5|Circuit|Championship|Endurance|24H|Qualifying|Grid Final/],['Drag',/ m$/],['Rain & rally',/Rain|Rally/],['Knockout & pursuit',/Knockout|Elimination|Pursuit/],['Skill',/.*/]]){
+   const group=document.createElement('optgroup');group.label=name;
+   for(const option of [...modes.children])if(option.tagName==='OPTION'&&pattern.test(option.value))group.append(option);
+   if(group.children.length)modes.append(group);
+  }
+  modes.value=config[0];
   (fields[0].onchange=()=>{fields[1].disabled=['Championship','400 m','800 m','1000 m','2000 m'].includes(fields[0].value);fields[2].disabled=!['Circuit','Endurance Pro'].includes(fields[0].value);
     const mode=fields[0].value;
     if(mode==='Mountain Rally'){fields[1].value='3';fields[1].disabled=true}
@@ -184,6 +193,11 @@ C.start=(g,args=config)=>{
    c.cars[7].name=s.name;
    for(const j of [6,7]){
      const side=(j===7?1:-1)*(s.host?1:-1);
+     if(j===7&&s.grid41){
+       const row=Math.floor(s.grid41.index/2);
+       place(c,c.cars[j],1.4+row*6.2,(s.grid41.index%2?1:-1)*1.42);
+       continue;
+     }
      place(c,c.cars[j],s.mode===5&&side<0?24:1.4,side*1.42);
    }
  }
@@ -508,15 +522,30 @@ C.inside=(o,x,z)=>{
  return Math.abs((x-u)*s-(z-v)*c)<l+.26&&Math.abs((x-u)*c+(z-v)*s)<w+.26;
 };
 C.unsafe=(m,x,z)=>C.inside(C.body(m),x,z)||m.traffic.some(o=>o&&Math.abs(o.x-x)<7&&C.inside(o,x,z));
+// The nearest centre line can belong to the lower street at a junction.
+// Test the actual asphalt ribbon beneath each axle, including both shoulders.
 C.surface=(x,z,h,a,kind,hero)=>{
- const truck=kind==='bus',front=truck?4.18:2.3,back=truck?(hero&&!window.mobile16?7.7:4.18):2.32;
- const s=Math.sin(a),c=Math.cos(a),pool=N.near(x,z);
- const height=d=>{
-   const y=N.nearest(x+s*d,z-c*d,pool)?.h??h;
-   return h+clip(y-h,-.34*Math.abs(d),.34*Math.abs(d));
+ const bus=kind==='bus',front=bus?4.18:2.36,back=bus?(hero&&!window.mobile16?7.7:4.18):2.36;
+ const sn=Math.sin(a),cs=Math.cos(a),pool=N.near(x,z),radius=bus?1.03:.87;
+ const center=N.nearest(x,z,pool);
+ const base=center&&center.gap<=center.e.width+.3?center.h:h;
+ const sample=(d,w)=>{
+   const X=x+sn*d+cs*w,Z=z-cs*d+sn*w;
+   let top=-Infinity;
+   for(const e of pool){
+     const dx=X-e.p[0],dz=Z-e.p[1],u=dx*e.x+dz*e.z;
+     if(u<-.12||u>e.len+.12||Math.abs(dx*e.z-dz*e.x)>e.width+.025)continue;
+     const y=e.p[2]+(e.q[2]-e.p[2])*clip(u/e.len,0,1);
+     if(y<=base+2.35+.34*Math.abs(d))top=Math.max(top,y);
+   }
+   return top;
  };
- const f=front*.66,b=back*.74,grade=(height(f)-height(-b))/(f+b);
- return [Math.atan(grade),Math.max(h,height(front)-front*grade,height(-back)+back*grade)];
+ const axle=d=>Math.max(sample(d,-radius),sample(d,radius),sample(d,0));
+ const mid=Math.max(base,axle(0)),f=axle(front),b=axle(-back);
+ const grade=clip(((Number.isFinite(f)?f:mid)-(Number.isFinite(b)?b:mid))/(front+back),-.34,.34);
+ let deck=Math.max(mid,f-front*grade,b+back*grade);
+ if(hero||bus)deck=Math.max(deck,axle(front*.55)-front*.55*grade,axle(-back*.55)+back*.55*grade);
+ return [Math.atan(grade),deck];
 };
 const base=P[N.stops[5]],rot=-L.bay28(5).a-Math.PI/2,co=Math.cos(rot),si=Math.sin(rot);
 C.yard=(x,z)=>{

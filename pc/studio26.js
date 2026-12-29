@@ -82,7 +82,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 40</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 41</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -109,7 +109,10 @@ C.tools=v=>{
      catalog.style.cssText='width:100%;font:bold 16px system-ui;color:#9bf7db;background:#112f41;padding:10px;border:1px solid #388885;border-radius:10px;margin:6px 0';
      R.styles32.forEach((name,i)=>catalog.add(new Option(name,i,false,i===(config.style32||0))));
      catalog.onchange=()=>{config.style32=Number(catalog.value);refreshCar();L.save();menu()};
-     card.querySelector('#tune29').before(catalog);
+     const search=document.createElement('input');search.placeholder='Shaka imodoka · '+(R.styles32.length-1)+' GLB';search.type='search';
+     search.style.cssText='width:100%;background:#101f2d;color:white;border:1px solid #3d546a;padding:9px;border-radius:9px';
+     search.oninput=()=>{for(const o of catalog.options)o.hidden=!o.selected&&!o.text.toLowerCase().includes(search.value.trim().toLowerCase())};
+     card.querySelector('#tune29').before(search,catalog);
      function refreshCar(){
        state.panel31=0;state.rear30=false;v.doors=false;v.s.mint14=true;v.s.hd13=false;v.setCar(idx);
        if(!config.style32&&!v.hero.userData.body.userData.paint14)V14.request(idx).then(()=>{

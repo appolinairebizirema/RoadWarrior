@@ -34,6 +34,8 @@ class Kigali(osmium.SimpleHandler):
     def node(self,n):
         kind=n.tags.get('highway')
         if n.location.valid() and 29.9<n.location.lon<30.3 and -2.1<n.location.lat<-1.8:
+            if n.tags.get('name') and any(k in n.tags for k in ('healthcare','education','building','industrial','man_made','public_transport','sport','railway','natural','emergency')):
+                poi.append((n.tags['name'][:64],n.location.lon,n.location.lat,'landmark'))
             if kind=='bus_stop' and not n.tags.get('name'):poi.append(('Bus stop',n.location.lon,n.location.lat,'bus_stop'))
             if n.tags.get('traffic_calming') in ('hump','bump','table'):poi.append(('Speed hump',n.location.lon,n.location.lat,'hump'))
             if n.tags.get('name') and any(k in n.tags for k in ('shop','tourism','amenity','leisure')):
@@ -152,7 +154,29 @@ for ids,label in ways:
         if not pts[1:] or any(g<7 and min(math.dist(p,q[0]),math.dist(p,q[-1]))>14 for p,g in zip(pts[1:],road.query(pts[1:])[0])):continue
         seen.add(key35)
         bridges.append([i,label,np.round(pts[1:],1).tolist(),j])
-print('V40 through connections',len(bridges))
+print('V41 through connections',len(bridges))
 extras.extend(bridges)
-print('V40 OSM additions',len(extras),len(shells),len(places))
+# Additional OSM branches, anchored to a known junction. Stop at the next
+# junction and avoid painting over existing or newly added streets.
+used=set()
+for row in extras:
+    for x,z in row[2]:used.add((round(x/6),round(z/6)))
+for ids,label in ways:
+    cuts=[j for j,node in enumerate(ids) if degree[node]>2 or j in (0,len(ids)-1)]
+    for a,b in zip(cuts,cuts[1:]):
+        q=project([loc[n] for n in ids[a:b+1]])
+        gap,index=tree.query(q[[0,-1]])
+        if gap[0]>gap[1]:q=q[::-1];gap=gap[::-1];index=index[::-1]
+        if gap[0]>3 or gap[1]<26 or road.query(q[-1])[0]<23:continue
+        q[0]=xy[index[0]]
+        pts=[q[0]]
+        for u,v in zip(q,q[1:]):
+            for pt in np.linspace(u,v,max(2,math.ceil(math.dist(u,v)/13)+1))[1:]:
+                if math.dist(pts[-1],pt)>2:pts.append(pt)
+        if len(pts)<4 or len(pts)>70:continue
+        cells={(round(x/6),round(z/6)) for x,z in pts[1:]}
+        if cells & used or min(road.query(pts[2:])[0])<9:continue
+        used.update(cells)
+        extras.append([int(index[0]),label,np.round(pts[1:],1).tolist()])
+print('V41 OSM additions',len(extras),len(shells),len(places))
 Path('build/kigali34.json').write_text(json.dumps([extras,shells,places]))

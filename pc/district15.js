@@ -755,7 +755,10 @@ function district(v,g){
          const f=1-Math.exp(-dt*19);
          if(!dt||Math.hypot(peer.position.x-e.x,peer.position.z-e.z)>7)peer.position.set(e.x,h+.106,e.z);
          else{peer.position.x+=(e.x-peer.position.x)*f;peer.position.y+=(h+.106-peer.position.y)*f;peer.position.z+=(e.z-peer.position.z)*f}
-         peer.rotation.set(pitch,-e.yaw,0,'YXZ');peer.visible=true;
+         if(dt){
+           const [tilt41,base41]=R.cup25.surface(peer.position.x,peer.position.z,h,e.yaw,'sedan',false);
+           peer.position.y=base41+.106;peer.rotation.set(tilt41,-e.yaw,0,'YXZ');
+         }else peer.rotation.set(pitch,-e.yaw,0,'YXZ');peer.visible=true;
          if(u.paint31)u.paint31.value=a.finish;
          if(u.glass18)u.glass18.uniforms.tint18.value=[.23,.085,.44][a.glass];
          if(u.wet31)u.wet31.value=g.wet?1:0;

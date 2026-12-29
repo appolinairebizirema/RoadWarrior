@@ -33,17 +33,22 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    if(p.k==='start'&&!s.m&&Number.isInteger(p.track)&&p.track>=0&&p.track<=6){
      L().close();s.track=p.track;s.free=p.track===6;
      if(auto&&host)s.peer.disconnect();
-     if(s.free)L().state().action('open15');else R.cup25.online36({name,track:p.track,mode:0,host});
+     if(s.free)L().state().action('open15');else R.cup25.online36({name,track:p.track,mode:0,host,grid41:{index:Number.isInteger(p.index)?R.clamp(p.index,0,15):0}});
      const m=s.m=L().state().g.world15;
-     s.last=performance.now();s.go=s.last+5000;
+     s.last=performance.now();s.go=s.last+5000-Math.min(300,(s.ping||0)*.5);
      if(s.free){m.target=14;R.network15.reset(m,5)}
      else {m.cup.cars[6].out=true;m.traffic=[]}
      m.group38=[];
      const bar=s.bar=document.createElement('div');bar.id='group40';
      bar.style.cssText='position:fixed;bottom:5%;left:50%;transform:translateX(-50%);color:white;background:#071d2dea;padding:8px 14px;border-radius:10px;z-index:95;font:bold 14px system-ui;max-width:76vw;max-height:24vh;overflow:auto';
-     bar.innerHTML='<span>Group grid</span><button>Chat</button> <button>Exit</button>';
+     bar.innerHTML='<span>Group grid</span><button>Standings</button><button>Chat</button> <button>Exit</button>';
      document.body.append(bar);bar.lastChild.onclick=close;
      bar.querySelector('button').onclick=()=>{
+       const panel=L().modal();panel.innerHTML='<header>Rush Link · Live <button>×</button></header><pre style="color:#84ffdb;font:14px/1.65 monospace"></pre>';
+       panel.querySelector('button').onclick=L().close;
+       s.table=panel.querySelector('pre');s.table.textContent=s.standings||'Starting…';
+     };
+     bar.querySelectorAll('button')[1].onclick=()=>{
        const d=L().modal();d.innerHTML='<header>Group chat<button>×</button></header><form><input maxlength="48" placeholder="Message"><button>Send</button></form>';
        d.querySelector('button').onclick=L().close;
        d.querySelector('form').onsubmit=e=>{e.preventDefault();const text=d.querySelector('input').value.trim();if(text)s.send({k:'chat',text});L().close()};
@@ -57,7 +62,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
        let driver=s.roster.get(o.id);
        if(!driver){
          const a=o.spec||{},n=(v,max)=>Number.isInteger(v)&&v>=0&&v<max?v:0;
-         const spec37={id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 40'};
+         const spec37={id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 41'};
          driver={id:o.id,spec37,name:String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
          if(s.roster.size<16)s.roster.set(o.id,driver);
        }
@@ -70,13 +75,18 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
        s.saved=true;const w=L().wallet;
        w.results39=[{track:s.track,time:me.time},...(w.results39||[])].slice(0,20);L().save();
      }
+     s.standings=cars.map((o,i)=>String(i+1).padStart(2)+'  '+String(o.name).slice(0,16).padEnd(16)+(o.id===s.id?' ★ ':'   ')+(s.free?Math.round(o.v*3.6)+' km/h':o.time?o.time.toFixed(2)+' s':Math.round(o.d)+' m')).join('\n');
+     if(s.table?.isConnected)s.table.textContent=s.standings;
      const rank40=cars.findIndex(o=>o.id===s.id)+1;
-     s.bar.firstChild.textContent=performance.now()<s.until?s.note:(s.ping||0)+' ms · '+(s.free?'Convoy · '+cars.length+' drivers':remaining>0?'START · '+remaining:'P'+rank40+'/'+cars.length+' · '+cars.map((o,i)=>(i+1)+' '+(o.id===s.id?'YOU':String(o.name).slice(0,16))+' '+(o.time?o.time.toFixed(2)+'s':Math.floor(o.d)+'m')).join('  /  '));
+     s.bar.firstChild.textContent=performance.now()<s.until?s.note:(s.ping||0)+' ms · '+(s.free?'Convoy · '+cars.length+' drivers':remaining>0?'START · '+remaining:'P'+rank40+'/'+cars.length+' · '+cars.slice(0,3).map((o,i)=>(i+1)+' '+(o.id===s.id?'YOU':String(o.name).slice(0,16))+' '+(o.time?o.time.toFixed(2)+'s':Math.floor(o.d)+'m')).join('  /  '));
    }
  };
  start.onclick=()=>s.send?.({k:'start'});
  s.timer=setInterval(()=>{
-   if(!s.m)return;
+   if(!s.m){
+     if(s.id!=null&&s.send&&performance.now()>(s.nextPing||0)){s.nextPing=performance.now()+1800;s.send({k:'ping',t:performance.now()})}
+     return;
+   }
    const {g,page}=L().state();
    if(page==='home'||g?.world15!==s.m)return close();
    if(performance.now()-s.last>35000)return fail('Group connection lost · Rejoin a new lobby');
@@ -95,12 +105,16 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr40-grid-'+code;
+ const roomId='appokr41-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);
    if(!host||!s.room)fail('Group · '+e.type)});
+ peer.on('disconnected',()=>{
+   if(active===s&&!s.m&&!peer.destroyed)setTimeout(()=>{if(active===s&&!s.m&&peer.disconnected&&!peer.destroyed)peer.reconnect()},1300)
+ });
  peer.on('open',()=>{
+   if(s.room||s.id!=null)return;
    if(active!==s)return;
    if(host){
      const room=s.room=room38(track);room.add('host',rx,true);

@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-40-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-41-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -103,7 +103,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        await snap(name);
      }
    }
-   await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');await click('#grid25');
+   await p.reload();await p.locator('#cup25').waitFor();await click('#cup25');assert.equal(await p.locator('#classic41').count(),1);await click('#grid25');
    assert.equal(await p.evaluate(()=>RW.life16.state().g?.world15?.cup?.cars.length),8);
    assert.equal(await p.locator('#reset26').count(),0);await snap(mobile?'PHONE':'GRID');
    await p.evaluate(()=>{RW.life16.state().g.world15.cup.time=-.1});
@@ -119,7 +119,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),1);
      for(let j=0;j<10;j++)await p.locator('#tune29 button').filter({hasText:'Body •'}).first().evaluate(el=>el.click());
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),11);
-   for(let i=1;i<=41;i++){
+   for(let i=1;i<=44;i++){
      await p.locator('#catalog38').selectOption(String(i));
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),i);
    }

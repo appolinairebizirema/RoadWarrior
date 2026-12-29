@@ -15,7 +15,7 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="traffic_signals|crossing|mini_roundabout|hump">Signals & crossings</option><option value="office|craft">Offices & workshops</option><option value="historic|public_transport|aeroway">Landmarks & transport</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="traffic_signals|crossing|mini_roundabout|hump">Signals & crossings</option><option value="office|craft">Offices & workshops</option><option value="historic|public_transport|aeroway|landmark">Landmarks & transport</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
    <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="voice38">Voice</button><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
@@ -469,7 +469,8 @@ function draw(v,g,t){
  const e=N.nearest(x,z).e,s=Math.sin(a),c=Math.cos(a);
  const [slope,deck25]=R.cup25.surface(x,z,m.road.h,a,m.shift?.kind||m.fleet?.kind,true);
  const id=g.reverse?0:m.cam,cab=id===1;
- hero.visible=!cab;hero.position.set(x,(m.replay?h:deck25)+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
+ h=deck25;
+ hero.visible=!cab;hero.position.set(x,h+.106,z);hero.rotation.set(slope,-a,m.roll,'YXZ');
  const lift=(m.lift27||0)*.6,tilt=(m.tilt27||0)*.5,bank=(m.bank27||0)*.45;
  body.position.y=g.ride.heave+lift;body.rotation.set(g.ride.pitch+tilt,0,g.ride.roll+bank);
  for(const leaf of [...(u.doors||[]),...(u.rearDoors30||[])])leaf.rotation.set(0,0,0);
@@ -499,6 +500,10 @@ function draw(v,g,t){
  const [back,right,height,aim,fov]=[[7.9,0,3.19,8,60],[.05,-.36,1.32,20,72],[-1.23,0,1.21,17,69],[-2.55,0,.48,20,80],[.93,1.29,.46,9,81],[11,0,33,2,55]][id];
  const dir=g.reverse?-1:1;
  cam.position.set(x-s*back*dir+c*right,h+height-back*dir*slope,z+c*back*dir+s*right);
+ if(!g.reverse&&id===0){
+   const behind=N.nearest(cam.position.x,cam.position.z);
+   if(behind&&behind.gap<=behind.e.width+1&&behind.h<h+5)cam.position.y=Math.max(cam.position.y,behind.h+.95);
+ }
  cam.lookAt(x+s*aim*dir,h+(id===0?1.02:1.16)+aim*dir*slope,z-c*aim*dir);
  if(g.reverse&&!m.foot){
    const reach=(m.shift||m.fleet)?.kind==='bus'?(window.mobile16?4.8:8.9):2.48;
@@ -539,7 +544,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-40-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-41-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

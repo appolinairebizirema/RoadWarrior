@@ -5,6 +5,7 @@ const axles=[[-.281,.28],[-.315,.273],[-.319,.275],[-.273,.315],[-.322,.344],[-.
 R.styles32=['Factory','Toyota GR Supra','Lexus LX 600','Mercedes-AMG C 63','Porsche Cayenne','Ford Mustang GT','Toyota Land Cruiser 300','Porsche 911 GT3','Mercedes-Benz S-Class','McLaren 720S','Land Rover Defender','Lamborghini Huracan','BMW X5 M',"Lamborghini Aventador","Ferrari SF90","Bugatti Chiron","Nissan GT-R","Range Rover Sport","BMW X6 M","Toyota Land Cruiser Prado","Mercedes-Benz G-Class","BMW 7 Series","Audi A8","Rolls-Royce Phantom","Bentley Continental GT"];
 R.coach38=[["Lamborghini Aventador",11,1.28,1.01,-1.67,-0.45,0.28,1.77,16737291],["Ferrari SF90",9,1.29,0.988,-1.51,-0.51,0.42,1.58,15077395],["Bugatti Chiron",7,1.32,1.008,-1.45,-0.52,0.55,1.91,1328812],["Nissan GT-R",5,1.43,0.96,-1.26,-0.46,0.69,1.86,7833496],["Range Rover Sport",6,1.88,1,-1.39,-0.68,1.33,2.12,6448727],["BMW X6 M",12,1.72,0.98,-1.43,-0.57,0.83,1.92,3495310],["Toyota Land Cruiser Prado",6,1.93,0.97,-1.3,-0.71,1.62,2.11,14470570],["Mercedes-Benz G-Class",10,1.99,0.97,-1.23,-0.91,1.9,2.16,3355439],["BMW 7 Series",8,1.54,0.957,-1.41,-0.51,1.28,1.83,2831416],["Audi A8",8,1.51,0.962,-1.4,-0.54,1.21,1.86,6648442],["Rolls-Royce Phantom",8,1.64,0.994,-1.26,-0.68,1.41,1.92,3351097],["Bentley Continental GT",3,1.43,0.981,-1.33,-0.52,0.62,1.81,1458230]];
 const cars39=[["Lamborghini Revuelto", 11, 1.25, 1.018, -1.63, -0.53, 0.33, 1.81, 16609549], ["Bugatti Tourbillon", 9, 1.24, 1.02, -1.52, -0.55, 0.52, 1.94, 1927101], ["Ferrari 296 GTB", 7, 1.29, 0.976, -1.5, -0.5, 0.35, 1.73, 11797769], ["McLaren P1", 9, 1.23, 0.997, -1.62, -0.54, 0.41, 1.78, 16757004], ["Porsche 911 Turbo S", 7, 1.34, 0.96, -1.33, -0.47, 0.49, 2.02, 7903139], ["Nissan GT-R R35", 5, 1.42, 0.955, -1.24, -0.45, 0.75, 1.89, 12434877], ["Range Rover SV", 6, 1.89, 1.01, -1.43, -0.69, 1.63, 2.13, 3558980], ["BMW XM", 12, 1.76, 1.01, -1.41, -0.58, 1.15, 2.03, 2238774], ["Toyota Prado 250", 10, 1.93, 0.98, -1.4, -0.81, 1.72, 2.12, 9996400], ["Lexus LX 600 F Sport", 6, 1.9, 0.99, -1.43, -0.68, 1.51, 2.06, 15459545], ["Mercedes-AMG G 63", 10, 1.98, 0.968, -1.2, -0.93, 1.91, 2.18, 1711908], ["Toyota RAV4", 12, 1.69, 0.93, -1.38, -0.56, 1.3, 1.96, 7706781], ["Rolls-Royce Spectre", 8, 1.56, 1, -1.42, -0.56, 0.81, 1.91, 4397634], ["Mercedes-Maybach S 680", 8, 1.54, 0.97, -1.33, -0.52, 1.39, 1.9, 2896712], ["BMW i7", 8, 1.55, 0.988, -1.35, -0.51, 1.21, 1.93, 3225144], ["Audi RS 7", 3, 1.43, 0.974, -1.4, -0.45, 0.85, 2, 5730691], ["Tesla Model S", 3, 1.44, 0.96, -1.52, -0.54, 0.92, 1.99, 15658717]];
+cars39.push(['BMW M4 Competition',3,1.389,.97,-1.34,-.52,.49,1.88,0x79ad35],['Porsche 911 GT3 RS',7,1.31,1.01,-1.39,-.45,.29,1.96,0xe3dfd1],['Rolls-Royce Cullinan',10,1.86,1.024,-1.36,-.84,1.69,2.16,0x1d2845]);
 R.coach38.push(...cars39);R.styles32.push(...cars39.map(c=>c[0]));
 R.shell32=(style,len)=>{
  if(style>=1&&R.readBody39)return R.readBody39(style);
@@ -13,15 +14,16 @@ R.shell32=(style,len)=>{
  const H=design?.[2]??[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92,1.32,1.76][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405,.335,.387][style];
  const [f,r]=axles[id].map(x=>x*len);
  const a=design?design.slice(4,8):style===11?[-1.6,-.42,.29,1.65]:style===12?[-1.37,-.56,1.27,1.99]:style===9?[-1.48,-.61,.31,1.76]:style===10?[-1.35,-.63,1.6,2.14]:style===6?[-1.4,-.85,1.83,2.22]:style===7?[-1.42,-.44,.38,1.89]:style===8?[-1.35,-.48,1.16,1.85]:style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
- const positions=[],indices=[],uv=[],steps=window.mobile16?96:164;
+ const positions=[],indices=[],uv=[],steps=window.mobile16?112:208;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let stride;
  for(let i=0;i<=steps;i++){
    const t=i/steps,z=(t-.5)*len,end=clamp((Math.abs(t-.5)-.367)/.133);
    const dx=Math.min(Math.abs(z-f),Math.abs(z-r)),arch=rad+.055;
    const sill=suv?.255:.176;
-   const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill;
-   const flare=Math.exp(-dx*dx*4),w=(design?design[3]:style===11?.988:style===12?.977:style===9?.993:style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
+   const archLip=Math.exp(-Math.pow((dx-arch)/.053,2));
+   const bottom=dx<arch?rad+Math.sqrt(arch*arch-dx*dx):sill+(rad-sill)*Math.exp(-(dx-arch)*23);
+   const flare=Math.exp(-dx*dx*4),w=(design?design[3]:style===11?.988:style===12?.977:style===9?.993:style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*(suv?.042:.061)+archLip*.009-.022*Math.exp(-z*z*2)-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
    const belt=H*(style===7?.655:xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
    const contour40=rise*rise*(3-2*rise);
@@ -29,8 +31,9 @@ R.shell32=(style,len)=>{
    const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+roof40*(H-belt)*(1-.035*(z-.14)**2);
    const shoulder=Math.max(bottom+.035,belt-.07);
    const waist40=.55*bottom+.45*shoulder;
-   const crown40=Math.min(.07,Math.max(0,top-belt))*.28;
-   const half=[[w-.067,bottom],[w-.03,bottom+.006],[w-.015,bottom+.018],[w-.005,bottom+.035],[w-.013,bottom*.7+.3*waist40],[w-.026,waist40],[w-.024,.74*waist40+.26*shoulder],[w-.01,.32*waist40+.68*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.60,top-.009+crown40*.32],[.52,top-.009+crown40],[.44,top-.004+crown40*.36],[.29,top-.002]];
+   const hood41=Math.exp(-Math.pow((z+1.72)/.44,2));
+   const crown40=Math.min(.07,Math.max(0,top-belt))*.28+hood41*(suv?.016:.039);
+   const half=[[w-.163,bottom+.034],[w-.096,bottom],[w-.067,bottom],[w-.03,bottom+.006],[w-.015,bottom+.018],[w-.005,bottom+.035],[w-.013,bottom*.7+.3*waist40],[w-.026,waist40],[w-.024,.74*waist40+.26*shoulder],[w-.01,.32*waist40+.68*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.60,top-.009+crown40*.32],[.52,top-.009+crown40],[.44,top-.004+crown40*.36],[.29,top-.002]];
    const line=[...half.map(([x,y])=>[-x,y]),[0,top],...half.slice().reverse()];
    stride=line.length;
    for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
@@ -284,7 +287,11 @@ R.split15=function(body,id,len,mesh,rims=0){
      const wheel=new T.Group(),face=new T.Group();
      if(u.style32){
        x=.958;
-       const tyre=new T.Mesh(new T.CylinderGeometry(rad,rad,.236,40),liner);
+       const tyre=new T.Mesh(new T.CylinderGeometry(rad,rad,.236,48),liner);
+       if(!window.mobile16){
+         const shoulder41=new T.Mesh(new T.TorusGeometry(rad-.032,.032,8,48),liner);
+         shoulder41.rotation.y=Math.PI/2;shoulder41.position.x=-q*.012;wheel.add(shoulder41);
+       }
        tyre.rotation.z=Math.PI/2;tyre.position.x=-q*.126;wheel.add(tyre);
        const brake=new R.Batch();
        for(let k=0;k<32;k++){
@@ -436,7 +443,25 @@ R.split15=function(body,id,len,mesh,rims=0){
  if(u.style32){
    const design=R.coach38[u.style32-13],suv=design?[6,10,12].includes(design[1]):u.style32===2||u.style32===6||u.style32===10,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
    const strip=new R.Batch();
+   const gt41=u.style32===43,performance41=gt41||u.style32===42||[7,9,11].includes(design?.[1]||u.style32);
+   if(gt41){
+     for(const q of [-1,1])dark.box(0x111820,q*.45,1.051,tailZ-.19,.036,.455,.164);
+     dark.box(0x171c22,0,1.266,tailZ-.12,2.033,.058,.34);
+   }
    for(const side of [-1,1]){
+     const half41=design?.[3]??.966;
+     dark.box(0x121922,side*(half41-.012),suv?.256:.174,(f+r)/2,.098,.059,r-f-2*rad-.18);
+     if(performance41){
+       for(let i=0;i<4;i++)dark.box(0x18232b,side*(half41+.024),.464+i*.04,r-rad-.235,.046,.021,.21-i*.022);
+       for(let i=0;i<5;i++)dark.box(0x192329,side*(.47+.102*i),.275,nose-.129,.052,.16-i*.015,.086);
+       strip.box(0xff3524,side*.38,roof*.507,tailZ+.084,.765,.019,.02);
+     }else if(suv){
+       for(let i=0;i<4;i++)dark.box(0x555f64,side*(half41+.014*i),.233,.03,.012,.009,1.43);
+       dark.box(0x151e22,side*.66,roof+.008,.42,.047,.04,1.84);
+     }
+     if(u.style32===44)for(let j=0;j<14;j++)dark.box(0xd7dbda,side*(.02+j*.029),.692,nose-.143,.014,.539,.029);
+     if(u.style32===42)for(let j=0;j<5;j++)dark.box(0x11181e,side*.205,.32+j*.092,nose-.138,.357,.07,.033);
+
      for(let j=0;j<7;j++){
        const x=side*(.39+.07*j),h=roof*(suv?.47:.49);
        dark.box(0x121c27,x,h+.006*j,nose-.082,.076,.092,.052);
