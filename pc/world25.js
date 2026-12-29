@@ -10,7 +10,7 @@ C.bind=()=>{
  b.onclick=()=>{
   const box=L.modal();
   box.innerHTML=`<header>KIGALI　 /　 STREET CUP · ${(L.wallet.cup27?.round||0)+1}/7 <button>×</button></header>
-  <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Kigali 24H</option><option>Police Pursuit Pro</option><option>Taxi Cup</option><option>Street Masters</option><option>Grand Prix 12</option><option>Grand Prix 16</option><option>Grand Prix 20</option><option>Grand Prix 24</option><option>Grand Prix 30</option><option>Grand Prix 32</option><option>Rain Extreme 24</option><option>Rain Masters 16</option><option>Elimination 24</option><option>Team Racing</option><option>Mountain Rally</option><option>Knockout 12</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option><option>800 m</option><option>1000 m</option><option>2000 m</option><option>Qualifying</option><option>Grid Final</option><option>Police Pursuit</option><option>Endurance Pro</option><option>Kigali Midnight</option><option>Rain Championship</option><option>Night Rally</option><option>Rain Cup</option><option>Pursuit</option><option>Time Trial</option><option>Drift</option><option>Endurance</option></select></label>
+  <div class="pair"><label>Isiganwa<select><option>Sprint</option><option>Kigali GP 5</option><option>Kigali 24H</option><option>Police Pursuit Pro</option><option>Taxi Cup</option><option>Street Masters</option><option>Grand Prix 12</option><option>Grand Prix 16</option><option>Grand Prix 20</option><option>Grand Prix 24</option><option>Grand Prix 30</option><option>Grand Prix 32</option><option>Rain Extreme 24</option><option>Rain Masters 16</option><option>Elimination 24</option><option>Team Racing</option><option>Mountain Rally</option><option>Knockout 12</option><option>Circuit</option><option>Elimination</option><option>400 m</option><option>Championship</option><option>800 m</option><option>1000 m</option><option>2000 m</option><option>Qualifying</option><option>Grid Final</option><option>Police Pursuit</option><option>Endurance Pro</option><option>Kigali Midnight</option><option>Rain Championship</option><option>Night Rally</option><option>Rain Cup</option><option>Pursuit</option><option>Time Trial</option><option>Drift</option><option>Endurance</option></select></label>
   <label>Urugendo<select>${tours.map(([s],i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label></div>
   <div class="pair"><label>Inshuro<select><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
   <label>Urwego<select><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label></div>
@@ -33,7 +33,7 @@ C.bind=()=>{
     const mode=fields[0].value;
     if(mode==='Mountain Rally'){fields[1].value='3';fields[1].disabled=true}
     if(mode==='Endurance Pro'&&+fields[2].value<5)fields[2].value=5;
-    box.querySelector('p').textContent=mode==='Kigali 24H'?'Inshuro 4 · Umunsi umwe wihutishijwe · PIT buri ruziga.':mode==='Police Pursuit Pro'?'Siga imodoka eshatu za polisi.':mode==='Taxi Cup'?'Siganwa n’abashoferi barindwi ba taxi.':mode==='Street Masters'?'Abandi bashobora gukoresha nitro ku mihanda igororotse.':mode==='Team Racing'?'Amakipe abiri · Wowe n’abo mukinana mufite ikimenyetso ◆. Amanota y’itsinda aterwa n’imyanya.':mode==='Mountain Rally'?'Nyamirambo → Rebero · Igihu n’imvura.':mode==='Knockout 12'?'Buri gice cy’urugendo havamo uwa nyuma.':mode==='Qualifying'?'Shaka igihe cyiza. Grid Final ikoresha igihe cyawe kuri uru rugendo.':mode==='Grid Final'?'Umwanya wo gutangiriraho ugenwa na Qualifying.':mode==='Police Pursuit'?'Siga imodoka ya polisi kugeza ku murongo wa nyuma.':mode==='Endurance Pro'?'5 / 10 laps · Hagarara kuri PIT buri lap uhamare amasegonda 3.':mode==='Pursuit'?'Uwo mukurikirana arakubanza metero 30. Musige mbere y’umurongo wa nyuma.':mode==='Night Rally'?'Ijoro · Imvura · Ibice 3. Gabanya umuvuduko mbere y’ikoni.':mode==='Rain Cup'?'Imvura · Gerageza amapine ya Wet muri Garage.':mode==='Endurance'?'2 laps · Hagurara kuri PIT amasegonda 3 kugira ngo wongeremo lisansi.':mode==='Drift'?'Fata handbrake mu ikoni. Rekura ukomeze mu muhanda ubone amanota.':mode==='Time Trial'?'Siganwa n’ibihe byawe. Igihe cyiza kirabikwa.':'← → Yobora   ↑ Umuriro   ↓ Feri / Reverse   ·   Gabanya umuvuduko mu ikoni';
+    box.querySelector('p').textContent=mode==='Kigali GP 5'?'Grand Prix · 5 laps · 8 drivers':mode==='Kigali 24H'?'Inshuro 4 · Umunsi umwe wihutishijwe · PIT buri ruziga.':mode==='Police Pursuit Pro'?'Siga imodoka eshatu za polisi.':mode==='Taxi Cup'?'Siganwa n’abashoferi barindwi ba taxi.':mode==='Street Masters'?'Abandi bashobora gukoresha nitro ku mihanda igororotse.':mode==='Team Racing'?'Amakipe abiri · Wowe n’abo mukinana mufite ikimenyetso ◆. Amanota y’itsinda aterwa n’imyanya.':mode==='Mountain Rally'?'Nyamirambo → Rebero · Igihu n’imvura.':mode==='Knockout 12'?'Buri gice cy’urugendo havamo uwa nyuma.':mode==='Qualifying'?'Shaka igihe cyiza. Grid Final ikoresha igihe cyawe kuri uru rugendo.':mode==='Grid Final'?'Umwanya wo gutangiriraho ugenwa na Qualifying.':mode==='Police Pursuit'?'Siga imodoka ya polisi kugeza ku murongo wa nyuma.':mode==='Endurance Pro'?'5 / 10 laps · Hagarara kuri PIT buri lap uhamare amasegonda 3.':mode==='Pursuit'?'Uwo mukurikirana arakubanza metero 30. Musige mbere y’umurongo wa nyuma.':mode==='Night Rally'?'Ijoro · Imvura · Ibice 3. Gabanya umuvuduko mbere y’ikoni.':mode==='Rain Cup'?'Imvura · Gerageza amapine ya Wet muri Garage.':mode==='Endurance'?'2 laps · Hagurara kuri PIT amasegonda 3 kugira ngo wongeremo lisansi.':mode==='Drift'?'Fata handbrake mu ikoni. Rekura ukomeze mu muhanda ubone amanota.':mode==='Time Trial'?'Siganwa n’ibihe byawe. Igihe cyiza kirabikwa.':'← → Yobora   ↑ Umuriro   ↓ Feri / Reverse   ·   Gabanya umuvuduko mu ikoni';
     box.querySelector('#grid25').textContent=mode==='Police Pursuit Pro'?'TANGIRA / 4 RACERS':['Time Trial','Drift','Qualifying'].includes(mode)?'TANGIRA   /   SOLO':(mode==='Police Pursuit'||mode==='Pursuit'||['400 m','800 m','1000 m','2000 m'].includes(mode))?'TANGIRA　 /　 1 vs 1':'TANGIRA　 /　 '+(mode.endsWith('32')?32:mode.endsWith('30')?30:mode.endsWith('24')?24:mode.endsWith('20')?20:mode.endsWith('16')?16:mode.endsWith('12')?12:8)+' RACERS'})();
   box.querySelector('header button').onclick=L.close;
   box.querySelector('#grid25').onclick=()=>{
@@ -46,7 +46,7 @@ C.bind=()=>{
 };
 function course(type,index){
  const [title,origin,...via]=tours[index],start=origin===5?60197:N.stops[origin];
- const circuit=['Circuit','Elimination','Endurance','Endurance Pro','Kigali 24H'].includes(type);
+ const circuit=['Kigali GP 5','Circuit','Elimination','Endurance','Endurance Pro','Kigali 24H'].includes(type);
  const {nodes:route,split}=window.City19[5][index];
  const nodes=route.slice(0,circuit?route.length:split),ds=[0];
  const widths=[0];
@@ -148,7 +148,7 @@ C.start=(g,args=config)=>{
  const [type,route,count,level]=args,m=g.world15,c=m.cup=course(type,['400 m','800 m','1000 m','2000 m'].includes(type)?0:series?series.round:route);
  if(careerStart)c.stage38=L.wallet.career38||0;
  Object.assign(c,{hitAt:0,warn:0,reverseHold:0,rev:false,series,frames:[],record:0});
- Object.assign(c,{type,level,time:-3,laps:type==='Kigali 24H'?4:type==='Endurance Pro'?(count===10?10:5):type==='Endurance'?2:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
+ Object.assign(c,{type,level,time:-3,laps:type==='Kigali GP 5'?5:type==='Kigali 24H'?4:type==='Endurance Pro'?(count===10?10:5):type==='Endurance'?2:type==='Elimination'?7:type==='Circuit'?count:1,lap:1,rank:8});
  const duel=['Pursuit','Police Pursuit'].includes(type)||['400 m','800 m','1000 m','2000 m'].includes(type);
  c.solo=['Time Trial','Drift','Qualifying'].includes(type);
  c.duel=duel;c.score=0;c.chain=0;c.pit=0;c.fuel=100;c.lastD=1.4;
@@ -264,7 +264,7 @@ function race(dt,i){
    lane=o.lane+clip(o.side*1.42-o.lane,-dt*3,dt*3);
    const lapse=Math.sin(c.time*(.31+.023*o.j)+o.j*3.8)>.986;
    const hairpin32=c.cars.length>8?1-Math.cos(angle(pt(14),pt(32))-angle(pt(32),pt(55))):0;
-   const pro33=['Grand Prix 32','Rain Extreme 24','Grand Prix 30','Grand Prix 24','Rain Masters 16','Elimination 24','Grand Prix 20','Street Masters','Kigali 24H','Police Pursuit Pro','Taxi Cup'].includes(c.type);
+   const pro33=['Kigali GP 5','Grand Prix 32','Rain Extreme 24','Grand Prix 30','Grand Prix 24','Rain Masters 16','Elimination 24','Grand Prix 20','Street Masters','Kigali 24H','Police Pursuit Pro','Taxi Cup'].includes(c.type);
    const boost33=pro33&&o.reserve33>0&&!ahead&&bend<.004&&o.v>10&&c.time>o.attack33&&Math.sin(c.time*.78+o.j)>.55;
    if(boost33)o.reserve33=Math.max(0,o.reserve33-dt);
    if(pro33&&bend>.05)o.attack33=c.time+1.4;

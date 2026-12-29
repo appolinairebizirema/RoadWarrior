@@ -72,7 +72,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await a.locator('dialog[open] input').last().fill('Muraho');
      await a.locator('dialog[open] form button').last().evaluate(el=>el.click());
      await until(b,()=>document.querySelector('#live36 small')?.textContent.includes('Muraho'));
-     console.log('V39 both opponent models visible and chat verified');
+     console.log('V40 both opponent models visible and chat verified');
      await a.keyboard.down('ArrowUp');
      await until(b,()=>RW.life16.state().g.world15.rival36.d>3);
      await a.keyboard.up('ArrowUp');await b.keyboard.down('ArrowUp');
@@ -97,6 +97,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await until(a,()=>!document.querySelector('#start38').disabled);
    await click(a,'#start38');
    await wait(()=>RW.life16.state().g?.world15?.group38?.length===1);
+   await wait(()=>RW.life16.state().g.world15.visual40===true);
+   console.log('Group 3D opponents confirmed');
    await b.keyboard.down('ArrowUp');
    await until(a,()=>RW.life16.state().g.world15.group38[0]?.d>3);
    await b.keyboard.up('ArrowUp');

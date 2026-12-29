@@ -7,13 +7,13 @@ R.coach38=[["Lamborghini Aventador",11,1.28,1.01,-1.67,-0.45,0.28,1.77,16737291]
 const cars39=[["Lamborghini Revuelto", 11, 1.25, 1.018, -1.63, -0.53, 0.33, 1.81, 16609549], ["Bugatti Tourbillon", 9, 1.24, 1.02, -1.52, -0.55, 0.52, 1.94, 1927101], ["Ferrari 296 GTB", 7, 1.29, 0.976, -1.5, -0.5, 0.35, 1.73, 11797769], ["McLaren P1", 9, 1.23, 0.997, -1.62, -0.54, 0.41, 1.78, 16757004], ["Porsche 911 Turbo S", 7, 1.34, 0.96, -1.33, -0.47, 0.49, 2.02, 7903139], ["Nissan GT-R R35", 5, 1.42, 0.955, -1.24, -0.45, 0.75, 1.89, 12434877], ["Range Rover SV", 6, 1.89, 1.01, -1.43, -0.69, 1.63, 2.13, 3558980], ["BMW XM", 12, 1.76, 1.01, -1.41, -0.58, 1.15, 2.03, 2238774], ["Toyota Prado 250", 10, 1.93, 0.98, -1.4, -0.81, 1.72, 2.12, 9996400], ["Lexus LX 600 F Sport", 6, 1.9, 0.99, -1.43, -0.68, 1.51, 2.06, 15459545], ["Mercedes-AMG G 63", 10, 1.98, 0.968, -1.2, -0.93, 1.91, 2.18, 1711908], ["Toyota RAV4", 12, 1.69, 0.93, -1.38, -0.56, 1.3, 1.96, 7706781], ["Rolls-Royce Spectre", 8, 1.56, 1, -1.42, -0.56, 0.81, 1.91, 4397634], ["Mercedes-Maybach S 680", 8, 1.54, 0.97, -1.33, -0.52, 1.39, 1.9, 2896712], ["BMW i7", 8, 1.55, 0.988, -1.35, -0.51, 1.21, 1.93, 3225144], ["Audi RS 7", 3, 1.43, 0.974, -1.4, -0.45, 0.85, 2, 5730691], ["Tesla Model S", 3, 1.44, 0.96, -1.52, -0.54, 0.92, 1.99, 15658717]];
 R.coach38.push(...cars39);R.styles32.push(...cars39.map(c=>c[0]));
 R.shell32=(style,len)=>{
- if(style>=25&&R.readBody39)return R.readBody39(style);
+ if(style>=1&&R.readBody39)return R.readBody39(style);
  const design=R.coach38[style-13];if(design)style=design[1];
  const id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style],xr=style===4,suv=style===2||style===6||style===10,gt=style===1;
  const H=design?.[2]??[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92,1.32,1.76][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405,.335,.387][style];
  const [f,r]=axles[id].map(x=>x*len);
  const a=design?design.slice(4,8):style===11?[-1.6,-.42,.29,1.65]:style===12?[-1.37,-.56,1.27,1.99]:style===9?[-1.48,-.61,.31,1.76]:style===10?[-1.35,-.63,1.6,2.14]:style===6?[-1.4,-.85,1.83,2.22]:style===7?[-1.42,-.44,.38,1.89]:style===8?[-1.35,-.48,1.16,1.85]:style===5?[-1.32,-.39,.42,1.71]:xr?[-1.34,-.58,1.04,1.88]:suv?[-1.28,-.68,1.61,2.07]:gt?[-1.25,-.43,.53,1.53]:[-1.26,-.51,.91,1.59];
- const positions=[],indices=[],uv=[],steps=window.mobile16?88:132;
+ const positions=[],indices=[],uv=[],steps=window.mobile16?96:164;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let stride;
  for(let i=0;i<=steps;i++){
@@ -24,9 +24,13 @@ R.shell32=(style,len)=>{
    const flare=Math.exp(-dx*dx*4),w=(design?design[3]:style===11?.988:style===12?.977:style===9?.993:style===7?.982:style===5?.958:xr?.975:suv?.982:.939)+flare*.044-(style===6?.022:suv?.057:style===7?.145:.119)*end*end;
    const belt=H*(style===7?.655:xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
-   const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+rise*(H-belt)*(1-.035*(z-.14)**2);
+   const contour40=rise*rise*(3-2*rise);
+   const roof40=.43*rise+.57*contour40;
+   const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+roof40*(H-belt)*(1-.035*(z-.14)**2);
    const shoulder=Math.max(bottom+.035,belt-.07);
-   const half=[[w-.067,bottom],[w-.015,bottom+.018],[w-.026,.55*bottom+.45*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.52,top-.009],[.29,top-.002]];
+   const waist40=.55*bottom+.45*shoulder;
+   const crown40=Math.min(.07,Math.max(0,top-belt))*.28;
+   const half=[[w-.067,bottom],[w-.03,bottom+.006],[w-.015,bottom+.018],[w-.005,bottom+.035],[w-.013,bottom*.7+.3*waist40],[w-.026,waist40],[w-.024,.74*waist40+.26*shoulder],[w-.01,.32*waist40+.68*shoulder],[w,shoulder-.051],[w+.002,shoulder],[w-.022,shoulder+.04],[w-.093,belt],[.802-rise*(suv?.057:.12),top-.044*rise],[.77-rise*(suv?.066:.138),top-.012*rise],[.60,top-.009+crown40*.32],[.52,top-.009+crown40],[.44,top-.004+crown40*.36],[.29,top-.002]];
    const line=[...half.map(([x,y])=>[-x,y]),[0,top],...half.slice().reverse()];
    stride=line.length;
    for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
@@ -283,7 +287,12 @@ R.split15=function(body,id,len,mesh,rims=0){
        const tyre=new T.Mesh(new T.CylinderGeometry(rad,rad,.236,40),liner);
        tyre.rotation.z=Math.PI/2;tyre.position.x=-q*.126;wheel.add(tyre);
        const brake=new R.Batch();
-       brake.box(0xd03922,q*.97,rad+.025,z+.129,.025,.145,.073);
+       for(let k=0;k<32;k++){
+         const a=k*Math.PI/16;
+         const y=rad*.51*Math.cos(a),z1=rad*.51*Math.sin(a);
+         brake.cyl(0x23292f,q*.972,rad+y,z+z1,.0055,.006,0,0,Math.PI/2);
+       }
+       brake.box(0xe44319,q*.976,rad+.025,z+.129,.025,.145,.073);
        brake.add(body,R.solid);
      }
      wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=true;
@@ -292,6 +301,10 @@ R.split15=function(body,id,len,mesh,rims=0){
      const disk=(geometry,mat,depth)=>{
        const o=new T.Mesh(geometry,mat);o.position.z=depth;face.add(o);
      };
+     if(u.style32){
+       disk(new T.TorusGeometry(rad*.88,rad*.089,8,48),liner,-.024);
+       disk(new T.TorusGeometry(rad*.693,.006,6,48),silver,.002);
+     }
      disk(new T.CircleGeometry(radius,40),liner,0);
      disk(new T.RingGeometry(radius*.29,radius*.78,40),rotor,.002);
      disk(new T.TorusGeometry(radius*.94,.011,6,40),silver,.006);
@@ -303,7 +316,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        bolts.cyl(0xa9acb5,.032*Math.sin(a),.032*Math.cos(a),.021,.0065,.01,Math.PI/2);
      }
      bolts.add(face,R.solid);
-     const count=[5,6,8,10][rims%4];
+     const count=[5,6,8,10][(rims||0)%4];
      for(let k=0;k<count;k++)for(const side of [-1,1]){
        const spoke=new T.Mesh(new T.BoxGeometry(radius*.092,radius*.84,.016),silver);
        const a=k*Math.PI*2/count+side*.092;
@@ -423,6 +436,16 @@ R.split15=function(body,id,len,mesh,rims=0){
  if(u.style32){
    const design=R.coach38[u.style32-13],suv=design?[6,10,12].includes(design[1]):u.style32===2||u.style32===6||u.style32===10,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
    const strip=new R.Batch();
+   for(const side of [-1,1]){
+     for(let j=0;j<7;j++){
+       const x=side*(.39+.07*j),h=roof*(suv?.47:.49);
+       dark.box(0x121c27,x,h+.006*j,nose-.082,.076,.092,.052);
+       strip.box(0xd6f4ff,x,h+.023+.006*j,nose-.111,.069,.016,.016);
+       strip.box(0xf94520,x,h+.02,tailZ+.071,.066,.018,.016);
+     }
+     dark.box(0x121920,side*.89,.215,nose+.32,.07,.093,.56);
+     dark.box(0x223246,side*.57,.225,nose-.079,.58,.048,.12);
+   }
    dark.box(0x111920,0,suv?.586:.414,nose-.012,1.15,suv?.38:.23,.044);
    for(let i=-8;i<=8;i++)dark.box(0x58636e,i*.062,suv?.586:.414,nose-.037,.018,suv?.34:.19,.016);
    dark.box(0x1a212b,0,suv?.29:.192,nose,1.76,.071,.178);
@@ -579,6 +602,8 @@ R.split15=function(body,id,len,mesh,rims=0){
  RW.tour12.engine(bay,id,waist*.86,back?.33*len:-.48*len,back?.46*len:-.32*len);
  const lamp=c=>new T.MeshBasicMaterial({color:c});
  u.head=lamp(0xffffff);u.tail=u.lamps14;u.signal=lamp(0xffae14);
+ const offset40=[0,-.038,.066][u.ride40||0]||0;
+ if(offset40)for(const child of body.children)if(!u.wheels.includes(child))child.position.y+=offset40;
  u.parts15=bins.filter(x=>x.length).map(x=>x.length/3);
 };
 })(RW,THREE);

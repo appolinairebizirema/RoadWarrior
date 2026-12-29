@@ -76,7 +76,7 @@ function car(id,s){
  if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.38);
  if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex(RW.coach38[style32-13]?.[8]??[0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051,0xeaaa1a,0x32466b][style32])}
  const mesh=new T.Mesh(geo,mat);body.add(mesh);mesh.name='Mint';
- const u=body.userData;Object.assign(u,{slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
+ const u=body.userData;Object.assign(u,{ride40:spec39.ride40,slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
  RW.glow(hero,0,.048,0,4.26,7.84,.89,true).material.blending=T.NormalBlending;
  for(const q of [-1,1])u.brakes.push(RW.glow(body,0xff2315,.68*q,.73,lengths[id]/2,.52,.23,.19));
  // Raycast the actual shell to avoid placing lamps and plates in mid-air.

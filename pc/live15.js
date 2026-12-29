@@ -15,7 +15,7 @@ function openMap(g){
    <div style="position:absolute;top:6px;left:6px;display:flex;gap:5px"><button id="minus29">−</button><button id="plus29">+</button><button id="here29">Aho ndi</button><button id="all29">Kigali</button><button id="star33">☆</button></div>
    <div style="position:absolute;bottom:5px;left:6px;background:#081924dd;padding:6px;font:12px system-ui;pointer-events:none">© OpenStreetMap contributors · ODbL　 /　 Scroll · zoom　/　Right click · GPS</div></div>
    <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
-   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="traffic_signals|crossing|mini_roundabout">Signals & crossings</option><option value="office|craft">Offices & workshops</option><option value="historic|public_transport|aeroway">Landmarks & transport</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
+   <select id="near35" style="min-height:30px;background:#143441;color:white;border-radius:6px"><option value="">KIGALI / GPS</option><option value="traffic_signals|crossing|mini_roundabout|hump">Signals & crossings</option><option value="office|craft">Offices & workshops</option><option value="historic|public_transport|aeroway">Landmarks & transport</option><option value="suburb|quarter|neighbourhood|village|locality">Neighbourhoods</option><option value="post_office|townhall|embassy|fire_station|police">Public services</option><option value="car|car_repair|tyres|motorcycle">Car & moto shops</option><option value="swimming_pool|fitness_centre|pitch">Fitness</option><option value="fuel|charging_station">Fuel & charging</option><option value="hospital|clinic|pharmacy|doctors">Health</option><option value="parking|taxi|bus_station">Parking & stations</option><option value="restaurant|hotel|cafe|fast_food">Food & hotels</option><option value="school|university|college">Education</option><option value="car_wash|car_rental|bicycle_parking">Vehicle services</option><option value="cinema|theatre|arts_centre|community_centre">Culture</option><option value="bank|atm">Bank & ATM</option><option value="marketplace|supermarket|mall|convenience|bakery|clothes|electronics">Shops</option><option value="stadium|park|sports_centre|viewpoint|museum|attraction">Sport & tourism</option><option value="bus_stop|bus_station">Bus stops</option></select>
    <input placeholder="Shaka aho ujya…" style="padding:10px;background:#143441;color:white;border:0;border-radius:6px;font:15px system-ui">
    <div id="legs30" style="display:flex;gap:4px;flex-wrap:wrap"><select style="width:100%;min-height:30px;background:#153744;color:white"><option value="">Kigali tours</option><option>City landmarks</option><option>South hills</option><option>East Kigali</option><option>North loop</option><option>Kigali Grand Tour</option><option>Gahanga – Masaka</option><option>Airport – Downtown</option></select><button id="voice38">Voice</button><button id="add30">+ Via</button><button id="undo30">↶</button><button id="main31">Main</button></div>
    <div class="places" style="flex:1;overflow:auto"></div>
@@ -110,7 +110,7 @@ function openMap(g){
    const dot=(pt,color,r)=>{ctx.beginPath();ctx.arc(...xy(pt),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#07202a';ctx.lineWidth=3;ctx.stroke()};
    const used=[ [0,Math.min(560,w),40] ];
    if(zoom>4){
-     const colors={traffic_signals:'#ff8262',crossing:'#fff5c4',mini_roundabout:'#b18ef3',fuel:'#69f2be',hospital:'#fd719c',bus_station:'#6dc8ff'};
+     const colors={hump:'#fed13a',bus_stop:'#599aff',traffic_signals:'#ff8262',crossing:'#fff5c4',mini_roundabout:'#b18ef3',fuel:'#69f2be',hospital:'#fd719c',bus_station:'#6dc8ff'};
      const filter=$('#near35').value.split('|');
      for(const [name,node,kind] of window.City19[7]||[]){
        if(!P[node])continue;
@@ -332,14 +332,22 @@ function ambience27(c,output){
 }
 function sound(m){
  const {snd,s}=state(),c=snd.ctx;
- if(!m||!s.sound||!c||!c.createStereoPanner){if(mix){mix.g.gain.value=0;mix.siren.gain.value=0;mix.ambient(null)}return}
+ if(!m||!s.sound||!c||!c.createStereoPanner){if(mix){mix.motor40.gain.value=0;mix.g.gain.value=0;mix.siren.gain.value=0;mix.ambient(null)}return}
  if(!mix){
   const o=c.createOscillator(),p=c.createStereoPanner(),g=c.createGain();
   o.type='triangle';g.gain.value=0;o.connect(p).connect(g).connect(snd.gain);o.start();const siren=c.createGain(),tone=c.createOscillator(),side=c.createStereoPanner();
   siren.gain.value=0;tone.connect(side).connect(siren).connect(snd.gain);tone.start();
-  mix={o,p,g,tone,side,siren,ambient:ambience27(c,snd.gain)};
+  const motor40=c.createGain(),pulse40=c.createOscillator(),filter40=c.createBiquadFilter();
+  motor40.gain.value=0;pulse40.type='sawtooth';filter40.type='lowpass';filter40.Q.value=.65;
+  pulse40.connect(filter40).connect(motor40).connect(snd.gain);pulse40.start();
+  mix={motor40,pulse40,filter40,o,p,g,tone,side,siren,ambient:ambience27(c,snd.gain)};
  }
  mix.ambient(m);
+ const drive=state().g,setup=R.life16.wallet.parts29?.[drive?.s?.car]||{};
+ const rpm=R.clamp(drive?.rpm||850,650,8500),cylinders=[4,6,8,12][setup.engine38||0]||4;
+ mix.pulse40.frequency.setTargetAtTime(rpm*cylinders/120,c.currentTime,.047);
+ mix.filter40.frequency.setTargetAtTime(140+rpm*(drive.gas?.21:.079)+100*(setup.pipe39||0),c.currentTime,.09);
+ mix.motor40.gain.setTargetAtTime(m.foot||drive.engine===false?0:(drive.gas?.05:.017)*(1+.14*(setup.pipe39||0))*(m.cam===1?.7:1),c.currentTime,.045);
  if(m.rival36?.sound37){
    m.rival36.sound37=false;
    const o=m.rival36,level=.082/(1+Math.hypot(o.x-m.x,o.z-m.z)/12);
@@ -451,7 +459,7 @@ function draw(v,g,t){
  v.gate.visible=v.ramp.visible=v.dome.visible=v.crossing.root.visible=false;
  if(v.urban)v.urban.root.visible=false;if(v.ridge)v.ridge.root.visible=false;
  for(const items of Object.values(v.cache))for(const o of items)o.visible=false;
- v.scene.fog.near=68;v.scene.fog.far=202;v.weather.light(v,g.z,0,t,false,g);
+ v.scene.fog.near=g.wet?45:68;v.scene.fog.far=g.wet?166:202;v.weather.light(v,g.z,0,t,false,g);
  R.district15(v,g);guide(v,m,g);R.cup25.line(v,m);
  let {x,h,z,a,dist}=m;
  if(m.replay){
@@ -467,7 +475,7 @@ function draw(v,g,t){
  for(const leaf of [...(u.doors||[]),...(u.rearDoors30||[])])leaf.rotation.set(0,0,0);
  for(const w of u.wheels){R.travel(body,w,g.ride);
    if(!w.userData.faceOnly)w.position.y+=(tilt*w.position.z*body.scale.z-bank*w.position.x*body.scale.x-lift)/body.scale.y;
-   w.rotation.set(-dist/.37,w.position.z<0&&!w.userData.faceOnly?-g.steering*(g.lock27??.48):0,0,'YXZ')}
+   w.rotation.set(-dist/.37,w.position.z<0&&(u.style32||!w.userData.faceOnly)?-g.steering*(g.lock27??.48):0,0,'YXZ')}
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);
@@ -531,7 +539,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-39-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-40-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

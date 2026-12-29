@@ -34,7 +34,11 @@ function room(track,clock=Date.now){
    m.finish=roomFinish;
    m.last=t;m.d=p.d;
    if(p.done&&p.d>=m.finish-4&&t>go)m.time=(t-go)/1000;
-   m.car={id,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
+   if(!m.spec&&p.spec){
+     const a=p.spec,num=(x,n)=>Number.isInteger(x)&&x>=0&&x<n?x:0;
+     m.spec={id:num(a.id,12),style:num(a.style,42),kit:a.kit===true,pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),ride40:num(a.ride40,3),glass:num(a.glass,3),finish:num(a.finish,5),rims:num(a.rims,4),paint:Number.isInteger(a.paint)&&a.paint>=0&&a.paint<64?a.paint:-1,plate:'RUSH 40'};
+   }
+   m.car={id,spec:m.spec,steer:Number.isFinite(p.steer)?Math.max(-1,Math.min(1,p.steer)):0,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
  }
  function frame(){
    if(go)sendAll({k:'cars',cars:[...members.values()].map(m=>m.car).filter(Boolean)});

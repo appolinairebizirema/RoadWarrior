@@ -303,7 +303,19 @@ function landmark(group,point,i){
  sign(u,name,0,6,[3,10,11,18].includes(i)?20:9,0,19);
  b.add(u,R.solid);l.add(u,R.light);
 }
+let markers40;
 function build(key,items,asphalt){
+ if(!markers40){
+   markers40=new Map();
+   const byNode=new Map();
+   for(const [,i,kind] of window.City19?.[7]||[])if(['traffic_signals','hump','crossing','bus_stop'].includes(kind))byNode.set(i,kind);
+   const used=new Set();
+   for(const e of N.edges)if(e.len>=6)for(const i of [e.a,e.b]){
+     if(!byNode.has(i)||used.has(i)||markers40.has(e.id))continue;
+     markers40.set(e.id,[byNode.get(i),i===e.a?2:e.len-2]);used.add(i);
+   }
+ }
+
  const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[];
  const art=R.life16.scenery21(group,b,l,sign);
  const vertex=p=>{positions.push(...p);uv.push(p[0]/5,p[2]/5)};
@@ -315,6 +327,27 @@ function build(key,items,asphalt){
      b.quad(col,at(u,d,h),at(u,d+w,h),at(v,d+w,h),at(v,d,h));
    }
    R.life16.road19(e,b,strip,at);
+   const marker=markers40.get(e.id);
+   if(marker){
+     const [kind,s]=marker;
+     if(kind==='crossing'||kind==='traffic_signals'){
+       for(let k=-W+.35;k<W-.3;k+=.75)strip(s-1.25,s+1.25,k,.38,.058,0xe3e1d7);
+     }
+     if(kind==='hump')for(let k=-W+.25;k<W-.25;k+=.9)strip(s-.24,s+.24,k,.45,.063,0xf2b22b);
+     const [px,h,pz]=at(s,W+.68,0);
+     if(kind==='traffic_signals'){
+       b.cyl(0x33424d,px,h+1.74,pz,.071,3.48);
+       b.box(0x101821,px,h+3.4,pz,.42,1.18,.42);
+       const bulb=new T.Mesh(new T.SphereGeometry(.24,10,8),new T.MeshBasicMaterial({color:0xff3020}));
+       bulb.position.set(px,h+3.76,pz);bulb.userData.signal40={h,phase:e.id%18};
+       (group.userData.signals40??=[]).push(bulb);group.add(bulb);
+     }
+     if(kind==='bus_stop'){
+       b.cyl(0x55646a,px,h+1.25,pz,.05,2.5);
+       b.box(0x1755bb,px,h+2.3,pz,.85,.65,.12,0,angle);
+       l.box(0xddeaff,px,h+2.31,pz,.58,.28,.15,0,angle);
+     }
+   }
    if(e.dirt&&len>12&&e.id%3===0){
      const d=len*.61;
      for(let i=0;i<9;i++){
@@ -662,10 +695,15 @@ function district(v,g){
  distant27(d,a,b,keys);
  for(const [key,tile] of d.tiles)if(!keys.has(key)){
    tile.removeFromParent();d.tiles.delete(key);
-   tile.traverse(o=>{o.geometry?.dispose();if(o.userData.venueLight)o.material.dispose();if(o.userData.label15||o.userData.direction27){o.material.map.dispose();o.material.dispose()}});
+   tile.traverse(o=>{o.geometry?.dispose();if(o.userData.venueLight||o.userData.signal40)o.material.dispose();if(o.userData.label15||o.userData.direction27){o.material.map.dispose();o.material.dispose()}});
  }
  for(const tile of d.tiles.values())for(const light of tile.userData.venueLights||[]){
    light.material.color.setScalar(.44+1.05*(g.dark||0));
+ }
+ for(const tile of d.tiles.values())for(const bulb of tile.userData.signals40||[]){
+   const {phase,h}=bulb.userData.signal40,t=(g.t+phase)%22;
+   bulb.material.color.setHex(t<10?0xfa2610:t<20?0x37fa8b:0xffbe20);
+   bulb.position.y=h+(t<10?3.76:t<20?3.04:3.4);
  }
  const maps=V13.maps;
  if(maps.ready13.value&&d.road.map!==maps.rock13.value){
@@ -681,27 +719,39 @@ function district(v,g){
  d.road.userData.rain.value=m.water22;d.road.userData.clock31.value=g.t;d.road.roughness=.93-.69*m.water22;
  if(maps.pano13.value)maps.pano13.value.mapping=T.EquirectangularReflectionMapping;d.road.envMap=maps.pano13.value;d.road.envMapIntensity=.22+.76*m.water22;
  if(d.peer37)d.peer37.visible=false;
+ if(d.room40!==m.groupCache40){
+   for(const slot of d.room40?.values()||[])slot.peer37?.removeFromParent();
+   d.room40=m.groupCache40;
+ }
+ if(m.group38&&!d.room40)d.room40=m.groupCache40=new Map();
+ for(const slot of d.room40?.values()||[])if(slot.peer37)slot.peer37.visible=false;
+ const detailed40=new Set((m.group38||[]).slice().sort((a,b)=>Math.hypot(a.x-m.x,a.z-m.z)-Math.hypot(b.x-m.x,b.z-m.z)).slice(0,window.mobile16?3:6));
  for(const car of d.fleet)if(car)car.visible=false;
  (m.group38?(m.cup?m.group38:[...m.traffic,...m.group38]):m.rival36&&!m.cup?[...m.traffic,m.rival36]:m.traffic).forEach((e,j)=>{
    if(!e||!Number.isFinite(e.x)||Math.hypot(m.x-e.x,m.z-e.z)>195)return;
    const online=e===m.rival36||e.remote36;
    if(online&&m.hide37)return;
-   if(online&&e.spec37&&e.kind==='sedan'&&!e.rescue){
+   if(online&&(!m.group38||detailed40.has(e))&&e.spec37&&e.kind==='sedan'&&!e.rescue){
+     let slot=d;
+     if(m.group38){
+       if(!d.room40.has(e.id))d.room40.set(e.id,{});
+       slot=d.room40.get(e.id);
+     }
      const a=e.spec37,key=JSON.stringify([a,e.name]);
      if(!a.style&&!V14.models[a.id]){
        if(!e.load37)e.load37=V14.request(a.id).catch(()=>null);
      }else{
-       if(d.key37!==key){
+       if(slot.key37!==key){
          const peer=V14.car(a.id,{mint14:true,peer37:a,rims:a.rims,paint:a.paint});
          if(peer){
-           d.peer37?.removeFromParent();d.peer37=peer;d.key37=key;d.group.add(peer);
+           slot.peer37?.removeFromParent();slot.peer37=peer;slot.key37=key;d.group.add(peer);
          }
        }
-       const peer=d.peer37;
-       if(peer&&key===d.key37){
+       const peer=slot.peer37;
+       if(peer&&key===slot.key37){
          const u=peer.userData.body.userData;
          const [pitch,h]=R.cup25.surface(e.x,e.z,e.y,e.yaw,'sedan',false);
-         const dt=Math.min(.2,Math.max(0,g.t-(d.at37??g.t)));d.at37=g.t;
+         const dt=Math.min(.2,Math.max(0,g.t-(slot.at37??g.t)));slot.at37=g.t;
          const f=1-Math.exp(-dt*19);
          if(!dt||Math.hypot(peer.position.x-e.x,peer.position.z-e.z)>7)peer.position.set(e.x,h+.106,e.z);
          else{peer.position.x+=(e.x-peer.position.x)*f;peer.position.y+=(h+.106-peer.position.y)*f;peer.position.z+=(e.z-peer.position.z)*f}
@@ -711,10 +761,11 @@ function district(v,g){
          if(u.wet31)u.wet31.value=g.wet?1:0;
          for(const wheel of u.wheels||[]){
            wheel.rotation.x-=dt*e.v/.37;
-           if(wheel.position.z<0&&!wheel.userData.faceOnly)wheel.rotation.y=-(e.steer37||0)*.44;
+           if(wheel.position.z<0&&(u.style32||!wheel.userData.faceOnly))wheel.rotation.y=-(e.steer37||0)*.44;
          }
          for(const lamp of u.brakes)lamp.material.opacity=e.braking?1.2:.35;
          u.setLights17?.({world15:{signal30:e.signal37,light30:e.light37},reverse:e.reverse37,braking:e.braking,dark:g.dark,wet:g.wet},g.t);
+         if(m.group38)m.visual40=true;
          m.visual37=key;
          return;
        }

@@ -90,7 +90,7 @@ function menu(message=''){
    return /^turns?:[^ ]+$/i.test(url)?{debug:1,config:{iceServers:[{urls:url,username:box.querySelector('#user39').value,credential:box.querySelector('#pass39').value}]}}:{debug:1};
  };
  const q=id=>box.querySelector('#'+id+'36');
- box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC39',clean(q('name').value),0,'',options(),true);
+ box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC40',clean(q('name').value),0,'',options(),true);
  box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
    const code=host?token():q('code').value.trim().toUpperCase();
@@ -124,7 +124,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr39-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr40-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -155,7 +155,7 @@ function connect(s,host){
        if(!s.quick&&!box.querySelector('#invite38')){
          const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
          invite.onclick=async()=>{try{
-           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V39 · Join Room '+s.code});
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V40 · Join Room '+s.code});
            else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
          }catch{invite.textContent=s.code}};
        }
@@ -177,7 +177,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr39-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr40-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -211,7 +211,7 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr39-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr40-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
@@ -251,7 +251,7 @@ function receive(s,p){
  if(!o.spec37&&p.spec){
    const a=p.spec;
    const num=(x,n,other=0)=>Number.isInteger(x)&&x>=0&&x<n?x:other;
-   o.spec37={pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
+   o.spec37={ride40:num(a.ride40,3),pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
  }
  o.at37=now();o.signal37=[-1,0,1,2].includes(p.signal)?p.signal:0;o.light37=[1,2].includes(p.light)?p.light:0;
  o.reverse37=!!p.rev;o.steer37=Number.isFinite(p.steer)?R.clamp(p.steer,-1,1):0;
@@ -339,7 +339,7 @@ function tick(s){
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);
  const score=Math.round((c?.score||0)+(c?.chain||0));
  const id=g.s?.car??0,parts=L().wallet.parts29?.[id]||{};
- const spec={pipe39:parts.pipe39,wing39:parts.wing39,kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
+ const spec={ride40:parts.ride40,pipe39:parts.pipe39,wing39:parts.wing39,kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
  if(!c?.playback)send(s,{k:'state',spec,signal:m.signal30,light:m.light30,horn:g.horn||t<s.hornUntil,rev:g.reverse,steer:g.steering,round:s.round,x:r?.x??m.x,z:r?.z??m.z,y:r?.y??m.h,a:r?.yaw??m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
  const both=!!(r?.time&&s.otherTime);
  hud.querySelector('#watch37').hidden=!(r?.time&&!both);

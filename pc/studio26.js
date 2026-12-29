@@ -82,7 +82,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Inspired model</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 40</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -132,6 +132,8 @@ C.tools=v=>{
      });
      action('#tune29','Exhaust • '+['Standard','Dual','Quad'][config.pipe39||0],0,()=>{config.pipe39=((config.pipe39||0)+1)%3;v.setCar(idx)});
      action('#tune29','Wing • '+['Stock','Sport','GT'][config.wing39||0],0,()=>{config.wing39=((config.wing39||0)+1)%3;v.setCar(idx)});
+     action('#tune29','Rims • '+['Five','Six','Eight','Ten'][v.s.rims||0],0,()=>{v.s.rims=((v.s.rims||0)+1)%4;v.setCar(idx)});
+     action('#tune29','Ride height • '+['Factory','Low','Raised'][config.ride40||0],0,()=>{config.ride40=((config.ride40||0)+1)%3;v.setCar(idx)});
      action('#tune29','Engine • '+['Stock','V6','V8','V12'][config.engine38||0],config.swap38?0:5000,()=>{config.swap38=true;config.engine38=((config.engine38||0)+1)%4});
      action('#tune29','Nitro • '+(config.nos38?'Race':'Stock'),config.nosPaid38?0:2200,()=>{config.nosPaid38=true;config.nos38=!config.nos38});
      action('#tune29','Aero kit '+(config.aero38?'ON':'OFF'),config.kitPaid38?0:1500,()=>{config.kitPaid38=true;config.aero38=!config.aero38;v.setCar(idx)});
@@ -246,7 +248,7 @@ C.studio=(v,t)=>{
    }
    const steer35=[0,-1,1][s.steer35||0];
     if(u.cabin18?.wheel)u.cabin18.wheel.rotation.z=-steer35*2.22;
-    for(const wheel of u.wheels||[])if(wheel.position.z<0&&!wheel.userData.faceOnly)wheel.rotation.y=-steer35*.46;
+    for(const wheel of u.wheels||[])if(wheel.position.z<0&&(u.style32||!wheel.userData.faceOnly))wheel.rotation.y=-steer35*.46;
     u.setLights17?.({lights:s.lamps,braking:s.light35===3,steering:[0,-1,1,0,0][s.light35||0],reverse:s.light35===4},t);
   }
   if(s.last!==h){

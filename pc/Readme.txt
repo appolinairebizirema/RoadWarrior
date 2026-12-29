@@ -1,3 +1,14 @@
+Appo Kigali Rush V40.0.0 · Ultimate Driving Simulator
+Appolinaire Bizi-P
+
+PC • Extract the entire ZIP and open Play.html. The panoramic cover fills the browser window. Use F11 for fullscreen. The developer portrait is under Settings → Developer.
+Android • Install the separate V40 debug APK. Android keeps its original portrait intro.
+Garage → Pro • 41 independent body designs in models/Garage-Pro-40.glb. Each shell is an approximation. Three.js adds the interior, wheels, lamps, glass and trim. Try ride height, rims, wing, exhaust and engine presets.
+Siganwa → Kigali GP 5 • Race eight cars over five laps. Rush Link → Quick Group or private Group sprint / Free drive. Use V40 on every device. Nearby group cars show selected vehicle settings, with simplified distant cars. Up to 3 detailed peers on mobile or 6 on desktop. The 16-slot lobby is experimental. Voice is optional in private duels only. Use fictional nicknames and plates. WebRTC may share IP addresses. No hosted TURN, verified global rankings or guaranteed cross-network connectivity.
+Map • The build uses pc/kigali40.json.gz, a derived ODbL 1.0 dataset © OpenStreetMap contributors, https://www.openstreetmap.org/copyright . Geofabrik Rwanda source PBF SHA256 3338c2aa5df9fcf7047b43b01d9f7e3ce00d589aa0b58dddc4d6047a7abb64bf. Rebuild using pc/osm34.py. Coverage is partial. Lights and markings are simulated, not for navigation.
+
+Previous versions
+
 Appo Kigali Rush V39.0.1 · Kigali Online Evolution
 Appolinaire Bizi-P
 
