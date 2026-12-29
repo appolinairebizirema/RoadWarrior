@@ -112,7 +112,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
        let driver=s.roster.get(o.id);
        if(!driver){
          const a=o.spec||{},n=(v,max)=>Number.isInteger(v)&&v>=0&&v<max?v:0;
-         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 45'};
+         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 46'};
          driver={id:o.id,spec37,name:icon(o.flag)+String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
          if(s.roster.size<16)s.roster.set(o.id,driver);
        }
@@ -158,7 +158,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr45-grid-'+code;
+ const roomId='appokr46-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);

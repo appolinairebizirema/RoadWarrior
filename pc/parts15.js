@@ -94,9 +94,23 @@ R.shell32=(style,len)=>{
      for(let j=2;j<=5;j++)half[j][0]+=.021*archLip;
      half[10][0]+=.014*doors43;
    }
+   const arch46=Math.exp(-Math.pow((dx-arch)/.094,2));
+   for(let k=0;k<7;k++)half[k][0]+=(1-k/7)*(.023*arch46+.016*flare);
+   const shoulder46=clamp(1-Math.abs(z-f)/.88);
+   for(let k=12;k<=15;k++)half[k][1]+=(coupe43?.041:.019)*shoulder46;
+   if(!pickup42||z<a[2]){
+     const scoop46=clamp(1-Math.abs(z+1.65)/.49);
+     half[16][1]+=.021*scoop46;half[18][1]-=.019*scoop46;
+     half[14][0]-=rise*(suv?.014:.029);
+   }
    const line=[...half.map(([x,y])=>[-x,y]),[0,pickup42&&z>a[3]&&z<len*.5-.12?belt-.38:top+.025*rise-hood41*(coupe43?.053:.017)],...half.slice().reverse()];
    stride=line.length;
-   for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
+   // Pull the outer bumper corners in gradually along the longitudinal axis.
+   const bend46=clamp((Math.abs(z)-len*.379)/(len*.121));
+   for(const [x,y] of line){
+     const setback=Math.pow(Math.abs(x),2.7)*bend46*bend46*(suv?.075:coupe43?.168:.126);
+     positions.push(x,y,z-Math.sign(z)*setback);uv.push(.5+x*.45,t)
+   }
    if(i)for(let k=0;k<stride-1;k++){
      const j=(i-1)*stride+k;indices.push(j,j+stride,j+1,j+1,j+stride,j+stride+1);
    }
@@ -222,6 +236,10 @@ R.split15=function(body,id,len,mesh,rims=0){
      vec3 reflect43=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
      float horizon43=pow(max(0.,1.-abs(reflect43.y-.08)*4.3),3.);
      outgoingLight+=vec3(.09,.124,.155)*horizon43*coat43*rim36;
+     float ribbon46=smoothstep(.78,.97,cos(12.*reflect43.y+1.6*reflect43.z));
+     float face46=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+     outgoingLight+=vec3(.055,.072,.094)*coat43*ribbon46*(1.-face46*.75);
+     outgoingLight*=1.-.12*panel17*(1.-smoothstep(.08,.245,coord17.y));
      float spec44=pow(max(0.,dot(reflect43,normalize(vec3(.31,.66,-.82)))),64.);
      float upper44=smoothstep(.14,.61,coord17.y);
      outgoingLight*=1.-.21*(1.-upper44)*panel17;
@@ -567,6 +585,14 @@ R.split15=function(body,id,len,mesh,rims=0){
      wiper.box(0x151923,reach45*.31,.016,0,reach45*.62,.016,.015);
      wiper.box(0x080e13,reach45*.657,.034,0,reach45*.67,.021,.023);
      wiper.add(pivot,R.solid);u.wipers45.push(pivot);
+   }
+   // Stepped rear fascia with inset grille, reflectors and an undertray.
+   for(const side of [-1,1]){
+     const y46=roof*(suv?.36:.355);
+     dark.box(0x101820,side*.608,y46,tailZ+.012,.406,.134,.063,0,-side*.108);
+     for(let j=0;j<4;j++)dark.box(j===3?0x647180:0x35414b,side*.609,y46-.048+.031*j,tailZ+.052,.36,.011,.017,0,-side*.108);
+     strip.box(0xe6291b,side*.683,y46-.106,tailZ+.046,.188,.019,.029,0,-side*.12);
+     if(!suv)dark.box(0x101720,side*.655,.154,tailZ-.096,.45,.039,.29,-.089);
    }
    const family44=design?.[1]||model42;
    const low44=[1,7,9,11].includes(family44);

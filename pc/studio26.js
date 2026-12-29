@@ -40,7 +40,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   45',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   46',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -87,9 +87,11 @@ C.tools=v=>{
  option('Pro',()=>{
    const L=R.life16,w=L.wallet,card=L.modal(),idx=v.carId??0;
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
-   let draft35=config.plate33||'';
+   let draft35=config.plate33||'',page46=0;
+   card.classList.add('pro46');
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 45</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     const oldScroll=card.scrollTop;
+     card.innerHTML='<header><h2><small>GARAGE　 /　 PRO 46</small>'+(R.styles32[config.style32]||V14.names[idx])+'</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -185,6 +187,29 @@ C.tools=v=>{
      action('#service29','Repair',Math.ceil(w.wear*(w.garage29?7.5:15)),()=>{w.wear=0;state.up=true});
      action('#service29','Fill',Math.ceil(100-w.fuel)*18,()=>w.fuel=100);
      action('#service29','View • '+['Studio','Front','Rear','Side','Top','Underbody'][state.view29||0],0,()=>{state.view29=((state.view29||0)+1)%6;if(state.view29===5)state.up=true;v.orbit=false});
+     const tabs=document.createElement('nav'),model=document.createElement('section');
+     tabs.className='nav46';model.className='model46';
+     const tune=card.querySelector('#tune29'),service=card.querySelector('#service29');
+     for(let el=search;el&&el!==tune;){const next=el.nextSibling;model.append(el);el=next}
+     tune.before(tabs,model);
+     
+     service.before(plate);
+     const labels=['Imodoka','Design','Performance','Service'];
+     const controls=[...tune.children];
+     function show46(i){
+       page46=i;model.hidden=i!==0;plate.hidden=service.hidden=i!==3;
+       tune.hidden=i===3;
+       for(const el of controls){
+         const group=/^(Body|Inspect|Rear doors)/.test(el.textContent)?0:/^(Seats|Paint|Exhaust|Wing|Rims|Ride height|Glass|Aero)/.test(el.textContent)?1:2;
+         el.hidden=group!==i;
+       }
+       for(const [j,el] of [...tabs.children].entries())el.setAttribute('aria-pressed',String(i===j));
+       card.querySelector('#note29').textContent=['Shaka imodoka · Select a GLB body','Paint, trim & wheels','Tyres, suspension & power','Plate · Test drive · Maintenance'][i];
+     }
+     for(const [i,name] of labels.entries()){
+       const el=document.createElement('button');el.textContent=name;el.onclick=()=>{show46(i);card.scrollTop=0};tabs.append(el);
+     }
+     show46(page46);card.scrollTop=oldScroll;
    };menu();
  });
  const keys33=new Set();

@@ -15,6 +15,11 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await click('#accept');
    await p.locator('#route16').waitFor();assert.equal(await p.locator('#auto16').count(),0);
    if(!mobile)assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.mint),1);
+   await p.evaluate(()=>{const g=RW.life16.state().g;g.hp=g.maxHp*.4;g.flat14=true;g.v=0});
+   await p.locator('#sana46').waitFor();
+   if(mobile)await click('#sana46');else await p.keyboard.press('F10');
+   assert.ok(await p.evaluate(()=>{const g=RW.life16.state().g;return !g.flat14&&g.hp===g.maxHp&&g.world15.shift!=null}));
+   console.log('Roadside repair verified',mobile?'mobile':'PC');
    await click('#walk17');assert.ok(await p.evaluate(()=>!!RW.life16.state().g.world15.foot));
    await p.locator('#walk17').filter({hasText:'Enter'}).waitFor();await click('#walk17');
    await p.keyboard.down('ArrowUp');
@@ -26,7 +31,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
        if(label==='DRONE'){
          const got=p.waitForEvent('download',{timeout:60000});
          await click('#photo24');const shot=await got;
-         assert.match(shot.suggestedFilename(),/^Kigali-45-.*[.]jpg$/);
+         assert.match(shot.suggestedFilename(),/^Kigali-46-.*[.]jpg$/);
          assert.equal(await shot.failure(),null);
          console.log('Photo mode download verified');
        }
@@ -114,6 +119,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    if(!mobile){
      await p.reload();await click('[data-act=garage]');await p.locator('.bay26').waitFor();await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(4200);await snap('BAY');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
+     await p.locator('#catalog38').selectOption('0');
      await click('#tune29 button');
      await p.locator('#tune29 button').filter({hasText:'Body •'}).first().evaluate(el=>el.click());
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),1);
@@ -130,13 +136,14 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await p.getByText('Factory paint',{exact:true}).evaluate(el=>el.click());
    console.log('Pickup custom RGB verified');
    await p.locator('#catalog38').selectOption('11');
+   await click('.nav46 button:last-child');
    await p.locator('#plate33').fill('RWA 037 A');
      await click('#tune29 button');
      assert.equal(await p.locator('#plate33').inputValue(),'RWA 037 A');
      await p.locator('#service29 button').filter({hasText:'Save plate'}).first().evaluate(el=>el.click());
      await click('#done29');await click('[data-act=doors]');await click('[data-act=boot]');await p.waitForTimeout(3700);assert.equal(await p.locator('.garage [data-act=plate]').first().textContent(),'RWA 037 A');assert.ok((await p.locator('.garage header .center h2').first().textContent()).toLowerCase().includes('lamborghini'));await snap('HURACAN');
      await p.locator('.bay26 button').filter({hasText:'Pro'}).first().evaluate(el=>el.click());
-     await click('#service29 button');
+     await click('.nav46 button:last-child');await click('#service29 button');
      for(let i=0;i<60&&!await p.evaluate(()=>!!RW.life16.state().g?.world15?.lesson29);i++)await p.waitForTimeout(500);
      assert.ok(await p.evaluate(()=>!!RW.life16.state().g?.world15?.lesson29));
      assert.equal(await p.evaluate(()=>RW.life16.state().g.world15.target),14);

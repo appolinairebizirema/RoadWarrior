@@ -279,7 +279,30 @@ function guide(v,m,g){
    gap-=l;p=q;
  }
 }
+R.repair46=repair46;
+let help46;
+function repair46(){
+ const {g,page,say,s}=state();
+ if(!g||page!=='play'||g.world15?.foot||g.world15?.atlas||g.world15?.replay||g.world15?.cup?.playback||document.querySelector('dialog[open]'))return;
+ if(Math.abs(g.v)>.35){say('Banza uhagarare · Stop to repair');return}
+ const m=g.world15,L=R.life16;
+ if(g.city)g.health=100;
+ if(Number.isFinite(g.maxHp))g.hp=g.maxHp;
+ g.hurt=0;g.flat14=false;g.lastLoss14=0;g.heat14=35;
+ if(m){
+   m.temp=26;m.heat29=0;m.hp17=g.hp;
+   if(m.cup)m.cup.wear31=0;
+   if(m.shift)m.shift.hp=g.hp;
+   L.wallet.wear=0;L.checkpoint(m);L.save();
+ }
+ if(s?.wear){s.wear[s.car]=0;R.save(s)}
+ help46.hidden=true;say('YASANWE  ·  100%');
+}
 function bind(get){
+ help46=document.createElement('button');help46.id='sana46';help46.hidden=true;
+ help46.setAttribute('aria-label','Sana imodoka yose');help46.title='Sana imodoka yose';
+ if(window.mobile16)help46.classList.add('reset46');
+ help46.onclick=repair46;document.body.append(help46);
  state=get;board=document.createElement('canvas');board.className='map16';board.width=480;board.height=358;
  board.style.cssText='position:fixed;left:2%;top:30%;width:min(238px,26vw,36vh);z-index:18;pointer-events:none;border-radius:12px';
  board.hidden=true;document.body.append(board);
@@ -375,7 +398,7 @@ function sound(m){
  if(mix.ev42!==ev42){mix.pulse40.type=ev42?'sine':'sawtooth';mix.ev42=ev42}
  mix.pulse40.frequency.setTargetAtTime(ev42?150+Math.abs(drive.v||0)*11:rpm*cylinders/120,c.currentTime,.047);
  mix.filter40.frequency.setTargetAtTime(ev42?1500:140+rpm*(drive.gas?.21:.079)+100*(setup.pipe39||0),c.currentTime,.09);
- mix.motor40.gain.setTargetAtTime(m.foot||drive.engine===false?0:(drive.gas?.05:.017)*(1+.14*(setup.pipe39||0))*(m.cam===1?.7:1),c.currentTime,.045);
+ mix.motor40.gain.setTargetAtTime(m.foot||drive.engine===false?0:(drive.gas?.021:.009)*(1+.14*(setup.pipe39||0))*(m.cam===1?.7:1),c.currentTime,.045);
  if(m.rival36?.sound37){
    m.rival36.sound37=false;
    const o=m.rival36,level=.082/(1+Math.hypot(o.x-m.x,o.z-m.z)/12);
@@ -409,6 +432,14 @@ function sound(m){
 }
 function hud(page,g){
  const m=page==='play'&&g?.world15;
+ const loss46=page==='play'&&g&&(g.flat14||g.heat14>112||(g.city?g.health<100:g.hp<g.maxHp)||m&&R.life16.wallet.wear>0);
+ help46.hidden=!loss46||!!(m?.atlas||m?.foot||m?.replay||m?.cup?.playback||m?.hide27)||document.body.classList.contains('still');
+ if(!help46.hidden){
+   const stop=Math.abs(g.v)>.35;
+   const text=window.mobile16?'↻':stop?'HAGARARA · F10':'SANA IMODOKA  [F10]';
+   if(help46.textContent!==text)help46.textContent=text;
+   help46.classList.toggle('stop46',stop);
+ }
  board.hidden=!m||m.hide27||document.body.classList.contains('still');
  sound(m);
  if(board.hidden)return;
@@ -611,7 +642,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-45-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-46-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

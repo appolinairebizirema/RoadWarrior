@@ -1,0 +1,42 @@
+
+/* APPO 46 */
+dialog.lifeCard.pro46{width:min(700px,96vw);max-height:94dvh;padding:0 18px 12px;overflow-x:hidden;background:linear-gradient(145deg,#112739,#07121f 70%);border:1px solid #497188;box-shadow:0 24px 65px #010710aa;border-radius:17px;scrollbar-color:#477082 #0c1b2a}
+.pro46 [hidden],#sana46[hidden]{display:none!important}
+dialog.pro46 header{flex-wrap:nowrap;background:#102435;margin:0 -18px 10px;padding:13px 18px;width:auto;border-bottom:1px solid #294556}
+dialog.pro46 h2{font:normal clamp(22px,4.5vh,35px)/1.05 Rush,system-ui;color:#fff;text-transform:uppercase;min-width:0}
+dialog.pro46 header small{display:block;font:800 10px system-ui;letter-spacing:2px;color:#ffb446;margin-bottom:5px}
+.pro46 #done29{background:#1b3449;color:white;width:40px;padding:0;font:20px system-ui}
+.pro46 .trip{font-size:13px;padding:9px 12px;color:#b3cbdf}
+.pro46 .trip b{color:#6aedd5}
+.pro46 .nav46{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr .9fr 1.3fr 1fr;gap:4px;padding:5px 0 9px;background:#0e2030}
+.pro46 .nav46 button{min-width:0;padding:9px 2px;font:700 clamp(11px,1.6vw,14px) system-ui;border:0;color:#c1d5ea;background:#1b354a}
+.pro46 .nav46 [aria-pressed=true]{color:#181c23;background:#ffba45}
+.pro46 #tune29,.pro46 #service29,.pro46 .model46{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0;width:100%;align-items:stretch}
+.pro46 .model46>*:not(button){grid-column:1/-1;min-width:0;box-sizing:border-box}
+.pro46 #catalog38{margin:0!important}
+.pro46 #plate33{box-sizing:border-box;letter-spacing:2px;text-align:center}
+.pro46 .pair button,.pro46 .model46 button{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.35;font-size:14px;padding:11px;min-height:43px;height:auto;width:100%;border-radius:9px}
+.pro46 .model46 div button{width:auto;flex:1 1 85px;text-align:center}
+.pro46 .pair button:hover,.pro46 .model46 button:hover{background:#245771;color:#fff}
+.pro46 #note29{color:#a1bfd2;font:12px system-ui;margin:8px 0 3px}
+#sana46{position:fixed;top:14%;left:2%;z-index:31;min-height:38px;max-width:32vw;background:#55ebc7;color:#041d28;border:1px solid #dbffff99;padding:8px 14px;border-radius:9px;box-shadow:0 5px 18px #020c1888;font:800 clamp(11px,1.75vh,16px) system-ui;pointer-events:auto;touch-action:manipulation}
+#sana46.stop46{background:#ffbe5e;color:#241805}
+.desktop .pcHome{background:linear-gradient(90deg,#030d1826,transparent 42%,#071325cc 88%),linear-gradient(0deg,#041120c9,transparent 31%)}
+.desktop .launchPC{gap:clamp(6px,1vh,14px);border:1px solid #97c8e735;border-radius:20px;padding:clamp(12px,2.35vh,30px);background:linear-gradient(145deg,#10263ae8,#071526ed);box-shadow:0 20px 42px #0004}
+.desktop .modePC b{font-size:clamp(28px,5.4vh,68px)}
+.desktop .pcEyebrow{color:#63e6d4;font-size:11px;letter-spacing:2px}
+.desktop .goPC{background:linear-gradient(115deg,#ffca55,#ff921c);min-height:clamp(42px,7.4vh,86px);color:#111a27}
+.desktop .pcTile{background:#173046;border:1px solid #32526a;min-height:clamp(52px,9vh,98px);gap:6px}
+.desktop .pcTile svg{color:#77ebd7}
+.desktop .pcTile:hover{background:#254865}
+.desktop .pcSong{min-height:42px;padding:7px 11px;background:#0b1d30}
+.desktop .pcSong b{font-size:12px}
+.desktop .pcCaption h2{font-size:clamp(24px,4.6vh,54px);max-width:51vw}
+.desktop .pcCaption small{letter-spacing:2px;color:#bbd5df;font-size:10px}
+.desktop #cup25:not([hidden]){background:#092131e8;color:#8dffe3;border-color:#47bba3;letter-spacing:.04em;font:800 clamp(12px,2vh,20px) system-ui;padding:10px 14px;border-radius:9px}
+@media(max-height:500px){dialog.pro46 header{padding-block:7px}.pro46 .trip{margin-bottom:4px;padding:6px}.pro46 .nav46 button{padding-block:6px}.pro46 .pair button,.pro46 .model46 button{padding:7px;min-height:36px;font-size:13px}.desktop .launchPC{gap:6px;padding:10px}.desktop .pcMisc button{min-height:31px}.desktop .pcCaption{bottom:11%}.desktop .pcCaption small{display:none}#sana46{padding:6px;min-height:32px}}
+@media(max-width:550px){.desktop .pcCaption{display:none}.pro46 .pair button{font-size:12px;padding:8px}.desktop .launchPC{max-width:90vw}}
+
+#sana46.reset46{top:max(env(safe-area-inset-top),12vh);left:max(2vw,env(safe-area-inset-left));display:grid;place-items:center;box-sizing:border-box;padding:0;width:44px;height:44px;border-radius:50%;font: bold 29px/1 system-ui;background:#041928de;color:#68f5d3;border:2px solid currentColor}
+#sana46.reset46.stop46{color:#ffc469}
+#sana46.reset46:active{transform:scale(.92)}

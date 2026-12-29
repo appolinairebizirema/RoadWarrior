@@ -322,12 +322,15 @@ function build(key,items,asphalt){
    }
  }
 
- const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[],finish45=[];let surface45=0;
+ const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[],finish45=[],lane46=[];let surface45=0,active46;
  const art=R.life16.scenery21(group,b,l,sign);
- const vertex=p=>{finish45.push(surface45);positions.push(...p);uv.push(p[0]/5,p[2]/5)};
+ const vertex=p=>{
+   const e=active46;
+   const offset=(p[2]-e.p[1])*e.x-(p[0]-e.p[0])*e.z;
+   lane46.push(offset,e.width);finish45.push(surface45);positions.push(...p);uv.push(p[0]/5,p[2]/5)};
  const tri=(a,b,c)=>{vertex(a);vertex(b);vertex(c)};
  for(const e of items){
-   surface45=window.City19?.[9]?.[1]?.[e.id]||(e.dirt?2:0);
+   active46=e;surface45=window.City19?.[9]?.[1]?.[e.id]||(e.dirt?2:0);
    const {p,q,len,x,z,angle,width:W}=e,r=R.random(e.id*43+22);
    const at=(t,d,y)=>[p[0]+x*t-z*d,p[2]+(q[2]-p[2])*t/len+y,p[1]+z*t+x*d];
    function strip(u,v,d,w,h,col){
@@ -512,6 +515,7 @@ function build(key,items,asphalt){
  }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setAttribute('lane46',new T.Float32BufferAttribute(lane46,2));
  geo.setAttribute('roadType45',new T.Uint8BufferAttribute(finish45,1));
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
@@ -625,10 +629,10 @@ function district(v,g){
    road.onBeforeCompile=program=>{
      program.uniforms.roadRain=road.userData.rain;program.uniforms.beam32=road.userData.beam32;program.uniforms.turn33=road.userData.turn33;program.uniforms.lamp32=road.userData.lamp32;program.uniforms.clock31=road.userData.clock31;
      for(const key of ['sunDepth','lightFromWorld','shadowWeight','shadowPixel','probeMap','probeMix'])program.uniforms[key+'27']=R.rig[key];
-     program.vertexShader='attribute float roadType45; varying float finish45; varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-       finish45=roadType45;groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
+     program.vertexShader='attribute vec2 lane46; varying vec2 road46; attribute float roadType45; varying float finish45; varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       road46=lane46;finish45=roadType45;groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
      program.fragmentShader=`
-       varying float finish45; varying vec3 groundPos27;
+       varying vec2 road46; varying float finish45; varying vec3 groundPos27;
        uniform vec4 beam32;
        uniform vec3 turn33;
        uniform vec3 lamp32;
@@ -718,6 +722,13 @@ function district(v,g){
          float sheen44=smoothstep(.25,1.85,tar44)*nearby24;
          diffuseColor.rgb*=1.-.082*sheen44;
          diffuseColor.rgb+=vec3(.042,.052,.065)*roadRain*sheen44*fresnel27;
+         float width46=road46.y>6.?road46.y*.5:road46.y;
+         float tread46=abs(abs(mod(abs(road46.x),width46)-.5*width46)-.78);
+         float worn46=(1.-smoothstep(.065,.39,tread46))*(1.-smoothstep(36.,87.,length(vViewPosition)));
+         float edge46=smoothstep(road46.y-.75,road46.y,abs(road46.x));
+         diffuseColor.rgb*=1.-(.094+.09*roadRain)*worn46-.24*edge46;
+         diffuseColor.rgb+=vec3(.035,.025,.018)*edge46*grit20;
+         puddle15=clamp(puddle15+.13*worn46*roadRain,0.,1.);
          float streak39=smoothstep(.54,.79,texture2D(roughnessMap,vMapUv*vec2(2.8,.33)).g);
          float spray39=puddle15*nearby24*streak39;
          diffuseColor.rgb*=1.-.11*spray39;
