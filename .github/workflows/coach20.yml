@@ -218,7 +218,8 @@ jobs:
           unzip -tq "$APK"
           unzip -p "$APK" assets/js/network15.js | cmp - build/mobile16/js/network15.js
           unzip -p "$APK" assets/js/world25.js | cmp - pc/world25.js
-          unzip -p "$APK" assets/js/people21.js | cmp - pc/people21.js
+          grep -F "const detailed=!helmet" build/mobile16/js/people21.js
+          unzip -p "$APK" assets/js/people21.js | cmp - build/mobile16/js/people21.js
           unzip -p "$APK" assets/index.html | grep -F mobile16
           sha256sum "$APK" > APK-SHA256.txt
       - uses: actions/upload-artifact@v4
