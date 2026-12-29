@@ -18,7 +18,7 @@ server.on('connection',socket=>{
      rooms.set(code,{room:room(p.track),sockets:new Set()});
    }
    const group=rooms.get(code);if(!group||!group.room.add(id,send,owner))return reject();
-   active=group;active.sockets.add(socket);active.room.input(id,{k:'name',name:p.name});
+   active=group;active.sockets.add(socket);active.room.input(id,{k:'name',name:p.name,flag:p.flag,weather:p.weather});
  });
  socket.on('error',()=>socket.terminate());
  socket.on('close',()=>{

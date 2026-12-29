@@ -72,7 +72,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await a.locator('dialog[open] input').last().fill('Muraho');
      await a.locator('dialog[open] form button').last().evaluate(el=>el.click());
      await until(b,()=>document.querySelector('#live36 small')?.textContent.includes('Muraho'));
-     console.log('V41 both opponent models visible and chat verified');
+     console.log('V42 both opponent models visible and chat verified');
      await a.keyboard.down('ArrowUp');
      await until(b,()=>RW.life16.state().g.world15.rival36.d>3);
      await a.keyboard.up('ArrowUp');await b.keyboard.down('ArrowUp');
@@ -90,6 +90,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await both(p=>click(p,'#leave36'));
    await both(p=>p.reload());
    await both(async p=>{await click(p,'#cup25');await click(p,'#online36');await click(p,'#rush36 details summary')});
+   await a.locator('#weather42').selectOption({index:2});
    await click(a,'#host38');
    await until(a,()=>document.querySelector('#msg36')?.textContent.startsWith('GROUP '));
    const groupCode=(await a.locator('#msg36').textContent()).split(' ')[1];
@@ -98,7 +99,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await click(a,'#start38');
    await wait(()=>RW.life16.state().g?.world15?.group38?.length===1);
    await wait(()=>RW.life16.state().g.world15.visual40===true);
-   console.log('Group 3D opponents confirmed');
+   await wait(()=>RW.life16.state().g.world15.weather42===2&&RW.life16.state().g.wet);
+   console.log('Group 3D opponents and synchronized rain confirmed');
    await click(a,'#group40 button');await until(a,()=>document.querySelector('dialog[open] pre')?.textContent.includes('★'));
    await click(a,'dialog[open] header button');
    await b.keyboard.down('ArrowUp');

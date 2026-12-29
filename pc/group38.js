@@ -4,6 +4,7 @@ const L=()=>R.life16;
 let active;
 function close(){
  const s=active;active=null;if(!s)return;
+ for(const tag of s.m?.labels42||[])tag.remove();
  clearTimeout(s.deadline);clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
  if(s.m&&L().state().g?.world15===s.m)L().state().action('home');
 }
@@ -11,6 +12,12 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
  close();
  const s=active={host,code,name,track,roster:new Map()},label=dialog.querySelector('#msg36');
  const start=dialog.querySelector('#start38');
+ const flag=(dialog.querySelector('#flag42').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+ const weather=dialog.querySelector('#weather42').selectedIndex;
+ const hello={k:'name',name,flag,weather};
+ L().wallet.flag42=flag;L().wallet.player36=name;L().save();
+ const icon=v=>typeof v==='string'&&/^[A-Z]{2}$/.test(v)?String.fromCodePoint(...[...v].map(ch=>127397+ch.charCodeAt(0)))+' ':'';
+ const sky=['Sunny','Sunset','Rain','Night','Storm'];
  for(const el of dialog.querySelectorAll('.row36>*'))el.disabled=true;
  label.textContent='Connecting…';
  const fail=msg=>{
@@ -26,7 +33,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    if(p.k==='id'){clearTimeout(s.deadline);s.id=p.id}
    if(p.k==='list'&&Array.isArray(p.names)&&!s.m){
      s.last=performance.now();
-     label.textContent='GROUP '+code+' · '+p.names.length+'/16 · '+p.names.join(' / ').slice(0,150);
+     label.textContent='GROUP '+code+' · '+p.names.length+'/16 · '+p.names.join(' / ').slice(0,120)+' · '+(sky[p.weather]||sky[0]);
      start.textContent=p.track===6?'Start free drive':'Start race';
      start.hidden=!host;start.disabled=p.names.length<2;
    }
@@ -52,7 +59,8 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
        net.gps(m);
      }
      else {m.cup.cars[6].out=true;m.traffic=[]}
-     m.group38=[];
+     m.group38=[];m.weather42=Number.isInteger(p.weather)?R.clamp(p.weather,0,4):0;
+     m.labels42=[];m.watch42=null;
      const bar=s.bar=document.createElement('div');bar.id='group40';
      bar.style.cssText='position:fixed;bottom:5%;left:50%;transform:translateX(-50%);color:white;background:#071d2dea;padding:8px 14px;border-radius:10px;z-index:95;font:bold 14px system-ui;max-width:76vw;max-height:24vh;overflow:auto';
      bar.innerHTML='<span>Group grid</span><button>Standings</button><button>Chat</button> <button>Exit</button>';
@@ -60,6 +68,14 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
      bar.querySelector('button').onclick=()=>{
        const panel=L().modal();panel.innerHTML='<header>Rush Link · Live <button>×</button></header><pre style="color:#84ffdb;font:14px/1.65 monospace"></pre>';
        panel.querySelector('button').onclick=L().close;
+       const watch=document.createElement('button');watch.textContent='Follow nearby driver';
+       const reset=document.createElement('button');reset.textContent='My camera';
+       watch.onclick=()=>{
+         const near=m.group38.filter(o=>Math.hypot(o.x-m.x,o.z-m.z)<90);
+         if(!near.length){watch.textContent='No driver within 90 m';return}
+         const i=near.findIndex(o=>o.id===m.watch42);m.watch42=near[(i+1)%near.length].id;L().close()
+       };
+       reset.onclick=()=>{m.watch42=null;L().close()};panel.append(watch,reset);
        s.table=panel.querySelector('pre');s.table.textContent=s.standings||'Starting…';
      };
      bar.querySelectorAll('button')[1].onclick=()=>{
@@ -70,14 +86,15 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    }
    if(p.k==='cars'&&s.m&&Array.isArray(p.cars)){
      s.last=performance.now();
+     if(Number.isFinite(p.elapsed))s.m.elapsed42=R.clamp(p.elapsed*.001,-5,86400);
      const cars=p.cars.slice(0,16).filter(o=>o&&[o.x,o.y,o.z,o.v,o.a,o.d,o.time].every(Number.isFinite)&&Math.abs(o.x)<25000&&Math.abs(o.z)<25000);
      cars.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:b.d-a.d);
      s.m.group38=cars.filter(o=>o.id!==s.id).map(o=>{
        let driver=s.roster.get(o.id);
        if(!driver){
          const a=o.spec||{},n=(v,max)=>Number.isInteger(v)&&v>=0&&v<max?v:0;
-         const spec37={id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 41'};
-         driver={id:o.id,spec37,name:String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
+         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 42'};
+         driver={id:o.id,spec37,name:icon(o.flag)+String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
          if(s.roster.size<16)s.roster.set(o.id,driver);
        }
        Object.assign(driver,{x:o.x,y:o.y,z:o.z,v:o.v,d:o.d,yaw:o.a,braking:!!o.brake,steer37:Number.isFinite(o.steer)?R.clamp(o.steer,-1,1):0});
@@ -89,7 +106,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
        s.saved=true;const w=L().wallet;
        w.results39=[{track:s.track,time:me.time},...(w.results39||[])].slice(0,20);L().save();
      }
-     s.standings=cars.map((o,i)=>String(i+1).padStart(2)+'  '+String(o.name).slice(0,16).padEnd(16)+(o.id===s.id?' ★ ':'   ')+(s.free?Math.round(o.v*3.6)+' km/h':o.time?o.time.toFixed(2)+' s':Math.round(o.d)+' m')).join('\n');
+     s.standings=cars.map((o,i)=>String(i+1).padStart(2)+'  '+icon(o.flag)+String(o.name).slice(0,16).padEnd(16)+(o.id===s.id?' ★ ':'   ')+(s.free?Math.round(o.v*3.6)+' km/h':o.time?o.time.toFixed(2)+' s':Math.round(o.d)+' m')).join('\n');
      if(s.table?.isConnected)s.table.textContent=s.standings;
      const rank40=cars.findIndex(o=>o.id===s.id)+1;
      s.bar.firstChild.textContent=performance.now()<s.until?s.note:(s.ping||0)+' ms · '+(s.free?'Convoy · '+cars.length+' drivers':remaining>0?'START · '+remaining:'P'+rank40+'/'+cars.length+' · '+cars.slice(0,3).map((o,i)=>(i+1)+' '+(o.id===s.id?'YOU':String(o.name).slice(0,16))+' '+(o.time?o.time.toFixed(2)+'s':Math.floor(o.d)+'m')).join('  /  '));
@@ -107,7 +124,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    if(!s.nextPing||performance.now()>s.nextPing){s.nextPing=performance.now()+2500;s.send({k:'ping',t:performance.now()})}
    const c=s.m.cup,r=s.free?{x:s.m.x,y:s.m.h,z:s.m.z,yaw:s.m.a,d:0,v:g.v}:c.cars[7];
    const id=g.s?.car||0,parts=L().wallet.parts29?.[id]||{};
-   const spec={id,style:parts.style32||0,paint:g.s?.paint,kit:!!parts.aero38,pipe39:parts.pipe39,wing39:parts.wing39,ride40:parts.ride40,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37};
+   const spec={id,rgb42:parts.rgb42,style:parts.style32||0,paint:g.s?.paint,kit:!!parts.aero38,pipe39:parts.pipe39,wing39:parts.wing39,ride40:parts.ride40,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37};
    s.send({k:'drive',spec,steer:g.steering,x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
    s.room?.frame();
  },100);
@@ -115,11 +132,11 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    if(!/^wss:\/\//i.test(server))return fail('Use a secure wss address');
    try{s.ws=new WebSocket(server)}catch{return fail('Invalid relay address')}
    s.send=p=>{if(s.ws.readyState===1)s.ws.send(JSON.stringify(p))};
-   s.ws.onopen=()=>s.send({k:'join',host,code,track,name});
+   s.ws.onopen=()=>s.send({k:'join',host,code,track,name,flag,weather});
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr41-grid-'+code;
+ const roomId='appokr42-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);
@@ -132,7 +149,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    if(active!==s)return;
    if(host){
      const room=s.room=room38(track);room.add('host',rx,true);
-     s.send=p=>room.input('host',p);s.send({k:'name',name});
+     s.send=p=>room.input('host',p);s.send(hello);
      peer.on('connection',c=>{
        c.on('open',()=>{
          if(!room.add(c.peer,p=>{if(c.open&&c.bufferSize<8)c.send(p)}))return;
@@ -142,7 +159,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    }else{
      const c=peer.connect(roomId,{reliable:true,serialization:'json'});
      s.send=p=>{if(c.open&&c.bufferSize<8)c.send(p)};
-     c.on('open',()=>s.send({k:'name',name}));c.on('data',p=>{rx(p);if(p?.k==='id')s.send({k:'name',name})});c.on('close',()=>fail('Host disconnected'));
+     c.on('open',()=>s.send(hello));c.on('data',p=>{rx(p);if(p?.k==='id')s.send(hello)});c.on('close',()=>fail('Host disconnected'));
    }
  });
 }

@@ -75,6 +75,7 @@ function car(id,s){
  const mat=new T.MeshStandardMaterial({...maps,metalness:.74,roughness:.84,envMapIntensity:.8});
  if(s.paint>=0)mat.color.setHex(RW.palette[s.paint]).lerp(new T.Color(0xffffff),.38);
  if(style32){mat.userData.customPaint=true;if(!(s.paint>=0))mat.color.setHex(RW.coach38[style32-13]?.[8]??[0,0x117c95,0xc07b39,0x831c39,0x27435a,0xb82410,0x244639,0xe9ac34,0x243875,0x008f84,0xb19051,0xeaaa1a,0x32466b][style32])}
+ if(style32&&Number.isInteger(spec39.rgb42)&&spec39.rgb42>=0&&spec39.rgb42<=0xffffff)mat.color.setHex(spec39.rgb42);
  const mesh=new T.Mesh(geo,mat);body.add(mesh);mesh.name='Mint';
  const u=body.userData;Object.assign(u,{ride40:spec39.ride40,slot32,style32,mint:id,wheels:[],jets:[],brakes:[],inside:[],paint14:mat});
  RW.glow(hero,0,.048,0,4.26,7.84,.89,true).material.blending=T.NormalBlending;

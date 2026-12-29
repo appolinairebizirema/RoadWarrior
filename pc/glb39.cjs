@@ -17,6 +17,8 @@ for(let i=1;i<RW.styles32.length;i++){
  g.computeBoundingBox();const {min,max}=g.boundingBox;
  const {position,normal,uv}=g.attributes;assert(position.array.every(Number.isFinite)&&normal.array.every(Number.isFinite));
  const attributes={POSITION:store(position.array,3,'VEC3',{min:min.toArray(),max:max.toArray()}),NORMAL:store(normal.array,3,'VEC3'),TEXCOORD_0:store(uv.array,2,'VEC2')};
+ assert(g.index.array.every(k=>k<position.count&&k<65536));
+ assert(position.count===normal.count&&uv.count===position.count);
  const indices=store(new Uint16Array(g.index.array),1,'SCALAR');
  doc.scenes[0].nodes.push(doc.nodes.length);
  doc.nodes.push({mesh:doc.meshes.length,name:RW.styles32[i],translation:[(i-1)%5*3,0,Math.floor((i-1)/5)*6]});
@@ -30,7 +32,7 @@ const json=Buffer.from(JSON.stringify(doc)),pad=Buffer.alloc((4-json.length%4)%4
 const words=(...a)=>Buffer.from(new Uint32Array(a).buffer);
 const glb=Buffer.concat([words(0x46546c67,2,28+len+size,len,0x4e4f534a),json,pad,words(size,0x004e4942),...chunks]);
 assert.equal(glb.length,glb.readUInt32LE(8));
-fs.writeFileSync(path.join(root,'models/Garage-Pro-41.glb'),glb);
+fs.writeFileSync(path.join(root,'models/Garage-Pro-42.glb'),glb);
 function loader(encoded){
  let data,manifest,bin;
  RW.readBody39=i=>{

@@ -10,3 +10,13 @@ edit('app',"html+=btn('club','Rush Link · Online','card urbanEntry');","html+=b
 edit('app',"if(['home','garage','settings','scores','events'","if(id==='back41'){change('home');document.getElementById('cup25').click();return}if(['home','garage','settings','scores','events'");
 edit('drive14','clearcoat:.32,clearcoatRoughness:.27,...maps','clearcoat:style32?.82:.32,clearcoatRoughness:style32?.115:.27,...maps');
 edit('app',"<small>'+R.cars[selected][0]+'</small>","<small>Base · '+R.cars[selected][0]+'</small>");
+edit('work','function sky(g){',`function sky(g){
+ const env=g.world15?.weather42;
+ if(env!=null){
+   const t=g.world15.elapsed42||0;
+   g.sky=[1,1,2,1,3][env];g.dark=[0,.43,.25,1,.71][env];g.wet=env===2||env===4;
+   g.grip=env===4?.77:env===2?.88:1;
+   g.stormFlash=env===4&&t>0&&t%12<.2?1:0;
+   return;
+ }`);
+edit('network15','[1,1.04,1.09,1.14][cfg32?.engine38','[1,1.04,1.09,1.14,1.115,1.05+.14*Math.max(0,1-Math.abs(g.v)/26)][cfg32?.engine38');

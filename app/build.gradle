@@ -9,10 +9,10 @@ android {
         main.assets.srcDirs = [rootProject.file("build/mobile16")]
     }
     defaultConfig {
-        applicationId "com.appo.roadwarrior.kigalirush.appo41"
+        applicationId "com.appo.roadwarrior.kigalirush.appo42"
         minSdk 21
         targetSdk 34
-        versionCode 4101
-        versionName "41.0.1"
+        versionCode 4200
+        versionName "42.0.0"
     }
 }

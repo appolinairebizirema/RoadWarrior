@@ -77,6 +77,8 @@ function menu(message=''){
  <label><input type="checkbox" id="contact37"> Contact · private races</label>
  <details><summary style="padding:9px;color:#8dffe2;cursor:pointer">Group sprint / Free drive · 2–16 drivers</summary>
  <small>Choose a track above. Share the group code. Guests enter it above. The host starts the race. Group cars are non-contact. Leave the relay blank to host via PeerJS.</small>
+ <div class="row36"><label>Country <input id="flag42" maxlength="2" placeholder="RW" style="width:44px;color:white;background:#122f43;text-transform:uppercase"></label><select id="weather42" aria-label="Group weather"><option>Sunny</option><option>Sunset</option><option>Rain</option><option>Night</option><option>Storm</option></select></div>
+ <small>Host chooses weather for everyone. Enter a two-letter country code for your flag.</small>
  <div class="row36"><button id="host38">Host group</button><button id="join38">Join group</button><button hidden id="start38">Start race</button></div>
  <div class="row36"><button id="public39">Quick Group</button><button id="free39">Host Free Drive</button></div>
  <div class="row36"><button id="convoy41">Public Free Drive</button></div>
@@ -91,8 +93,9 @@ function menu(message=''){
    return /^turns?:[^ ]+$/i.test(url)?{debug:1,config:{iceServers:[{urls:url,username:box.querySelector('#user39').value,credential:box.querySelector('#pass39').value}]}}:{debug:1};
  };
  const q=id=>box.querySelector('#'+id+'36');
- box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4A',clean(q('name').value),6,'',options(),true);
- box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC41',clean(q('name').value),0,'',options(),true);
+ box.querySelector('#flag42').value=L().wallet.flag42||'RW';
+ box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4B',clean(q('name').value),6,'',options(),true);
+ box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC42',clean(q('name').value),0,'',options(),true);
  box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
    const code=host?token():q('code').value.trim().toUpperCase();
@@ -126,7 +129,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr41-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr42-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -157,7 +160,7 @@ function connect(s,host){
        if(!s.quick&&!box.querySelector('#invite38')){
          const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
          invite.onclick=async()=>{try{
-           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V41 · Join Room '+s.code});
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V42 · Join Room '+s.code});
            else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
          }catch{invite.textContent=s.code}};
        }
@@ -179,7 +182,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr41-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr42-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -213,7 +216,7 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr41-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr42-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
@@ -253,7 +256,7 @@ function receive(s,p){
  if(!o.spec37&&p.spec){
    const a=p.spec;
    const num=(x,n,other=0)=>Number.isInteger(x)&&x>=0&&x<n?x:other;
-   o.spec37={ride40:num(a.ride40,3),pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
+   o.spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,ride40:num(a.ride40,3),pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),kit:!!a.kit,id:num(a.id,12),style:num(a.style,R.styles32.length),paint:num(a.paint,(R.palette||[]).length,-1),rims:num(a.rims,4),finish:num(a.finish,5),glass:num(a.glass,3),plate:clean(a.plate).toUpperCase().slice(0,10)};
  }
  o.at37=now();o.signal37=[-1,0,1,2].includes(p.signal)?p.signal:0;o.light37=[1,2].includes(p.light)?p.light:0;
  o.reverse37=!!p.rev;o.steer37=Number.isFinite(p.steer)?R.clamp(p.steer,-1,1):0;
@@ -341,7 +344,7 @@ function tick(s){
  const r=c?.cars[7],o=m.rival36,distance=Math.hypot(o.x-m.x,o.z-m.z);
  const score=Math.round((c?.score||0)+(c?.chain||0));
  const id=g.s?.car??0,parts=L().wallet.parts29?.[id]||{};
- const spec={ride40:parts.ride40,pipe39:parts.pipe39,wing39:parts.wing39,kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
+ const spec={rgb42:parts.rgb42,ride40:parts.ride40,pipe39:parts.pipe39,wing39:parts.wing39,kit:!!parts.aero38,id,style:parts.style32||0,paint:g.s?.paint,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37,plate:parts.plate33||g.s?.plate||'RAG 012 A'};
  if(!c?.playback)send(s,{k:'state',spec,signal:m.signal30,light:m.light30,horn:g.horn||t<s.hornUntil,rev:g.reverse,steer:g.steering,round:s.round,x:r?.x??m.x,z:r?.z??m.z,y:r?.y??m.h,a:r?.yaw??m.a,d:r?.d||0,v:g.v||0,b:!!g.braking,score,time:r?.time||0});
  const both=!!(r?.time&&s.otherTime);
  hud.querySelector('#watch37').hidden=!(r?.time&&!both);

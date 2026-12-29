@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
     <application
-        android:label="Appo Kigali Rush 41" android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
+        android:label="Appo Kigali Rush 42" android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/AppoTheme">
         <activity

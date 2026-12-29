@@ -3,10 +3,11 @@
 'use strict';
 function room(track,clock=Date.now){
  const members=new Map();
- let roomFinish=0,go=0;
+ let roomFinish=0,go=0,weather=0;
+ const country=v=>typeof v==='string'&&/^[A-Z]{2}$/.test(v)?v:'';
  function sendAll(p){for(const m of members.values())m.send(p)}
  function list(){
-   sendAll({k:'list',names:[...members.values()].map(m=>m.name),track});
+   sendAll({k:'list',names:[...members.values()].map(m=>m.name),weather,track});
  }
  function add(id,send,owner=false){
    if(go||members.size>=16||members.has(id)){send({k:'error',reason:'Room full or already racing'});return false}
@@ -21,11 +22,11 @@ function room(track,clock=Date.now){
      m.chat=clock();sendAll({k:'chat',name:m.name,text:p.text.slice(0,48)});return
    }
    if(!go){
-     if(p.k==='name'){m.name=String(p.name).replace(/[^a-z0-9 _-]/gi,'').slice(0,16)||'Driver';list()}
+     if(p.k==='name'){m.flag=country(p.flag);if(m.owner&&Number.isInteger(p.weather)&&p.weather>=0&&p.weather<5)weather=p.weather;m.name=String(p.name).replace(/[^a-z0-9 _-]/gi,'').slice(0,16)||'Driver';list()}
      if(p.k==='start'&&m.owner&&members.size>=2){go=clock()+5000;let index=0;
        for(const driver of members.values()){
          driver.grid41=index++;
-         driver.send({k:'start',track,index:driver.grid41,count:members.size});
+         driver.send({k:'start',weather,track,index:driver.grid41,count:members.size});
        }}
      return;
    }
@@ -41,12 +42,12 @@ function room(track,clock=Date.now){
    if(p.done&&p.d>=m.finish-4&&t>go)m.time=(t-go)/1000;
    if(!m.spec&&p.spec){
      const a=p.spec,num=(x,n)=>Number.isInteger(x)&&x>=0&&x<n?x:0;
-     m.spec={id:num(a.id,12),style:num(a.style,45),kit:a.kit===true,pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),ride40:num(a.ride40,3),glass:num(a.glass,3),finish:num(a.finish,5),rims:num(a.rims,4),paint:Number.isInteger(a.paint)&&a.paint>=0&&a.paint<64?a.paint:-1,plate:'RUSH 41'};
+     m.spec={id:num(a.id,12),style:num(a.style,57),rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,kit:a.kit===true,pipe39:num(a.pipe39,3),wing39:num(a.wing39,3),ride40:num(a.ride40,3),glass:num(a.glass,3),finish:num(a.finish,5),rims:num(a.rims,4),paint:Number.isInteger(a.paint)&&a.paint>=0&&a.paint<64?a.paint:-1,plate:'RUSH 42'};
    }
-   m.car={id,spec:m.spec,steer:Number.isFinite(p.steer)?Math.max(-1,Math.min(1,p.steer)):0,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
+   m.car={id,flag:m.flag,spec:m.spec,steer:Number.isFinite(p.steer)?Math.max(-1,Math.min(1,p.steer)):0,brake:!!p.brake,name:m.name,x:p.x,y:p.y,z:p.z,a:p.a,v:p.v,d:p.d,time:m.time};
  }
  function frame(){
-   if(go)sendAll({k:'cars',cars:[...members.values()].map(m=>m.car).filter(Boolean)});
+   if(go)sendAll({k:'cars',elapsed:clock()-go,cars:[...members.values()].map(m=>m.car).filter(Boolean)});
  }
  return {input,add,drop,frame,size:()=>members.size};
 }

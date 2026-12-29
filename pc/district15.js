@@ -652,6 +652,8 @@ function district(v,g){
          vec3 fine20=texture2D(map,vMapUv+shift15).rgb;
          vec3 macro20=texture2D(map,vMapUv.yx*.172+.42).rgb;
          float grit20=texture2D(roughnessMap,vMapUv*3.1).r;
+         float patches42=smoothstep(.36,.78,texture2D(roughnessMap,vMapUv.yx*.216).g);
+         diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.74,.81),patches42*roadRain);
          diffuseColor.rgb*=mix(fine20,macro20,.21)*(.78+.35*grit20);
          diffuseColor.rgb*=1.-.13*smoothstep(.43,.63,texture2D(roughnessMap,vMapUv*.103).r);
          float puddle15=smoothstep(.28,.69,texture2D(roughnessMap,vMapUv*.29).g)*roadRain;

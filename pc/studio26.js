@@ -33,7 +33,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   41',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   42',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -82,7 +82,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 41</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 42</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -113,6 +113,21 @@ C.tools=v=>{
      search.style.cssText='width:100%;background:#101f2d;color:white;border:1px solid #3d546a;padding:9px;border-radius:9px';
      search.oninput=()=>{for(const o of catalog.options)o.hidden=!o.selected&&!o.text.toLowerCase().includes(search.value.trim().toLowerCase())};
      card.querySelector('#tune29').before(search,catalog);
+     if(config.style32){
+       const row=document.createElement('div');
+       row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#91ffdb;margin:6px 0';
+       const rgb=document.createElement('input');rgb.type='text';rgb.maxLength=7;rgb.setAttribute('aria-label','HEX paint');
+       rgb.style.cssText='font:700 15px monospace;width:96px;padding:8px;background:#092331;color:white;border-radius:7px';
+       rgb.value='#'+(v.hero?.userData.body?.userData.dye42?.getHexString()||'2064cf');
+       const sample=document.createElement('span');sample.style.cssText='height:22px;width:22px;border-radius:50%;background:'+rgb.value;
+       const apply=document.createElement('button'),reset=document.createElement('button');
+       apply.textContent='Apply RGB';reset.textContent='Factory paint';
+       const ok=()=>/^#?[0-9a-f]{6}$/i.test(rgb.value.trim());
+       rgb.oninput=()=>{apply.disabled=!ok();if(ok())sample.style.background='#'+rgb.value.trim().replace('#','')};
+       apply.onclick=()=>{if(ok()){config.rgb42=parseInt(rgb.value.trim().replace('#',''),16);refreshCar();L.save();menu()}};
+       reset.onclick=()=>{delete config.rgb42;refreshCar();L.save();menu()};
+       row.append(sample,rgb,apply,reset);catalog.after(row);
+     }
      function refreshCar(){
        state.panel31=0;state.rear30=false;v.doors=false;v.s.mint14=true;v.s.hd13=false;v.setCar(idx);
        if(!config.style32&&!v.hero.userData.body.userData.paint14)V14.request(idx).then(()=>{
@@ -137,7 +152,7 @@ C.tools=v=>{
      action('#tune29','Wing • '+['Stock','Sport','GT'][config.wing39||0],0,()=>{config.wing39=((config.wing39||0)+1)%3;v.setCar(idx)});
      action('#tune29','Rims • '+['Five','Six','Eight','Ten'][v.s.rims||0],0,()=>{v.s.rims=((v.s.rims||0)+1)%4;v.setCar(idx)});
      action('#tune29','Ride height • '+['Factory','Low','Raised'][config.ride40||0],0,()=>{config.ride40=((config.ride40||0)+1)%3;v.setCar(idx)});
-     action('#tune29','Engine • '+['Stock','V6','V8','V12'][config.engine38||0],config.swap38?0:5000,()=>{config.swap38=true;config.engine38=((config.engine38||0)+1)%4});
+     action('#tune29','Engine • '+['Stock','V6','V8','V12','V10','Electric'][config.engine38||0],config.swap38?0:5000,()=>{config.swap38=true;config.engine38=((config.engine38||0)+1)%6});
      action('#tune29','Nitro • '+(config.nos38?'Race':'Stock'),config.nosPaid38?0:2200,()=>{config.nosPaid38=true;config.nos38=!config.nos38});
      action('#tune29','Aero kit '+(config.aero38?'ON':'OFF'),config.kitPaid38?0:1500,()=>{config.kitPaid38=true;config.aero38=!config.aero38;v.setCar(idx)});
      action('#tune29','Pressure • '+[32,28,36][config.psi37||0]+' PSI',0,()=>config.psi37=((config.psi37||0)+1)%3);
