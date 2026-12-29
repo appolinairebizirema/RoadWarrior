@@ -1,13 +1,13 @@
-name: Kigali Rush 42 PC and Android tests
+name: Kigali Rush 43 PC and Android tests
 on:
   push:
-    branches: [kigali-rush-v42]
+    branches: [kigali-rush-v43]
 permissions:
   contents: read
 env:
   SOURCE: ${{ github.sha }}
-  PC: Appo-Kigali-Rush-42.0.1-PC.zip
-  APK: Appo-Kigali-Rush-42.0.1.apk
+  PC: Appo-Kigali-Rush-43.0.0-PC.zip
+  APK: Appo-Kigali-Rush-43.0.0.apk
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -47,7 +47,7 @@ jobs:
           test -s build/PC/Game/models/body11.js
       - uses: actions/upload-artifact@v4
         with:
-          name: web42
+          name: web43
           path: build/mobile16
           compression-level: 1
       - name: Package PC
@@ -59,9 +59,9 @@ jobs:
           sha256sum "$PC" > PC-SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: pc42
+          name: pc43
           path: |
-            Appo-Kigali-Rush-42.0.1-PC.zip
+            Appo-Kigali-Rush-43.0.0-PC.zip
             PC-SHA256.txt
           compression-level: 0
   chrome:
@@ -82,12 +82,12 @@ jobs:
       - uses: actions/download-artifact@v4
         if: matrix.edition == 'mobile'
         with:
-          name: web42
+          name: web43
           path: build/mobile16
       - uses: actions/download-artifact@v4
         if: matrix.edition == 'pc'
         with:
-          name: pc42
+          name: pc43
       - name: Check and unpack the PC ZIP
         if: matrix.edition == 'pc'
         run: |
@@ -111,10 +111,10 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: pc42
+          name: pc43
       - uses: actions/download-artifact@v4
         with:
-          name: web42
+          name: web43
           path: build/mobile16
       - run: mkdir -p build/PC && unzip -q "$PC" -d build/PC
       - name: Verify trips, cameras, boarding, earnings and destinations
@@ -145,10 +145,10 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: pc42
+          name: pc43
       - uses: actions/download-artifact@v4
         with:
-          name: web42
+          name: web43
           path: build/mobile16
       - name: Two Chrome clients, PC ZIP vs Android assets
         run: |
@@ -171,10 +171,10 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: pc42
+          name: pc43
       - uses: actions/download-artifact@v4
         with:
-          name: web42
+          name: web43
           path: build/mobile16
       - name: Three Chrome clients, PC ZIP vs two Android layouts
         run: |
@@ -192,7 +192,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: web42
+          name: web43
           path: build/mobile16
       - uses: actions/setup-java@v4
         with:
@@ -210,8 +210,8 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$aapt" dump badging "$APK" > apk-badging.txt
-          grep -Fm1 'Appo Kigali Rush 42' apk-badging.txt
-          grep -F "versionName='42.0.1'" apk-badging.txt
+          grep -Fm1 'Appo Kigali Rush 43' apk-badging.txt
+          grep -F "versionName='43.0.0'" apk-badging.txt
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose "$APK"
           unzip -tq "$APK"
@@ -222,9 +222,9 @@ jobs:
           sha256sum "$APK" > APK-SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: apk42
+          name: apk43
           path: |
-            Appo-Kigali-Rush-42.0.1.apk
+            Appo-Kigali-Rush-43.0.0.apk
             APK-SHA256.txt
           compression-level: 0
   emulator:
@@ -234,7 +234,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: apk42
+          name: apk43
       - name: Launch the packaged offline game in an Android 14 WebView
         run: |
           set -eu
@@ -246,9 +246,9 @@ jobs:
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
           sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null
-          echo no | avdmanager create avd -n rush42 -k "system-images;android-34;google_apis;x86_64" --device pixel_4
-          emulator -list-avds | grep -Fx rush42
-          emulator -avd rush42 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none > emulator.log 2>&1 &
+          echo no | avdmanager create avd -n rush43 -k "system-images;android-34;google_apis;x86_64" --device pixel_4
+          emulator -list-avds | grep -Fx rush43
+          emulator -avd rush43 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none > emulator.log 2>&1 &
           pid=$!
           trap 'adb emu kill || true; tail -20 emulator.log' EXIT
           sleep 6
@@ -266,7 +266,7 @@ jobs:
           adb shell svc wifi disable
           adb shell svc data disable
           adb logcat -c
-          adb shell am start -W -n com.appo.roadwarrior.kigalirush.appo42/com.appo.roadwarrior.MainActivity
+          adb shell am start -W -n com.appo.roadwarrior.kigalirush.appo43/com.appo.roadwarrior.MainActivity
           for n in {1..90}; do
             adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
             if grep -Fq 'Menu ready' app.log; then break; fi
@@ -276,7 +276,7 @@ jobs:
           adb logcat -d -s Appo16:I AndroidRuntime:E RushWeb:E > app.log
           cat app.log
           grep -Fq 'Menu ready' app.log
-          adb shell pidof com.appo.roadwarrior.kigalirush.appo42
+          adb shell pidof com.appo.roadwarrior.kigalirush.appo43
           if grep -Eq 'FATAL EXCEPTION|Uncaught|WebGL initialization failed' app.log; then exit 1; fi
 
   release:
@@ -287,13 +287,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pc42
+          name: pc43
       - uses: actions/download-artifact@v4
         with:
-          name: apk42
+          name: apk43
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat PC-SHA256.txt APK-SHA256.txt > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          gh release create kigali-v42.0.1 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V42.0.1 · Ultimate Driving Simulator" --notes "Full-screen PC splash fix, custom RGB, shared weather and group cameras, Public Free Drive, manual race hub, Classic highway submenu, live group standings, staggered grid and improved road contact. Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V42. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 56 original GLB body shells and upgraded group cars, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease
+          gh release create kigali-v43.0.0 "$PC" "$APK" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Appo Kigali Rush V43.0.0 · Driving Dynamics" --notes "Selective GLB decoding for 56 original bodies, redesigned glass and panels, sprung wheels and heated brake discs, batched garage lighting, combined cornering and braking grip, faster road surface checks. Siganwa offers a local driver profile and a daily Sprint bonus of 2,000 RWF in game currency. Test edition by Appolinaire Bizi-P. PC: extract the complete ZIP and open Play.html offline. Android: install the separate debug APK. Siganwa → Rush Link → Quick Match or Create Room and Join Room. WebRTC via PeerJS Cloud, internet required for multiplayer. Both peers can see network addressing. All drivers need V43. Opt-in microphone in private 1v1 rooms. Quick Group, private Free Drive, 56 original GLB body shells and upgraded group cars, 20 career stages, optional TURN setup. Group sprint supports up to 16 slots, experimental. Contact is optional for private races. Try the garage catalog, engine upgrades, GPS voice guidance and expanded OSM search. Vehicle names refer to approximate, independently modelled designs.  OSM roads, illustrative terminal and scenery. See README for simulation limits." --prerelease

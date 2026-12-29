@@ -72,7 +72,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await a.locator('dialog[open] input').last().fill('Muraho');
      await a.locator('dialog[open] form button').last().evaluate(el=>el.click());
      await until(b,()=>document.querySelector('#live36 small')?.textContent.includes('Muraho'));
-     console.log('V42 both opponent models visible and chat verified');
+     console.log('V43 both opponent models visible and chat verified');
      await a.keyboard.down('ArrowUp');
      await until(b,()=>RW.life16.state().g.world15.rival36.d>3);
      await a.keyboard.up('ArrowUp');await b.keyboard.down('ArrowUp');

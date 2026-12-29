@@ -5,9 +5,16 @@ global.THREE=require(path.join(root,'vendor/three.min.js'));
 global.RW={};global.window={mobile16:process.argv[3]==='mobile'};
 require('./parts15.js');
 const doc={asset:{version:'2.0',generator:'Appo Kigali Rush'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],accessors:[],bufferViews:[],buffers:[]};
-const chunks=[];let size=0;
+const chunks=[],sharedIndices=new Map();let size=0;
 function store(a,width,type,extra={}){
+ // Every body in a given resolution uses the same triangulation.
+ if(width===1&&sharedIndices.has(a.length)){
+   const j=sharedIndices.get(a.length);
+   assert(Buffer.from(a.buffer,a.byteOffset,a.byteLength).equals(chunks[j]));
+   return j;
+ }
  const index=doc.accessors.length;
+ if(width===1)sharedIndices.set(a.length,index);
  doc.bufferViews.push({buffer:0,byteOffset:size,byteLength:a.byteLength,target:width===1?34963:34962});
  doc.accessors.push({bufferView:index,componentType:a instanceof Float32Array?5126:5123,count:a.length/width,type,...extra});
  const chunk=Buffer.alloc(Math.ceil(a.byteLength/4)*4);Buffer.from(a.buffer,a.byteOffset,a.byteLength).copy(chunk);chunks.push(chunk);size+=chunk.length;return index;
@@ -32,26 +39,38 @@ const json=Buffer.from(JSON.stringify(doc)),pad=Buffer.alloc((4-json.length%4)%4
 const words=(...a)=>Buffer.from(new Uint32Array(a).buffer);
 const glb=Buffer.concat([words(0x46546c67,2,28+len+size,len,0x4e4f534a),json,pad,words(size,0x004e4942),...chunks]);
 assert.equal(glb.length,glb.readUInt32LE(8));
-fs.writeFileSync(path.join(root,'models/Garage-Pro-42.glb'),glb);
-function loader(encoded){
- let data,manifest,bin;
+fs.writeFileSync(path.join(root,'models/Garage-Pro-43.glb'),glb);
+// File/WebView-safe GLB mirror. Preserve exact positions, normals and UVs.
+// Independent views avoid a second copy of the full binary at first selection.
+function loader(meshes,views){
+ const shared=new Map();
+ function unpack(j,k){
+   if(k===1&&shared.has(j))return shared.get(j);
+   const bytes=atob(views[j]),a=new Uint8Array(bytes.length);
+   for(let p=0;p<a.length;p++)a[p]=bytes.charCodeAt(p);
+   const result=k===1?new Uint16Array(a.buffer):new Float32Array(a.buffer);
+   if(k===1)shared.set(j,result);
+   return result;
+ }
  RW.readBody39=i=>{
-   if(!data){
-     data=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
-     const n=new DataView(data).getUint32(12,true);
-     manifest=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,n)));bin=28+n;
-   }
-   const prim=manifest.meshes[i-1].primitives[0],g=new THREE.BufferGeometry();
-   function attr(j,k){
-     const v=manifest.bufferViews[j],Type=k===1?Uint16Array:Float32Array;
-     return new THREE.BufferAttribute(new Type(data,bin+v.byteOffset,v.byteLength/Type.BYTES_PER_ELEMENT).slice(),k);
-   }
+   const prim=meshes[i-1],g=new THREE.BufferGeometry();
+   if(!prim)throw Error('Unknown GLB body '+i);
+   const attr=(j,k)=>new THREE.BufferAttribute(unpack(j,k),k);
    g.setAttribute('position',attr(prim.attributes.POSITION,3));g.setAttribute('normal',attr(prim.attributes.NORMAL,3));g.setAttribute('uv',attr(prim.attributes.TEXCOORD_0,2));g.setIndex(attr(prim.indices,1));return g;
  };
 }
-loader(glb.toString('base64'));
-for(let i=1;i<RW.styles32.length;i++)assert(RW.readBody39(i).attributes.position.count>2500);
-fs.writeFileSync(path.join(root,'js/bodies39.js'),'('+loader+')("'+glb.toString('base64')+'");');
+const primitives=doc.meshes.map(m=>m.primitives[0]);
+const views=doc.bufferViews.map((v,i)=>chunks[i].subarray(0,v.byteLength).toString('base64'));
+loader(primitives,views);
+for(let i=1;i<RW.styles32.length;i++){
+ const g=RW.readBody39(i),p=primitives[i-1];
+ assert(g.attributes.position.count>2500);
+ for(const [j,attr] of [[p.attributes.POSITION,g.attributes.position],[p.attributes.NORMAL,g.attributes.normal],[p.attributes.TEXCOORD_0,g.attributes.uv],[p.indices,g.index]]){
+   const v=doc.bufferViews[j],off=28+len+v.byteOffset;
+   assert(Buffer.from(attr.array.buffer).equals(glb.subarray(off,off+v.byteLength)));
+ }
+}
+fs.writeFileSync(path.join(root,'js/bodies39.js'),'('+loader+')('+JSON.stringify(primitives)+','+JSON.stringify(views)+');');
 const page=path.join(root,'index.html');
 fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace('<script defer src="js/bodies39.js"></script>','').replace('<script defer src="js/parts15.js"></script>','$&<script defer src="js/bodies39.js"></script>'));
 console.log('GLB validation passed',doc.meshes.length,glb.length);

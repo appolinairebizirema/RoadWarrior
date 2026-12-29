@@ -752,22 +752,23 @@ function district(v,g){
        const peer=slot.peer37;
        if(peer&&key===slot.key37){
          const u=peer.userData.body.userData;
-         const [pitch,h]=R.cup25.surface(e.x,e.z,e.y,e.yaw,'sedan',false);
+         const h=e.y;
          const dt=Math.min(.2,Math.max(0,g.t-(slot.at37??g.t)));slot.at37=g.t;
          const f=1-Math.exp(-dt*19);
          if(!dt||Math.hypot(peer.position.x-e.x,peer.position.z-e.z)>7)peer.position.set(e.x,h+.106,e.z);
          else{peer.position.x+=(e.x-peer.position.x)*f;peer.position.y+=(h+.106-peer.position.y)*f;peer.position.z+=(e.z-peer.position.z)*f}
-         if(dt){
+         {
            const [tilt41,base41]=R.cup25.surface(peer.position.x,peer.position.z,h,e.yaw,'sedan',false);
            peer.position.y=base41+.106;peer.rotation.set(tilt41,-e.yaw,0,'YXZ');
-         }else peer.rotation.set(pitch,-e.yaw,0,'YXZ');peer.visible=true;
+         }peer.visible=true;
          if(u.paint31)u.paint31.value=a.finish;
          if(u.glass18)u.glass18.uniforms.tint18.value=[.23,.085,.44][a.glass];
          if(u.wet31)u.wet31.value=g.wet?1:0;
          for(const wheel of u.wheels||[]){
-           wheel.rotation.x-=dt*e.v/.37;
+           wheel.rotation.x-=dt*e.v/(wheel.userData.radius43||.37);
            if(wheel.position.z<0&&(u.style32||!wheel.userData.faceOnly))wheel.rotation.y=-(e.steer37||0)*.44;
          }
+         u.hubs43?.();
          for(const lamp of u.brakes)lamp.material.opacity=e.braking?1.2:.35;
          u.setLights17?.({world15:{signal30:e.signal37,light30:e.light37},reverse:e.reverse37,braking:e.braking,dark:g.dark,wet:g.wet},g.t);
          if(m.group38)m.visual40=true;

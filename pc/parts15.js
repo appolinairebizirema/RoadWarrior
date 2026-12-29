@@ -23,6 +23,7 @@ R.coach38.push(...cars39);R.styles32.push(...cars39.map(c=>c[0]));
 R.shell32=(style,len)=>{
  if(style>=1&&R.readBody39)return R.readBody39(style);
  const design=R.coach38[style-13];if(design)style=design[1];
+ const coupe43=[1,5,7,9,11].includes(style),box43=style===10;
  const pickup42=design&&[52,53,54].includes(R.coach38.indexOf(design)+13);
  const id=[0,0,1,6,9,0,1,0,6,0,1,0,9][style],xr=style===4,suv=style===2||style===6||style===10,gt=style===1;
  const H=design?.[2]??[0,1.42,1.91,1.57,1.74,1.39,1.96,1.36,1.55,1.4,1.92,1.32,1.76][style],rad=[0,.335,.405,.358,.387,.335,.405,.335,.358,.335,.405,.335,.387][style];
@@ -41,7 +42,7 @@ R.shell32=(style,len)=>{
    const belt=pickup42&&z>a[2]?H*.594:H*(style===7?.655:xr?.644:.68)+(gt?.035:.01)*z-(z<0?.155:.047)*end*end;
    const rise=clamp(Math.min((z-a[0])/(a[1]-a[0]),(a[3]-z)/(a[3]-a[2])));
    const contour40=rise*rise*(3-2*rise);
-   const roof40=.43*rise+.57*contour40;
+   const roof40=box43?Math.pow(rise,.62):coupe43?.25*rise+.75*contour40:.43*rise+.57*contour40;
    const top=belt+(xr?.07*Math.exp(-((z+1.54)**2)*4):0)+roof40*(H-belt)*(1-.035*(z-.14)**2);
    const shoulder=Math.max(bottom+.035,belt-.07);
    const waist40=.55*bottom+.45*shoulder;
@@ -52,7 +53,22 @@ R.shell32=(style,len)=>{
      half.splice(12,6,[w-.105,belt],[w-.11,belt-.354],[w-.17,belt-.378],[.5,belt-.38],[.24,belt-.38]);
      half.push([.15,belt-.38]);
    }
-   const line=[...half.map(([x,y])=>[-x,y]),[0,pickup42&&z>a[3]&&z<len*.5-.12?belt-.38:top],...half.slice().reverse()];
+   if(pickup42&&z>a[3]&&z<len*.5-.12){
+     half[18]=[.44,belt-.38];half[19]=[.29,belt-.38];
+   }
+   // Fender swell, pressed side line and recessed lower door skin.
+   const doors43=clamp((dx-arch)*3.5)*clamp((1.76-Math.abs(z))*2);
+   const crease43=(coupe43?.054:.031)*doors43;
+   half[5][0]-=.68*crease43;half[6][0]-=crease43;
+   half[7][0]-=.57*crease43;half[9][0]+=.012*doors43;
+   if(!pickup42||z<a[2]){
+     half[14][0]-=rise*(coupe43?.033:.012);
+     half[15][0]-=rise*(coupe43?.026:.008);
+     half[16][1]+=.014*rise;half[17][1]+=.018*rise;
+     half[18][1]+=.021*rise;half[19][1]+=.024*rise;
+     for(let j=14;j<20;j++)half[j][1]-=hood41*(coupe43?.053:.017)*(j-13)/6;
+   }
+   const line=[...half.map(([x,y])=>[-x,y]),[0,pickup42&&z>a[3]&&z<len*.5-.12?belt-.38:top+.025*rise-hood41*(coupe43?.053:.017)],...half.slice().reverse()];
    stride=line.length;
    for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
    if(i)for(let k=0;k<stride-1;k++){
@@ -70,6 +86,8 @@ R.shell32=(style,len)=>{
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 };
+// Cache CPU-only clipping results. Each live car owns its material, pivots and GPU buffers.
+const panels43=new Map();
 R.split15=function(body,id,len,mesh,rims=0){
  const u=body.userData,geo=mesh.geometry,pos=geo.attributes.position,idx=geo.index.array;
  u.finish15={value:new T.Vector3(0,1,0)};
@@ -93,11 +111,14 @@ R.split15=function(body,id,len,mesh,rims=0){
    axle17:{value:new T.Vector3(...wheelZ,[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id])},
    color17:{value:dye},coat17:{value:new T.Vector3(mesh.material.userData.customPaint?1:0,0,0)}
  };
- if([52,53,54].includes(u.style32)){
+ if(u.style32>=13){
    const design=R.coach38[u.style32-13];
    const screen=z=>120+234*z/len;
    u.surface17.profile17.value.set(...design.slice(4,8).map(screen));
-   u.surface17.trim17.value.w=screen(design[6]-.075);
+   const short=[52,53,54].includes(u.style32);
+   const coupe=[1,5,7,9,11].includes(design[1]);
+   u.surface17.trim17.value.z=screen(coupe?design[6]-.055:.06);
+   u.surface17.trim17.value.w=coupe?-30:screen(design[6]-.075);
  }
  const paneMask=`
      vec3 coord17=shell15/size17;
@@ -137,6 +158,8 @@ R.split15=function(body,id,len,mesh,rims=0){
        vec3 rgb=mix(vec3(.012,.037,.057),vec3(.20,.39,.51),sky)*sky18;
        rgb+=vec3(.45,.56,.66)*smoothstep(.92,1.,ray.y)*sky18;
        if(shine22>.01)rgb=mix(rgb,textureCube(probe22,ray).rgb,shine22*(.58+.4*fresnel));
+       float skyline43=pow(max(0.,1.-abs(ray.y-.12)*3.),3.);
+       rgb+=vec3(.14,.175,.21)*skyline43*sky18*(.35+.65*fresnel);
        float alpha=(gl_FrontFacing?tint18+.065:.12)+.45*fresnel;
        gl_FragColor=vec4(rgb,alpha);
        #include <tonemapping_fragment>
@@ -169,6 +192,10 @@ R.split15=function(body,id,len,mesh,rims=0){
      outgoingLight+=vec3(.074,.086,.102)*rim36*rim36*rim36*panel17*(1.-roughnessFactor);
      float edge31=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
      outgoingLight+=panel17*(vec3(.036,.052,.069)*edge31+vec3(.18,.22,.26)*drops31);
+     float coat43=panel17*(1.-smoothstep(.17,.56,roughnessFactor));
+     vec3 reflect43=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
+     float horizon43=pow(max(0.,1.-abs(reflect43.y-.08)*4.3),3.);
+     outgoingLight+=vec3(.09,.124,.155)*horizon43*coat43*rim36;
      if(!gl_FrontFacing)outgoingLight=vec3(.014,.018,.025);
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
      ${paneMask}
@@ -239,10 +266,13 @@ R.split15=function(body,id,len,mesh,rims=0){
    `);
  };
  const roof=geo.boundingBox.max.y,rad=[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id];
- const [f,r]=axles[id].map(k=>k*len),bins=Array.from({length:11},()=>[]);
+ const [f,r]=axles[id].map(k=>k*len);
+ const cacheKey=u.style32&&[u.style32,len,pos.count].join('/');
+ const saved=cacheKey&&panels43.get(cacheKey);
+ const bins=saved?saved.bins:Array.from({length:11},()=>[]);
  const back=[3,5,7,8].includes(id),waist=roof*.62;
  // Clip triangles against each panel plane and interpolate the source UVs and normals.
- const attrs=['position','normal','uv'],values=attrs.map(k=>Array.from(geo.attributes[k].array));
+ const attrs=['position','normal','uv'],values=saved?saved.values:attrs.map(k=>Array.from(geo.attributes[k].array));
  const coord=(i,axis)=>values[0][3*i+axis];
  function splitEdge(a,b,t){
    const index=values[0].length/3;
@@ -281,8 +311,16 @@ R.split15=function(body,id,len,mesh,rims=0){
    emit(poly,bin);
  }
  function emit(p,j){for(let i=2;i<p.length;i++)bins[j].push(p[0],p[i-1],p[i])}
- for(let j=0;j<idx.length;j+=3)cut([idx[j],idx[j+1],idx[j+2]],0);
- const skin=values.map((v,i)=>new T.Float32BufferAttribute(v,i===2?2:3));
+ if(!saved){
+   for(let j=0;j<idx.length;j+=3)cut([idx[j],idx[j+1],idx[j+2]],0);
+   for(let i=0;i<values.length;i++)values[i]=new Float32Array(values[i]);
+   for(let i=0;i<bins.length;i++)bins[i]=values[0].length/3<65535?new Uint16Array(bins[i]):new Uint32Array(bins[i]);
+ }
+ if(cacheKey){
+   panels43.delete(cacheKey);panels43.set(cacheKey,{bins,values});
+   if(panels43.size>(window.mobile16?2:5))panels43.delete(panels43.keys().next().value);
+ }
+ const skin=values.map((v,i)=>new T.BufferAttribute(v,i===2?2:3));
  function hinge(bin,z,axis,fallback){
    let sum=0,n=0;
    for(const i of bins[bin])if(Math.abs(coord(i,2)-z)<.012&&coord(i,1)>waist*.82){sum+=coord(i,axis);n++}
@@ -291,11 +329,12 @@ R.split15=function(body,id,len,mesh,rims=0){
  body.remove(mesh);
  const dark=new R.Batch(),liner=new T.MeshStandardMaterial({color:0x171b23,roughness:.78,side:T.DoubleSide});
  const silver=new T.MeshStandardMaterial({color:0xbec7d3,metalness:.64,roughness:.28,envMap:V13.maps.pano13?.value??null});
- const rotor=new T.MeshStandardMaterial({color:0x323741,metalness:.47,roughness:.52});
+ const rotor=new T.MeshStandardMaterial({color:0x4b515a,metalness:.66,roughness:.41,emissive:0xef3c0d,emissiveIntensity:0});
+ u.rotor43=rotor;
  const part=(i,x,y,z)=>{
    const g=new T.BufferGeometry();
    attrs.forEach((key,k)=>g.setAttribute(key,skin[k]));
-   g.setIndex(bins[i]);const pivot=new T.Group(),piece=new T.Mesh(g,mesh.material);
+   g.setIndex(new T.BufferAttribute(bins[i],1));const pivot=new T.Group(),piece=new T.Mesh(g,mesh.material);
    piece.position.set(-x,-y,-z);
    const windowMesh=new T.Mesh(g,glazing);
    windowMesh.position.copy(piece.position);windowMesh.name='Panoramic glass';windowMesh.renderOrder=3;
@@ -307,7 +346,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      // These GLBs weld tyre vertices to the fender. Keep their outer skin
      // intact and spin only a fitted wheel face inside each tyre.
      let x=0;
-     for(let j=0;j<pos.count;j++){
+     if(!u.style32)for(let j=0;j<pos.count;j++){
        if(Math.hypot(pos.getY(j)-rad,pos.getZ(j)-z)<rad*.67)x=Math.max(x,q*pos.getX(j));
      }
      const wheel=new T.Group(),face=new T.Group();
@@ -323,12 +362,17 @@ R.split15=function(body,id,len,mesh,rims=0){
        for(let k=0;k<32;k++){
          const a=k*Math.PI/16;
          const y=rad*.51*Math.cos(a),z1=rad*.51*Math.sin(a);
-         brake.cyl(0x23292f,q*.972,rad+y,z+z1,.0055,.006,0,0,Math.PI/2);
+         brake.cyl(0x20262b,q*.008,y,z1,.0055,.006,0,0,Math.PI/2);
        }
-       brake.box(0xe44319,q*.976,rad+.025,z+.129,.025,.145,.073);
-       brake.add(body,R.solid);
+       brake.add(wheel,R.solid);
+       const pad43=new R.Batch();
+       pad43.box(0xc73513,q*.012,.025,.129,.025,.145,.073);
+       pad43.box(0x581a13,q*.026,.025,.128,.002,.081,.012);
+       const carrier=pad43.add(body,R.solid);
+       carrier.position.set(q*.967,rad,z);carrier.userData.fixedHub43=true;
+       wheel.userData.caliper43=carrier;
      }
-     wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=true;
+     wheel.position.set(q*(x+.009),rad,z);wheel.userData.faceOnly=!u.style32;wheel.userData.radius43=rad;
      face.rotation.y=q*Math.PI/2;wheel.add(face);body.add(wheel);
      const radius=rad*(id===4?.55:.644);
      const disk=(geometry,mat,depth)=>{
@@ -349,14 +393,13 @@ R.split15=function(body,id,len,mesh,rims=0){
        bolts.cyl(0xa9acb5,.032*Math.sin(a),.032*Math.cos(a),.021,.0065,.01,Math.PI/2);
      }
      bolts.add(face,R.solid);
-     const count=[5,6,8,10][(rims||0)%4];
+     const count=[5,6,8,10][(rims||0)%4],spokes43=new R.Batch();
      for(let k=0;k<count;k++)for(const side of [-1,1]){
-       const spoke=new T.Mesh(new T.BoxGeometry(radius*.092,radius*.84,.016),silver);
+
        const a=k*Math.PI*2/count+side*.092;
-       spoke.position.set(-Math.sin(a)*radius*.56,Math.cos(a)*radius*.56,.008);
-       spoke.rotation.z=a+side*.112;face.add(spoke);
+       spokes43.box(0xffffff,-Math.sin(a)*radius*.56,Math.cos(a)*radius*.56,.008,radius*.092,radius*.84,.016,0,0,a+side*.112);
      }
-     u.wheels.push(wheel);
+     spokes43.add(face,silver);u.wheels.push(wheel);
    }
    const bin=q<0?5:6,hx=hinge(bin,f+.455,0,q*.86);
    const door=part(bin,hx,waist,f+.455);u.doors.push(door);
@@ -678,7 +721,11 @@ R.split15=function(body,id,len,mesh,rims=0){
  const lamp=c=>new T.MeshBasicMaterial({color:c});
  u.head=lamp(0xffffff);u.tail=u.lamps14;u.signal=lamp(0xffae14);
  const offset40=[0,-.038,.066][u.ride40||0]||0;
- if(offset40)for(const child of body.children)if(!u.wheels.includes(child))child.position.y+=offset40;
+ if(offset40)for(const child of body.children)if(!u.wheels.includes(child)&&!child.userData.fixedHub43)child.position.y+=offset40;
+ u.hubs43=()=>{for(const wheel of u.wheels){
+   const carrier=wheel.userData.caliper43;
+   if(carrier){carrier.position.copy(wheel.position);carrier.rotation.y=wheel.rotation.y}
+ }};
  u.parts15=bins.filter(x=>x.length).map(x=>x.length/3);
 };
 })(RW,THREE);

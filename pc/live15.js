@@ -478,7 +478,9 @@ function draw(v,g,t){
  for(const leaf of [...(u.doors||[]),...(u.rearDoors30||[])])leaf.rotation.set(0,0,0);
  for(const w of u.wheels){R.travel(body,w,g.ride);
    if(!w.userData.faceOnly)w.position.y+=(tilt*w.position.z*body.scale.z-bank*w.position.x*body.scale.x-lift)/body.scale.y;
-   w.rotation.set(-dist/.37,w.position.z<0&&(u.style32||!w.userData.faceOnly)?-g.steering*(g.lock27??.48):0,0,'YXZ')}
+   w.rotation.set(-dist/(w.userData.radius43||.37),w.position.z<0&&(u.style32||!w.userData.faceOnly)?-g.steering*(g.lock27??.48):0,0,'YXZ')}
+ u.hubs43?.();
+ if(u.rotor43)u.rotor43.emissiveIntensity=Math.max(0,(m.heat29||0)-.60)*3;
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
  for(const jet of u.jets)jet.visible=g.boost;
  R.damage(body,g);
@@ -567,7 +569,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-42-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-43-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

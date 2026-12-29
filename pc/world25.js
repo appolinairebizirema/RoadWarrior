@@ -4,6 +4,7 @@ const N=R.network15,P=N.points,L=R.life16,C=R.cup25={},clip=R.clamp;
 let config=['Sprint',0,3,1],series=null;
 const career38=[['Sprint',0,8],['400 m',0,1],['Street Masters',1,5],['Mountain Rally',3,4],['Rain Cup',2,3],['Grand Prix 12',4,3],['Grand Prix 32',5,1],['800 m',0,1],['Taxi Cup',1,4],['Kigali Midnight',2,3],['Police Pursuit',3,1],['Circuit',4,4],['Rain Masters 16',5,6],['1000 m',0,1],['Grand Prix 20',1,5],['Night Rally',2,3],['Endurance',3,3],['Grand Prix 24',4,3],['Rain Extreme 24',5,2],['Kigali 24H',4,1]];
 let careerStart=false;
+const day43=()=>Math.floor((Date.now()+7200000)/86400000);
 const tours=[["Nyabugogo Challenge", 5, 14, 6], ["Airport Express", 34, 1, 3], ["Arena Night Race", 10, 11, 1], ["Mountain Challenge", 7, 8], ["Kigali Grand Prix", 3, 27, 4], ["City Tower Sprint", 6, 22, 27], ["Kigali Marathon", 5, 14, 6, 22, 27, 3, 1, 11, 10, 2, 4, 9, 5],["Airport Challenge",0,1,3],["Nyamirambo Street Race",7,18,17],["Gahanga Run",43,45,47],["Gisozi – Nyarutarama",9,4,30],["Gikondo – Masaka",38,43,49],["Nyabugogo – Nyamirambo",5,7],["Kimironko – BK Arena",2,10],["KCC – Airport",3,0],["Kacyiru – Downtown",4,6],["Kicukiro – Gahanga",43,47],["Masaka – Gikondo",49,43,38]];
 C.bind=()=>{
  const b=document.createElement('button');b.id='cup25';b.hidden=true;b.textContent='🏁  SIGANWA   ·   MANUAL';document.body.append(b);
@@ -18,7 +19,14 @@ C.bind=()=>{
   <button id="online36" style="width:100%;background:#65f6cc;color:#042235;font-weight:800;margin-bottom:6px">RUSH LINK · ONLINE 1v1 / GROUP</button>
   <button id="career38" style="width:100%;margin-bottom:6px;background:#19374a;color:#ffdf89"></button>
   <button id="grid25" class="active" style="width:100%">TANGIRA　 /　 8 RACERS</button>
+  <details style="padding:8px 0;color:#bce6ff"><summary style="cursor:pointer">Driver · ${L.wallet.trophies27||0} 🏆 · Daily Sprint</summary>
+  <label>Rush Link · Izina <input id="driver43" maxlength="16" placeholder="Driver"></label>
+  <button id="daily43" style="width:100%;background:#143958;color:#ffdc8a">Sprint · ${tours[day43()%7][0]} · ${L.wallet.daily43===day43()?'✓':'+2,000 RWF'}</button></details>
   <button id="classic41" style="width:100%;margin-top:8px;background:#182c3b;color:#abbfcb">Classic · Highway tracks ↗</button>`;
+  const driver43=box.querySelector('#driver43');
+  driver43.value=L.wallet.player36||'';
+  driver43.onchange=()=>{L.wallet.player36=driver43.value=driver43.value.replace(/[^a-zA-Z0-9 _-]/g,'').trim().slice(0,16);L.save()};
+  box.querySelector('#daily43').onclick=()=>{series=null;config=['Sprint',day43()%7,3,1];L.close();L.state().action('run25')};
   box.querySelector('#classic41').onclick=()=>{L.close();L.state().action('events')};
   const career=box.querySelector('#career38'),stage=L.wallet.career38||0;
   const task=career38[stage];
@@ -91,6 +99,12 @@ function impact(g,c,speed){
  if(speed<3||c.time<c.hitAt)return;
  c.hitAt=c.time+.8;c.flash=c.time+.65;g.hp=Math.max(5,g.hp-Math.min(28,speed*.86));g.hurt=.6;g.emit('hit');
 }
+// Longitudinal and lateral forces share the same tyre contact patch.
+C.tyre43=(force,grip,v,braking,hand)=>{
+ const limit=Math.max(.1,grip)*(braking?14.2:11.4);
+ return clip(force,-limit,limit);
+};
+C.corner43=(force,grip)=>Math.sqrt(1-Math.min(.86,Math.abs(force)/(Math.max(.1,grip)*16.5))**2);
 function manual(g,c,r,field,dt,i){
  const old={...r},grip=(1-.26*c.wear31)*N.tyres29(g)*(g.wet?.72:1)*clip(g.grip||1,.76,1.2);
  const limit=g.car[2]*(g.boost?1.16:1)*(.72+.28*g.hp/g.maxHp);
@@ -100,11 +114,17 @@ function manual(g,c,r,field,dt,i){
  if(g.gas&&c.rev){if(r.v<.2)c.rev=false;else g.braking=true}
  if(c.reverseHold>.5)c.rev=true;
  g.reverse=c.rev;
- const force=c.rev?(g.gas?-14:i.brake?4:-3):g.braking?-(i.hand?10:cfg32?.noABS32&&g.wet?12:16)*grip*clip(i.pressure??1,0,1):accel;
- const v=clip(r.v+dt*force,0,c.rev?6:limit),move=v*dt*(c.rev?-1:1);
+ const force=c.rev?(g.gas?-14:i.brake?4:-3):g.braking?-(i.hand?10:cfg32?.noABS32&&g.wet?10.5:14.2*(1-.19*clip(((c.heat43||0)-.64)/.36,0,1)))*grip*clip(i.pressure??1,0,1):accel;
+ const road=g.world15.road?.e;
+ const grade=road?clip((road.q[2]-road.p[2])/road.len*(road.x*Math.sin(r.yaw)-road.z*Math.cos(r.yaw)),-.25,.25):0;
+ const slope43=r.v>.5||g.gas?9.81*grade*(c.rev?-1:1):0;
+ const thrust=C.tyre43(force,grip,r.v,g.braking,i.hand);
+ const v=clip(r.v+dt*(thrust-slope43),0,c.rev?6:limit),move=v*dt*(c.rev?-1:1);
+ c.heat43=clip((c.heat43||0)+dt*((g.braking&&!i.hand?v*.008:0)-.025-v*.0008),0,1);
+ g.world15.heat29=c.heat43;
  const steer=g.steering,lock=.73/(1+v*.059);
  const requested=v*Math.tan(lock*steer)/2.65;
- const cap=grip*(i.hand?6:11.6)/Math.max(1,v);
+ const cap=grip*(i.hand?6:11.6)*C.corner43(thrust,grip)/Math.max(1,v);
  const yaw=clip(requested,-cap,cap)*(c.rev?-1:1);
  g.skid=v>7&&(i.hand||Math.abs(requested)>cap*1.13);
  const a=r.yaw+yaw*dt;
@@ -230,7 +250,7 @@ function race(dt,i){
  if(m.weather42!=null)R.work.sky(g);
  g.reverse=c.rev;g.braking=!!(i.hand||i.brake);g.gas=!!(i.gas&&!g.braking);
  g.boost=g.gas&&i.boost&&g.nitro>1;g.nitro=clip(g.nitro+dt*(g.boost?-17:4),0,g.cap);
- g.steering+=((i.steer||0)-g.steering)*Math.min(1,dt*9);
+ g.steering+=((i.steer||0)-g.steering)*(1-Math.exp(-dt*9.7));
  R.work.engage(g,i);V14.drive(g,dt,i);
  const field=c.cars.filter(o=>!o.out).sort((a,b)=>b.d-a.d);
  if(!c.online36)C.queueSpace(g,field.filter(o=>o!==r),c.time);
@@ -398,6 +418,9 @@ function race(dt,i){
         L.wallet.career38=c.stage38+1;c.prize+=1000*(1+c.stage38);
         c.podium='CAREER ✓ '+(c.stage38+1)+'/20 · '+c.podium;
      }
+     if(c.type==='Sprint'&&c.index===day43()%7&&L.wallet.daily43!==day43()&&!c.out){
+       L.wallet.daily43=day43();c.prize+=2000;c.podium='DAILY +2,000 RWF · '+c.podium;
+     }
      L.wallet.cash+=c.prize;L.save();
    }
  }
@@ -530,6 +553,16 @@ C.surface=(x,z,h,a,kind,hero)=>{
  const bus=kind==='bus',front=bus?4.18:2.36,back=bus?(hero&&!window.mobile16?7.7:4.18):2.36;
  const sn=Math.sin(a),cs=Math.cos(a),pool=N.near(x,z),radius=bus?1.03:.87;
  const center=N.nearest(x,z,pool);
+ // A tyre cannot reach a road whose centreline is further than half width + the footprint radius.
+ const reach=Math.hypot(Math.max(front,back),radius)+.04;
+ let count=0;
+ for(const edge of pool){
+   const dx=x-edge.p[0],dz=z-edge.p[1],margin=reach+edge.width;
+   if(Math.abs(dx*edge.z-dz*edge.x)>margin)continue;
+   const along=dx*edge.x+dz*edge.z;
+   if(along>=-margin&&along<=edge.len+margin)pool[count++]=edge;
+ }
+ pool.length=count;
  const base=center&&center.gap<=center.e.width+.3?center.h:h;
  const sample=(d,w)=>{
    const X=x+sn*d+cs*w,Z=z-cs*d+sn*w;

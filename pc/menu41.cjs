@@ -25,3 +25,6 @@ edit('cabin18','const rearWall=sport?.82:suv?1.52:1.12;',`const pickup42=[52,53,
  const rearWall=pickup42?R.coach38[u.style32-13][7]-.08:sport?.82:suv?1.52:1.12;`);
 edit('cabin18','if(!sport)seat(.405*q,back,true);','if(!sport&&!pickup42)seat(.405*q,back,true);');
 edit('cabin18','if(!sport){b.box(hide,0,1,back','if(!sport&&!pickup42){b.box(hide,0,1,back');
+
+edit('network15','g.v=clamp(g.v+dt*(force-','const longitudinal43=bus?force:R.cup25.tyre43(force,grip,g.v,g.braking,i.hand);g.v=clamp(g.v+dt*(longitudinal43-');
+edit('network15','const cap=10.6*grip/Math.max(1,g.v)','const cap=10.6*grip*(bus?1:R.cup25.corner43(longitudinal43,grip))/Math.max(1,g.v)');

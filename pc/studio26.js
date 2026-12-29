@@ -12,28 +12,35 @@ function build(){
  }
  const floor=block(0x243446,0,-.045,0,24,.08,19);
  floor.material=floor.material.clone();floor.material.transparent=true;floor.material.opacity=.84;floor.material.depthWrite=false;floor.renderOrder=6;
+ const static43=new R.Batch(),led43=new R.Batch();
  for(let i=-8;i<=8;i++){
-   block(0x121e28,i*1.25,.001,0,.014,.002,16);
-   block(0x121e28,0,.001,i*1.25,21,.002,.014);
-   block(0x23303b,i*1.25,2.55,-6.7,1.23,5.1,.1);
+   static43.box(0x121e28,i*1.25,.001,0,.014,.002,16);
+   static43.box(0x121e28,0,.001,i*1.25,21,.002,.014);
+   static43.box(0x23303b,i*1.25,2.55,-6.7,1.23,5.1,.1);
  }
  for(const q of [-1,1]){
    block(0x1a242f,q*9.4,2,0,.1,6,17);
    block(0xf5b83b,q*3.46,.006,0,.05,.005,6.8,true);
    block(0xa2edff,q*3.55,.009,0,.026,.005,6.8,true);
    for(let j=-2;j<=2;j++){
-     block(0x0e1922,j*3.65,2.3,-6.49,.29,4.6,.19);
-     block(0xb5efff,j*3.65,2.8,-6.34,.065,3.6,.055,true);
-     block(0xe5faff,q*2.18,4.52,j*2.6,3.84,.065,.22,true);
+     if(q<0)static43.box(0x0e1922,j*3.65,2.3,-6.49,.29,4.6,.19);
+     if(q<0)led43.box(0xb5efff,j*3.65,2.8,-6.34,.065,3.6,.055);
+     led43.box(0xe5faff,q*2.18,4.52,j*2.6,3.84,.065,.22);
    }
    const light=new T.PointLight(q===1?0xa7deff:0xffe5c9,19,13,2);
    light.position.set(3.1*q,3.5,1.4*q);room.add(light);
  }
+ for(const sign of [-1,1]){
+   for(let k=0;k<11;k++)led43.box(0x8ee8ff,sign*3.33,.008,(k-5)*.61,.07,.007,.31,0,sign*.48);
+   static43.box(0x364657,sign*3.7,.004,0,.19,.006,7.14);
+ }
+ static43.add(room,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.26}));
+ led43.add(room,new T.MeshBasicMaterial({vertexColors:true}));
  room.add(new T.HemisphereLight(0xe6f5ff,0x8494aa,1.22));
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   42',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   43',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -82,7 +89,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 42</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 43</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -267,6 +274,7 @@ C.studio=(v,t)=>{
    const steer35=[0,-1,1][s.steer35||0];
     if(u.cabin18?.wheel)u.cabin18.wheel.rotation.z=-steer35*2.22;
     for(const wheel of u.wheels||[])if(wheel.position.z<0&&(u.style32||!wheel.userData.faceOnly))wheel.rotation.y=-steer35*.46;
+    u.hubs43?.();
     u.setLights17?.({lights:s.lamps,braking:s.light35===3,steering:[0,-1,1,0,0][s.light35||0],reverse:s.light35===4},t);
   }
   if(s.last!==h){

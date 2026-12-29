@@ -13,3 +13,10 @@ for(const kind of ['bus','sedan'])for(const grade of [-.23,0,.19]){
  assert.ok(Math.abs(C.surface(0,10,10,0,kind,true)[1]-10.84)<.001);
 }
 console.log('Road decks verified: grades, stale heights, tyre overlap, separated bridge');
+
+new Function('C','clip',source.slice(source.indexOf('C.tyre43='),source.indexOf('function manual(')))(C,clip);
+assert(C.tyre43(19,.72,20,false)<C.tyre43(19,1,20,false));
+assert(C.tyre43(-21,1,20,true)<C.tyre43(-21,.72,20,true));
+assert.equal(C.corner43(0,1),1);
+assert(C.corner43(-10,1)<C.corner43(-4,1));
+assert(C.corner43(100,.1)>0);
