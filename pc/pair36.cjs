@@ -6,7 +6,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const pages=await Promise.all([false,true].map(async mobile=>{
      const p=await browser.newPage({bypassCSP:local,viewport:{width:660,height:384},hasTouch:mobile,isMobile:mobile});
      p.setDefaultTimeout(120000);
-     p.on('console',m=>{if(m.text().startsWith('Rush36')||m.type()==='error')console.log(m.text().slice(0,150))});
+     p.on('console',m=>{if(m.text().startsWith('Rush36')||m.type()==='error')console.log(m.text().slice(0,600))});
      p.on('pageerror',e=>console.log('Client error',e.stack?.slice(0,460)));
      await p.addInitScript(({key,local})=>{
        localStorage.setItem(key,JSON.stringify({preset:0,quality:0,displaySize:0,owned:Array(12).fill(true)}));

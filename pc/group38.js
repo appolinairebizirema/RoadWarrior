@@ -5,10 +5,10 @@ let active;
 function close(){
  const s=active;active=null;if(!s)return;
  for(const tag of s.m?.labels42||[])tag.remove();
- clearTimeout(s.deadline);clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
+ clearTimeout(s.retry43);clearTimeout(s.deadline);clearInterval(s.timer);s.peer?.destroy();s.ws?.close();s.bar?.remove();
  if(s.m&&L().state().g?.world15===s.m)L().state().action('home');
 }
-function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
+function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attempt=0){
  close();
  const s=active={host,code,name,track,roster:new Map()},label=dialog.querySelector('#msg36');
  const start=dialog.querySelector('#start38');
@@ -25,12 +25,21 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
    close();R.rush36.menu(msg);
  };
  s.deadline=setTimeout(()=>fail('Group timed out · Try another network or a trusted relay'),45000);
+ const retry43=()=>{
+   if(active!==s||host||server||s.id!=null||s.m||attempt>=2)return false;
+   clearTimeout(s.retry43);
+   label.textContent='Retrying group… '+(attempt+1)+'/2';
+   s.retry43=setTimeout(()=>{
+     if(active===s&&s.id==null&&!s.m)open(dialog,false,code,name,track,'',ice,auto,attempt+1);
+   },600+Math.random()*500);
+   return true;
+ };
  const rx=p=>{
    if(active!==s||!p)return;
    if(p.k==='pong'&&Number.isFinite(p.t))s.ping=Math.max(0,Math.round(performance.now()-p.t));
    if(p.k==='chat'&&s.bar){s.note=String(p.name).slice(0,16)+' · '+String(p.text).slice(0,48);s.until=performance.now()+3500}
    if(p.k==='error')return fail(String(p.reason||'Room unavailable').slice(0,90));
-   if(p.k==='id'){clearTimeout(s.deadline);s.id=p.id}
+   if(p.k==='id'){clearTimeout(s.retry43);clearTimeout(s.deadline);s.id=p.id}
    if(p.k==='list'&&Array.isArray(p.names)&&!s.m){
      s.last=performance.now();
      label.textContent='GROUP '+code+' · '+p.names.length+'/16 · '+p.names.join(' / ').slice(0,120)+' · '+(sky[p.weather]||sky[0]);
@@ -140,6 +149,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);
+   if(['webrtc','peer-unavailable','network'].includes(e.type)&&retry43())return;
    if(!host||!s.room)fail('Group · '+e.type)});
  peer.on('disconnected',()=>{
    if(active===s&&!s.m&&!peer.destroyed)setTimeout(()=>{if(active===s&&!s.m&&peer.disconnected&&!peer.destroyed)peer.reconnect()},1300)
@@ -157,9 +167,10 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false){
        });
      });
    }else{
+     if(attempt<2)s.retry43=setTimeout(retry43,12000);
      const c=peer.connect(roomId,{reliable:true,serialization:'json'});
      s.send=p=>{if(c.open&&c.bufferSize<8)c.send(p)};
-     c.on('open',()=>s.send(hello));c.on('data',p=>{rx(p);if(p?.k==='id')s.send(hello)});c.on('close',()=>fail('Host disconnected'));
+     c.on('open',()=>s.send(hello));c.on('data',p=>{rx(p);if(p?.k==='id')s.send(hello)});c.on('close',()=>{if(!retry43())fail('Host disconnected')});
    }
  });
 }

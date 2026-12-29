@@ -147,6 +147,11 @@ function connect(s,host){
  peer.on('error',e=>{
    if(S!==s||s.peer!==peer||s.conn?.open)return;
    if(s.recover){s.peer=null;peer.destroy();s.retryAt=now()+2200;return}
+   if(e.type==='webrtc'&&!s.world&&s.host){
+     const stale=s.conn;s.conn=null;s.waiting=true;stale?.close();
+     show(s.quick?'Waiting for a second player…':'ROOM CODE · '+s.code);return
+   }
+   if(!host&&!s.world&&e.type==='webrtc'&&redial43(s))return;
    if(s.quick&&e.type==='unavailable-id'&&host)return connect(s,false);
    if(s.quick&&['peer-unavailable','webrtc'].includes(e.type)&&!host&&!s.world)return retry(s);
    error(s,'Rush Link · '+e.type+' · Try again');
@@ -176,8 +181,18 @@ function retry(s){
  const old=s.conn;s.conn=null;old?.close();
  s.waiting=true;setTimeout(()=>{if(S===s&&!s.conn)connect(s,true)},400+Math.random()*900)
 }
+function redial43(s){
+ if(S!==s||s.host||s.world||(s.attempt43||0)>=2)return false;
+ s.attempt43=(s.attempt43||0)+1;
+ const old=s.conn;s.conn=null;s.waiting=true;old?.close();
+ show('Retrying… '+s.attempt43+'/2');
+ const peer=s.peer;
+ setTimeout(()=>{if(S===s&&!s.conn&&!s.world&&s.peer===peer)connect(s,false)},900);
+ return true;
+}
 function attach(s,c){
  s.conn=c;s.waiting=false;s.since=now();
+ if(!s.host&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&!c.open)redial43(s)},12000);
  c.on('open',()=>{
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
@@ -192,7 +207,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return;
    s.conn=null;
    if(s.left)return;
-   if(!s.world){if(s.quick)return retry(s);return error(s,'Room closed') }
+   if(!s.world){if(!s.last&&redial43(s))return;if(s.quick)return retry(s);return error(s,'Room closed') }
    recover(s);
  };
  c.on('close',drop);c.on('error',drop);
