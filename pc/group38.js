@@ -99,17 +99,20 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
      };
    }
    if(p.k==='cars'&&s.m&&Array.isArray(p.cars)){
+     if(Number.isFinite(p.elapsed)&&p.elapsed<(s.received45??-Infinity))return;
+     if(Number.isFinite(p.elapsed))s.received45=p.elapsed;
      s.last=performance.now();
      if(Number.isFinite(p.elapsed))s.m.elapsed42=R.clamp(p.elapsed*.001,-5,86400);
      const cars=p.cars.slice(0,16).filter(o=>o&&[o.x,o.y,o.z,o.v,o.a,o.d,o.time].every(Number.isFinite)&&Math.abs(o.x)<25000&&Math.abs(o.z)<25000);
      cars.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:b.d-a.d);
+     if(cars.some(o=>o.id===s.id&&o.spec))s.spec45=true;
      const present44=new Set(cars.map(car=>car.id));
      for(const id of s.roster.keys())if(!present44.has(id))s.roster.delete(id);
      s.m.group38=cars.filter(o=>o.id!==s.id).map(o=>{
        let driver=s.roster.get(o.id);
        if(!driver){
          const a=o.spec||{},n=(v,max)=>Number.isInteger(v)&&v>=0&&v<max?v:0;
-         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 44'};
+         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 45'};
          driver={id:o.id,spec37,name:icon(o.flag)+String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
          if(s.roster.size<16)s.roster.set(o.id,driver);
        }
@@ -141,18 +144,21 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
    const c=s.m.cup,r=s.free?{x:s.m.x,y:s.m.h,z:s.m.z,yaw:s.m.a,d:0,v:g.v}:c.cars[7];
    const id=g.s?.car||0,parts=L().wallet.parts29?.[id]||{};
    const spec={id,rgb42:parts.rgb42,style:parts.style32||0,paint:g.s?.paint,kit:!!parts.aero38,pipe39:parts.pipe39,wing39:parts.wing39,ride40:parts.ride40,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37};
-   s.send({k:'drive',spec,signal:s.m.signal30,light:s.m.light30,rev:!!g.reverse,steer:g.steering,x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
+   // Repeat the static spec periodically for anyone returning from a stall.
+   const withSpec45=!s.spec45||!s.sent45||performance.now()-s.sent45>=2000;
+   if(withSpec45)s.sent45=performance.now();
+   s.send({k:'drive',spec:withSpec45?spec:undefined,signal:s.m.signal30,light:s.m.light30,rev:!!g.reverse,steer:g.steering,x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
    s.room?.frame();
  },100);
  if(server){
    if(!/^wss:\/\//i.test(server))return fail('Use a secure wss address');
    try{s.ws=new WebSocket(server)}catch{return fail('Invalid relay address')}
    s.send=p=>{if(s.ws.readyState===1)s.ws.send(JSON.stringify(p))};
-   s.ws.onopen=()=>s.send({k:'join',host,code,track,name,flag,weather});
+   s.ws.onopen=()=>s.send({k:'join',host,code,track,name,flag,weather,public:host&&dialog.querySelector('#list45')?.checked===true});
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr44-grid-'+code;
+ const roomId='appokr45-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);

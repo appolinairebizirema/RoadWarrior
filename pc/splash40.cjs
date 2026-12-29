@@ -8,7 +8,7 @@ function edit(file,from,to){
 fs.copyFileSync(path.join(__dirname,'kigali40.webp'),path.join(root,'kigali40.webp'));
 edit('index.html','href="kigali.webp"','href="kigali40.webp"');
 edit('index.html','class="art" src="kigali.webp" alt=""','class="art" src="kigali40.webp" alt="Kigali Convention Centre at dusk and an orange supercar"');
-edit('index.html','<div class="titlemark">','<div class="start40"><div class="mark40"><img src="appo.svg" alt="Appo"><strong>KIGALI<br><em>RUSH</em></strong></div><div class="boot40"><span>LOADING</span><b>V44</b></div></div><div class="titlemark">');
+edit('index.html','<div class="titlemark">','<div class="start40"><div class="mark40"><img src="appo.svg" alt="Appo"><strong>KIGALI<br><em>RUSH</em></strong></div><div class="boot40"><span>LOADING</span><b>V45</b></div></div><div class="titlemark">');
 edit('js/launch.js','previousFocus = document.activeElement;',`clearTimeout(timer);
     cover.classList.add('author40');
     art.src='kigali.webp';art.alt='Appolinaire Bizi-P';

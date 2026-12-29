@@ -84,6 +84,8 @@ function menu(message=''){
  <div class="row36"><button id="convoy41">Public Free Drive</button></div>
  <small>Quick Group · public sprint. Public Free Drive · city cruise. The first driver starts the session. Host Free Drive creates a private room.</small>
  <input style="width:96%;padding:6px" id="relay38" placeholder="Optional trusted wss:// relay">
+ <div class="row36"><label><input id="list45" type="checkbox"> List my relay group publicly</label><button id="browse45">Browse relay rooms</button></div>
+ <div id="rooms45" style="display:grid;gap:5px;max-height:160px;overflow:auto"></div>
  <details><summary>Optional TURN for restricted networks</summary>
  <input id="turn39" placeholder="turns:your-host:5349"><input id="user39" placeholder="Username"><input id="pass39" type="password" placeholder="Temporary credential"></details>
  </details>
@@ -93,9 +95,37 @@ function menu(message=''){
    return /^turns?:[^ ]+$/i.test(url)?{debug:1,config:{iceServers:[{urls:url,username:box.querySelector('#user39').value,credential:box.querySelector('#pass39').value}]}}:{debug:1};
  };
  const q=id=>box.querySelector('#'+id+'36');
+ const browse45=box.querySelector('#browse45'),rooms45=box.querySelector('#rooms45');
+ browse45.onclick=()=>{
+   const url=box.querySelector('#relay38').value.trim();
+   if(!/^wss:\/\//i.test(url)){rooms45.textContent='Enter a trusted V45 relay address or use Quick Group.';return}
+   let socket;
+   try{socket=new WebSocket(url)}catch{rooms45.textContent='Invalid relay address';return}
+   browse45.disabled=true;rooms45.textContent='Finding open groups…';
+   const timeout=setTimeout(()=>socket.close(),8000);
+   let answered=false;
+   socket.onclose=()=>{clearTimeout(timeout);browse45.disabled=false;if(!answered)rooms45.textContent='Relay unavailable'};
+   socket.onopen=()=>socket.send(JSON.stringify({k:'browse'}));
+   socket.onmessage=e=>{
+     if(typeof e.data!=='string'||e.data.length>16000)return;
+     let msg;try{msg=JSON.parse(e.data)}catch{return}
+     if(msg?.k!=='directory'||!Array.isArray(msg.rows))return;
+     answered=true;socket.close();rooms45.replaceChildren();
+     for(const row of msg.rows.slice(0,200)){
+       if(!Array.isArray(row))continue;
+       const [code,track,count]=row;
+       if(!/^[A-Z2-9]{8}$/.test(code)||!Number.isInteger(track)||track<0||track>6||!Number.isInteger(count)||count<1||count>=16)continue;
+       const b=document.createElement('button');
+       b.textContent=(tracks[track]||'Free Drive')+' · '+count+'/16 · Join';
+       b.onclick=()=>{q('code').value=code;R.grid38.open(box,false,code,clean(q('name').value),track,url,options())};
+       rooms45.append(b);
+     }
+     if(!rooms45.childElementCount)rooms45.textContent='No public groups on this relay';
+   };
+ };
  box.querySelector('#flag42').value=L().wallet.flag42||'RW';
- box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4D',clean(q('name').value),6,'',options(),true);
- box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC44',clean(q('name').value),0,'',options(),true);
+ box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4E',clean(q('name').value),6,'',options(),true);
+ box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC45',clean(q('name').value),0,'',options(),true);
  box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
    const code=host?token():q('code').value.trim().toUpperCase();
@@ -129,7 +159,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr44-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr45-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -165,7 +195,7 @@ function connect(s,host){
        if(!s.quick&&!box.querySelector('#invite38')){
          const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
          invite.onclick=async()=>{try{
-           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V44 · Join Room '+s.code});
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V45 · Join Room '+s.code});
            else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
          }catch{invite.textContent=s.code}};
        }
@@ -197,7 +227,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr44-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr45-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -231,7 +261,7 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr44-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr45-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);

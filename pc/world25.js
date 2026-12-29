@@ -100,13 +100,17 @@ function impact(g,c,speed){
  c.hitAt=c.time+.8;c.flash=c.time+.65;g.hp=Math.max(5,g.hp-Math.min(28,speed*.86));g.hurt=.6;g.emit('hit');
 }
 // Longitudinal and lateral forces share the same tyre contact patch.
+C.surfaceGrip45=(edge,wet)=>{
+ const kind=window.City19?.[9]?.[1]?.[edge?.id];
+ return kind===2?(wet?.71:.83):kind===1?(wet?.84:.95):edge?.dirt?.86:1;
+};
 C.tyre43=(force,grip,v,braking,hand)=>{
  const limit=Math.max(.1,grip)*(braking?14.2:11.4);
  return clip(force,-limit,limit);
 };
 C.corner43=(force,grip)=>Math.sqrt(1-Math.min(.86,Math.abs(force)/(Math.max(.1,grip)*16.5))**2);
 function manual(g,c,r,field,dt,i){
- const old={...r},grip=(1-.26*c.wear31)*N.tyres29(g)*(g.wet?.72:1)*clip(g.grip||1,.76,1.2);
+ const old={...r},grip=C.surfaceGrip45(g.world15.road?.e,g.wet)*(1-.26*c.wear31)*N.tyres29(g)*(g.wet?.72:1)*clip(g.grip||1,.76,1.2);
  const limit=g.car[2]*(g.boost?1.16:1)*(.72+.28*g.hp/g.maxHp);
  const cfg32=L.wallet.parts29?.[g.s?.car];
  const accel=g.gas&&!g.detached&&r.v<g.gearCap?g.ratio*(g.boost?(cfg32?.nos38?19:17):g.car[4]*([1,1.04,1.09,1.14,1.115,1.05+.14*clip(1-Math.abs(r.v)/26,0,1)][cfg32?.engine38||0]||1)*(cfg32?.turbo32?1.12:1))*(i.throttle??1)*(1-.62*r.v/limit):-1.15-.001*r.v*r.v;

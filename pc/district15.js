@@ -184,7 +184,7 @@ function venue27(parent,i,x,z,rx,rz){
  const shellMesh=b.add(u,R.solid);shellMesh.castShadow=true;shellMesh.receiveShadow=true;
  const lights=lit.add(u,R.light);
  if(lights){
-   lights.material=R.light.clone();lights.userData.venueLight=true;
+   lights.userData.dome45=i===3;lights.material=R.light.clone();lights.userData.venueLight=true;
    (parent.userData.venueLights??=[]).push(lights);
  }
 }
@@ -303,6 +303,12 @@ function landmark(group,point,i){
  sign(u,name,0,6,[3,10,11,18].includes(i)?20:9,0,19);
  b.add(u,R.solid);l.add(u,R.light);
 }
+const trees45=new Map();
+for(const [x,z] of window.City19?.[9]?.[2]||[]){
+ const key=Math.floor(x/80)+','+Math.floor(z/80);
+ if(!trees45.has(key))trees45.set(key,[]);
+ trees45.get(key).push([x,z]);
+}
 let markers40;
 function build(key,items,asphalt){
  if(!markers40){
@@ -316,11 +322,12 @@ function build(key,items,asphalt){
    }
  }
 
- const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[];
+ const group=new T.Group(),b=new R.Batch(),l=new R.Batch(),positions=[],uv=[],finish45=[];let surface45=0;
  const art=R.life16.scenery21(group,b,l,sign);
- const vertex=p=>{positions.push(...p);uv.push(p[0]/5,p[2]/5)};
+ const vertex=p=>{finish45.push(surface45);positions.push(...p);uv.push(p[0]/5,p[2]/5)};
  const tri=(a,b,c)=>{vertex(a);vertex(b);vertex(c)};
  for(const e of items){
+   surface45=window.City19?.[9]?.[1]?.[e.id]||(e.dirt?2:0);
    const {p,q,len,x,z,angle,width:W}=e,r=R.random(e.id*43+22);
    const at=(t,d,y)=>[p[0]+x*t-z*d,p[2]+(q[2]-p[2])*t/len+y,p[1]+z*t+x*d];
    function strip(u,v,d,w,h,col){
@@ -505,6 +512,7 @@ function build(key,items,asphalt){
  }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setAttribute('roadType45',new T.Uint8BufferAttribute(finish45,1));
  geo.computeVertexNormals();geo.computeBoundingSphere();
  const road=new T.Mesh(geo,asphalt);road.receiveShadow=true;group.add(road);
  for(const [x,y,z,yaw,id,turn,metres,number] of window.City19[6]?.[key]||[]){
@@ -527,6 +535,14 @@ function build(key,items,asphalt){
  R.life16.build19(key,group,b,l,sign);
  for(const site of sites27)if(tilesByStop[site[0]]===key)venue27(group,...site);
  for(let i=0;i<N.stops.length;i++)if(tilesByStop[i]===key){if(i===5)R.cup25.station(group,sign);else {art.shelter(i);district29(group,i)}}
+ for(const [x,z] of trees45.get(key)||[]){
+   const near=N.nearest(x,z);
+   if(!near||near.gap<near.e.width+2||reserved27(x,z)||!R.life16.clear19(x,z))continue;
+   const h=height27(x,z),r=1.45+.74*Math.abs(Math.sin(x+z));
+   b.cyl(0x604633,x,h+1.48,z,.15,4.5);
+   b.leaf(0x225634,x,h+3.8,z,r,r*1.24,r);
+   b.leaf(0x49823c,x+.37,h+4.96,z-.27,r*.84,r*1.04,r*.83);
+ }
  art.finish();
  const structures=b.add(group,R.solid);if(structures)structures.castShadow=true;
  l.add(group,R.light);
@@ -609,10 +625,10 @@ function district(v,g){
    road.onBeforeCompile=program=>{
      program.uniforms.roadRain=road.userData.rain;program.uniforms.beam32=road.userData.beam32;program.uniforms.turn33=road.userData.turn33;program.uniforms.lamp32=road.userData.lamp32;program.uniforms.clock31=road.userData.clock31;
      for(const key of ['sunDepth','lightFromWorld','shadowWeight','shadowPixel','probeMap','probeMix'])program.uniforms[key+'27']=R.rig[key];
-     program.vertexShader='varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-       groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
+     program.vertexShader='attribute float roadType45; varying float finish45; varying vec3 groundPos27;\n'+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       finish45=roadType45;groundPos27=(modelMatrix*vec4(transformed,1.)).xyz;`);
      program.fragmentShader=`
-       varying vec3 groundPos27;
+       varying float finish45; varying vec3 groundPos27;
        uniform vec4 beam32;
        uniform vec3 turn33;
        uniform vec3 lamp32;
@@ -679,6 +695,16 @@ function district(v,g){
          float wear22=smoothstep(.34,.69,texture2D(roughnessMap,vMapUv*.25).g);
          diffuseColor.rgb*=1.-.36*puddle15-.28*wear22*(1.-smoothstep(.001,.003,seam22));
          diffuseColor.rgb+=vec3(.018,.014,.01)*wear22;
+         if(finish45>1.5){
+           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.177,.087)*(.62+grit20*.73)*(1.-roadRain*.44),.72);
+           puddle15*=.46;
+         }else if(finish45>.5){
+           vec2 stone45=groundPos27.xz*vec2(3.4,6.8);
+           stone45.x+=.5*mod(floor(stone45.y),2.);
+           vec2 joint45=abs(fract(stone45)-.5);
+           float mortar45=smoothstep(.41,.49,max(joint45.x,joint45.y));
+           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.22,.19)*(.72+grit20*.4)*(1.-.57*mortar45),.62*(1.-smoothstep(8.,27.,length(vViewPosition))));
+         }
          float aggregate24=texture2D(map,vMapUv*4.4).r;
          float nearby24=1.-smoothstep(3.,25.,length(vViewPosition));
          diffuseColor.rgb*=1.+nearby24*.24*(aggregate24-.34);
@@ -724,6 +750,10 @@ function district(v,g){
  }
  for(const tile of d.tiles.values())for(const light of tile.userData.venueLights||[]){
    light.material.color.setScalar(.44+1.05*(g.dark||0));
+   if(light.userData.dome45){
+     const night=g.dark||0,phase=(m.elapsed42??g.t)*.77;
+     light.material.color.setRGB(.56+night*(1+.65*Math.sin(phase)),.6+night*(1+.53*Math.sin(phase+2.1)),.68+night*(1+.72*Math.sin(phase+4.2)));
+   }
  }
  for(const tile of d.tiles.values())for(const bulb of tile.userData.signals40||[]){
    const {phase,h}=bulb.userData.signal40,t=(g.t+phase)%22;

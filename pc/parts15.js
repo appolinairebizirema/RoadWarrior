@@ -83,6 +83,17 @@ R.shell32=(style,len)=>{
      if(coupe43)for(let k=13;k<20;k++)half[k][1]+=.032*rear44*rear44;
      if(box43)for(let k=14;k<16;k++)half[k][0]+=.034*rise;
    }
+   // Quarter-panel shoulder, aero intake and tapered rear deck.
+   const air45=clamp(1-Math.abs(z-r+.59)/.35)*doors43;
+   if(coupe43){
+     for(let j=5;j<=9;j++)half[j][0]-=.068*air45*Math.sin((j-4)*Math.PI/6);
+     const roof45=rise*clamp((z-a[1]+.25)/.48);
+     half[14][0]-=.026*roof45;half[15][0]-=.033*roof45;
+     half[16][1]+=.014*roof45;half[17][1]+=.012*roof45;
+   }else if(suv){
+     for(let j=2;j<=5;j++)half[j][0]+=.021*archLip;
+     half[10][0]+=.014*doors43;
+   }
    const line=[...half.map(([x,y])=>[-x,y]),[0,pickup42&&z>a[3]&&z<len*.5-.12?belt-.38:top+.025*rise-hood41*(coupe43?.053:.017)],...half.slice().reverse()];
    stride=line.length;
    for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
@@ -184,13 +195,13 @@ R.split15=function(body,id,len,mesh,rims=0){
  });
  glazing.forceSinglePass=true;u.glass18=glazing;
  mesh.material.side=T.DoubleSide;
- u.damage38={value:0};u.paint31={value:0};u.wet31={value:0};
+ u.soil45={value:0};u.damage38={value:0};u.paint31={value:0};u.wet31={value:0};
  mesh.material.onBeforeCompile=program=>{
    Object.assign(program.uniforms,u.surface17);
-   program.uniforms.damage38=u.damage38;program.uniforms.finish15=u.finish15;program.uniforms.paint31=u.paint31;program.uniforms.wet31=u.wet31;
+   program.uniforms.soil45=u.soil45;program.uniforms.damage38=u.damage38;program.uniforms.finish15=u.finish15;program.uniforms.paint31=u.paint31;program.uniforms.wet31=u.wet31;
    program.uniforms.liveCube16=R.rig.probeMap;
    program.uniforms.liveMix16=R.rig.probeMix;
-   const header='uniform float paint31,wet31,damage38;uniform vec3 finish15; varying vec3 shell15;\n';
+   const header='uniform float soil45,paint31,wet31,damage38;uniform vec3 finish15; varying vec3 shell15;\n';
    program.vertexShader=header+program.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      shell15=position;
      float impact15=smoothstep(.62,.88,position.x*finish15.y)*exp(-pow(abs(position.z+.38),2.)*2.);
@@ -274,6 +285,13 @@ R.split15=function(body,id,len,mesh,rims=0){
        float mark38=hit38*side17*panel17*smoothstep(.97-damage38*.54,1.,chips38);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.27,.24),mark38);
        roughnessFactor=mix(roughnessFactor,.89,mark38);
+     }
+     float spray45=(1.-smoothstep(.07,.37,coord17.y))*soil45*panel17;
+     if(spray45>.001){
+       vec2 cell45=floor(shell15.yz*vec2(130.,80.));
+       float mud45=fract(sin(dot(cell45,vec2(13.17,79.6)))*13573.3);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.198,.108,.053),spray45*(.29+.62*mud45));
+       roughnessFactor=mix(roughnessFactor,.74,spray45);
      }
      roughnessFactor=mix(mix(roughnessFactor,.09,glass17),.84,rubber17);
      metalnessFactor=mix(metalnessFactor,paint31>1.5?.63:.34,panel17)*(1.-glass17)*(1.-rubber17);
@@ -418,6 +436,10 @@ R.split15=function(body,id,len,mesh,rims=0){
        const a=k*Math.PI*2/count+side*.092;
        spokes43.box(0xffffff,-Math.sin(a)*radius*.56,Math.cos(a)*radius*.56,.008,radius*.092,radius*.84,.016,0,0,a+side*.112);
      }
+     if(!window.mobile16)for(let j=0;j<count;j++){
+       const a=(j+.5)*Math.PI*2/count;
+       spokes43.box(0xffffff,-Math.sin(a)*radius*.91,Math.cos(a)*radius*.91,.018,radius*.115,.021,.016,0,0,a);
+     }
      spokes43.add(face,silver);u.wheels.push(wheel);
    }
    const bin=q<0?5:6,hx=hinge(bin,f+.455,0,q*.86);
@@ -532,6 +554,20 @@ R.split15=function(body,id,len,mesh,rims=0){
    const design=R.coach38[u.style32-13],suv=design?[6,10,12].includes(design[1]):u.style32===2||u.style32===6||u.style32===10,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
    const strip=new R.Batch();
    const model42=u.style32;
+   const pane45=u.surface17.profile17.value;
+   const back45=(pane45.y-pane45.x)*len/234,high45=roof*.28;
+   const reach45=Math.min(.68,Math.hypot(back45,high45)*.89);
+   const screen45=new T.Group();
+   screen45.position.set(0,roof*.698,(pane45.x-120)*len/234);
+   screen45.rotation.x=Math.atan2(back45,high45);body.add(screen45);
+   u.wipers45=[];
+   for(const q of [-1,1]){
+     const pivot=new T.Group(),wiper=new R.Batch();
+     pivot.position.set(q*.339-.225,0,-.039);screen45.add(pivot);
+     wiper.box(0x151923,reach45*.31,.016,0,reach45*.62,.016,.015);
+     wiper.box(0x080e13,reach45*.657,.034,0,reach45*.67,.021,.023);
+     wiper.add(pivot,R.solid);u.wipers45.push(pivot);
+   }
    const family44=design?.[1]||model42;
    const low44=[1,7,9,11].includes(family44);
    if(low44){

@@ -52,7 +52,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const key='test'+process.env.GITHUB_RUN_ID;
    await both(p=>p.evaluate(key=>{
      const run=RW.grid38.open;
-     RW.grid38.open=(dialog,host,code,...rest)=>run(dialog,host,code==='CONVOY4D'?key:code,...rest);
+     RW.grid38.open=(dialog,host,code,...rest)=>run(dialog,host,code==='CONVOY4E'?key:code,...rest);
    },key));
    await click(a,'#convoy41');
    await until(a,()=>document.querySelector('#msg36')?.textContent.startsWith('GROUP '));

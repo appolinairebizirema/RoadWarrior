@@ -11,11 +11,11 @@ for(let i=0;i<16;i++)r.input(i,{k:'drive',d:20+i,x:2,y:2,z:2,v:23,a:1,finish:400
 r.frame();assert.equal(inbox[0].at(-1).cars.length,16);
 time+=100;r.input(1,{k:'drive',d:400,x:2,y:2,z:2,v:23,a:1,finish:400,done:true});r.frame();
 assert.equal(inbox[0].at(-1).cars[1].time,0);
-time+=9000;r.input(1,{k:'drive',d:400,x:2,y:2,z:2,v:23,a:1,finish:400,done:true});r.frame();
+time+=9000;for(let i=0;i<16;i++)if(i!==1)r.input(i,{k:'drive',d:20+i,x:2,y:2,z:2,v:23,a:1,finish:400});r.input(1,{k:'drive',d:400,x:2,y:2,z:2,v:23,a:1,finish:400,done:true});r.frame();
 assert.equal(inbox[0].at(-1).cars[1].time,10.1);
 r.drop(2);r.frame();assert.equal(inbox[0].at(-1).cars.length,15);
 console.log('Group: capacity, owner start, clock, progress limits, finish and disconnect OK');
 time+=100;r.input(0,{k:'drive',x:0,y:0,z:0,a:0,d:22,v:3,finish:400,signal:-1,light:2,rev:true});
 r.frame();const sync44=inbox[0].at(-1).cars.find(c=>c.id===0);
 assert.deepEqual([sync44.signal,sync44.light,sync44.rev],[-1,2,true]);
-time+=13000;r.frame();assert.deepEqual(inbox[0].at(-1).cars.map(c=>c.id),[1]);
+time+=4600;r.frame();assert.deepEqual(inbox[0].at(-1).cars.map(c=>c.id),[1]);

@@ -40,7 +40,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   44',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   45',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -89,7 +89,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 44</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 45</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -262,6 +262,8 @@ C.studio=(v,t)=>{
    if(u.paint31)u.paint31.value=R.life16.wallet.parts29?.[v.carId??0]?.finish31||0;
    const washing=performance.now()-(s.wash31??-10000);
    if(u.damage38)u.damage38.value=(R.life16.wallet.wear||0)/100;
+   if(u.wipers45)for(const arm of u.wipers45)arm.rotation.z=washing>0?.09+.66*(1-Math.cos(t*5)):.045;
+   if(u.soil45)u.soil45.value=0;
    if(u.wet31)u.wet31.value=R.clamp(2-washing/2800,0,1);
    if(!s.water31&&washing<5600){
      const positions=new Float32Array(3*450);

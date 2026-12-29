@@ -32,6 +32,8 @@ function openMap(g){
  const voice=$('#voice38');
  voice.textContent=window.speechSynthesis?(R.life16.wallet.voice38?'EN ✓':'Voice EN'):'No voice';
  voice.disabled=!window.speechSynthesis;
+ const rw45=document.createElement('button');rw45.textContent=R.life16.wallet.rw45?'GPS · RW':'GPS · EN';voice.after(rw45);
+ rw45.onclick=()=>{const w=R.life16.wallet;w.rw45=!w.rw45;rw45.textContent=w.rw45?'GPS · RW':'GPS · EN';m.spoken38=null;R.life16.save()};
  voice.onclick=()=>{
    const w=R.life16.wallet;w.voice38=!w.voice38;if(w.voice38){w.voice=false;m.hide27=false}R.life16.save();
    voice.textContent=w.voice38?'EN ✓':'Voice EN';
@@ -78,9 +80,10 @@ function openMap(g){
    if(!base||rebuild){
      base=document.createElement('canvas');base.width=w;base.height=h;
      const b=base.getContext('2d');
+     const visible45=zoom>7?N.near(cx,cz,Math.ceil(Math.max(w,h)/scale/160)+3):N.edges;
      for(let k=0;k<4;k++){
        b.beginPath();b.strokeStyle=['#1e3944','#284957','#497284','#80a1a9'][k];b.lineWidth=[1,1.4,2.6,4][k];
-       for(const e of N.edges)if(e.kind===k){
+       for(const e of visible45)if(e.kind===k){
          const [x,y]=xy(e.p);
          if(x< -100||x>w+100||y< -100||y>h+100)continue;
          const [ex,ey]=xy(e.q);b.moveTo(x,y);b.lineTo(ex,ey);
@@ -146,14 +149,11 @@ function openMap(g){
    const coord44=input.value.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$/);
    if(coord44){
      const x=+coord44[2]*111130.08649519-3343902.60659141,z=-coord44[1]*111195.31386675-217390.61428671;
-     let best=-1,dist=350;
-     for(let i=0;i<P.length;i++){
-       const dx=P[i][0]-x,dz=P[i][1]-z;
-       if(Math.abs(dx)>dist||Math.abs(dz)>dist)continue;
-       const d=Math.hypot(dx,dz);if(d<dist){dist=d;best=i}
-     }
-     if(best<0){el.textContent='Nta muhanda uri muri metero 350';return}
-     const pin=document.createElement('button');pin.textContent='GPS · '+Math.round(dist)+' m from pin';
+     const snapped=N.nearest(x,z,N.near(x,z,6));
+     if(!snapped||snapped.gap>350){el.textContent='Nta muhanda uri muri metero 350';return}
+     const {e,d,gap:dist}=snapped;
+     const best=d<e.len/2?e.a:e.b;
+     const pin=document.createElement('button');pin.textContent='GPS · '+Math.round(dist)+' m to road · '+Math.round(N.dist([x,z],P[best]))+' m to stop';
      pin.onclick=()=>{selected=-1-best;center29(P[best][0],P[best][1],34)};el.append(pin);return;
    }
    const terms=input.value.split(/[+×]/).map(norm).filter(Boolean);
@@ -312,6 +312,8 @@ function ambience27(c,output){
    source.connect(filter).connect(amp).connect(output);return amp.gain;
  }
  const rain31=layer(noise,3200,.65),road31=layer(noise,190,.8),people=layer(noise,610,1.85),air=layer(noise,2050,1.28);
+ const wind45=layer(noise,760,.62),stones45=layer(noise,1130,1.5),shift45=layer(noise,340,2.5);
+ let gear45;
  const terminal=c.createGain();terminal.gain.value=0;terminal.connect(output);
  let decoded=false;
  if(window.Station27){
@@ -327,6 +329,14 @@ function ambience27(c,output){
    const t=c.currentTime,distance=m?N.dist([m.x,m.z],P[N.stops[5]]):Infinity;
    const nearby=Math.max(0,1-distance/108)**2;
    const game=m&&state().g;
+   const v45=game&&!m.foot?Math.min(1,Math.abs(game.v||0)/53):0;
+   const coarse45=window.City19?.[9]?.[1]?.[m?.road?.e?.id];
+   wind45.setTargetAtTime(v45*v45*(m?.cam===1?.035:.083),t,.12);
+   stones45.setTargetAtTime(v45*(coarse45===2?.097:coarse45===1?.052:0),t,.08);
+   if(game&&last===m&&gear45!==game.gear&&v45>.11){
+     shift45.cancelScheduledValues(t);shift45.setTargetAtTime(.14,t,.009);shift45.setTargetAtTime(0,t+.038,.034);
+   }
+   gear45=game?.gear;
    rain31.setTargetAtTime(game?.wet?(m.cam===1?.066:.04):0,t,.25);
    road31.setTargetAtTime(game&&!m.foot?Math.min(.085,game.v*.0016)*(m.road?.e?.dirt?1.55:1):0,t,.12);
    terminal.gain.setTargetAtTime(nearby*(m?.cam===1?.26:.54),t,.18);
@@ -431,7 +441,12 @@ function hud(page,g){
  c.fillStyle='#ffa849';for(const e of m.traffic)if(e&&!e.remote36)c.fillRect(e.x-m.x-3,e.z-m.z-3,6,6);
  if(m.group38)for(const o of m.group38){c.fillStyle='#49f5be';c.beginPath();c.arc(o.x-m.x,o.z-m.z,6,0,Math.PI*2);c.fill()}
  if(m.rival36&&!m.hide37){c.fillStyle='#35ffff';c.beginPath();c.arc(m.rival36.x-m.x,m.rival36.z-m.z,6,0,Math.PI*2);c.fill()}
- c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';c.fillText(m.road.e.name||'Kigali',15,251,450);c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
+ c.restore();c.textAlign='left';c.font='bold 21px system-ui';c.fillStyle='#091721cc';c.fillRect(0,227,480,33);c.fillStyle='white';const limit45=window.City19?.[9]?.[0]?.[m.road.e.id],road45=window.City19?.[9]?.[1]?.[m.road.e.id];
+ c.fillText((m.road.e.name||'Kigali')+(road45===1?' · PAVERS':road45===2?' · GRAVEL':''),15,251,limit45?380:450);
+ if(limit45){
+   c.beginPath();c.arc(444,223,28,0,2*Math.PI);c.fillStyle='#fff';c.fill();c.lineWidth=5;c.strokeStyle='#de3540';c.stroke();
+   c.fillStyle=g.v*3.6>limit45?'#c32528':'#0f2933';c.textAlign='center';c.font='900 28px system-ui';c.fillText(String(limit45),444,233);c.textAlign='left';
+ }c.fillStyle='#fff';c.beginPath();c.moveTo(240,164);c.lineTo(254,198);c.lineTo(240,191);c.lineTo(226,198);c.fill();
  c.font='bold 27px sans-serif';c.fillText(N.label(m.target),18,37,296);c.fillStyle='#43f4c9';c.textAlign='right';
  c.fillText(m.arrived?'ARRIVED':Math.round(m.remaining)+' m',460,37);c.textAlign='left';
  c.font='bold 21px sans-serif';c.fillText((m.replay?'REPLAY':'MANUAL')+'   /   '+cams[m.cam]+'   /   '+Math.round(m.fuel)+'% FUEL',16,288,450);
@@ -450,9 +465,13 @@ function guidance38(m,t){
  if(m.cup||!m.path||t<(m.next38||0))return;
  m.next38=t+.4;m.cue38='';
  const say=(key,msg)=>{
-   m.cue38=msg;
+   const text45=msg.replace('Turn right','Katira iburyo').replace('Turn left','Katira ibumoso').replace('Make a U turn','Hindukira').replace('Destination reached','Wageze aho ujya').replace(' now',' ubu').replace(/ in ([0-9]+) metres/,' nyuma ya metero $1');
+   const rw=R.life16?.wallet?.rw45;
+   m.cue38=rw?text45:msg;
    if(m.hide27||m.foot||!window.SpeechSynthesisUtterance||!R.life16?.wallet?.voice38||!window.speechSynthesis||m.spoken38===key||speechSynthesis.speaking)return;
-   m.spoken38=key;const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';speechSynthesis.speak(u);
+   m.spoken38=key;
+   const localVoice=rw&&speechSynthesis.getVoices().find(v=>/^rw(-|$)/i.test(v.lang));
+   const u=new SpeechSynthesisUtterance(localVoice?text45:msg);u.lang=localVoice?localVoice.lang:'en-US';if(localVoice)u.voice=localVoice;speechSynthesis.speak(u);
  };
  if(m.arrived)return say('end'+m.target,'Destination reached');
  let dist=0,last=[m.x,m.z],bearing=m.a;
@@ -495,6 +514,13 @@ function draw(v,g,t){
  for(const w of u.wheels){R.travel(body,w,g.ride);
    if(!w.userData.faceOnly)w.position.y+=(tilt*w.position.z*body.scale.z-bank*w.position.x*body.scale.x-lift)/body.scale.y;
    w.rotation.set(-dist/(w.userData.radius43||.37),w.position.z<0&&(u.style32||!w.userData.faceOnly)?-g.steering*(g.lock27??.48):0,0,'YXZ')}
+ if(u.wipers45)for(const blade of u.wipers45)blade.rotation.z=g.wet?.09+1.27*(.5-.5*Math.cos(t*(g.sky===3?7:4.4))):.045;
+ if(u.soil45){
+   const dt45=Math.max(0,Math.min(.15,g.t-(m.lastSoil45??g.t)));m.lastSoil45=g.t;
+   const gravel45=e.dirt||window.City19?.[9]?.[1]?.[e.id]===2;
+   m.soil45=R.clamp((m.soil45||0)+dt45*(gravel45?Math.abs(g.v)*.0018:g.wet?-.023:0),0,1);
+   u.soil45.value=m.soil45;
+ }
  u.hubs43?.();
  if(u.rotor43)u.rotor43.emissiveIntensity=Math.max(0,(m.heat29||0)-.60)*3;
  for(const lamp of u.brakes)lamp.material.opacity=g.braking?1.2:.5;
@@ -585,7 +611,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-44-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-45-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

@@ -39,7 +39,7 @@ const json=Buffer.from(JSON.stringify(doc)),pad=Buffer.alloc((4-json.length%4)%4
 const words=(...a)=>Buffer.from(new Uint32Array(a).buffer);
 const glb=Buffer.concat([words(0x46546c67,2,28+len+size,len,0x4e4f534a),json,pad,words(size,0x004e4942),...chunks]);
 assert.equal(glb.length,glb.readUInt32LE(8));
-fs.writeFileSync(path.join(root,'models/Garage-Pro-44.glb'),glb);
+fs.writeFileSync(path.join(root,'models/Garage-Pro-45.glb'),glb);
 // File/WebView-safe GLB mirror. Preserve exact positions, normals and UVs.
 // Independent views avoid a second copy of the full binary at first selection.
 function loader(meshes,views){

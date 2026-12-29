@@ -93,7 +93,7 @@ export default function extend(game,network){
  // Add cul-de-sacs after the legacy stop selection so save IDs remain stable.
  const source34='pc/kigali34.json';
  if(fs.existsSync(source34)){
-   const [lanes,outlines,places]=JSON.parse(fs.readFileSync(source34,'utf8'));
+   const [lanes,outlines,places,profile45]=JSON.parse(fs.readFileSync(source34,'utf8'));
    const oldCount=links.length;
    const endPins=[];
    for(const [anchor,name,path34,exit35] of lanes){
@@ -138,10 +138,10 @@ export default function extend(game,network){
    }
    for(const row of city[3])reserve(row,true);
    for(const row of outlines)if(reserve(row,false))city[3].push(row);
-   city[7]=[...endPins,...places];city[8]=[oldCount,endPins.length];
+   city[7]=[...endPins,...places];city[9]=profile45;city[8]=[oldCount,endPins.length];
    new Function('RW','Kigali15','window',network)(R,map,{City19:city});
    N=R.network15;
-   console.log('V44 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
+   console.log('V45 map expansion',endPins.length,'streets',links.length-oldCount,'links',places.length,'places');
  }
  city[4]=stops.map(()=>[]);
  for(let i=0;i<stops.length;i++){
@@ -211,6 +211,7 @@ export default function extend(game,network){
  }
  }
  city[6]=boards;
+
  console.log('V29 directional bus signs',Object.values(boards).flat().length);
 
  console.log('V24',links.length,'links',names.length,'stops',city[3].length,'clear outlines');

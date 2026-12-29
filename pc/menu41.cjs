@@ -28,3 +28,5 @@ edit('cabin18','if(!sport){b.box(hide,0,1,back','if(!sport&&!pickup42){b.box(hid
 
 edit('network15','g.v=clamp(g.v+dt*(force-','const longitudinal43=bus?force:R.cup25.tyre43(force,grip,g.v,g.braking,i.hand);g.v=clamp(g.v+dt*(longitudinal43-');
 edit('network15','const cap=10.6*grip/Math.max(1,g.v)','const cap=10.6*grip*(bus?1:R.cup25.corner43(longitudinal43,grip))/Math.max(1,g.v)');
+
+edit('network15','(m.road.e.dirt?.86:1)','R.cup25.surfaceGrip45(m.road.e,g.wet)');

@@ -1,5 +1,7 @@
-Appo Kigali Rush V44.0.0 · Kigali Open World
+Appo Kigali Rush V45.0.0 · Ultimate Realism
 Appolinaire Bizi-P
+
+V45 adds OSM roads, trees, buildings, surface handling, mapped speed signs and GPS instructions in Kinyarwanda with English voice fallback. GLB bodywork, working wipers, road dirt and Kigali Convention Centre lighting. Relay directory requires a trusted V45 WSS host, not bundled hosting. Public listing is opt-in. The road network and landmarks are approximations. Speed signs are for gameplay only. © OpenStreetMap contributors, ODbL 1.0 via Geofabrik.
 
 OSM street and building expansion with GPS coordinate search and three city tours. Search for latitude, longitude in decimal degrees to find a road node within 350 m. Routes and elevations are approximations. Sculpted GLB bonnet and fender profiles, model-specific trim, clearcoat highlights, garage favourites, wet asphalt, road studs, smoother body roll and group steering. Group drivers share lights and reverse state. Copy private group codes in the lobby. OSM data via Geofabrik, © OpenStreetMap contributors (ODbL 1.0).
 
@@ -7,7 +9,7 @@ Selective GLB decoding for 56 original bodies, redesigned glass and panels, spru
 
 PC • Extract the entire ZIP and launch Play.html. F11 toggles full screen. The panoramic cover and its title now stay aligned during the zoom. Settings → Developer shows the portrait.
 Android • Separate test APK. The package uses its own local progress. Android retains the native intro.
-Rush Link • Install V44 on each device. Set a two-letter country code and pick group weather before hosting. Quick Group or Public Free Drive connects without a code. The first player starts. Tap Standings to follow a nearby driver within 90 metres. Your own car remains under your control. Select My camera to return. Up to 16 slots. Voice is for private duels. There is no permanent hosted game server. Use trusted peers and fictional driver names. WebRTC may share IP addresses.
+Rush Link • Install V45 on each device. Set a two-letter country code and pick group weather before hosting. Quick Group or Public Free Drive connects without a code. The first player starts. Tap Standings to follow a nearby driver within 90 metres. Your own car remains under your control. Select My camera to return. Up to 16 slots. Voice is for private duels. There is no permanent hosted game server. Use trusted peers and fictional driver names. WebRTC may share IP addresses.
 Garage Pro • 56 original, approximate GLB body designs. Enter a six-digit hexadecimal colour and use Apply RGB. Body colour is shared online. V10 and electric options simulate response and add a synthesized tone. Vehicles are not licensed replicas.
 SIGANWA • Extreme difficulty, countdown lights and wet road shading. GPS has three more tours and public OSM road additions.
 Map • © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright . Run node pc/map42.cjs after creating build/. To regenerate the additional data run node pc/map41.cjs then python pc/expand42.py with the Geofabrik Rwanda PBF listed below. Map coverage, building shapes and elevations are approximate. Not suitable for navigation.
