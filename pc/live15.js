@@ -459,7 +459,7 @@ function draw(v,g,t){
  v.gate.visible=v.ramp.visible=v.dome.visible=v.crossing.root.visible=false;
  if(v.urban)v.urban.root.visible=false;if(v.ridge)v.ridge.root.visible=false;
  for(const items of Object.values(v.cache))for(const o of items)o.visible=false;
- v.scene.fog.near=g.wet?45:68;v.scene.fog.far=g.wet?166:202;v.weather.light(v,g.z,0,t,false,g);
+ v.scene.fog.near=68;v.scene.fog.far=202;v.weather.light(v,g.z,0,t,false,g);
  R.district15(v,g);guide(v,m,g);R.cup25.line(v,m);
  let {x,h,z,a,dist}=m;
  if(m.replay){
