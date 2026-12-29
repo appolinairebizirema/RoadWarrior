@@ -123,6 +123,12 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await p.locator('#catalog38').selectOption(String(i));
      assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.style32),i);
    }
+   await p.locator('#catalog38').selectOption('53');
+   await p.locator('[aria-label="HEX paint"]').fill('#FC8724');
+   await p.getByText('Apply RGB',{exact:true}).evaluate(el=>el.click());
+   assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.dye42.getHexString()),'fc8724');
+   await p.getByText('Factory paint',{exact:true}).evaluate(el=>el.click());
+   console.log('Pickup custom RGB verified');
    await p.locator('#catalog38').selectOption('11');
    await p.locator('#plate33').fill('RWA 037 A');
      await click('#tune29 button');

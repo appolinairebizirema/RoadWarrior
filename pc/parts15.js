@@ -93,6 +93,12 @@ R.split15=function(body,id,len,mesh,rims=0){
    axle17:{value:new T.Vector3(...wheelZ,[.335,.405,.362,.356,.338,.37,.358,.355,.349,.387,.397,.39][id])},
    color17:{value:dye},coat17:{value:new T.Vector3(mesh.material.userData.customPaint?1:0,0,0)}
  };
+ if([52,53,54].includes(u.style32)){
+   const design=R.coach38[u.style32-13];
+   const screen=z=>120+234*z/len;
+   u.surface17.profile17.value.set(...design.slice(4,8).map(screen));
+   u.surface17.trim17.value.w=screen(design[6]-.075);
+ }
  const paneMask=`
      vec3 coord17=shell15/size17;
      float sx17=120.+234.*coord17.z;
@@ -246,7 +252,7 @@ R.split15=function(body,id,len,mesh,rims=0){
    });
    return index;
  }
- const four30=[1,2,6,9,10,11].includes(id),post30=four30?.095:.38,end30=r-rad-.048;
+ const four30=![52,53,54].includes(u.style32)&&[1,2,6,9,10,11].includes(id),post30=four30?.095:.38,end30=r-rad-.048;
  const sections=[
    ...(four30?[-1,1].map(q=>[q<0?9:10,[[0,q,.697],[2,1,post30],[2,-1,-end30],[1,1,.28],[1,-1,-roof*.908]]]):[]),
    ...[-1,1].map(q=>[q<0?5:6,[[0,q,.697],[2,1,f+.455],[2,-1,-post30],[1,1,.28],[1,-1,-roof*.908]]]),
@@ -501,7 +507,7 @@ R.split15=function(body,id,len,mesh,rims=0){
        strip.box(0xff3524,side*.38,roof*.507,tailZ+.084,.765,.019,.02);
      }else if(suv){
        for(let i=0;i<4;i++)dark.box(0x555f64,side*(half41+.014*i),.233,.03,.012,.009,1.43);
-       dark.box(0x151e22,side*.66,roof+.008,.42,.047,.04,1.84);
+       if(![52,53,54].includes(model42))dark.box(0x151e22,side*.66,roof+.008,.42,.047,.04,1.84);
      }
      if(u.style32===44)for(let j=0;j<14;j++)dark.box(0xd7dbda,side*(.02+j*.029),.692,nose-.143,.014,.539,.029);
      if(u.style32===42)for(let j=0;j<5;j++)dark.box(0x11181e,side*.205,.32+j*.092,nose-.138,.357,.07,.033);
@@ -524,7 +530,7 @@ R.split15=function(body,id,len,mesh,rims=0){
      dark.box(0x1b2229,q*.91,.219,0,.095,.082,2.09);
      dark.cyl(0x8c939f,q*.661,.297,tailZ+.053,.077,.202,Math.PI/2);
      dark.cyl(0x101419,q*.661,.297,tailZ+.157,.058,.012,Math.PI/2);
-     if(suv)dark.box(0x353c46,q*.54,roof+.016,.41,.063,.072,1.91);
+     if(suv&&![52,53,54].includes(model42))dark.box(0x353c46,q*.54,roof+.016,.41,.063,.072,1.91);
      if(gt)dark.box(0x192329,q*.46,roof*.751,tailZ-.24,.044,.186,.09);
      const door=u.doors[q<0?0:1],detail=new R.Batch();
      const X=door.position.x,Y=door.position.y,Z=door.position.z;

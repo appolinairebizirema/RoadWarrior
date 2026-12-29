@@ -1,4 +1,4 @@
-Appo Kigali Rush V42.0.0 · Kigali Ultimate Reality
+Appo Kigali Rush V42.0.1 · Kigali Ultimate Reality
 Appolinaire Bizi-P
 
 PC • Extract the entire ZIP and launch Play.html. F11 toggles full screen. The panoramic cover and its title now stay aligned during the zoom. Settings → Developer shows the portrait.

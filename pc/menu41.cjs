@@ -20,3 +20,8 @@ edit('work','function sky(g){',`function sky(g){
    return;
  }`);
 edit('network15','[1,1.04,1.09,1.14][cfg32?.engine38','[1,1.04,1.09,1.14,1.115,1.05+.14*Math.max(0,1-Math.abs(g.v)/26)][cfg32?.engine38');
+// Keep cabin lining, glass and headrests inside the short cab of an open-bed pickup.
+edit('cabin18','const rearWall=sport?.82:suv?1.52:1.12;',`const pickup42=[52,53,54].includes(u.style32);
+ const rearWall=pickup42?R.coach38[u.style32-13][7]-.08:sport?.82:suv?1.52:1.12;`);
+edit('cabin18','if(!sport)seat(.405*q,back,true);','if(!sport&&!pickup42)seat(.405*q,back,true);');
+edit('cabin18','if(!sport){b.box(hide,0,1,back','if(!sport&&!pickup42){b.box(hide,0,1,back');
