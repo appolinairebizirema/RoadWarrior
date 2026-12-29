@@ -30,3 +30,16 @@ edit('network15','g.v=clamp(g.v+dt*(force-','const longitudinal43=bus?force:R.cu
 edit('network15','const cap=10.6*grip/Math.max(1,g.v)','const cap=10.6*grip*(bus?1:R.cup25.corner43(longitudinal43,grip))/Math.max(1,g.v)');
 
 edit('network15','(m.road.e.dirt?.86:1)','R.cup25.surfaceGrip45(m.road.e,g.wet)');
+
+// Keep collision samples moving between renders. A paused renderer must not
+// leave a pedestrian permanently in the swept path of a long bus.
+edit('streets16',"m.cross20.set(e.a+','+e.b,walk.position)",`m.cross20.set(e.a+','+e.b,{x:walk.position.x,z:walk.position.z,edge45:e,along45:along,side45:side,at45:g.t,rate45:(phase>1?-1:1)*2*(e.width+.92)/9.3})`);
+edit('network15','if(m.replay||m.atlas)return;',`if(m.replay||m.atlas)return;
+ if(m.cross20)for(const [key,p] of m.cross20){
+   const e=p.edge45;if(!e)continue;
+   const side=p.side45+(g.t-p.at45)*p.rate45;
+   if(Math.abs(side)>=e.width+.37){m.cross20.delete(key);continue}
+   p.x=e.p[0]+p.along45*e.x-e.z*side;
+   p.z=e.p[1]+p.along45*e.z+e.x*side;
+ }
+ `);
