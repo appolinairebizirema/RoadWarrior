@@ -36,11 +36,16 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
  };
  const rx=p=>{
    if(active!==s||!p)return;
-   if(p.k==='pong'&&Number.isFinite(p.t))s.ping=Math.max(0,Math.round(performance.now()-p.t));
+   if(p.k==='pong'&&Number.isFinite(p.t))s.ping=Math.round(s.ping==null?Math.max(0,performance.now()-p.t):.75*s.ping+.25*Math.max(0,performance.now()-p.t));
    if(p.k==='chat'&&s.bar){s.note=String(p.name).slice(0,16)+' · '+String(p.text).slice(0,48);s.until=performance.now()+3500}
    if(p.k==='error')return fail(String(p.reason||'Room unavailable').slice(0,90));
    if(p.k==='id'){clearTimeout(s.retry43);clearTimeout(s.deadline);s.id=p.id}
    if(p.k==='list'&&Array.isArray(p.names)&&!s.m){
+     if(!auto&&host&&!s.invite44){
+       const share=s.invite44=document.createElement('button');share.textContent='Copy group code';
+       share.onclick=async()=>{try{await navigator.clipboard.writeText(code);share.textContent='Copied ✓'}catch{share.textContent=code}};
+       label.after(share);
+     }
      s.last=performance.now();
      label.textContent='GROUP '+code+' · '+p.names.length+'/16 · '+p.names.join(' / ').slice(0,120)+' · '+(sky[p.weather]||sky[0]);
      start.textContent=p.track===6?'Start free drive':'Start race';
@@ -98,15 +103,17 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
      if(Number.isFinite(p.elapsed))s.m.elapsed42=R.clamp(p.elapsed*.001,-5,86400);
      const cars=p.cars.slice(0,16).filter(o=>o&&[o.x,o.y,o.z,o.v,o.a,o.d,o.time].every(Number.isFinite)&&Math.abs(o.x)<25000&&Math.abs(o.z)<25000);
      cars.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:b.d-a.d);
+     const present44=new Set(cars.map(car=>car.id));
+     for(const id of s.roster.keys())if(!present44.has(id))s.roster.delete(id);
      s.m.group38=cars.filter(o=>o.id!==s.id).map(o=>{
        let driver=s.roster.get(o.id);
        if(!driver){
          const a=o.spec||{},n=(v,max)=>Number.isInteger(v)&&v>=0&&v<max?v:0;
-         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 43'};
+         const spec37={rgb42:Number.isInteger(a.rgb42)&&a.rgb42>=0&&a.rgb42<=16777215?a.rgb42:null,id:n(a.id,12),style:n(a.style,R.styles32.length),paint:a.paint>=0&&a.paint<R.palette.length?n(a.paint,R.palette.length):-1,kit:a.kit===true,pipe39:n(a.pipe39,3),wing39:n(a.wing39,3),ride40:n(a.ride40,3),rims:n(a.rims,4),finish:n(a.finish,5),glass:n(a.glass,3),plate:'RUSH 44'};
          driver={id:o.id,spec37,name:icon(o.flag)+String(o.name).slice(0,16),kind:'sedan',variant:0,remote36:true};
          if(s.roster.size<16)s.roster.set(o.id,driver);
        }
-       Object.assign(driver,{x:o.x,y:o.y,z:o.z,v:o.v,d:o.d,yaw:o.a,braking:!!o.brake,steer37:Number.isFinite(o.steer)?R.clamp(o.steer,-1,1):0});
+       Object.assign(driver,{signal37:[-1,1,2].includes(o.signal)?o.signal:0,light37:[1,2].includes(o.light)?o.light:0,reverse37:o.rev===true,x:o.x,y:o.y,z:o.z,v:o.v,d:o.d,yaw:o.a,braking:!!o.brake,steer37:Number.isFinite(o.steer)?R.clamp(o.steer,-1,1):0});
        return driver;
      });
      const remaining=Math.ceil((s.go-performance.now())/1000);
@@ -134,7 +141,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
    const c=s.m.cup,r=s.free?{x:s.m.x,y:s.m.h,z:s.m.z,yaw:s.m.a,d:0,v:g.v}:c.cars[7];
    const id=g.s?.car||0,parts=L().wallet.parts29?.[id]||{};
    const spec={id,rgb42:parts.rgb42,style:parts.style32||0,paint:g.s?.paint,kit:!!parts.aero38,pipe39:parts.pipe39,wing39:parts.wing39,ride40:parts.ride40,rims:g.s?.rims,finish:parts.finish31,glass:parts.glass37};
-   s.send({k:'drive',spec,steer:g.steering,x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
+   s.send({k:'drive',spec,signal:s.m.signal30,light:s.m.light30,rev:!!g.reverse,steer:g.steering,x:r.x,z:r.z,y:r.y,a:r.yaw,v:r.v,d:r.d,brake:g.braking,finish:c?.finish||1000,done:!!r.time});
    s.room?.frame();
  },100);
  if(server){
@@ -145,7 +152,7 @@ function open(dialog,host,code,name,track,server,ice={debug:1},auto=false,attemp
    s.ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>16000)return;let p;try{p=JSON.parse(e.data)}catch{return}rx(p)};
    s.ws.onclose=()=>fail('Relay disconnected');return;
  }
- const roomId='appokr43-grid-'+code;
+ const roomId='appokr44-grid-'+code;
  const peer=s.peer=new Peer(host?roomId:undefined,ice);
  peer.on('error',e=>{if(active!==s)return;
    if(auto&&host&&!s.room&&e.type==='unavailable-id')return open(dialog,false,code,name,track,'',ice,true);

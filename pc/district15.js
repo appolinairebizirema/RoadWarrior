@@ -328,6 +328,13 @@ function build(key,items,asphalt){
    }
    R.life16.road19(e,b,strip,at);
    const marker=markers40.get(e.id);
+   if(e.kind>=2&&!e.dirt&&len>21){
+     for(let u=6;u<len-4;u+=8)for(const side of [-1,1]){
+       const k=side*(W-.29);
+       strip(u,u+.17,k-.077,.154,.055,0x30343e);
+       strip(u+.028,u+.133,k-.054,.108,.066,0xffedc4);
+     }
+   }
    if(marker){
      const [kind,s]=marker;
      if(kind==='crossing'||kind==='traffic_signals'){
@@ -341,6 +348,17 @@ function build(key,items,asphalt){
        const bulb=new T.Mesh(new T.SphereGeometry(.24,10,8),new T.MeshBasicMaterial({color:0xff3020}));
        bulb.position.set(px,h+3.76,pz);bulb.userData.signal40={h,phase:e.id%18};
        (group.userData.signals40??=[]).push(bulb);group.add(bulb);
+     }
+     if(kind==='crossing'){
+       b.cyl(0x56616c,px,h+1.27,pz,.045,2.54);
+       b.box(0xf0f3ef,px,h+2.42,pz,.81,.81,.085,0,angle);
+       b.box(0x155cb1,px,h+2.42,pz,.72,.72,.098,0,angle);
+       for(const s44 of [-1,1]){
+         const [tx,ty,tz]=at(s+s44*.062,W+.68,2.42);
+         b.box(0xffffff,tx,h+2.42,tz,.077,.28,.02,0,angle);
+         b.leaf(0xffffff,tx,h+2.64,tz,.07,.07,.07);
+         for(const q44 of [-1,1])b.box(0xffffff,tx+q44*z*.062,h+2.24,tz-q44*x*.062,.054,.17,.02,0,angle,q44*.52);
+       }
      }
      if(kind==='bus_stop'){
        b.cyl(0x55646a,px,h+1.25,pz,.05,2.5);
@@ -639,7 +657,7 @@ function district(v,g){
          if(probeMix27>.01&&puddle15>.04){
            vec3 ray27=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
            outgoingLight=mix(outgoingLight,textureCube(probeMap27,ray27).rgb,
-             (.12+.47*fresnel27)*puddle15*probeMix27*(1.-.47*ripples27));
+             (.15+.54*fresnel27)*puddle15*probeMix27*(1.-.47*ripples27));
          }
        #endif
        #include <output_fragment>`);
@@ -669,6 +687,11 @@ function district(v,g){
          float phase31=fract(clock31*1.65+fract(sin(dot(floor(rain31),vec2(51.3,27.7)))*312.22));
          float ring31=1.-smoothstep(.009,.045,abs(length(fract(rain31)-.5)-.47*phase31));
          diffuseColor.rgb+=vec3(.13,.15,.17)*puddle15*nearby24*ring31*(1.-phase31);
+         vec2 patch44=vMapUv*vec2(.47,.62);
+         float tar44=sin(patch44.y*4.+macro20.r*1.3)+sin(patch44.x*2.7+fine20.g);
+         float sheen44=smoothstep(.25,1.85,tar44)*nearby24;
+         diffuseColor.rgb*=1.-.082*sheen44;
+         diffuseColor.rgb+=vec3(.042,.052,.065)*roadRain*sheen44*fresnel27;
          float streak39=smoothstep(.54,.79,texture2D(roughnessMap,vMapUv*vec2(2.8,.33)).g);
          float spray39=puddle15*nearby24*streak39;
          diffuseColor.rgb*=1.-.11*spray39;
@@ -755,17 +778,20 @@ function district(v,g){
          const h=e.y;
          const dt=Math.min(.2,Math.max(0,g.t-(slot.at37??g.t)));slot.at37=g.t;
          const f=1-Math.exp(-dt*19);
+         const delta44=e.yaw-(slot.heading44??e.yaw);
+         slot.heading44=!dt||slot.heading44==null||Math.hypot(peer.position.x-e.x,peer.position.z-e.z)>7?e.yaw:
+           slot.heading44+Math.atan2(Math.sin(delta44),Math.cos(delta44))*f;
          if(!dt||Math.hypot(peer.position.x-e.x,peer.position.z-e.z)>7)peer.position.set(e.x,h+.106,e.z);
          else{peer.position.x+=(e.x-peer.position.x)*f;peer.position.y+=(h+.106-peer.position.y)*f;peer.position.z+=(e.z-peer.position.z)*f}
          {
-           const [tilt41,base41]=R.cup25.surface(peer.position.x,peer.position.z,h,e.yaw,'sedan',false);
-           peer.position.y=base41+.106;peer.rotation.set(tilt41,-e.yaw,0,'YXZ');
+           const [tilt41,base41]=R.cup25.surface(peer.position.x,peer.position.z,h,slot.heading44,'sedan',false);
+           peer.position.y=base41+.106;peer.rotation.set(tilt41,-slot.heading44,R.clamp(-.0025*e.v*(e.steer37||0),-.07,.07),'YXZ');
          }peer.visible=true;
          if(u.paint31)u.paint31.value=a.finish;
          if(u.glass18)u.glass18.uniforms.tint18.value=[.23,.085,.44][a.glass];
          if(u.wet31)u.wet31.value=g.wet?1:0;
          for(const wheel of u.wheels||[]){
-           wheel.rotation.x-=dt*e.v/(wheel.userData.radius43||.37);
+           wheel.rotation.x-=(e.reverse37?-1:1)*dt*e.v/(wheel.userData.radius43||.37);
            if(wheel.position.z<0&&(u.style32||!wheel.userData.faceOnly))wheel.rotation.y=-(e.steer37||0)*.44;
          }
          u.hubs43?.();

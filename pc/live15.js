@@ -38,6 +38,9 @@ function openMap(g){
    speechSynthesis.cancel();if(w.voice38)speechSynthesis.speak(new SpeechSynthesisUtterance('Navigation on'));
  };
  const presets=[[5,14,6,3,11,10],[7,8,38,43,45,47],[0,34,49,2,1],[9,4,30,29,12],[5,6,7,8,43,1,2,4,9,5],[47,45,43,49],[0,1,11,3,12,6],[5,14,10,11,0],[8,43,47,49],[3,6,5]];
+ for(const [label,ids] of [['City lights · Airport to Downtown',[0,1,11,10,3,12,6]],['Nyamirambo · Sports tour',[18,7,17,6,3,11,10]],['Kigali hills · Rebero to Gisozi',[8,7,6,14,5,9]]]){
+   presets.push(ids);$('#legs30 select').add(new Option(label));
+ }
  if(m.shift||m.lesson29?.pass===null)$('#legs30').style.display='none';
  $('#legs30 select').onchange=e=>{
    const stops=presets[e.target.selectedIndex-1];
@@ -53,7 +56,7 @@ function openMap(g){
  for(const [title,node] of window.City19[7]||[])index.push([title,-1-node,norm(title)]);
  const junctions=N.crossings33().map(([title,id])=>[title,id,norm(title)]);
  const wallet=R.life16.wallet,stars=wallet.stars33??=[];
- input.placeholder='KN 1 + KN 3 · '+(window.City19[7]||[]).length+' places';
+ input.placeholder='KN 1 + KN 3 · GPS -1.95, 30.06';
  $('#star33').onclick=()=>{
    const k=stars.indexOf(selected);
    if(k>=0)stars.splice(k,1);else{stars.unshift(selected);stars.splice(20)}
@@ -140,6 +143,19 @@ function openMap(g){
  function list(){
    const el=$('.places');el.replaceChildren();
    $('#star33').textContent=stars.includes(selected)?'★':'☆';
+   const coord44=input.value.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$/);
+   if(coord44){
+     const x=+coord44[2]*111130.08649519-3343902.60659141,z=-coord44[1]*111195.31386675-217390.61428671;
+     let best=-1,dist=350;
+     for(let i=0;i<P.length;i++){
+       const dx=P[i][0]-x,dz=P[i][1]-z;
+       if(Math.abs(dx)>dist||Math.abs(dz)>dist)continue;
+       const d=Math.hypot(dx,dz);if(d<dist){dist=d;best=i}
+     }
+     if(best<0){el.textContent='Nta muhanda uri muri metero 350';return}
+     const pin=document.createElement('button');pin.textContent='GPS · '+Math.round(dist)+' m from pin';
+     pin.onclick=()=>{selected=-1-best;center29(P[best][0],P[best][1],34)};el.append(pin);return;
+   }
    const terms=input.value.split(/[+×]/).map(norm).filter(Boolean);
    if(input.value.includes('+')||input.value.includes('×')){
      const hits=junctions.filter(([title])=>{const names=title.split(' × ').map(norm);return terms.length<2?terms.every(t=>names.some(n=>n.includes(t))):terms.length===2&&names.some((a,i)=>a.includes(terms[0])&&names.some((b,j)=>j!==i&&b.includes(terms[1])))});
@@ -569,7 +585,7 @@ function draw(v,g,t){
    const canvas=m.photo24;m.photo24=null;
    canvas.toBlob(blob=>{
      if(!blob)return;
-     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-43-'+Date.now()+'.jpg';
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kigali-44-'+Date.now()+'.jpg';
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
    },'image/jpeg',.95);
  }

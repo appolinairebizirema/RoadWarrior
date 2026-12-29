@@ -40,7 +40,7 @@ function build(){
  const key=new T.DirectionalLight(0xffffff,1.04);key.position.set(-2,6,4);room.add(key);
  const panel=R.paintTexture(1024,192,ctx=>{
   ctx.fillStyle='#0b1926';ctx.fillRect(0,0,1024,192);
-  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   43',64,119);
+  ctx.fillStyle='#68f9d7';ctx.font='italic 900 102px sans-serif';ctx.fillText('APPO   /   44',64,119);
   ctx.fillStyle='#ffc346';ctx.fillRect(64,144,870,7);
  });
  const logo=new T.Mesh(new T.PlaneGeometry(5.9,1.1),new T.MeshBasicMaterial({map:panel}));
@@ -89,7 +89,7 @@ C.tools=v=>{
    const parts=w.parts29??={};const config=parts[idx]??={tyres:0,springs:0};
    let draft35=config.plate33||'';
    const menu=()=>{
-     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 43</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
+     card.innerHTML='<header><h2>'+(R.styles32[config.style32]||V14.names[idx])+' • Pro 44</h2><button id="done29">✕</button></header><div class="trip"><b>'+w.cash+' RWF</b><span>Wear '+Math.round(w.wear)+'% · Fuel '+Math.round(w.fuel)+'%</span></div><div class="pair" id="tune29"></div><div class="pair" id="service29"></div><p id="note29">Road · Wet · Sport    /    Comfort · Track · Gravel</p>';
      card.querySelector('#done29').onclick=L.close;
      const plate=document.createElement('input');plate.placeholder='RAG 012 A';plate.maxLength=10;plate.value=draft35;plate.oninput=()=>draft35=plate.value;
      plate.id='plate33';plate.style.cssText='width:100%;background:#ffce48;color:#101725;text-transform:uppercase;padding:8px;font-weight:bold';
@@ -119,7 +119,17 @@ C.tools=v=>{
      const search=document.createElement('input');search.placeholder='Shaka imodoka · '+(R.styles32.length-1)+' GLB';search.type='search';
      search.style.cssText='width:100%;background:#101f2d;color:white;border:1px solid #3d546a;padding:9px;border-radius:9px';
      search.oninput=()=>{for(const o of catalog.options)o.hidden=!o.selected&&!o.text.toLowerCase().includes(search.value.trim().toLowerCase())};
-     card.querySelector('#tune29').before(search,catalog);
+     const fav44=w.garageFav44??=[];
+     const star44=document.createElement('button'),filter44=document.createElement('button');
+     star44.textContent=fav44.includes(config.style32)?'★ Saved':'☆ Save car';
+     star44.disabled=!config.style32;
+     star44.onclick=()=>{const k=fav44.indexOf(config.style32);if(k<0)fav44.push(config.style32);else fav44.splice(k,1);L.save();menu()};
+     let only44=false;
+     const update44=()=>{for(const o of catalog.options)o.hidden=!o.selected&&((only44&&!fav44.includes(+o.value))||!o.text.toLowerCase().includes(search.value.trim().toLowerCase()))};
+     filter44.textContent='★ Garage ('+fav44.length+')';
+     filter44.onclick=()=>{only44=!only44;filter44.textContent=only44?'All cars':'★ Garage ('+fav44.length+')';update44()};
+     search.oninput=update44;
+     card.querySelector('#tune29').before(search,catalog,star44,filter44);
      if(config.style32){
        const row=document.createElement('div');
        row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#91ffdb;margin:6px 0';

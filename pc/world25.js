@@ -129,7 +129,7 @@ function manual(g,c,r,field,dt,i){
  g.skid=v>7&&(i.hand||Math.abs(requested)>cap*1.13);
  const a=r.yaw+yaw*dt;
  r.x+=Math.sin(a)*move;r.z-=Math.cos(a)*move;r.yaw=a;r.v=v;
- if(!move){g.world15.roll*=Math.exp(-6*dt);return}
+ if(!move){g.world15.bankVel44=0;g.world15.roll*=Math.exp(-6*dt);return}
  const hit=project(c,r,move);
  // The shoulder is drivable. A hard barrier rejects only the movement into it.
  // Steering stays under player control, including reverse and re-entry.
@@ -151,7 +151,13 @@ function manual(g,c,r,field,dt,i){
    if(heading<-.25){c.warn=c.time+.3;c.message='HINDUKIRA'}
    if(!c.offRoad&&r.d>=c.finish&&heading>.1&&!c.rev){r.done=true;r.time=c.time}
  }
- g.world15.roll+=(-yaw*v*.007-g.world15.roll)*Math.min(1,dt*6);
+ const target44=clip(-yaw*v*.007,-.095,.095);
+ const vel44=(g.world15.bankVel44||0);
+ const spring44=13;
+ const error44=g.world15.roll-target44,decay44=Math.exp(-spring44*dt);
+ const rate44=vel44+spring44*error44;
+ g.world15.roll=target44+(error44+dt*rate44)*decay44;
+ g.world15.bankVel44=(vel44-dt*spring44*rate44)*decay44;
 }
 function point(c,d){
  d=((d%c.length)+c.length)%c.length;

@@ -68,6 +68,21 @@ R.shell32=(style,len)=>{
      half[18][1]+=.021*rise;half[19][1]+=.024*rise;
      for(let j=14;j<20;j++)half[j][1]-=hood41*(coupe43?.053:.017)*(j-13)/6;
    }
+   // Keep shoulder and bonnet loops continuous as the cab meets the pickup bed.
+   if(!pickup42||z<=a[2]){
+     const nose44=Math.exp(-Math.pow((z+len*.37)/.44,2)),hip44=Math.exp(-((z-r)**2)/.19);
+     const rear44=clamp((z-.31*len)/(.19*len));
+     for(let k=9;k<=13;k++){
+       half[k][0]+=(.012+hip44*(coupe43?.044:.021))*Math.sin((k-8)*Math.PI/6);
+       half[k][1]+=hip44*(coupe43?.028:.011);
+     }
+     half[15][1]+=nose44*(suv?.018:.042);
+     half[16][1]+=nose44*(suv?.015:.037);
+     half[17][1]-=nose44*(coupe43?.023:.009);
+     half[18][1]-=nose44*(coupe43?.036:.012);
+     if(coupe43)for(let k=13;k<20;k++)half[k][1]+=.032*rear44*rear44;
+     if(box43)for(let k=14;k<16;k++)half[k][0]+=.034*rise;
+   }
    const line=[...half.map(([x,y])=>[-x,y]),[0,pickup42&&z>a[3]&&z<len*.5-.12?belt-.38:top+.025*rise-hood41*(coupe43?.053:.017)],...half.slice().reverse()];
    stride=line.length;
    for(const [x,y] of line){positions.push(x,y,z);uv.push(.5+x*.45,t)}
@@ -196,6 +211,10 @@ R.split15=function(body,id,len,mesh,rims=0){
      vec3 reflect43=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
      float horizon43=pow(max(0.,1.-abs(reflect43.y-.08)*4.3),3.);
      outgoingLight+=vec3(.09,.124,.155)*horizon43*coat43*rim36;
+     float spec44=pow(max(0.,dot(reflect43,normalize(vec3(.31,.66,-.82)))),64.);
+     float upper44=smoothstep(.14,.61,coord17.y);
+     outgoingLight*=1.-.21*(1.-upper44)*panel17;
+     outgoingLight+=coat43*(.18+.15*wet31)*spec44*vec3(1.,.92,.78);
      if(!gl_FrontFacing)outgoingLight=vec3(.014,.018,.025);
      #include <output_fragment>`).replace('#include <map_fragment>',`#include <map_fragment>
      ${paneMask}
@@ -513,6 +532,30 @@ R.split15=function(body,id,len,mesh,rims=0){
    const design=R.coach38[u.style32-13],suv=design?[6,10,12].includes(design[1]):u.style32===2||u.style32===6||u.style32===10,gt=u.style32===1,nose=-len*.5,tailZ=-nose;
    const strip=new R.Batch();
    const model42=u.style32;
+   const family44=design?.[1]||model42;
+   const low44=[1,7,9,11].includes(family44);
+   if(low44){
+     for(let k=-3;k<=3;k++)dark.box(0x151d25,k*.15,.169+.007*Math.abs(k),tailZ-.041,.021,.117,.32,-.16);
+     for(const side of [-1,1]){
+       dark.box(0x10151a,side*.673,.195,nose-.085,.536,.037,.16,0,side*.09);
+       for(let j=0;j<4;j++)dark.box(0x37434e,side*.675,.289+j*.041,nose-.116,.248,.014,.054,.22);
+       if(family44===11)for(const fork of [-1,1])strip.box(0xc7f6ff,side*.685,.565+fork*.047,nose-.17,.22,.025,.02,0,0,fork*side*.45);
+       if(family44===7){
+         dark.box(0x101922,side*.548,roof*.69,tailZ-.22,.036,.324,.095,.24);
+         dark.box(0x151c24,side*.884,roof*.81,tailZ-.24,.032,.134,.326);
+       }
+     }
+     if(family44===7)dark.box(0x161e26,0,roof*.82,tailZ-.24,1.78,.041,.236,.09);
+   }else if(suv){
+     for(const q of [-1,1]){
+       dark.box(0x202730,q*.979,.242,0,.143,.069,1.82);
+       for(let i=-6;i<=6;i++)dark.box(0x687480,q*.993,.28,i*.124,.084,.009,.039);
+       for(let j=0;j<5;j++)dark.box(0x4c555c,q*.302,.522+.07*j,nose-.106,.51,.019,.023);
+       strip.box(0xf13d2d,q*.71,.405,tailZ+.101,.177,.023,.02);
+     }
+   }else{
+     for(const q of [-1,1])for(let k=0;k<6;k++)dark.box(0x505b66,q*(.067+k*.046),.51,nose-.144,.013,.237,.019);
+   }
    if([52,53,54].includes(model42)){
      const start=design[7]+.05,end=tailZ-.13;
      for(let k=-7;k<=7;k++)dark.box(0x31363a,k*.097,roof*.594-.36,(start+end)/2,.052,.019,end-start);

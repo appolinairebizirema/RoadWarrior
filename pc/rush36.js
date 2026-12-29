@@ -94,8 +94,8 @@ function menu(message=''){
  };
  const q=id=>box.querySelector('#'+id+'36');
  box.querySelector('#flag42').value=L().wallet.flag42||'RW';
- box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4C',clean(q('name').value),6,'',options(),true);
- box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC43',clean(q('name').value),0,'',options(),true);
+ box.querySelector('#convoy41').onclick=()=>R.grid38.open(box,true,'CONVOY4D',clean(q('name').value),6,'',options(),true);
+ box.querySelector('#public39').onclick=()=>R.grid38.open(box,true,'PUBLIC44',clean(q('name').value),0,'',options(),true);
  box.querySelector('#free39').onclick=()=>R.grid38.open(box,true,token(),clean(q('name').value),6,box.querySelector('#relay38').value.trim(),options());
  for(const host of [true,false])box.querySelector(host?'#host38':'#join38').onclick=()=>{
    const code=host?token():q('code').value.trim().toUpperCase();
@@ -129,7 +129,7 @@ function menu(message=''){
    if(!window.Peer||!window.RTCPeerConnection)return show('WebRTC unavailable');
    const name=L().wallet.player36=clean(q('name').value);L().save();
    const quick=type==='quick';
-   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr43-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
+   const s=S={ice:options(),name,quick,code,contact:!quick&&box.querySelector('#contact37').checked,points:[0,0],room:'appokr44-'+(quick?'match':code),mode:quick?0:q('mode').selectedIndex,track:quick?0:q('track').selectedIndex,round:0,ping:0};
    for(const el of box.querySelectorAll('.row36>*'))el.disabled=true;
    s.timer=setInterval(()=>tick(s),60);connect(s,type!=='join');
  };
@@ -165,7 +165,7 @@ function connect(s,host){
        if(!s.quick&&!box.querySelector('#invite38')){
          const invite=document.createElement('button');invite.id='invite38';invite.textContent='Share code';box.querySelector('#msg36').after(invite);
          invite.onclick=async()=>{try{
-           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V43 · Join Room '+s.code});
+           if(navigator.share)await navigator.share({text:'Appo Kigali Rush V44 · Join Room '+s.code});
            else {await navigator.clipboard.writeText(s.code);invite.textContent='Copied ✓'}
          }catch{invite.textContent=s.code}};
        }
@@ -197,7 +197,7 @@ function attach(s,c){
    if(S!==s||s.conn!==c)return c.close();
    s.last=now();s.lost='';s.recover=0;
    if(s.host&&s.quick&&!s.world)setTimeout(()=>{if(S===s&&s.conn===c&&c.open)s.peer.disconnect()},1000);
-   if(s.host)s.resume??='appokr43-rejoin-'+token()+token();
+   if(s.host)s.resume??='appokr44-rejoin-'+token()+token();
    s.helloAt=0;
    if(!s.world)show('Connected · syncing…');
    if(s.host)greet(s);
@@ -231,7 +231,7 @@ function receive(s,p){
  s.last=now();
  if(p.k==='hello'){
    if(!s.host){
-     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr43-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
+     if(!Number.isInteger(p.mode)||!modes[p.mode]||!Number.isInteger(p.track)||!tracks[p.track]||!/^appokr44-rejoin-[A-Z2-9]{16}$/.test(p.resume))return;
      s.contact=!s.quick&&p.contact===true;s.mode=p.mode;s.track=p.track;s.resume=p.resume;
    }
    s.other=clean(p.name);
