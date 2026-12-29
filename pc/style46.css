@@ -37,6 +37,6 @@ dialog.pro46 header small{display:block;font:800 10px system-ui;letter-spacing:2
 @media(max-height:500px){dialog.pro46 header{padding-block:7px}.pro46 .trip{margin-bottom:4px;padding:6px}.pro46 .nav46 button{padding-block:6px}.pro46 .pair button,.pro46 .model46 button{padding:7px;min-height:36px;font-size:13px}.desktop .launchPC{gap:6px;padding:10px}.desktop .pcMisc button{min-height:31px}.desktop .pcCaption{bottom:11%}.desktop .pcCaption small{display:none}#sana46{padding:6px;min-height:32px}}
 @media(max-width:550px){.desktop .pcCaption{display:none}.pro46 .pair button{font-size:12px;padding:8px}.desktop .launchPC{max-width:90vw}}
 
-#sana46.reset46{top:max(env(safe-area-inset-top),12vh);left:max(2vw,env(safe-area-inset-left));display:grid;place-items:center;box-sizing:border-box;padding:0;width:44px;height:44px;border-radius:50%;font: bold 29px/1 system-ui;background:#041928de;color:#68f5d3;border:2px solid currentColor}
+#sana46.reset46{top:max(env(safe-area-inset-top),2vh);left:32vw;display:grid;place-items:center;box-sizing:border-box;padding:0;width:44px;height:44px;border-radius:50%;font: bold 29px/1 system-ui;background:#041928de;color:#68f5d3;border:2px solid currentColor}
 #sana46.reset46.stop46{color:#ffc469}
 #sana46.reset46:active{transform:scale(.92)}

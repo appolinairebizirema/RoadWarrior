@@ -1,9 +1,9 @@
-Appo Kigali Rush V46.0.0 · Street Edition
+Appo Kigali Rush V46.0.1 · Street Edition
 Appolinaire Bizi-P
 
 Park and tap the circular arrow on Android or press F10 on PC for free roadside repairs. Updated home screen and four Garage Pro tabs. Original GLB bodywork, roadside pedestrians, wet tarmac and recorded diesel RPM layers. Engine credits in audio/credits.txt. V45 OSM map retained. No dedicated hosting is included.
 
-V46 adds OSM roads, trees, buildings, surface handling, mapped speed signs and GPS instructions in Kinyarwanda with English voice fallback. GLB bodywork, working wipers, road dirt and Kigali Convention Centre lighting. Relay directory requires a trusted V46 WSS host, not bundled hosting. Public listing is opt-in. The road network and landmarks are approximations. Speed signs are for gameplay only. © OpenStreetMap contributors, ODbL 1.0 via Geofabrik.
+V45 added OSM roads, trees, buildings, surface handling, mapped speed signs and GPS instructions in Kinyarwanda with English voice fallback. GLB bodywork, working wipers, road dirt and Kigali Convention Centre lighting. Relay directory requires a trusted V46 WSS host, not bundled hosting. Public listing is opt-in. The road network and landmarks are approximations. Speed signs are for gameplay only. © OpenStreetMap contributors, ODbL 1.0 via Geofabrik.
 
 OSM street and building expansion with GPS coordinate search and three city tours. Search for latitude, longitude in decimal degrees to find a road node within 350 m. Routes and elevations are approximations. Sculpted GLB bonnet and fender profiles, model-specific trim, clearcoat highlights, garage favourites, wet asphalt, road studs, smoother body roll and group steering. Group drivers share lights and reverse state. Copy private group codes in the lobby. OSM data via Geofabrik, © OpenStreetMap contributors (ODbL 1.0).
 

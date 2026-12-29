@@ -17,7 +17,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    if(!mobile)assert.equal(await p.evaluate(()=>RW.life16.state().view.hero.userData.body.userData.mint),1);
    await p.evaluate(()=>{const g=RW.life16.state().g;g.hp=g.maxHp*.4;g.flat14=true;g.v=0});
    await p.locator('#sana46').waitFor();
-   if(mobile)await click('#sana46');else await p.keyboard.press('F10');
+   if(mobile)await p.locator('#sana46').tap();else await p.keyboard.press('F10');
    assert.ok(await p.evaluate(()=>{const g=RW.life16.state().g;return !g.flat14&&g.hp===g.maxHp&&g.world15.shift!=null}));
    console.log('Roadside repair verified',mobile?'mobile':'PC');
    await click('#walk17');assert.ok(await p.evaluate(()=>!!RW.life16.state().g.world15.foot));
